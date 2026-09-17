@@ -4,27 +4,20 @@ Ganglion is a deterministic neuromorphic control system for event-driven industr
 
 Its execution model is built around **spikes, neurons, synapses, logical time, and deterministic temporal scheduling**. Neural computation may decide an action intent; a separate deterministic safety boundary decides whether that intent may reach the physical world.
 
-## Design goals
+## Current implementation
 
-- Event-driven rather than scan-loop-centric control.
-- Deterministic execution, simulation, snapshot, replay, and causal tracing.
-- Time as a first-class part of computation.
-- Small runtime semantics; complex behavior through composable circuits.
-- Hardware-independent sensory encoding and action intents.
-- Explicit separation between neural control and hard safety enforcement.
+M1 contains the first deterministic reference runtime:
 
-## Initial scope
+- Ganglion.Core: logical time, stable IDs, immutable network definitions, spikes, neuron state, and semantic faults.
+- Ganglion.Runtime: deterministic priority scheduler, same-time batching, threshold integration, zero-delay microsteps, inhibition through negative weights, and propagation-cycle protection.
+- Ganglion.Runtime.Tests: acceptance scenarios A, C, D plus repeated-run determinism regression.
 
-Version 0.1 focuses on a deterministic temporal neural runtime. It intentionally excludes online learning, STDP, GPU acceleration, distributed execution, graphical editors, hardware drivers, and safety certification.
+The implementation intentionally remains single-threaded and small. Snapshot/replay, temporal circuits, adapters, safety integration, UI, hardware, distributed execution, and learning remain later milestones.
 
-## Repository layout
+## Build and test
 
-```text
-Ganglion/
-├─ docs/       # Normative specifications and architecture
-├─ src/        # Planned implementation modules
-├─ tests/      # Semantic and deterministic verification
-└─ examples/   # Executable reference scenarios
-```
+Requires .NET 10 SDK.
 
-Start with [`docs/EXECUTION_SEMANTICS.md`](docs/EXECUTION_SEMANTICS.md). Runtime behavior must conform to that document.
+    dotnet test Ganglion.slnx
+
+Start with docs/EXECUTION_SEMANTICS.md. Runtime behavior must conform to that document.
