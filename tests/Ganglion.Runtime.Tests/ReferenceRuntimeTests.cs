@@ -27,7 +27,7 @@ public sealed class ReferenceRuntimeTests
         Assert.False(targetEvaluations[0].Fired);
         Assert.Equal(1.1m, targetEvaluations[1].PotentialAfterIntegration);
         Assert.True(targetEvaluations[1].Fired);
-        var firing = Assert.Single(runtime.GeneratedSpikes.Where(spike => spike.SourceId == target));
+        var firing = Assert.Single(runtime.GeneratedSpikes, spike => spike.SourceId == target);
         Assert.Equal(NcsTime.FromMilliseconds(15), firing.Timestamp);
         Assert.Equal(0m, runtime.GetState(target).Potential);
     }
@@ -45,8 +45,8 @@ public sealed class ReferenceRuntimeTests
         Assert.DoesNotContain(reverse.GeneratedSpikes, spike => spike.SourceId == move);
         Assert.Equal(-1m, forward.GetState(move).Potential);
         Assert.Equal(forward.GetState(move), reverse.GetState(move));
-        var forwardEvaluation = Assert.Single(forward.Evaluations.Where(evaluation => evaluation.NeuronId == move));
-        var reverseEvaluation = Assert.Single(reverse.Evaluations.Where(evaluation => evaluation.NeuronId == move));
+        var forwardEvaluation = Assert.Single(forward.Evaluations, evaluation => evaluation.NeuronId == move);
+        var reverseEvaluation = Assert.Single(reverse.Evaluations, evaluation => evaluation.NeuronId == move);
         Assert.Equal(-1m, forwardEvaluation.InputSum);
         Assert.Equal(-1m, reverseEvaluation.InputSum);
         Assert.False(forwardEvaluation.Fired);
