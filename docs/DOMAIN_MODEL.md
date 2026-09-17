@@ -55,14 +55,14 @@ Immutable behavior/configuration identity. Common properties may include:
 
 ```text
 Id
-ProfileId
+Kind
 Threshold
 RefractoryDuration
 ResetPolicy
-ProfileConfiguration
+TemporalDuration
 ```
 
-The runtime should dispatch behavior through an explicit neuron profile/transition contract rather than large type switches spread throughout the scheduler.
+Semantic version 0.2 defines `Accumulator`, `ResettableTimeout`, and `SetResetLatch` as standard deterministic neuron kinds. Circuit names such as watchdog and debounce are higher-level compositions, not scheduler event kinds.
 
 ## `NeuronState`
 
@@ -72,7 +72,7 @@ Mutable semantic state owned by the runtime and never by UI/adapters. Reference 
 Potential: decimal
 RefractoryUntil: NcsTime
 LastEvaluatedAt: NcsTime
-ProfileState
+Generation: ulong
 ```
 
 All state must support snapshot/restore.

@@ -38,17 +38,55 @@ public sealed class NetworkDefinition
             {
                 throw new ArgumentException("Neuron IDs must be non-empty.", nameof(neurons));
             }
+
             if (!ids.Add(neuron.Id.Value))
             {
                 throw new ArgumentException($"Duplicate neuron ID '{neuron.Id.Value}'.", nameof(neurons));
             }
+
             if (neuron.Threshold <= 0m)
             {
                 throw new ArgumentOutOfRangeException(nameof(neurons), $"Neuron '{neuron.Id}' must have a positive threshold.");
             }
+
             if (neuron.RefractoryDuration < NcsTime.Zero)
             {
                 throw new ArgumentOutOfRangeException(nameof(neurons), $"Neuron '{neuron.Id}' cannot have a negative refractory duration.");
+            }
+
+            switch (neuron.Kind)
+            {
+                case NeuronKind.Accumulator:
+                    if (neuron.TemporalDuration != NcsTime.Zero)
+                    {
+                        throw new ArgumentException($"Accumulator neuron '{neuron.Id}' cannot define a temporal duration.", nameof(neurons));
+                    }
+                    break;
+
+                case NeuronKind.ResettableTimeout:
+                    if (neuron.TemporalDuration <= NcsTime.Zero)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(neurons), $"Resettable-timeout neuron '{neuron.Id}' must have a positive temporal duration.");
+                    }
+                    if (neuron.RefractoryDuration != NcsTime.Zero)
+                    {
+                        throw new ArgumentException($"Resettable-timeout neuron '{neuron.Id}' does not support refractory duration in semantic version 0.2.", nameof(neurons));
+                    }
+                    break;
+
+                case NeuronKind.SetResetLatch:
+                    if (neuron.TemporalDuration != NcsTime.Zero)
+                    {
+                        throw new ArgumentException($"Set/reset latch neuron '{neuron.Id}' cannot define a temporal duration.", nameof(neurons));
+                    }
+                    if (neuron.RefractoryDuration != NcsTime.Zero)
+                    {
+                        throw new ArgumentException($"Set/reset latch neuron '{neuron.Id}' does not support refractory duration in semantic version 0.2.", nameof(neurons));
+                    }
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(neurons), $"Neuron '{neuron.Id}' uses unknown kind '{neuron.Kind}'.");
             }
         }
     }
@@ -64,18 +102,22 @@ public sealed class NetworkDefinition
             {
                 throw new ArgumentException("Synapse IDs must be non-empty.", nameof(synapses));
             }
+
             if (!synapseIds.Add(synapse.Id.Value))
             {
                 throw new ArgumentException($"Duplicate synapse ID '{synapse.Id.Value}'.", nameof(synapses));
             }
+
             if (!neuronIds.Contains(synapse.SourceNeuronId.Value))
             {
                 throw new ArgumentException($"Synapse '{synapse.Id}' references missing source neuron '{synapse.SourceNeuronId}'.", nameof(synapses));
             }
+
             if (!neuronIds.Contains(synapse.TargetNeuronId.Value))
             {
                 throw new ArgumentException($"Synapse '{synapse.Id}' references missing target neuron '{synapse.TargetNeuronId}'.", nameof(synapses));
             }
+
             if (synapse.Delay < NcsTime.Zero)
             {
                 throw new ArgumentOutOfRangeException(nameof(synapses), $"Synapse '{synapse.Id}' cannot have a negative delay.");

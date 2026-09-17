@@ -16,7 +16,8 @@ internal enum ScheduledEventKind : byte
 {
     ExternalSpike = 0,
     SynapticDelivery = 1,
-    SpikeEmission = 2,
+    TemporalWakeup = 2,
+    SpikeEmission = 3,
 }
 
 internal readonly record struct ScheduledEvent(
@@ -29,7 +30,8 @@ internal readonly record struct ScheduledEvent(
     NeuronId SourceId,
     Spike Spike,
     decimal Contribution,
-    SynapseId? SynapseId);
+    SynapseId? SynapseId,
+    ulong Generation = 0);
 
 internal readonly record struct SchedulerKey(
     NcsTime Timestamp,
@@ -60,7 +62,13 @@ internal sealed class DeterministicScheduler
     private readonly PriorityQueue<ScheduledEvent, SchedulerKey> queue = new();
 
     public void Enqueue(ScheduledEvent scheduledEvent) =>
-        queue.Enqueue(scheduledEvent, new SchedulerKey(scheduledEvent.Timestamp, scheduledEvent.Microstep, scheduledEvent.Phase, scheduledEvent.TargetId, scheduledEvent.SourceId, scheduledEvent.Sequence));
+        queue.Enqueue(scheduledEvent, new SchedulerKey(
+            scheduledEvent.Timestamp,
+            scheduledEvent.Microstep,
+            scheduledEvent.Phase,
+            scheduledEvent.TargetId,
+            scheduledEvent.SourceId,
+            scheduledEvent.Sequence));
 
     public bool TryPeek(out ScheduledEvent scheduledEvent) => queue.TryPeek(out scheduledEvent, out _);
     public bool TryDequeue(out ScheduledEvent scheduledEvent) => queue.TryDequeue(out scheduledEvent, out _);

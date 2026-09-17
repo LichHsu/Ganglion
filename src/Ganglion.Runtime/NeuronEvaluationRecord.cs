@@ -12,4 +12,6 @@ public readonly record struct NeuronEvaluationRecord(
     bool Fired,
     bool IgnoredByRefractory,
     ulong? CauseSequence,
-    ulong CorrelationSequence);
+    ulong CorrelationSequence,
+    NeuronKind NeuronKind,
+    bool IgnoredAsStaleTemporalWakeup = false);

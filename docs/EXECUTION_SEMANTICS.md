@@ -1,6 +1,6 @@
 # Execution Semantics
 
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Normative
 
 This document defines Ganglion's core execution contract. Implementations must not change these rules for convenience or optimization.
@@ -86,7 +86,19 @@ Version 0.1 does **not** require implicit biological leak/decay. Temporal decay 
 
 ### 5.2 Refractory period
 
-A neuron may define a refractory duration. During the refractory interval it cannot fire. The reference profile does not integrate incoming values while refractory unless a neuron profile explicitly specifies otherwise.
+A neuron may define a refractory duration. During the refractory interval it cannot fire. The reference accumulator profile does not integrate incoming values while refractory unless a neuron profile explicitly specifies otherwise.
+
+### 5.3 Standard neuron profiles
+
+Semantic version 0.2 defines three deterministic standard neuron profiles:
+
+- `Accumulator`: the v0.1 integrate/threshold/reset behavior.
+- `ResettableTimeout`: each delivered input increments a deterministic generation and schedules a temporal wakeup at `input time + TemporalDuration`. Only a wakeup whose generation still matches the neuron fires; older wakeups are stale and are ignored.
+- `SetResetLatch`: positive batched contribution sets persistent potential to the neuron's threshold, negative contribution resets it to zero, and zero net contribution preserves the prior state. The neuron fires only on a transition from reset to set.
+
+A temporal wakeup is a generic scheduled neuron-evaluation event. Timer, debounce, and watchdog names do not receive scheduler privileges; they are circuit patterns built from these standard profiles and synapses.
+
+For `ResettableTimeout`, a reset must be delivered strictly before its wakeup timestamp to invalidate that wakeup. An external spike at the exact wakeup timestamp reaches a zero-delay downstream target in a later microstep and therefore does not retroactively cancel the already-due wakeup.
 
 ## 6. Synapse
 
@@ -287,7 +299,15 @@ The neural network may model corresponding inhibitory signals for ordinary behav
 
 ## 21. Circuit semantics
 
-Timer, watchdog, latch, debounce, sequence, logic gates, timeout, heartbeat, and ordinary interlock behavior should be reusable circuits composed from standard primitives. A circuit receives no privileged scheduler behavior merely because it has a familiar industrial name.
+Timer, watchdog, latch, debounce, sequence, logic gates, timeout, heartbeat, and ordinary interlock behavior should be reusable circuits composed from standard neuron profiles and synapses. A circuit receives no privileged scheduler behavior merely because it has a familiar industrial name.
+
+Semantic version 0.2 uses these reference mappings:
+
+- one-shot timeout: one input into a `ResettableTimeout` neuron;
+- heartbeat/watchdog: repeated heartbeat inputs reset the same timeout generation;
+- debounce: repeated signal activity resets the same timeout generation and the output fires after the quiet period;
+- set/reset latch: positive set and negative reset synapses into a `SetResetLatch` neuron;
+- simple timed sequence: an accumulator-neuron chain connected by positive-delay synapses.
 
 ## 22. Network immutability
 
@@ -366,7 +386,7 @@ Input A at 10 ms produces potential 0.6. Input B at 15 ms produces 1.1; C fires 
 
 ### B. Heartbeat timeout
 
-A reusable temporal circuit is reset by heartbeat at 0, 500, and 900 ms. With a 1000 ms timeout, it must fire the timeout/alarm output at 1900 ms if no later heartbeat arrives.
+A `ResettableTimeout` watchdog circuit is reset by heartbeat at 0, 500, and 900 ms. With a 1000 ms timeout, it must fire the timeout/alarm output at 1900 ms if no later heartbeat arrives. Stale wakeups at 1000 and 1500 ms are ignored deterministically.
 
 ### C. Same-time inhibition
 

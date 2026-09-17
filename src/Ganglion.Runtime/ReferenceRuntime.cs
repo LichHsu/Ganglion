@@ -29,7 +29,15 @@ public sealed class ReferenceRuntime
 
         definitions = network.Neurons.ToDictionary(static neuron => neuron.Id);
         states = network.Neurons.ToDictionary(static neuron => neuron.Id, static _ => NeuronState.Initial);
-        outgoing = network.Synapses.Where(static synapse => synapse.Enabled).GroupBy(static synapse => synapse.SourceNeuronId).ToDictionary(static group => group.Key, static group => group.OrderBy(static synapse => synapse.TargetNeuronId.Value, StringComparer.Ordinal).ThenBy(static synapse => synapse.Id.Value, StringComparer.Ordinal).ToArray());
+        outgoing = network.Synapses
+            .Where(static synapse => synapse.Enabled)
+            .GroupBy(static synapse => synapse.SourceNeuronId)
+            .ToDictionary(
+                static group => group.Key,
+                static group => group
+                    .OrderBy(static synapse => synapse.TargetNeuronId.Value, StringComparer.Ordinal)
+                    .ThenBy(static synapse => synapse.Id.Value, StringComparer.Ordinal)
+                    .ToArray());
     }
 
     public NcsTime CurrentTime { get; private set; } = NcsTime.Zero;
@@ -61,10 +69,32 @@ public sealed class ReferenceRuntime
         return spike;
     }
 
-    public void RunUntilIdle()
+    public void RunUntilIdle() => RunCore(null);
+
+    public void RunUntil(NcsTime inclusiveTime)
+    {
+        if (inclusiveTime < CurrentTime)
+        {
+            throw new ArgumentOutOfRangeException(nameof(inclusiveTime), "Cannot move logical time backwards.");
+        }
+
+        RunCore(inclusiveTime);
+
+        if (Fault is null && CurrentTime < inclusiveTime)
+        {
+            CurrentTime = inclusiveTime;
+            CurrentMicrostep = 0;
+            eventsProcessedAtCurrentTimestamp = 0;
+            hasProcessedEventAtCurrentTimestamp = false;
+        }
+    }
+
+    private void RunCore(NcsTime? inclusiveLimit)
     {
         while (Fault is null && scheduler.TryPeek(out var next))
         {
+            if (inclusiveLimit is { } limit && next.Timestamp > limit) break;
+
             PrepareTimestamp(next.Timestamp);
             CurrentMicrostep = next.Microstep;
 
@@ -88,6 +118,9 @@ public sealed class ReferenceRuntime
                 case ScheduledEventKind.ExternalSpike:
                     ScheduleOutgoing(scheduledEvent.Spike);
                     break;
+                case ScheduledEventKind.TemporalWakeup:
+                    ProcessTemporalWakeup(scheduledEvent);
+                    break;
                 case ScheduledEventKind.SpikeEmission:
                     generatedSpikes.Add(scheduledEvent.Spike);
                     ScheduleOutgoing(scheduledEvent.Spike);
@@ -101,7 +134,11 @@ public sealed class ReferenceRuntime
     private void ProcessDeliveryBatch(ScheduledEvent first)
     {
         var batch = new List<ScheduledEvent>();
-        while (scheduler.TryPeek(out var candidate) && candidate.Kind == ScheduledEventKind.SynapticDelivery && candidate.Timestamp == first.Timestamp && candidate.Microstep == first.Microstep && candidate.TargetId == first.TargetId)
+        while (scheduler.TryPeek(out var candidate) &&
+               candidate.Kind == ScheduledEventKind.SynapticDelivery &&
+               candidate.Timestamp == first.Timestamp &&
+               candidate.Microstep == first.Microstep &&
+               candidate.TargetId == first.TargetId)
         {
             if (!scheduler.TryDequeue(out var item)) throw new InvalidOperationException("Scheduler lost a batched delivery.");
             if (!CountProcessedEvent(item)) return;
@@ -112,11 +149,39 @@ public sealed class ReferenceRuntime
 
         var definition = definitions[first.TargetId];
         var previousState = states[first.TargetId];
+
         decimal inputSum = 0m;
-        foreach (var item in batch) inputSum = checked(inputSum + item.Contribution);
+        foreach (var item in batch)
+        {
+            inputSum = checked(inputSum + item.Contribution);
+        }
 
         var causeSequence = batch.Min(static item => item.Spike.Sequence);
         var correlationSequence = batch.Min(static item => item.Spike.CorrelationSequence);
+
+        switch (definition.Kind)
+        {
+            case NeuronKind.Accumulator:
+                ProcessAccumulatorBatch(definition, previousState, inputSum, causeSequence, correlationSequence);
+                break;
+            case NeuronKind.ResettableTimeout:
+                ProcessResettableTimeoutBatch(definition, previousState, inputSum, causeSequence, correlationSequence, batch);
+                break;
+            case NeuronKind.SetResetLatch:
+                ProcessSetResetLatchBatch(definition, previousState, inputSum, causeSequence, correlationSequence);
+                break;
+            default:
+                throw new InvalidOperationException($"Unsupported neuron kind '{definition.Kind}'.");
+        }
+    }
+
+    private void ProcessAccumulatorBatch(
+        NeuronDefinition definition,
+        NeuronState previousState,
+        decimal inputSum,
+        ulong causeSequence,
+        ulong correlationSequence)
+    {
         var refractory = CurrentTime < previousState.RefractoryUntil;
         var potentialAfterIntegration = previousState.Potential;
         var fired = false;
@@ -129,18 +194,148 @@ public sealed class ReferenceRuntime
 
         if (fired)
         {
-            if (definition.ResetPolicy != ResetPolicy.ResetToZero) throw new NotSupportedException($"Reset policy '{definition.ResetPolicy}' is not implemented by v0.1.");
-            states[first.TargetId] = new NeuronState(0m, CurrentTime + definition.RefractoryDuration, CurrentTime);
-            var spikeSequence = AllocateSequence();
-            var spike = new Spike(spikeSequence, first.TargetId, CurrentTime, CurrentMicrostep, 1m, causeSequence, correlationSequence);
-            scheduler.Enqueue(new ScheduledEvent(spikeSequence, CurrentTime, CurrentMicrostep, RuntimePhase.SpikeEmission, ScheduledEventKind.SpikeEmission, first.TargetId, first.TargetId, spike, 0m, null));
+            if (definition.ResetPolicy != ResetPolicy.ResetToZero)
+            {
+                throw new NotSupportedException($"Reset policy '{definition.ResetPolicy}' is not implemented by semantic version 0.2.");
+            }
+
+            states[definition.Id] = new NeuronState(0m, CurrentTime + definition.RefractoryDuration, CurrentTime, previousState.Generation);
+            EmitSpike(definition.Id, causeSequence, correlationSequence);
         }
         else
         {
-            states[first.TargetId] = previousState with { Potential = potentialAfterIntegration, LastEvaluatedAt = CurrentTime };
+            states[definition.Id] = previousState with
+            {
+                Potential = potentialAfterIntegration,
+                LastEvaluatedAt = CurrentTime,
+            };
         }
 
-        evaluations.Add(new NeuronEvaluationRecord(first.TargetId, CurrentTime, CurrentMicrostep, previousState.Potential, inputSum, potentialAfterIntegration, fired, refractory, causeSequence, correlationSequence));
+        evaluations.Add(new NeuronEvaluationRecord(
+            definition.Id, CurrentTime, CurrentMicrostep,
+            previousState.Potential, inputSum, potentialAfterIntegration,
+            fired, refractory, causeSequence, correlationSequence, definition.Kind));
+    }
+
+    private void ProcessResettableTimeoutBatch(
+        NeuronDefinition definition,
+        NeuronState previousState,
+        decimal inputSum,
+        ulong causeSequence,
+        ulong correlationSequence,
+        IReadOnlyList<ScheduledEvent> batch)
+    {
+        var nextGeneration = checked(previousState.Generation + 1);
+        states[definition.Id] = previousState with
+        {
+            Potential = 0m,
+            LastEvaluatedAt = CurrentTime,
+            Generation = nextGeneration,
+        };
+
+        var representative = batch.OrderBy(static item => item.Spike.Sequence).First().Spike;
+        var wakeupSequence = AllocateSequence();
+
+        scheduler.Enqueue(new ScheduledEvent(
+            wakeupSequence,
+            CurrentTime + definition.TemporalDuration,
+            0,
+            RuntimePhase.NeuronEvaluation,
+            ScheduledEventKind.TemporalWakeup,
+            definition.Id,
+            definition.Id,
+            representative,
+            0m,
+            null,
+            nextGeneration));
+
+        evaluations.Add(new NeuronEvaluationRecord(
+            definition.Id, CurrentTime, CurrentMicrostep,
+            previousState.Potential, inputSum, 0m,
+            false, false, causeSequence, correlationSequence, definition.Kind));
+    }
+
+    private void ProcessSetResetLatchBatch(
+        NeuronDefinition definition,
+        NeuronState previousState,
+        decimal inputSum,
+        ulong causeSequence,
+        ulong correlationSequence)
+    {
+        var nextPotential = previousState.Potential;
+
+        if (inputSum > 0m)
+        {
+            nextPotential = definition.Threshold;
+        }
+        else if (inputSum < 0m)
+        {
+            nextPotential = 0m;
+        }
+
+        var fired = previousState.Potential < definition.Threshold &&
+                    nextPotential >= definition.Threshold;
+
+        states[definition.Id] = previousState with
+        {
+            Potential = nextPotential,
+            LastEvaluatedAt = CurrentTime,
+        };
+
+        if (fired)
+        {
+            EmitSpike(definition.Id, causeSequence, correlationSequence);
+        }
+
+        evaluations.Add(new NeuronEvaluationRecord(
+            definition.Id, CurrentTime, CurrentMicrostep,
+            previousState.Potential, inputSum, nextPotential,
+            fired, false, causeSequence, correlationSequence, definition.Kind));
+    }
+
+    private void ProcessTemporalWakeup(ScheduledEvent scheduledEvent)
+    {
+        var definition = definitions[scheduledEvent.TargetId];
+
+        if (definition.Kind != NeuronKind.ResettableTimeout)
+        {
+            throw new InvalidOperationException($"Temporal wakeup targeted non-temporal neuron '{definition.Id}'.");
+        }
+
+        var previousState = states[definition.Id];
+        var stale = scheduledEvent.Generation != previousState.Generation;
+
+        if (!stale)
+        {
+            states[definition.Id] = previousState with { LastEvaluatedAt = CurrentTime };
+            EmitSpike(definition.Id, scheduledEvent.Spike.Sequence, scheduledEvent.Spike.CorrelationSequence);
+        }
+
+        evaluations.Add(new NeuronEvaluationRecord(
+            definition.Id, CurrentTime, CurrentMicrostep,
+            previousState.Potential, 0m, previousState.Potential,
+            !stale, false,
+            scheduledEvent.Spike.Sequence,
+            scheduledEvent.Spike.CorrelationSequence,
+            definition.Kind,
+            stale));
+    }
+
+    private void EmitSpike(NeuronId sourceId, ulong causeSequence, ulong correlationSequence)
+    {
+        var spikeSequence = AllocateSequence();
+        var spike = new Spike(spikeSequence, sourceId, CurrentTime, CurrentMicrostep, 1m, causeSequence, correlationSequence);
+        scheduler.Enqueue(new ScheduledEvent(
+            spikeSequence,
+            CurrentTime,
+            CurrentMicrostep,
+            RuntimePhase.SpikeEmission,
+            ScheduledEventKind.SpikeEmission,
+            sourceId,
+            sourceId,
+            spike,
+            0m,
+            null));
     }
 
     private void ScheduleOutgoing(Spike spike)
@@ -156,9 +351,13 @@ public sealed class ReferenceRuntime
             {
                 if (spike.Microstep == uint.MaxValue)
                 {
-                    SetPropagationCycleFault(spike.Timestamp, uint.MaxValue, synapse.TargetNeuronId, spike.Sequence, spike.CorrelationSequence, "Zero-delay propagation exceeded the microstep numeric range.");
+                    SetPropagationCycleFault(
+                        spike.Timestamp, uint.MaxValue, synapse.TargetNeuronId,
+                        spike.Sequence, spike.CorrelationSequence,
+                        "Zero-delay propagation exceeded the microstep numeric range.");
                     return;
                 }
+
                 deliveryTime = spike.Timestamp;
                 deliveryMicrostep = spike.Microstep + 1;
             }
@@ -169,7 +368,17 @@ public sealed class ReferenceRuntime
             }
 
             var eventSequence = AllocateSequence();
-            scheduler.Enqueue(new ScheduledEvent(eventSequence, deliveryTime, deliveryMicrostep, RuntimePhase.SynapticDelivery, ScheduledEventKind.SynapticDelivery, synapse.TargetNeuronId, spike.SourceId, spike, checked(spike.Strength * synapse.Weight), synapse.Id));
+            scheduler.Enqueue(new ScheduledEvent(
+                eventSequence,
+                deliveryTime,
+                deliveryMicrostep,
+                RuntimePhase.SynapticDelivery,
+                ScheduledEventKind.SynapticDelivery,
+                synapse.TargetNeuronId,
+                spike.SourceId,
+                spike,
+                checked(spike.Strength * synapse.Weight),
+                synapse.Id));
         }
     }
 
@@ -177,6 +386,7 @@ public sealed class ReferenceRuntime
     {
         if (timestamp < CurrentTime) throw new InvalidOperationException("Scheduler attempted to move logical time backwards.");
         if (timestamp == CurrentTime) return;
+
         CurrentTime = timestamp;
         CurrentMicrostep = 0;
         eventsProcessedAtCurrentTimestamp = 0;
@@ -187,8 +397,16 @@ public sealed class ReferenceRuntime
     {
         hasProcessedEventAtCurrentTimestamp = true;
         eventsProcessedAtCurrentTimestamp++;
+
         if (eventsProcessedAtCurrentTimestamp <= configuration.MaxEventsPerTimestamp) return true;
-        SetPropagationCycleFault(scheduledEvent.Timestamp, scheduledEvent.Microstep, scheduledEvent.TargetId, scheduledEvent.Spike.Sequence, scheduledEvent.Spike.CorrelationSequence, $"Events at timestamp exceeded configured limit {configuration.MaxEventsPerTimestamp}.");
+
+        SetPropagationCycleFault(
+            scheduledEvent.Timestamp,
+            scheduledEvent.Microstep,
+            scheduledEvent.TargetId,
+            scheduledEvent.Spike.Sequence,
+            scheduledEvent.Spike.CorrelationSequence,
+            $"Events at timestamp exceeded configured limit {configuration.MaxEventsPerTimestamp}.");
         return false;
     }
 
@@ -199,10 +417,24 @@ public sealed class ReferenceRuntime
     }
 
     private void SetPropagationCycleFault(ScheduledEvent scheduledEvent) =>
-        SetPropagationCycleFault(scheduledEvent.Timestamp, scheduledEvent.Microstep, scheduledEvent.TargetId, scheduledEvent.Spike.Sequence, scheduledEvent.Spike.CorrelationSequence, $"Microstep {scheduledEvent.Microstep} exceeded configured limit {configuration.MaxMicrostepsPerTimestamp}.");
+        SetPropagationCycleFault(
+            scheduledEvent.Timestamp,
+            scheduledEvent.Microstep,
+            scheduledEvent.TargetId,
+            scheduledEvent.Spike.Sequence,
+            scheduledEvent.Spike.CorrelationSequence,
+            $"Microstep {scheduledEvent.Microstep} exceeded configured limit {configuration.MaxMicrostepsPerTimestamp}.");
 
-    private void SetPropagationCycleFault(NcsTime timestamp, uint microstep, NeuronId? neuronId, ulong? spikeSequence, ulong correlationSequence, string message)
+    private void SetPropagationCycleFault(
+        NcsTime timestamp,
+        uint microstep,
+        NeuronId? neuronId,
+        ulong? spikeSequence,
+        ulong correlationSequence,
+        string message)
     {
-        Fault ??= new PropagationCycleFault(timestamp, microstep, neuronId, spikeSequence, correlationSequence, network.Version, message);
+        Fault ??= new PropagationCycleFault(
+            timestamp, microstep, neuronId, spikeSequence,
+            correlationSequence, network.Version, message);
     }
 }

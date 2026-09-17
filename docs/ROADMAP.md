@@ -9,7 +9,7 @@ The roadmap is ordered to minimize semantic drift when code is generated with AI
 - Safety boundary explicit.
 - Golden acceptance scenarios written before runtime implementation.
 
-## M1 — Deterministic reference runtime
+## M1 — Deterministic reference runtime — Complete
 
 - Logical time value object.
 - Deterministic event/spike sequence allocation.
@@ -21,11 +21,14 @@ The roadmap is ordered to minimize semantic drift when code is generated with AI
 
 Exit: acceptance scenarios A, C, and D pass.
 
-## M2 — Temporal circuits
+## M2 — Temporal circuits — Complete
 
 - Virtual-time simulation harness.
-- Timer/timeout circuit primitives.
-- Latch, debounce, heartbeat/watchdog, and simple sequence patterns.
+- Generic deterministic temporal wakeups.
+- Resettable timeout profile and timer/timeout circuit primitives.
+- Set/reset latch profile.
+- Debounce and heartbeat/watchdog patterns.
+- Simple timed sequence pattern.
 
 Exit: acceptance scenario B passes without wall-clock waits.
 

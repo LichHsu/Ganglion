@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="src/Ganglion.Core/Ganglion.Core.csproj" />
   <Project Path="src/Ganglion.Runtime/Ganglion.Runtime.csproj" />
+  <Project Path="src/Ganglion.Circuits/Ganglion.Circuits.csproj" />
+  <Project Path="src/Ganglion.Simulation/Ganglion.Simulation.csproj" />
   <Project Path="tests/Ganglion.Runtime.Tests/Ganglion.Runtime.Tests.csproj" />
 </Solution>
