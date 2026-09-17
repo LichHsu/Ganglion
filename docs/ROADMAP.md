@@ -1,0 +1,63 @@
+# Roadmap
+
+The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
+
+## M0 — Specification freeze
+
+- Execution semantics v0.1 reviewed.
+- Domain terminology agreed.
+- Safety boundary explicit.
+- Golden acceptance scenarios written before runtime implementation.
+
+## M1 — Deterministic reference runtime
+
+- Logical time value object.
+- Deterministic event/spike sequence allocation.
+- Immutable spike and synapse definitions.
+- Network validation.
+- Priority scheduler with timestamp/microstep/phase ordering.
+- Same-batch integration and neuron firing.
+- Zero-delay propagation and cycle limits.
+
+Exit: acceptance scenarios A, C, and D pass.
+
+## M2 — Temporal circuits
+
+- Virtual-time simulation harness.
+- Timer/timeout circuit primitives.
+- Latch, debounce, heartbeat/watchdog, and simple sequence patterns.
+
+Exit: acceptance scenario B passes without wall-clock waits.
+
+## M3 — State recovery and observability
+
+- Snapshot/restore.
+- Passive trace recorder.
+- Deterministic replay.
+- Causal explanation primitives.
+
+Exit: snapshot/replay equivalence tests pass.
+
+## M4 — External boundaries
+
+- Sensory adapter contracts.
+- `ActionIntent` contracts.
+- Deterministic safety-kernel skeleton.
+- Virtual action executor for closed-loop simulation.
+
+## M5 — Industrial authoring layer
+
+Explore a domain DSL that compiles control intent into immutable network definitions. The compiler is not part of runtime semantics.
+
+## M6 — Optional advanced neural semantics
+
+Only after the reference runtime is mature, evaluate versioned neuron profiles such as explicit leak/decay, rate coding, population coding, adaptive parameters, or learning. These must not silently alter v0.1 behavior.
+
+## Deferred
+
+- Distributed runtime and remote synapses.
+- GPU acceleration.
+- Graphical design studio.
+- Real hardware vendor adapters.
+- Persistent configuration/database.
+- Functional-safety certification program.

@@ -1,0 +1,55 @@
+# Testing Strategy
+
+Testing exists primarily to protect execution semantics.
+
+## Test pyramid
+
+### Semantic unit tests
+Test value objects, ordering keys, numeric validation, batching, neuron integration, reset policy, refractory behavior, synapse delays, and deterministic sequence allocation.
+
+### Runtime scenario tests
+Build small networks and verify complete traces. Scenarios must use virtual logical time and exact expected output.
+
+### Snapshot/replay tests
+Run to a checkpoint, snapshot, continue, restore into a fresh runtime, replay the same subsequent inputs, and assert identical generated spikes, intents, faults, and final state.
+
+### Property/invariant tests
+Important invariants include:
+
+- Insertion order does not change same-batch output.
+- Observers do not change semantic output.
+- Snapshot serialization round-trip preserves execution.
+- Logical time never decreases.
+- Disabled synapses never contribute.
+- Positive-delay delivery never arrives early.
+- Zero-delay propagation increments microstep.
+- Cycle limits fault deterministically.
+
+## Forbidden testing patterns
+
+Semantic tests must not use:
+
+```text
+Thread.Sleep
+Task.Delay
+DateTime.Now / UtcNow
+retry-until-eventually assertions based on wall time
+random unrecorded seeds
+```
+
+## Golden acceptance scenarios
+
+The minimum release gate for the first runtime is the four scenarios defined in `EXECUTION_SEMANTICS.md`:
+
+1. Accumulation and threshold firing.
+2. Heartbeat timeout using virtual time.
+3. Same-time excitatory/inhibitory batching independent of insertion order.
+4. Zero-delay feedback terminates as `PropagationCycleFault`.
+
+## Determinism regression
+
+For representative networks, tests should serialize a canonical trace representation and compare repeated executions byte-for-byte where practical. If serialization format changes, semantic comparison must still prove event/state equality.
+
+## Performance tests
+
+Performance comes after semantic correctness. Benchmarks must never relax ordering or correctness assertions. Sparse-event throughput, queue size, allocations, and large fan-out networks are useful later, but they are not v0.1 acceptance criteria.

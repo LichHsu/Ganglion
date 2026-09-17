@@ -1,0 +1,84 @@
+# Architecture
+
+**Status:** Directional; execution semantics remain authoritative.
+
+## System view
+
+```text
+Physical / external world
+        |
+        v
++----------------------+      raw values/events
+| Sensory Adapters     |
++----------+-----------+
+           | semantic input
+           v
++----------------------+      immutable definition
+| Ganglion Runtime     | <-----------------------+
+| scheduler + network  |                         |
++----------+-----------+                         |
+           | ActionIntent                        |
+           v                                     |
++----------------------+                         |
+| Safety Kernel        |                         |
++----------+-----------+                         |
+           | authorized action                   |
+           v                                     |
++----------------------+                         |
+| Action Executors     |                         |
++----------+-----------+                         |
+           |                                     |
+           +------------ physical world --------+
+
+Trace / Snapshot / Replay observe the semantic runtime without affecting it.
+```
+
+## Planned modules
+
+### `Ganglion.Core`
+Pure semantic contracts and value types: IDs, logical time, spike, neuron/synapse definitions, state contracts, network definitions, action intents, faults, and snapshot models. No hardware, UI, IPC, database, or wall-clock dependency.
+
+### `Ganglion.Runtime`
+Single-threaded deterministic reference execution engine: event queue, batching, microsteps, propagation, neuron evaluation, deterministic sequencing, and runtime fault generation.
+
+### `Ganglion.Simulation`
+Virtual logical clock, input injection, scenario harness, snapshot/restore helpers, replay drivers, and deterministic simulation utilities.
+
+### `Ganglion.Circuits`
+Reusable domain-neutral neural circuits such as latch, TON/timeout, debounce, watchdog/heartbeat, gates, sequence primitives, and bounded temporal patterns. Circuits have no privileged runtime semantics.
+
+### `Ganglion.Adapters`
+Boundary contracts for converting external/raw state into semantic input and converting authorized actions toward external systems. Vendor-specific integrations should live outside the core repository or in later extension packages.
+
+### `Ganglion.Safety`
+Deterministic authorization boundary for `ActionIntent`. It is deliberately not an SNN. It evaluates hard constraints and emits authorization/denial results with explicit reasons.
+
+### `Ganglion.Observability`
+Passive traces, causal graphs, explanation queries, event recording, snapshots, and replay comparison utilities.
+
+## Dependency rules
+
+Preferred direction:
+
+```text
+Core
+ ^
+ |-- Runtime
+ |-- Circuits
+ |-- Simulation
+ |-- Adapters
+ |-- Safety
+ |-- Observability
+```
+
+Higher modules may depend on Core. Core must not depend on them.
+
+Runtime must not depend on concrete hardware adapters or UI. Safety must not reach into mutable neuron internals; it receives immutable intents plus explicit safety context.
+
+## Execution topology
+
+Version 0.1 is in-process and single logical thread. Process separation, remote synapses, network transports, or distributed ownership are future concerns and must not leak into the core semantic model.
+
+## Configuration philosophy
+
+Definitions are immutable during one execution. Mutable runtime state is explicit and snapshotable. Configuration that changes topology, synapse weight, threshold, delay, or neuron profile creates a new network version.

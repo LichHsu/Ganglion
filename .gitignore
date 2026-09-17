@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / traces generated locally
+*.log
+*.trace
+*.snapshot
+
+# AI tooling local state
+.gemini/
+.codex/

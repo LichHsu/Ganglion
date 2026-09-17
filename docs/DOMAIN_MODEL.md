@@ -1,0 +1,142 @@
+# Domain Model
+
+This document names the initial semantic concepts. Exact C# API shape may evolve, but changes must preserve `EXECUTION_SEMANTICS.md`.
+
+## Identity value objects
+
+Use stable strongly typed IDs rather than arbitrary object references:
+
+```text
+NetworkId
+NetworkVersion
+NeuronId
+SynapseId
+ActionIntentId
+```
+
+Definition IDs are provided by the network definition and are immutable. Runtime events use deterministic monotonic sequence numbers.
+
+## `NcsTime`
+
+A value object wrapping signed 64-bit nanoseconds of logical time. Arithmetic must check overflow. Semantic ordering never depends on wall-clock time.
+
+## `Spike`
+
+Immutable occurrence propagated through the network.
+
+Conceptual fields:
+
+```text
+Sequence: ulong
+SourceId: stable source/neuron ID
+Timestamp: NcsTime
+Microstep: uint
+Strength: decimal
+CauseSequence: ulong?
+CorrelationSequence: ulong
+```
+
+## `SynapseDefinition`
+
+Immutable edge:
+
+```text
+Id
+SourceNeuronId
+TargetNeuronId
+Weight: decimal
+Delay: NcsTime >= 0
+Enabled
+```
+
+## `NeuronDefinition`
+
+Immutable behavior/configuration identity. Common properties may include:
+
+```text
+Id
+ProfileId
+Threshold
+RefractoryDuration
+ResetPolicy
+ProfileConfiguration
+```
+
+The runtime should dispatch behavior through an explicit neuron profile/transition contract rather than large type switches spread throughout the scheduler.
+
+## `NeuronState`
+
+Mutable semantic state owned by the runtime and never by UI/adapters. Reference accumulator state includes:
+
+```text
+Potential: decimal
+RefractoryUntil: NcsTime
+LastEvaluatedAt: NcsTime
+ProfileState
+```
+
+All state must support snapshot/restore.
+
+## `ScheduledEvent`
+
+Internal immutable scheduler entry. Conceptually ordered by:
+
+```text
+Timestamp
+Microstep
+Phase
+TargetId
+SourceId
+Sequence
+```
+
+The concrete representation should avoid allocating more than necessary, but optimization cannot change ordering.
+
+## `NetworkDefinition`
+
+Immutable aggregate containing neuron definitions, synapse definitions, stable indexes, semantic version, and network version. Validation occurs before execution begins.
+
+Validation should reject at least duplicate IDs, missing endpoints, negative synapse delays, invalid thresholds/configuration, and values outside supported numeric ranges.
+
+## `ExecutionState`
+
+Runtime-owned aggregate containing logical time, current neuron states, pending events, next deterministic sequence, and execution configuration.
+
+## `ActionIntent`
+
+Immutable request emitted by a neural output boundary. It states what the neural system wants to happen, not what is permitted to happen.
+
+Conceptual envelope:
+
+```text
+IntentSequence
+IntentType
+Payload
+Timestamp
+CorrelationSequence
+CauseSequence
+NetworkVersion
+```
+
+## `SafetyDecision`
+
+Immutable result from the deterministic safety boundary:
+
+```text
+Allowed / Denied
+Intent reference
+Reason codes
+Evaluated safety-context version
+```
+
+## `SemanticFault`
+
+Structured deterministic execution fault. Faults are records in the execution history, not swallowed exceptions.
+
+## `NetworkSnapshot`
+
+A serializable complete semantic checkpoint containing network version, execution configuration, logical time, deterministic counters, neuron states, and pending events.
+
+## `ExecutionTrace`
+
+Append-only passive observation stream. Trace format should be versioned independently so storage formats may evolve without changing runtime semantics.
