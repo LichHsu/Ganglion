@@ -290,7 +290,7 @@ public static class GanglionCli
 
                 default:
                     if (argument.StartsWith(
-                            '-',
+                            "-",
                             StringComparison.Ordinal))
                     {
                         throw new UsageException(
