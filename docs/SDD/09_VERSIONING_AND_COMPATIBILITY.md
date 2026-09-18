@@ -95,3 +95,14 @@ M10 introduces `RuntimeSessionContractVersion = "1"`.
 This version identifies hosting lifecycle/checkpoint behavior such as the processed generated-spike cursor. It does not change neural execution semantics or Runtime SemanticVersion.
 
 A RuntimeSession checkpoint must additionally bind exact ArtifactFileDigest, ArtifactVersion, and NetworkVersion before delegating semantic restoration to the Runtime snapshot contract.
+
+
+## M11 control-session contract
+
+M11 introduces `ControlSessionContractVersion = "1"`.
+
+This version identifies deterministic orchestration behavior above RuntimeSession: intent-batch arbitration, safety gating, executor outcome validation, feedback ordering, lifecycle, and control-fault semantics.
+
+It does not change Runtime SemanticVersion or RuntimeSessionContractVersion.
+
+A future persistent control/restart contract must be versioned separately because external executor state is not represented by RuntimeSessionCheckpoint.

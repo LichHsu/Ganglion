@@ -159,3 +159,20 @@ Acceptance gate: `docs/M10_ACCEPTANCE.md`
 - No background loop, remote transport, or semantic-version change.
 
 Exit: M10-A through M10-M, full regression suite, and M9 deployment smoke pass with Runtime Session contract 1 and Runtime SemanticVersion 0.4.
+
+
+## M11 — Safety-gated control composition — Design Ready
+
+Detailed design: `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md`  
+Acceptance gate: `docs/M11_ACCEPTANCE.md`
+
+- Compose owned M10 RuntimeSession with M4 arbitration, Safety Kernel, executor, and outcome feedback.
+- Process each runtime ActionIntent batch through arbitration exactly once.
+- Enforce SafetyDecision Allowed immediately before executor invocation.
+- Validate executor ActionOutcome identity/correlation/time before feedback.
+- Close feedback through ordinary SemanticInput only.
+- Fail-stop on runtime/integration faults and deterministic quiescence limit.
+- No physical driver, retry, background loop, or control-session persistence.
+- No runtime semantic-version change.
+
+Exit: M11-A through M11-O and M1-M10 regressions pass.

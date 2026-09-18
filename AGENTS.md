@@ -62,4 +62,4 @@ For M9 maintenance, use `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` 
 
 For M10 maintenance, use `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md` and `docs/M10_ACCEPTANCE.md` as the owning contracts. Ganglion.Hosting must stop at ActionIntent, encapsulate mutable ReferenceRuntime, use RuntimeInputGateway for SemanticInput, and must not reference Ganglion.Safety, Ganglion.Simulation, or executor/hardware implementations.
 
-No post-M10 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M11 code generation is authorized only against `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md` and `docs/M11_ACCEPTANCE.md`. `Ganglion.Control` must preserve the explicit arbitration -> Safety Kernel -> executor order, validate outcomes before feedback, never retry implicitly, and must not add Simulation, vendor-driver, remote-transport, or persistence dependencies.

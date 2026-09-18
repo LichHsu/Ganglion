@@ -107,3 +107,13 @@ M10:
 - no observer effect or background/wall-clock execution;
 - Ganglion.Hosting dependency graph excludes Safety/Simulation/executor ownership;
 - M1-M9 regression and deployment smoke preservation.
+
+
+M11:
+- all scenarios M11-A through M11-O in `docs/M11_ACCEPTANCE.md`;
+- safety denial and missing/stale context prevent executor invocation;
+- resource arbitration consumes complete same-step intent batches;
+- executor outcomes are identity/correlation/time validated before feedback;
+- runtime and control integration faults fail-stop without retry;
+- deterministic quiescence guard replaces wall-clock timeout;
+- M1-M10 regression and deployment smoke preservation.
