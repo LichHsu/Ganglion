@@ -1,6 +1,6 @@
 # Local Executable Host and Immutable Execution Log — M18
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M18 Complete  
 **Ganglion v1.0.0 baseline:** unchanged  
 **VendorAdapterContractVersion:** remains 1  
 **ExecutionLogSchemaVersion:** 1  

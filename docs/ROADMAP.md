@@ -282,7 +282,7 @@ Acceptance gate: `docs/M17_ACCEPTANCE.md`
 
 Exit: M17-A through M17-T, full M1-M16 regressions, CLI deployment smoke, and release-baseline smoke pass with Vendor Adapter contract 1.
 
-## M18 — Local executable host + immutable execution log — Design Ready
+## M18 — Local executable host + immutable execution log — Complete
 
 - Add a small manually started/stopped local executable.
 - Load local artifact/manifest/config and one injected/configured vendor adapter.

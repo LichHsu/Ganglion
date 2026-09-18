@@ -27,6 +27,8 @@ M1 through M16 provide the deterministic reference runtime, temporal circuit sem
 - Ganglion.Release: top-level Ganglion v1.0.0 compatibility matrix and deterministic compact JSON release-baseline output sourced from subsystem-owned version constants.
 - Ganglion.Vendors.Abstractions: post-v1 `IVendorAdapter` contract composing M14 hardware ingress with M13 recoverable action dispatch through explicit dependency injection.
 - Ganglion.Vendors.Virtual: built-in deterministic vendor semantic reference with reconnect snapshots, caller-driven frames, fault injection, action dispatch, outcome evidence, and reconciliation.
+- Ganglion.LogSchema: post-v1 immutable execution-log schema with canonical compact JSON records, contiguous sequence identity, and deterministic SHA-256 hash chaining independent of runtime/control mutation semantics.
+- Ganglion.LocalHost: manually operated local executable/session that composes Production + one vendor adapter, supports graceful local stop, and emits immutable execution facts without verifier/pattern participation.
 - Ganglion.Cli: deterministic `compile`, `verify`, `inspect`, `manifest`, `validate`, and `version` commands, strict UTF-8 input, canonical deployment outputs, JSON/text reporting, and stable exit codes.
 - Ganglion.Runtime.Tests: M1-M16 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, topology-verification, deployment-integrity, hosting, control-composition, asynchronous-lifecycle, restart-reconciliation, CLI, and closed-loop determinism tests.
 
@@ -84,7 +86,7 @@ Post-v1 development is intentionally narrow:
 
 ```text
 M17  replaceable vendor adapter + built-in Virtual Vendor — complete
-M18  manually operated local executable + immutable execution log
+M18  manually operated local executable + immutable execution log — complete
 M19  NCS-specific analysis patterns + independent static log verifier/pilot
 ```
 

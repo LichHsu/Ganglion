@@ -1,6 +1,6 @@
 # M18 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/25_LOCAL_EXECUTABLE_AND_IMMUTABLE_LOG.md`
 
 ## M18-A — Canonical record round trip

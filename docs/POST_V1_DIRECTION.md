@@ -12,7 +12,7 @@ Vendor replacement is dependency injection through an explicit contract, not ref
 
 ## M18
 
-A manually started/stopped local executable that composes Ganglion.Production with one vendor adapter and emits an append-only immutable execution log.
+A manually started/stopped local executable that composes Ganglion.Production with one vendor adapter and emits an append-only immutable execution log. **M18 is complete and CI-validated.**
 
 It is not a Windows Service/systemd/container/remote-deployment milestone.
 

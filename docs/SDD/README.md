@@ -47,4 +47,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 is as-built and validated by CI with Vendor Adapter contract 1. M18 now has a normative local-executable/immutable-log design and acceptance contract and is code-generation-ready. M19 remains planned.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 and M18 are as-built and validated by CI. M18 establishes Execution Log schema 1 and Local Host contract 1 while remaining pattern/verifier-blind. M19 remains the next design milestone.
