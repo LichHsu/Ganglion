@@ -1,6 +1,6 @@
 # M14 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md`
 
 ## M14-A — Startup level snapshot

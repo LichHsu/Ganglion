@@ -1,6 +1,6 @@
 # Hardware Integration Boundary — M14
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M14 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **RecoveryContractVersion:** remains 1  
 **Acceptance gate:** `docs/M14_ACCEPTANCE.md`

@@ -48,7 +48,7 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-M1-M13 are complete.
+M1-M14 are complete.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
@@ -68,4 +68,6 @@ For M12 maintenance, use `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md` and `doc
 
 For M13 maintenance, use `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md` and `docs/M13_ACCEPTANCE.md` as the owning contracts. Recovery must fail closed before new actuation, preserve accepted-outcome deduplication, and use deterministic ActionIntentId external idempotency through DispatchOrRecover. Do not claim restart safety for plain IActionDispatcher, and do not add background polling, vendor drivers, storage providers, retry, or cancellation.
 
-M14 code generation is authorized only against `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md` and `docs/M14_ACCEPTANCE.md`. Hardware ingress must use explicit generation + authoritative snapshot + global sequence; never use wall-clock arrival order as freshness. Ganglion.Hardware must stay vendor-neutral and must not depend on Runtime, Hosting, Control, Safety, Simulation, network protocols, databases, or vendor SDKs.
+For M14 maintenance, use `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md` and `docs/M14_ACCEPTANCE.md` as the owning contracts. Hardware ingress must use explicit generation + authoritative snapshot + global sequence; never use wall-clock arrival order as freshness. Ganglion.Hardware must stay vendor-neutral and must not depend on Runtime, Hosting, Control, Safety, Simulation, network protocols, databases, or vendor SDKs.
+
+No post-M14 milestone is authorized until its detailed SDD and acceptance contract are committed first.

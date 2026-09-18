@@ -85,6 +85,7 @@ Core
  |-- Hosting
  |-- Control
  |-- Recovery
+ |-- Hardware
 ```
 
 Higher modules may depend on Core. Core must not depend on them.
@@ -98,3 +99,7 @@ Version 0.1 is in-process and single logical thread. Process separation, remote 
 ## Configuration philosophy
 
 Definitions are immutable during one execution. Mutable runtime state is explicit and snapshotable. Configuration that changes topology, synapse weight, threshold, delay, or neuron profile creates a new network version.
+
+
+### `Ganglion.Hardware`
+Vendor-neutral physical integration boundary. It validates connection generations, authoritative reconnect snapshots, globally sequenced incremental frames, explicit stale/duplicate/gap semantics, and supplies a reference recoverable action dispatcher. It does not depend on runtime/control/safety or any vendor/network SDK.

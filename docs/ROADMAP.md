@@ -213,7 +213,7 @@ Acceptance gate: `docs/M13_ACCEPTANCE.md`
 Exit: M13-A through M13-T, full regression suite, and deployment CLI smoke pass with Recovery contract 1 and Recovery Checkpoint format 1.
 
 
-## M14 — Hardware integration boundary — Design Ready
+## M14 — Hardware integration boundary — Complete
 
 Detailed design: `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md`  
 Acceptance gate: `docs/M14_ACCEPTANCE.md`
@@ -227,4 +227,4 @@ Acceptance gate: `docs/M14_ACCEPTANCE.md`
 - Deterministic in-memory ReferenceRecoverableHardwareDispatcher.
 - No vendor SDK, network protocol, wall-clock loop, or hardware claim.
 
-Exit: M14-A through M14-T and M1-M13 regressions pass.
+Exit: M14-A through M14-T, full regression suite, and deployment CLI smoke pass with Hardware Integration contract 1.
