@@ -197,7 +197,7 @@ public sealed class GanglionLifecycleControlSession
     public ActionLifecycleRecoveryCheckpoint
         CreateRecoveryCheckpoint()
     {
-        EnsureActive();
+        EnsureCheckpointable();
 
         return new ActionLifecycleRecoveryCheckpoint(
             RecoveryContractVersion,
@@ -1216,6 +1216,17 @@ public sealed class GanglionLifecycleControlSession
         {
             throw new InvalidOperationException(
                 $"Lifecycle control session is '{state}' and cannot execute this operation.");
+        }
+    }
+
+    private void EnsureCheckpointable()
+    {
+        if (state is not
+            (ControlSessionState.Active or
+             ControlSessionState.Reconciling))
+        {
+            throw new InvalidOperationException(
+                $"Lifecycle control session is '{state}' and cannot create a recovery checkpoint.");
         }
     }
 
