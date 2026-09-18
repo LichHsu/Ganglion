@@ -55,7 +55,7 @@
 | src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, build artifact writes | parsing/lowering semantics, runtime hosting, safety, hardware/network deployment |
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
 | src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
-| src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> executor -> outcome-feedback composition | vendor drivers, remote transport, persistence/restart reconciliation, UI |
+| src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition | vendor drivers, remote transport, persistence/restart reconciliation, UI |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |

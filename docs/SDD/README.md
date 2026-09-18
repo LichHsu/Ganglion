@@ -27,6 +27,7 @@ This directory is the system-level design map. It does not duplicate the normati
 17. `16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md`
 18. `17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md`
 19. `18_SAFETY_GATED_CONTROL_COMPOSITION.md`
+20. `19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`
 
 ## Canonical normative documents
 
@@ -40,4 +41,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M11 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M11 are as-built and validated by CI. M12 now has a normative asynchronous action-lifecycle design and acceptance contract and is code-generation-ready.

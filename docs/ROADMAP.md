@@ -176,3 +176,21 @@ Acceptance gate: `docs/M11_ACCEPTANCE.md`
 - No runtime semantic-version change.
 
 Exit: M11-A through M11-Q, full regression suite, and M9 deployment smoke pass with Control Session contract 1, Runtime Session contract 1, and Runtime SemanticVersion 0.4.
+
+
+## M12 — Asynchronous action lifecycle — Design Ready
+
+Detailed design: `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`  
+Acceptance gate: `docs/M12_ACCEPTANCE.md`
+
+- Preserve M11 synchronous executor path.
+- Add IActionDispatcher with validated ActionDispatchReceipt.
+- Track pending ActionExecutionId -> ActionIntent lifecycle state.
+- Accept ActionOutcome later through explicit SubmitOutcome ingress.
+- Enforce identity, correlation, timestamp, and legal lifecycle transitions.
+- Ignore exact duplicate outcomes idempotently; fault conflicting duplicates.
+- Feed valid outcomes back only through SemanticInput.
+- Runtime may quiesce while external executions remain pending.
+- No persistence/reconciliation/cancellation/vendor driver yet.
+
+Exit: M12-A through M12-T and M1-M11 regressions pass.

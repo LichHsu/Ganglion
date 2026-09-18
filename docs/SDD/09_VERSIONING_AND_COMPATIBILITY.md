@@ -106,3 +106,12 @@ This version identifies deterministic orchestration behavior above RuntimeSessio
 It does not change Runtime SemanticVersion or RuntimeSessionContractVersion.
 
 A future persistent control/restart contract must be versioned separately because external executor state is not represented by RuntimeSessionCheckpoint.
+
+
+## M12 action-lifecycle contract
+
+M12 introduces `ActionLifecycleContractVersion = "1"`.
+
+This version identifies the asynchronous dispatch/receipt/outcome-ingress contract and lifecycle-ledger state machine.
+
+It is independent of Runtime SemanticVersion, RuntimeSessionContractVersion, and the M11 synchronous ControlSessionContractVersion.

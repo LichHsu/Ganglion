@@ -117,3 +117,12 @@ M11:
 - runtime and control integration faults fail-stop without retry;
 - deterministic quiescence guard replaces wall-clock timeout;
 - M1-M10 regression and deployment smoke preservation.
+
+
+M12:
+- all scenarios M12-A through M12-T in `docs/M12_ACCEPTANCE.md`;
+- dispatch is separated from later outcome evidence;
+- lifecycle ledger validates identity/correlation/status/timestamps;
+- exact duplicate outcomes are idempotent and conflicting duplicates fail-stop;
+- pending external executions do not block runtime quiescence;
+- M1-M11 regression and deployment smoke preservation.

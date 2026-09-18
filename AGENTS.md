@@ -64,4 +64,4 @@ For M10 maintenance, use `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md` a
 
 For M11 maintenance, use `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md` and `docs/M11_ACCEPTANCE.md` as the owning contracts. `Ganglion.Control` must preserve the explicit arbitration -> Safety Kernel -> executor order, validate outcomes before feedback, never retry implicitly, and must not add Simulation, vendor-driver, remote-transport, or persistence dependencies.
 
-No post-M11 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M12 code generation is authorized only against `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md` and `docs/M12_ACCEPTANCE.md`. Preserve the existing synchronous M11 path. The M12 lifecycle path must separate dispatch from later ActionOutcome evidence, enforce ledger identity/state transitions, deduplicate exact repeated outcomes, and must not add persistence, reconciliation, cancellation, vendor-driver, or background-polling behavior.
