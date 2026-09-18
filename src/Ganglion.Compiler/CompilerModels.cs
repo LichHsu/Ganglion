@@ -1,0 +1,96 @@
+using Ganglion.Adapters;
+using Ganglion.Authoring;
+using Ganglion.Core;
+
+namespace Ganglion.Compiler;
+
+public static class CompilerDiagnosticCodes
+{
+    public const string DuplicateSymbol = "GNG2001";
+    public const string UnknownSymbol = "GNG2002";
+    public const string InvalidQualifiedReference = "GNG2003";
+    public const string InvalidThreshold = "GNG3001";
+    public const string InvalidDuration = "GNG3002";
+    public const string InvalidWeight = "GNG3003";
+    public const string SequenceHasNoSteps = "GNG3004";
+    public const string InvalidActionDefinition = "GNG3005";
+    public const string InvalidBooleanInputDefinition = "GNG3006";
+    public const string NetworkValidationFailed = "GNG4001";
+}
+
+public sealed record CompilerOptions(
+    string RuntimeSemanticVersion = "0.3",
+    string CompilerVersion = "1.0.0",
+    string StandardLibraryVersion = "1");
+
+public sealed class GanglionCompilation
+{
+    public GanglionCompilation(
+        IEnumerable<SourceText> sources,
+        CompilerOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        Sources = sources.ToArray();
+        Options = options ?? new CompilerOptions();
+    }
+
+    public IReadOnlyList<SourceText> Sources { get; }
+    public CompilerOptions Options { get; }
+}
+
+public readonly record struct ArtifactVersion(string Value)
+{
+    public override string ToString() => Value;
+}
+
+public enum SourceSymbolKind
+{
+    ExternalPulseInput = 0,
+    BooleanInput = 1,
+    BooleanSourceNeuron = 2,
+    AccumulatorNeuron = 3,
+    Connection = 4,
+    TemporalCircuitOutput = 5,
+    LatchOutput = 6,
+    Sequence = 7,
+    SequenceStep = 8,
+    Action = 9,
+}
+
+public enum GeneratedDefinitionKind
+{
+    Neuron = 0,
+    Synapse = 1,
+    SensoryBinding = 2,
+    ActionBinding = 3,
+}
+
+public sealed record SymbolMapEntry(
+    string SourceSymbol,
+    SourceSymbolKind SourceKind,
+    string SourcePath,
+    SourceSpan SourceSpan,
+    GeneratedDefinitionKind GeneratedKind,
+    string GeneratedId,
+    string Role);
+
+public sealed record CompiledGanglionArtifact(
+    string AuthoringLanguageVersion,
+    string CompilerVersion,
+    string StandardLibraryVersion,
+    string RuntimeSemanticVersion,
+    ArtifactVersion ArtifactVersion,
+    NetworkDefinition Network,
+    IReadOnlyList<BooleanSensoryBinding> SensoryBindings,
+    IReadOnlyList<ActionBinding> ActionBindings,
+    IReadOnlyList<SymbolMapEntry> SymbolMap);
+
+public sealed record CompilationResult(
+    IReadOnlyList<AuthoringDiagnostic> Diagnostics,
+    CompiledGanglionArtifact? Artifact)
+{
+    public bool Success =>
+        Artifact is not null &&
+        Diagnostics.All(static diagnostic =>
+            diagnostic.Severity != DiagnosticSeverity.Error);
+}
