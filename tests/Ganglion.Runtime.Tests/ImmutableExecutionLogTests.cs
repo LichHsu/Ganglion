@@ -311,18 +311,18 @@ public sealed class ImmutableExecutionLogTests
             fixture.Records();
 
         Assert.Single(
-            records.Where(
-                static record =>
-                    record.RecordType ==
-                    ExecutionLogRecordType.HardwareFrameAccepted));
+            records,
+            static record =>
+                record.RecordType ==
+                ExecutionLogRecordType.HardwareFrameAccepted);
 
         Assert.Single(
-            records.Where(
-                static record =>
-                    record.RecordType ==
-                        ExecutionLogRecordType.SemanticInputAccepted &&
-                    record.Attributes["kind"] ==
-                        SemanticInputKind.Observation.ToString()));
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.SemanticInputAccepted &&
+                record.Attributes["kind"] ==
+                    SemanticInputKind.Observation.ToString());
     }
 
     [Fact]
@@ -371,10 +371,10 @@ public sealed class ImmutableExecutionLogTests
 
         var dispatched =
             Assert.Single(
-                records.Where(
-                    static record =>
-                        record.RecordType ==
-                        ExecutionLogRecordType.ActionDispatched));
+                records,
+                static record =>
+                    record.RecordType ==
+                    ExecutionLogRecordType.ActionDispatched);
 
         Assert.Equal(
             receipt.ExecutionId.Value,
@@ -468,16 +468,16 @@ public sealed class ImmutableExecutionLogTests
             fixture.Records();
 
         Assert.Single(
-            records.Where(
-                static record =>
-                    record.RecordType ==
-                    ExecutionLogRecordType.ActionOutcomeAccepted));
+            records,
+            static record =>
+                record.RecordType ==
+                ExecutionLogRecordType.ActionOutcomeAccepted);
 
         Assert.Single(
-            records.Where(
-                static record =>
-                    record.RecordType ==
-                    ExecutionLogRecordType.FeedbackInputAccepted));
+            records,
+            static record =>
+                record.RecordType ==
+                ExecutionLogRecordType.FeedbackInputAccepted);
     }
 
     [Fact]
@@ -524,11 +524,10 @@ public sealed class ImmutableExecutionLogTests
         var record =
             Assert.Single(
                 ParseRecords(
-                    recoverySink.Bytes)
-                .Where(
-                    static item =>
-                        item.RecordType ==
-                        ExecutionLogRecordType.ReconciliationCompleted));
+                    recoverySink.Bytes),
+                static item =>
+                    item.RecordType ==
+                    ExecutionLogRecordType.ReconciliationCompleted);
 
         Assert.Equal(
             ActionLifecycleReconciliationStatus.Pending.ToString(),
@@ -603,10 +602,10 @@ public sealed class ImmutableExecutionLogTests
 
         var fault =
             Assert.Single(
-                records.Where(
-                    static record =>
-                        record.RecordType ==
-                        ExecutionLogRecordType.FaultRaised));
+                records,
+                static record =>
+                    record.RecordType ==
+                    ExecutionLogRecordType.FaultRaised);
 
         Assert.Equal(
             ProductionHostFaultKind.HardwareFault.ToString(),
@@ -654,10 +653,10 @@ public sealed class ImmutableExecutionLogTests
             records[^1].RecordType);
 
         Assert.Single(
-            records.Where(
-                static record =>
-                    record.RecordType ==
-                    ExecutionLogRecordType.SessionStopped));
+            records,
+            static record =>
+                record.RecordType ==
+                ExecutionLogRecordType.SessionStopped);
     }
 
     [Fact]
