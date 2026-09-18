@@ -51,6 +51,7 @@ public sealed class AuthoringParserTests
                     unknown -> DoorUnknown;
                 };
                 neuron Evidence accumulator threshold 1.25 refractory 10ms;
+                neuron LeakyEvidence leaky threshold 1.5 leak 0.2 every 100ms refractory 10ms;
                 connect start_evidence: Start -> Evidence weight 0.5 delay 2ms;
                 timeout TimedOut from Start duration 500ms;
                 watchdog CommLost from Start timeout 1000ms;
@@ -68,6 +69,9 @@ public sealed class AuthoringParserTests
         Assert.Contains(
             module.Declarations,
             static declaration => declaration is BooleanInputDeclarationSyntax);
+        Assert.Contains(
+            module.Declarations,
+            static declaration => declaration is LeakyAccumulatorNeuronDeclarationSyntax);
         Assert.Contains(
             module.Declarations,
             static declaration => declaration is TimeoutDeclarationSyntax);
@@ -203,6 +207,9 @@ public sealed class AuthoringParserTests
 
                 AccumulatorNeuronDeclarationSyntax neuron =>
                     $"neuron:{neuron.Name}:{neuron.ThresholdText}:{neuron.RefractoryDurationText}",
+
+                LeakyAccumulatorNeuronDeclarationSyntax neuron =>
+                    $"leaky:{neuron.Name}:{neuron.ThresholdText}:{neuron.LeakAmountText}:{neuron.LeakIntervalText}:{neuron.RefractoryDurationText}",
 
                 ConnectDeclarationSyntax connect =>
                     $"connect:{connect.Name}:{connect.Source.DisplayName}:{connect.Target.DisplayName}:{connect.WeightText}:{connect.DelayText}",

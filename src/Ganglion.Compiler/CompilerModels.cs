@@ -15,13 +15,14 @@ public static class CompilerDiagnosticCodes
     public const string SequenceHasNoSteps = "GNG3004";
     public const string InvalidActionDefinition = "GNG3005";
     public const string InvalidBooleanInputDefinition = "GNG3006";
+    public const string InvalidLeakDefinition = "GNG3007";
     public const string NetworkValidationFailed = "GNG4001";
     public const string UnsupportedRuntimeSemanticVersion = "GNG4002";
     public const string UnsupportedStandardLibraryVersion = "GNG4003";
 }
 
 public sealed record CompilerOptions(
-    string RuntimeSemanticVersion = "0.3",
+    string RuntimeSemanticVersion = "0.4",
     string StandardLibraryVersion = "1");
 
 public sealed class GanglionCompilation
@@ -56,6 +57,7 @@ public enum SourceSymbolKind
     Sequence = 7,
     SequenceStep = 8,
     Action = 9,
+    LeakyAccumulatorNeuron = 10,
 }
 
 public enum GeneratedDefinitionKind

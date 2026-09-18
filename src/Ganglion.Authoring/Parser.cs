@@ -215,23 +215,67 @@ public static class GanglionParser
         private DeclarationSyntax ParseNeuron(int start)
         {
             var name = ExpectIdentifier("Expected neuron name.");
-            ExpectIdentifierValue("accumulator", "Expected neuron kind 'accumulator'.");
-            ExpectIdentifierValue("threshold", "Expected 'threshold'.");
-            var threshold = Expect(TokenKind.Number, "Expected threshold decimal.");
 
-            string? refractory = null;
-            if (MatchIdentifier("refractory"))
+            if (MatchIdentifier("accumulator"))
             {
-                refractory = Expect(TokenKind.Number, "Expected refractory duration.").Text;
+                ExpectIdentifierValue("threshold", "Expected 'threshold'.");
+                var threshold = Expect(TokenKind.Number, "Expected threshold decimal.");
+
+                string? refractory = null;
+                if (MatchIdentifier("refractory"))
+                {
+                    refractory = Expect(TokenKind.Number, "Expected refractory duration.").Text;
+                }
+
+                var end = Expect(TokenKind.Semicolon, "Expected ';' after neuron.").Span.End;
+
+                return new AccumulatorNeuronDeclarationSyntax(
+                    name,
+                    threshold.Text,
+                    refractory,
+                    SourceSpan.FromBounds(start, end));
             }
 
-            var end = Expect(TokenKind.Semicolon, "Expected ';' after neuron.").Span.End;
+            if (MatchIdentifier("leaky"))
+            {
+                ExpectIdentifierValue("threshold", "Expected 'threshold'.");
+                var threshold = Expect(TokenKind.Number, "Expected threshold decimal.");
+
+                ExpectIdentifierValue("leak", "Expected 'leak'.");
+                var leakAmount = Expect(TokenKind.Number, "Expected leak amount decimal.");
+
+                ExpectIdentifierValue("every", "Expected 'every'.");
+                var leakInterval = Expect(TokenKind.Number, "Expected leak interval duration.");
+
+                string? refractory = null;
+                if (MatchIdentifier("refractory"))
+                {
+                    refractory = Expect(TokenKind.Number, "Expected refractory duration.").Text;
+                }
+
+                var end = Expect(TokenKind.Semicolon, "Expected ';' after neuron.").Span.End;
+
+                return new LeakyAccumulatorNeuronDeclarationSyntax(
+                    name,
+                    threshold.Text,
+                    leakAmount.Text,
+                    leakInterval.Text,
+                    refractory,
+                    SourceSpan.FromBounds(start, end));
+            }
+
+            Report(
+                Current.Span,
+                "Expected neuron kind 'accumulator' or 'leaky'.");
+
+            var fallbackEnd =
+                Expect(TokenKind.Semicolon, "Expected ';' after neuron.").Span.End;
 
             return new AccumulatorNeuronDeclarationSyntax(
                 name,
-                threshold.Text,
-                refractory,
-                SourceSpan.FromBounds(start, end));
+                string.Empty,
+                null,
+                SourceSpan.FromBounds(start, fallbackEnd));
         }
 
         private DeclarationSyntax ParseConnect(int start)

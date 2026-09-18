@@ -70,6 +70,12 @@ internal static class CanonicalHashing
             writer.WriteNumber("refractoryNs", neuron.RefractoryDuration.Nanoseconds);
             writer.WriteString("resetPolicy", neuron.ResetPolicy.ToString());
             writer.WriteNumber("temporalDurationNs", neuron.TemporalDuration.Nanoseconds);
+            writer.WriteString(
+                "leakAmount",
+                FormatDecimal(neuron.LeakAmount));
+            writer.WriteNumber(
+                "leakIntervalNs",
+                neuron.LeakInterval.Nanoseconds);
             writer.WriteEndObject();
         }
 

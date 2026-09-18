@@ -38,6 +38,15 @@ public sealed record AccumulatorNeuronDeclarationSyntax(
     SourceSpan Span)
     : DeclarationSyntax(Name, Span);
 
+public sealed record LeakyAccumulatorNeuronDeclarationSyntax(
+    string Name,
+    string ThresholdText,
+    string LeakAmountText,
+    string LeakIntervalText,
+    string? RefractoryDurationText,
+    SourceSpan Span)
+    : DeclarationSyntax(Name, Span);
+
 public sealed record ConnectDeclarationSyntax(
     string Name,
     SymbolReferenceSyntax Source,

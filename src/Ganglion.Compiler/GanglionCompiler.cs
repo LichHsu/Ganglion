@@ -9,9 +9,9 @@ namespace Ganglion.Compiler;
 public static class GanglionCompiler
 {
     public const string AuthoringLanguageVersion = "1";
-    public const string CompilerVersion = "1.0.0";
+    public const string CompilerVersion = "1.1.0";
     public const string StandardLibraryVersion = "1";
-    public const string SupportedRuntimeSemanticVersion = "0.3";
+    public const string SupportedRuntimeSemanticVersion = "0.4";
 
     public static CompilationResult Compile(GanglionCompilation compilation)
     {
@@ -238,6 +238,10 @@ public static class GanglionCompiler
                         Declare(module, neuron.Name, SourceSymbolKind.AccumulatorNeuron, true, neuron, diagnostics);
                         break;
 
+                    case LeakyAccumulatorNeuronDeclarationSyntax neuron:
+                        Declare(module, neuron.Name, SourceSymbolKind.LeakyAccumulatorNeuron, true, neuron, diagnostics);
+                        break;
+
                     case ConnectDeclarationSyntax connect:
                         Declare(module, connect.Name, SourceSymbolKind.Connection, false, connect, diagnostics);
                         break;
@@ -328,6 +332,10 @@ public static class GanglionCompiler
 
                 case AccumulatorNeuronDeclarationSyntax neuron:
                     LowerAccumulator(module, neuron, neurons, symbolMap, diagnostics);
+                    break;
+
+                case LeakyAccumulatorNeuronDeclarationSyntax neuron:
+                    LowerLeakyAccumulator(module, neuron, neurons, symbolMap, diagnostics);
                     break;
 
                 case ConnectDeclarationSyntax connect:
@@ -495,6 +503,78 @@ public static class GanglionCompiler
             GeneratedDefinitionKind.Neuron,
             id.Value,
             "accumulator");
+    }
+
+    private static void LowerLeakyAccumulator(
+        ModuleContext module,
+        LeakyAccumulatorNeuronDeclarationSyntax declaration,
+        ICollection<NeuronDefinition> neurons,
+        ICollection<SymbolMapEntry> symbolMap,
+        List<AuthoringDiagnostic> diagnostics)
+    {
+        if (!TryParseDecimal(declaration.ThresholdText, out var threshold) ||
+            threshold <= 0m)
+        {
+            diagnostics.Add(Diagnostic(
+                CompilerDiagnosticCodes.InvalidThreshold,
+                $"Neuron '{module.Name}::{declaration.Name}' has invalid threshold '{declaration.ThresholdText}'.",
+                module.Source,
+                declaration.Span));
+            return;
+        }
+
+        if (!TryParseDecimal(declaration.LeakAmountText, out var leakAmount) ||
+            leakAmount <= 0m)
+        {
+            diagnostics.Add(Diagnostic(
+                CompilerDiagnosticCodes.InvalidLeakDefinition,
+                $"Leaky neuron '{module.Name}::{declaration.Name}' has invalid leak amount '{declaration.LeakAmountText}'.",
+                module.Source,
+                declaration.Span));
+            return;
+        }
+
+        if (!TryParseDuration(
+                declaration.LeakIntervalText,
+                allowZero: false,
+                out var leakInterval))
+        {
+            diagnostics.Add(Diagnostic(
+                CompilerDiagnosticCodes.InvalidLeakDefinition,
+                $"Leaky neuron '{module.Name}::{declaration.Name}' has invalid leak interval '{declaration.LeakIntervalText}'.",
+                module.Source,
+                declaration.Span));
+            return;
+        }
+
+        var refractory = NcsTime.Zero;
+        if (declaration.RefractoryDurationText is { } refractoryText &&
+            !TryParseDuration(refractoryText, allowZero: true, out refractory))
+        {
+            diagnostics.Add(Diagnostic(
+                CompilerDiagnosticCodes.InvalidDuration,
+                $"Neuron '{module.Name}::{declaration.Name}' has invalid refractory duration '{refractoryText}'.",
+                module.Source,
+                declaration.Span));
+            return;
+        }
+
+        var id = NeuronIdFor(module.Name, declaration.Name);
+        neurons.Add(NeuronDefinition.LeakyAccumulator(
+            id,
+            threshold,
+            leakAmount,
+            leakInterval,
+            refractory));
+
+        AddMap(
+            symbolMap,
+            module,
+            declaration,
+            SourceSymbolKind.LeakyAccumulatorNeuron,
+            GeneratedDefinitionKind.Neuron,
+            id.Value,
+            "leaky-accumulator");
     }
 
     private static void LowerConnect(

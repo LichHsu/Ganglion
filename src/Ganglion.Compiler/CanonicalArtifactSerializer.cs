@@ -9,7 +9,7 @@ namespace Ganglion.Compiler;
 
 public static class CanonicalArtifactSerializer
 {
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;
 
     public static string Serialize(CompiledGanglionArtifact artifact)
     {
@@ -172,6 +172,12 @@ public static class CanonicalArtifactSerializer
             false);
         var temporalDuration =
             new NcsTime(element.GetProperty("temporalDurationNs").GetInt64());
+        var leakAmount = decimal.Parse(
+            RequiredString(element, "leakAmount"),
+            NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture);
+        var leakInterval =
+            new NcsTime(element.GetProperty("leakIntervalNs").GetInt64());
 
         return new NeuronDefinition(
             id,
@@ -179,7 +185,9 @@ public static class CanonicalArtifactSerializer
             refractory,
             resetPolicy,
             kind,
-            temporalDuration);
+            temporalDuration,
+            leakAmount,
+            leakInterval);
     }
 
     private static SynapseDefinition ReadSynapse(JsonElement element) =>
