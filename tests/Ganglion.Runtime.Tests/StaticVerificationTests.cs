@@ -524,7 +524,7 @@ public sealed class StaticVerificationTests
                     Environment.NewLine,
                     result.Diagnostics.Select(
                         static diagnostic =>
-                            ¤"{diagnostic.Code}: {diagnostic.Message}")));
+                            $"{diagnostic.Code}: {diagnostic.Message}")));
             Assert.NotNull(result.Artifact);
         }
 
@@ -570,7 +570,7 @@ public sealed class StaticVerificationTests
                     ",",
                     report.ActionReachability.Select(
                         static action =>
-                            ¤"{action.ActionBindingId.Value}:{action.SourceNeuronId.Value}:{action.Status}")),
+                            $"{action.ActionBindingId.Value}:{action.SourceNeuronId.Value}:{action.Status}")),
                 "resources:" +
                 string.Join(
                     ";",
@@ -587,7 +587,7 @@ public sealed class StaticVerificationTests
                     ",",
                     report.ModuleDependencies.Select(
                         static dependency =>
-                            ¤"{dependency.SourceModule}->{dependency.TargetModule}")),
+                            $"{dependency.SourceModule}->{dependency.TargetModule}")),
             ]);
 
     private static string DiagnosticSignature(
@@ -596,5 +596,5 @@ public sealed class StaticVerificationTests
             "\n",
             diagnostics.Select(
                 static diagnostic =>
-                    ¤"{diagnostic.Code}:{diagnostic.Severity}:{diagnostic.Message}"));
+                    $"{diagnostic.Code}:{diagnostic.Severity}:{diagnostic.Message}"));
 }
