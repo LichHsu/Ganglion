@@ -245,3 +245,20 @@ Acceptance gate: `docs/M15_ACCEPTANCE.md`
 - Remain caller-driven: no background polling, timers, service framework, or vendor SDK.
 
 Exit: M15-A through M15-T, full regression suite, and deployment CLI smoke pass with Production Host contract 1.
+
+
+## M16 — Production hardening and v1 release gate — Design Ready
+
+Detailed design: `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md`  
+Acceptance gate: `docs/M16_ACCEPTANCE.md`
+
+- Freeze Ganglion product ReleaseVersion 1.0.0 as a compatibility matrix.
+- Add deterministic ProductionHostLimits for artifact/manifest/checkpoint/binding/run bounds.
+- Fail-stop with ResourceLimitExceeded before bounded operations exceed configured limits.
+- Add machine-readable Ganglion.Release baseline output.
+- Prove stale-checkpoint physical-dispatch crash window does not duplicate external action.
+- Add 256+ frame deterministic soak and byte-identical final checkpoint comparison.
+- Add dependency/fault-injection/release audits.
+- Preserve Runtime SemanticVersion 0.4 and M1-M15 behavior.
+
+Exit: M16-A through M16-T, full regression, CLI deployment smoke, and release-baseline smoke pass.

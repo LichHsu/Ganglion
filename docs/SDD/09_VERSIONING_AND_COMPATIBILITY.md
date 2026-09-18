@@ -157,3 +157,16 @@ ProductionHostContractVersion = "1"
 This version identifies production activation, recovery orchestration, checkpoint-fence, health, and graceful-stop behavior.
 
 It does not change Runtime SemanticVersion or existing hosting/control/recovery/hardware contract versions.
+
+
+## Ganglion v1.0.0 product release
+
+M16 introduces a product release identity:
+
+```text
+GanglionReleaseVersion = "1.0.0"
+```
+
+This is a compatibility matrix over the existing independent version domains. It does not replace or renumber Runtime SemanticVersion.
+
+The v1 matrix is owned by `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md` and exposed by Ganglion.Release.

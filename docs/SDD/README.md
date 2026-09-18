@@ -31,6 +31,7 @@ This directory is the system-level design map. It does not duplicate the normati
 21. `20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`
 22. `21_HARDWARE_INTEGRATION_BOUNDARY.md`
 23. `22_PRODUCTION_HOST_KERNEL.md`
+24. `23_PRODUCTION_HARDENING_AND_V1_RELEASE.md`
 
 ## Canonical normative documents
 
@@ -44,4 +45,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M15 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M15 are as-built and validated by CI. M16 now has a normative production-hardening/v1-release design and acceptance contract and is code-generation-ready.

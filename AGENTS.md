@@ -72,4 +72,4 @@ For M14 maintenance, use `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md` and `doc
 
 For M15 maintenance, use `docs/SDD/22_PRODUCTION_HOST_KERNEL.md` and `docs/M15_ACCEPTANCE.md` as the owning contracts. Production success must cross the checkpoint persistence fence; recovery remains explicit/caller-driven; invalid deployment or persistence faults fail-stop. Do not add vendor SDKs, background polling, remote APIs, hot reload, service frameworks, or compiler dependencies.
 
-No post-M15 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M16 code generation is authorized only against `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md` and `docs/M16_ACCEPTANCE.md`. M16 is a hardening/release gate, not a feature-expansion milestone. Keep Runtime SemanticVersion 0.4; enforce production limits deterministically; preserve M13 idempotent crash recovery; do not add vendor drivers, distributed runtime, service frameworks, UI, learning, or certification claims.

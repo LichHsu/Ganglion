@@ -56,3 +56,17 @@ For representative networks, tests should serialize a canonical trace representa
 ## Performance tests
 
 Performance comes after semantic correctness. Benchmarks must never relax ordering or correctness assertions. Sparse-event throughput, queue size, allocations, and large fan-out networks are useful later, but they are not v0.1 acceptance criteria.
+
+
+## M16 v1 hardening gate
+
+The v1 release gate adds deterministic operational hardening rather than elapsed-time benchmarks:
+
+- production byte/count/step limits are exact and tested;
+- fault injection uses explicit exceptions/evidence, never retry-until-eventually loops;
+- crash-window recovery proves external create count remains one;
+- soak uses at least 256 explicitly sequenced logical hardware frames;
+- two identical soak runs must end with byte-identical recovery checkpoint bytes;
+- release compatibility metadata must serialize byte-identically.
+
+These tests MUST NOT introduce Thread.Sleep, Task.Delay, DateTime.Now/UtcNow, or wall-clock pass/fail thresholds.

@@ -153,3 +153,13 @@ M15:
 - restored sessions remain actuation-blocked until explicit reconciliation completes;
 - graceful stop preserves restart state without synthesizing physical actions;
 - M1-M14 regression and deployment smoke preservation.
+
+
+M16:
+- all scenarios M16-A through M16-T in `docs/M16_ACCEPTANCE.md`;
+- deterministic production resource-limit enforcement;
+- stale-checkpoint dispatch crash-window recovery with exactly one external create;
+- at least 256 valid sequential hardware frames without wall-clock waits;
+- byte-identical final checkpoint under repeated soak;
+- live release compatibility matrix from subsystem constants;
+- M1-M15 regression, deployment CLI smoke, and release-baseline smoke preservation.
