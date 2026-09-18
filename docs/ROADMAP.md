@@ -161,7 +161,7 @@ Acceptance gate: `docs/M10_ACCEPTANCE.md`
 Exit: M10-A through M10-M, full regression suite, and M9 deployment smoke pass with Runtime Session contract 1 and Runtime SemanticVersion 0.4.
 
 
-## M11 — Safety-gated control composition — Design Ready
+## M11 — Safety-gated control composition — Complete
 
 Detailed design: `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md`  
 Acceptance gate: `docs/M11_ACCEPTANCE.md`
@@ -175,4 +175,4 @@ Acceptance gate: `docs/M11_ACCEPTANCE.md`
 - No physical driver, retry, background loop, or control-session persistence.
 - No runtime semantic-version change.
 
-Exit: M11-A through M11-O and M1-M10 regressions pass.
+Exit: M11-A through M11-Q, full regression suite, and M9 deployment smoke pass with Control Session contract 1, Runtime Session contract 1, and Runtime SemanticVersion 0.4.

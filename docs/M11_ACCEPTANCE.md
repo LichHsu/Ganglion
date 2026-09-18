@@ -1,6 +1,6 @@
 # M11 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md`
 
 ## M11-A — Allowed closed loop

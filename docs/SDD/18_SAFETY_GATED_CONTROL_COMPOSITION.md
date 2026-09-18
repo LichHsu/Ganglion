@@ -1,6 +1,6 @@
 # Safety-Gated Control Composition — M11
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M11 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **RuntimeSessionContractVersion:** remains 1  
 **Acceptance gate:** `docs/M11_ACCEPTANCE.md`

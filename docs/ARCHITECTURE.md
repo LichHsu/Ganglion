@@ -62,6 +62,9 @@ Offline compiled-artifact integrity, compatibility, exact-byte identity, and det
 ### `Ganglion.Hosting`
 Validated in-process activation and caller-driven runtime-session orchestration. It accepts `SemanticInput`, delegates execution to the reference runtime, projects generated spikes to `ActionIntent` exactly once, and owns in-memory session checkpoint/restore. It deliberately stops before arbitration, safety authorization, and executor/hardware side effects.
 
+### `Ganglion.Control`
+Deterministic safety-gated orchestration above Hosting. It consumes complete `ActionIntent` batches, applies explicit arbitration and `ISafetyKernel` authorization, invokes an injected `IActionExecutor` only for allowed intents, validates outcomes, and closes feedback through ordinary `SemanticInput`. It owns no vendor driver, background scheduler, retry loop, or persistent external-state recovery.
+
 ## Dependency rules
 
 Preferred direction:
@@ -77,11 +80,12 @@ Core
  |-- Observability
  |-- Deployment
  |-- Hosting
+ |-- Control
 ```
 
 Higher modules may depend on Core. Core must not depend on them.
 
-Runtime must not depend on concrete hardware adapters or UI. Safety must not reach into mutable neuron internals; it receives immutable intents plus explicit safety context. Hosting may compose Deployment, Adapters, Runtime, and Core but must not depend on Safety, Simulation, executors, or hardware.
+Runtime must not depend on concrete hardware adapters or UI. Safety must not reach into mutable neuron internals; it receives immutable intents plus explicit safety context. Hosting may compose Deployment, Adapters, Runtime, and Core but must not depend on Safety, Simulation, executors, or hardware. Control may compose Hosting, Adapters, Safety, and Core, while concrete vendor executors remain injected behind `IActionExecutor`.
 
 ## Execution topology
 
