@@ -10,6 +10,7 @@
   <Project Path="src/Ganglion.Deployment/Ganglion.Deployment.csproj" />
   <Project Path="src/Ganglion.Hosting/Ganglion.Hosting.csproj" />
   <Project Path="src/Ganglion.Control/Ganglion.Control.csproj" />
+  <Project Path="src/Ganglion.Recovery/Ganglion.Recovery.csproj" />
   <Project Path="src/Ganglion.Hardware/Ganglion.Hardware.csproj" />
   <Project Path="src/Ganglion.Production/Ganglion.Production.csproj" />
   <Project Path="src/Ganglion.Release/Ganglion.Release.csproj" />

@@ -66,7 +66,7 @@ Validated in-process activation and caller-driven runtime-session orchestration.
 Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`; M13 adds recovery checkpoints, explicit reconciliation, and replay-safe idempotent dispatch through `IRecoverableActionDispatcher`. It owns no vendor driver, background scheduler, retry loop, or storage provider.
 
 ### `Ganglion.Recovery`
-Deterministic M13 lifecycle checkpoint serialization retained as a public compatibility namespace inside the `Ganglion.Control` assembly. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping.
+Deterministic serialization for M13 lifecycle recovery checkpoints. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping. It remains a separate assembly because that physical boundary enforces recovery serialization independence from Safety.
 
 ## Dependency rules
 
@@ -83,6 +83,7 @@ Core
  |-- Deployment
  |-- Hosting
  |-- Control
+ |-- Recovery
  |-- Hardware
  |-- Production
  |-- Release
