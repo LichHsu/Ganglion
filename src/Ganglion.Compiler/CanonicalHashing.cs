@@ -66,7 +66,7 @@ internal static class CanonicalHashing
             writer.WriteString("kind", neuron.Kind.ToString());
             writer.WriteString(
                 "threshold",
-                neuron.Threshold.ToString("G29", CultureInfo.InvariantCulture));
+                FormatDecimal(neuron.Threshold));
             writer.WriteNumber("refractoryNs", neuron.RefractoryDuration.Nanoseconds);
             writer.WriteString("resetPolicy", neuron.ResetPolicy.ToString());
             writer.WriteNumber("temporalDurationNs", neuron.TemporalDuration.Nanoseconds);
@@ -87,7 +87,7 @@ internal static class CanonicalHashing
             writer.WriteString("target", synapse.TargetNeuronId.Value);
             writer.WriteString(
                 "weight",
-                synapse.Weight.ToString("G29", CultureInfo.InvariantCulture));
+                FormatDecimal(synapse.Weight));
             writer.WriteNumber("delayNs", synapse.Delay.Nanoseconds);
             writer.WriteBoolean("enabled", synapse.Enabled);
             writer.WriteEndObject();
@@ -115,7 +115,7 @@ internal static class CanonicalHashing
             writer.WriteString("unknownSource", binding.UnknownQualitySourceNeuronId.Value);
             writer.WriteString(
                 "strength",
-                binding.Strength.ToString("G29", CultureInfo.InvariantCulture));
+                FormatDecimal(binding.Strength));
             writer.WriteEndObject();
         }
 
@@ -163,6 +163,11 @@ internal static class CanonicalHashing
 
         return stream.ToArray();
     }
+
+    internal static string FormatDecimal(decimal value) =>
+        value.ToString(
+            "0.############################",
+            CultureInfo.InvariantCulture);
 
     private static string Hash(byte[] bytes)
     {

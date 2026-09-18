@@ -90,6 +90,33 @@ public sealed class CompilerAcceptanceTests
     }
 
     [Fact]
+    public void M5B_EquivalentDecimalSpellingsProduceIdenticalVersions()
+    {
+        var compact = CompileText(
+            """
+            ganglion 1;
+            module Numeric {
+                input pulse A;
+                neuron B accumulator threshold 1;
+                connect e: A -> B weight 0.5 delay 0ms;
+            }
+            """);
+
+        var scaled = CompileText(
+            """
+            ganglion 1;
+            module Numeric {
+                input pulse A;
+                neuron B accumulator threshold 1.00;
+                connect e: A -> B weight 0.500 delay 0ms;
+            }
+            """);
+
+        Assert.Equal(compact.Network.Version, scaled.Network.Version);
+        Assert.Equal(compact.ArtifactVersion, scaled.ArtifactVersion);
+    }
+
+    [Fact]
     public void M5C_SourceUnitInputOrderDoesNotAffectArtifact()
     {
         var producer = new SourceText(
@@ -565,8 +592,11 @@ public sealed class CompilerAcceptanceTests
         };
 
         Assert.Equal(
-            NetworkSignature(handNetwork),
-            NetworkSignature(compiled.Network));
+            handNetwork.Neurons.ToArray(),
+            compiled.Network.Neurons.ToArray());
+        Assert.Equal(
+            handNetwork.Synapses.ToArray(),
+            compiled.Network.Synapses.ToArray());
         Assert.Equal(
             ActionSignature(handBindings),
             ActionSignature(compiled.ActionBindings));
