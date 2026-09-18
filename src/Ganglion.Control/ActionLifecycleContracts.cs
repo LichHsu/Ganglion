@@ -17,6 +17,11 @@ public enum LifecycleControlFaultKind
     ConflictingDuplicateOutcome = 7,
     FeedbackFailure = 8,
     ControlCycleLimitExceeded = 9,
+    InvalidRecoveryCheckpoint = 10,
+    ReconciliationFailure = 11,
+    InvalidReconciliationEvidence = 12,
+    ExecutionMissingDuringReconciliation = 13,
+    ExecutionAmbiguousDuringReconciliation = 14,
 }
 
 public enum ActionOutcomeIngressStatus
@@ -60,4 +65,25 @@ public sealed record ActionOutcomeIngressResult(
     ActionExecutionId ExecutionId,
     ActionOutcome? Outcome,
     SemanticInput? FeedbackInput,
+    LifecycleControlFault? Fault);
+
+
+public enum ActionLifecycleReconciliationStatus
+{
+    Completed = 0,
+    Pending = 1,
+    Faulted = 2,
+}
+
+public sealed record ActionLifecycleRecoveryCheckpoint(
+    string RecoveryContractVersion,
+    RuntimeSessionCheckpoint RuntimeSessionCheckpoint,
+    ActionExecutionEntrySnapshot[] ExecutionLedger,
+    ActionOutcome[] AcceptedOutcomes);
+
+public sealed record ActionLifecycleReconciliationResult(
+    ActionLifecycleReconciliationStatus Status,
+    IReadOnlyList<ActionExecutionId> QueriedExecutionIds,
+    IReadOnlyList<ActionOutcome> AcceptedOutcomes,
+    IReadOnlyList<SemanticInput> FeedbackInputs,
     LifecycleControlFault? Fault);

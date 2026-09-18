@@ -11,6 +11,7 @@
   <Project Path="src/Ganglion.Deployment/Ganglion.Deployment.csproj" />
   <Project Path="src/Ganglion.Hosting/Ganglion.Hosting.csproj" />
   <Project Path="src/Ganglion.Control/Ganglion.Control.csproj" />
+  <Project Path="src/Ganglion.Recovery/Ganglion.Recovery.csproj" />
   <Project Path="src/Ganglion.Cli/Ganglion.Cli.csproj" />
   <Project Path="tests/Ganglion.Runtime.Tests/Ganglion.Runtime.Tests.csproj" />
 </Solution>

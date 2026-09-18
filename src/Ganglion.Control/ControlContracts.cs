@@ -10,6 +10,7 @@ public enum ControlSessionState
     Active = 0,
     Faulted = 1,
     Stopped = 2,
+    Reconciling = 3,
 }
 
 public enum ControlFaultKind
