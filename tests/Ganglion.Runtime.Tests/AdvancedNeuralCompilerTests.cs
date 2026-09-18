@@ -217,8 +217,8 @@ public sealed class AdvancedNeuralCompilerTests
             2,
             CanonicalArtifactSerializer.SchemaVersion);
         Assert.Equal(
-            "1.1.0",
-            GanglionCompiler.CompilerVersion);
+            GanglionCompiler.CompilerVersion,
+            artifact.CompilerVersion);
         Assert.Equal(
             "0.4",
             GanglionCompiler.SupportedRuntimeSemanticVersion);

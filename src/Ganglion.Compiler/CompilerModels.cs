@@ -19,11 +19,21 @@ public static class CompilerDiagnosticCodes
     public const string NetworkValidationFailed = "GNG4001";
     public const string UnsupportedRuntimeSemanticVersion = "GNG4002";
     public const string UnsupportedStandardLibraryVersion = "GNG4003";
+    public const string PotentialZeroDelayCycle = "GNG5001";
+    public const string UnreachableNeuron = "GNG5002";
+    public const string UnreachableActionSource = "GNG5003";
+}
+
+public enum VerificationMode
+{
+    Advisory = 0,
+    Strict = 1,
 }
 
 public sealed record CompilerOptions(
     string RuntimeSemanticVersion = "0.4",
-    string StandardLibraryVersion = "1");
+    string StandardLibraryVersion = "1",
+    VerificationMode VerificationMode = VerificationMode.Advisory);
 
 public sealed class GanglionCompilation
 {
@@ -90,7 +100,8 @@ public sealed record CompiledGanglionArtifact(
 
 public sealed record CompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,
-    CompiledGanglionArtifact? Artifact)
+    CompiledGanglionArtifact? Artifact,
+    NetworkVerificationReport? VerificationReport = null)
 {
     public bool Success =>
         Artifact is not null &&

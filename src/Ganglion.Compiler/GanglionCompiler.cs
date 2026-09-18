@@ -9,7 +9,7 @@ namespace Ganglion.Compiler;
 public static class GanglionCompiler
 {
     public const string AuthoringLanguageVersion = "1";
-    public const string CompilerVersion = "1.1.0";
+    public const string CompilerVersion = "1.2.0";
     public const string StandardLibraryVersion = "1";
     public const string SupportedRuntimeSemanticVersion = "0.4";
 
@@ -121,6 +121,22 @@ public static class GanglionCompiler
             .ThenBy(static entry => entry.Role, StringComparer.Ordinal)
             .ToArray();
 
+        var verification = NetworkVerifier.Analyze(
+            network,
+            orderedActionBindings,
+            orderedSymbolMap,
+            compilation.Options.VerificationMode);
+
+        diagnostics.AddRange(verification.Diagnostics);
+
+        if (HasErrors(diagnostics))
+        {
+            return new CompilationResult(
+                SortDiagnostics(diagnostics),
+                null,
+                verification.Report);
+        }
+
         var artifactVersion = CanonicalHashing.ComputeArtifactVersion(
             AuthoringLanguageVersion,
             CompilerVersion,
@@ -141,7 +157,10 @@ public static class GanglionCompiler
             orderedActionBindings,
             orderedSymbolMap);
 
-        return new CompilationResult(SortDiagnostics(diagnostics), artifact);
+        return new CompilationResult(
+            SortDiagnostics(diagnostics),
+            artifact,
+            verification.Report);
     }
 
     private static void ValidateTargetVersions(
