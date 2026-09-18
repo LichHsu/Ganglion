@@ -4,5 +4,7 @@
   <Project Path="src/Ganglion.Circuits/Ganglion.Circuits.csproj" />
   <Project Path="src/Ganglion.Simulation/Ganglion.Simulation.csproj" />
   <Project Path="src/Ganglion.Observability/Ganglion.Observability.csproj" />
+  <Project Path="src/Ganglion.Adapters/Ganglion.Adapters.csproj" />
+  <Project Path="src/Ganglion.Safety/Ganglion.Safety.csproj" />
   <Project Path="tests/Ganglion.Runtime.Tests/Ganglion.Runtime.Tests.csproj" />
 </Solution>

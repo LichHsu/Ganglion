@@ -13,5 +13,7 @@
     <ProjectReference Include="../../src/Ganglion.Circuits/Ganglion.Circuits.csproj" />
     <ProjectReference Include="../../src/Ganglion.Simulation/Ganglion.Simulation.csproj" />
     <ProjectReference Include="../../src/Ganglion.Observability/Ganglion.Observability.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Adapters/Ganglion.Adapters.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Safety/Ganglion.Safety.csproj" />
   </ItemGroup>
 </Project>
