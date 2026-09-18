@@ -86,6 +86,7 @@ Core
  |-- Control
  |-- Recovery
  |-- Hardware
+ |-- Production
 ```
 
 Higher modules may depend on Core. Core must not depend on them.
@@ -103,3 +104,7 @@ Definitions are immutable during one execution. Mutable runtime state is explici
 
 ### `Ganglion.Hardware`
 Vendor-neutral physical integration boundary. It validates connection generations, authoritative reconnect snapshots, globally sequenced incremental frames, explicit stale/duplicate/gap semantics, and supplies a reference recoverable action dispatcher. It does not depend on runtime/control/safety or any vendor/network SDK.
+
+
+### `Ganglion.Production`
+Caller-driven headless production host kernel. It activates validated artifact+manifest pairs, composes recovery-safe lifecycle control with hardware ingress, persists recovery checkpoints behind an explicit durability fence, exposes passive health, and performs graceful stop without background polling or vendor-specific service plumbing.

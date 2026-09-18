@@ -1,6 +1,6 @@
 # Production Host Kernel — M15
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M15 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **RecoveryContractVersion:** remains 1  
 **ProductionHostContractVersion:** 1  

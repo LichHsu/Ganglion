@@ -230,7 +230,7 @@ Acceptance gate: `docs/M14_ACCEPTANCE.md`
 Exit: M14-A through M14-T, full regression suite, and deployment CLI smoke pass with Hardware Integration contract 1.
 
 
-## M15 — Production host kernel — Design Ready
+## M15 — Production host kernel — Complete
 
 Detailed design: `docs/SDD/22_PRODUCTION_HOST_KERNEL.md`  
 Acceptance gate: `docs/M15_ACCEPTANCE.md`
@@ -244,4 +244,4 @@ Acceptance gate: `docs/M15_ACCEPTANCE.md`
 - Expose passive health/status and idempotent graceful stop.
 - Remain caller-driven: no background polling, timers, service framework, or vendor SDK.
 
-Exit: M15-A through M15-T and M1-M14 regressions pass.
+Exit: M15-A through M15-T, full regression suite, and deployment CLI smoke pass with Production Host contract 1.

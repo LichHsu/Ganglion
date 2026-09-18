@@ -1,6 +1,6 @@
 # M15 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/22_PRODUCTION_HOST_KERNEL.md`
 
 ## M15-A — Fresh startup
