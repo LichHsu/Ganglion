@@ -172,3 +172,13 @@ M17:
 - Virtual Vendor recoverable dispatch/reconciliation satisfies M13 unchanged;
 - no background/wall-clock/vendor-SDK dependency is introduced;
 - M1-M16 v1.0.0 regressions, CLI smoke, and release-baseline smoke remain green.
+
+
+M18:
+- all scenarios M18-A through M18-T in `docs/M18_ACCEPTANCE.md`;
+- immutable execution records use canonical JSON, contiguous record sequence, and SHA-256 hash chaining;
+- producer records observed facts only and contains no verifier/pattern expectations;
+- local Vendor/Production orchestration remains caller-driven and manually stoppable;
+- identical operational history yields byte-identical log bytes;
+- logging has no semantic observer effect;
+- M1-M17 regression, CLI smoke, and release-baseline smoke preservation.

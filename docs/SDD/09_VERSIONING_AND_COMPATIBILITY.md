@@ -183,3 +183,19 @@ VendorAdapterContractVersion = "1"
 This contract version identifies the replaceable vendor connection/ingress/recoverable-dispatch surface.
 
 It is not retroactively added to the frozen Ganglion v1.0.0 compatibility matrix.
+
+
+## M18 local-host and execution-log contracts
+
+M18 introduces post-v1:
+
+```text
+ExecutionLogSchemaVersion = 1
+LocalHostContractVersion = 1
+```
+
+ExecutionLogSchemaVersion identifies the canonical immutable fact-record/hash-chain format.
+
+LocalHostContractVersion identifies the local caller-driven orchestration and logging behavior.
+
+Neither version is retroactively added to the frozen Ganglion v1.0.0 compatibility matrix.

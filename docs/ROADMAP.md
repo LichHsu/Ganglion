@@ -282,7 +282,7 @@ Acceptance gate: `docs/M17_ACCEPTANCE.md`
 
 Exit: M17-A through M17-T, full M1-M16 regressions, CLI deployment smoke, and release-baseline smoke pass with Vendor Adapter contract 1.
 
-## M18 — Local executable host + immutable execution log — Planned
+## M18 — Local executable host + immutable execution log — Design Ready
 
 - Add a small manually started/stopped local executable.
 - Load local artifact/manifest/config and one injected/configured vendor adapter.
@@ -293,7 +293,10 @@ Exit: M17-A through M17-T, full M1-M16 regressions, CLI deployment smoke, and re
 - Execution-log records use canonical encoding, monotonic record sequence, and a hash chain/root identity suitable for offline verification.
 - Do not add remote control, auto-update, daemon management, HA, or a management plane.
 
-Exit: a local process can run against Virtual Vendor without verifier intervention, stop cleanly, and produce a frozen immutable execution log.
+Detailed design: `docs/SDD/25_LOCAL_EXECUTABLE_AND_IMMUTABLE_LOG.md`  
+Acceptance gate: `docs/M18_ACCEPTANCE.md`
+
+Exit: M18-A through M18-T and M1-M17 regressions pass; a local process can run without verifier intervention, stop cleanly, and produce a frozen immutable execution log.
 
 ## M19 — Pattern-driven static log conformance + local pilot — Planned
 

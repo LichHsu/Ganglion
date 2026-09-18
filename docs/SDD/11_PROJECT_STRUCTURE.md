@@ -39,6 +39,8 @@
 │  ├─ Ganglion.Release/
 │  ├─ Ganglion.Vendors.Abstractions/
 │  ├─ Ganglion.Vendors.Virtual/
+│  ├─ Ganglion.LogSchema/
+│  ├─ Ganglion.LocalHost/
 │  └─ Ganglion.Cli/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
@@ -68,6 +70,8 @@
 | src/Ganglion.Release | top-level product release compatibility matrix and deterministic release-baseline output | control/runtime semantics, hardware behavior, compilation, deployment mutation |
 | src/Ganglion.Vendors.Abstractions | replaceable vendor adapter identity, connection/pull-ingress contract, M13 recoverable-dispatch composition | runtime/control/safety, plugin discovery, vendor SDK, service framework |
 | src/Ganglion.Vendors.Virtual | deterministic built-in Virtual Vendor signal state, frames, dispatch/outcome/reconciliation reference behavior and explicit fault injection | real hardware I/O, runtime/control/safety, background scheduling, vendor SDK |
+| src/Ganglion.LogSchema | immutable execution-log record schema, canonical encoding and hash-chain primitives | runtime/control/production mutation, verifier rules, NCS expected behavior |
+| src/Ganglion.LocalHost | manually operated local executable/session composition, Vendor+Production orchestration and immutable fact logging | service/remote deployment, dynamic plugin discovery, M19 pattern/verifier rules |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |
