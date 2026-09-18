@@ -39,6 +39,12 @@ M3:
 M4:
 - all scenarios M4-A through M4-G in `07_EXTERNAL_BOUNDARIES.md`.
 
+M5:
+- all scenarios M5-A through M5-N in `docs/M5_ACCEPTANCE.md`;
+- deterministic canonical artifact bytes;
+- exact standard-circuit lowering;
+- execution equivalence against hand-built M1-M4 definitions.
+
 ## CI policy
 
 Every normative behavioral change MUST have a deterministic test. CI must at least restore/build/test the full solution.
@@ -55,3 +61,7 @@ Future property tests should cover:
 - resource arbitration independent of thread order;
 - level-source reconciliation reconstructs persistent state after missed edges;
 - ActionOutcome correlation survives replay.
+- compiler output is invariant to source-unit discovery order;
+- compiler output is invariant to comments/whitespace/file path;
+- stable compiler IDs do not depend on source spans;
+- canonical artifact/hash output is culture/timezone independent.

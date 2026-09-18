@@ -28,4 +28,4 @@ Requires .NET 10 SDK.
 
 Start with `docs/SDD/README.md` for the system design map, then `docs/EXECUTION_SEMANTICS.md` for normative runtime behavior.
 
-M1-M4 are implemented and green. M5 must receive a detailed design/acceptance gate before code generation begins.
+M1-M4 are implemented and green. M5 now has a detailed design and acceptance gate and is ready for compiler implementation. The v1 authoring language is deliberately explicit: it exposes inputs, neurons, weighted/delayed connections, standard temporal circuits, and action bindings without inventing hidden PLC-style temporal semantics.

@@ -44,6 +44,8 @@
 | src/Ganglion.Observability | passive trace/explanation projections | semantic mutation |
 | src/Ganglion.Adapters | external boundary contracts/encoding/execution interfaces | neuron internals |
 | src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
+| src/Ganglion.Authoring | source text, tokens, syntax trees, spans, parser diagnostics | runtime execution, hardware, safety decisions |
+| src/Ganglion.Compiler | symbol binding, validation, deterministic lowering, artifacts, source maps, canonical hashing | mutable runtime state, safety authorization, UI/hardware |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |

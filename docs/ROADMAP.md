@@ -52,9 +52,22 @@ Exit: snapshot/replay equivalence tests pass.
 
 Exit: M4-A through M4-G and repeated closed-loop determinism tests pass.
 
-## M5 — Industrial authoring layer
+## M5 — Industrial authoring layer — Design Ready
 
-Explore a domain DSL that compiles control intent into immutable network definitions. The compiler is not part of runtime semantics.
+Detailed design: `docs/SDD/08_AUTHORING_AND_COMPILATION.md`  
+Acceptance gate: `docs/M5_ACCEPTANCE.md`
+
+- Ganglion Authoring Language v1 textual DSL.
+- Deterministic parser, symbol table, semantic validation, and lowering.
+- Stable symbolic executable IDs independent of source location/order.
+- Standard circuit lowering to existing Core/Circuits semantics.
+- Sensory/action binding manifests.
+- Canonical compiled artifact serialization.
+- Content-addressed NetworkVersion and ArtifactVersion.
+- Deterministic diagnostics and source maps.
+- Execution-equivalence verification against hand-built M1-M4 definitions.
+
+Exit: M5-A through M5-N pass with no runtime SemanticVersion change.
 
 ## M6 — Optional advanced neural semantics
 

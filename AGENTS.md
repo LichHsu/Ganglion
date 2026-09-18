@@ -48,4 +48,8 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-For M4, the owning detailed design is `docs/SDD/07_EXTERNAL_BOUNDARIES.md` and the implementation gate is `docs/M4_ACCEPTANCE.md`.
+M1-M4 are complete.
+
+For M5, the owning detailed design is `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and the implementation gate is `docs/M5_ACCEPTANCE.md`.
+
+M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.

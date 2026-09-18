@@ -27,6 +27,14 @@ Identifies deterministic safety policy/rule set.
 ### AuthoringLanguageVersion / CompilerVersion
 Identifies source language and compiler behavior/artifact generation.
 
+### StandardLibraryVersion
+Identifies source-level circuit lowering definitions used by the compiler.
+
+### ArtifactVersion
+Content address of the complete deployment-relevant compiled authoring artifact. M5 represents this as lowercase `sha256:<hex>`.
+
+Compiler-generated NetworkVersion is also content-addressed but hashes only executable neural network content, not external bindings/source metadata.
+
 ## Compatibility rules
 
 - A runtime MUST reject a snapshot whose semantic version cannot be executed correctly.
@@ -35,6 +43,9 @@ Identifies source language and compiler behavior/artifact generation.
 - A SafetyDecision MUST record SafetyPolicyVersion and context version.
 - Replaying an integration scenario requires the versions of semantic runtime, network, relevant adapter contracts, safety policy, and recorded external evidence.
 - Changing a network weight/threshold/delay/topology creates a new NetworkVersion.
+- A compiler change that changes canonical executable neural content creates a different NetworkVersion for the same source.
+- A sensory/action binding-only change changes ArtifactVersion but does not change NetworkVersion.
+- Comments, whitespace, file path, source spans, diagnostics, and source-map display locations do not affect compiler-generated NetworkVersion or ArtifactVersion.
 - Online mutation is not a substitute for versioning.
 
 ## Migration
