@@ -103,7 +103,7 @@ Definitions are immutable during one execution. Mutable runtime state is explici
 
 
 ### `Ganglion.Hardware`
-Vendor-neutral physical integration boundary. It validates connection generations, authoritative reconnect snapshots, globally sequenced incremental frames, explicit stale/duplicate/gap semantics, and supplies a reference recoverable action dispatcher. It does not depend on runtime/control/safety or any vendor/network SDK.
+Vendor-neutral physical integration boundary. It validates connection generations, authoritative reconnect snapshots, globally sequenced incremental frames, explicit stale/duplicate/gap semantics, and supplies a reference recoverable action dispatcher. The public `Ganglion.Vendors.Abstractions` namespace is compiled into this assembly because its adapter contract already depends on these hardware contracts and adds no dependency edge. Hardware does not depend on runtime/control/safety or any vendor/network SDK.
 
 
 ### `Ganglion.Production`
@@ -115,7 +115,7 @@ Top-level release metadata only. It exposes the Ganglion v1.0.0 compatibility ma
 
 
 ### `Ganglion.Vendors.Abstractions`
-Post-v1 replaceable vendor contract. `IVendorAdapter` supplies canonical M14 hardware bindings/snapshots/incremental frames and implements M13 recoverable dispatch/reconciliation. Adapter selection is explicit dependency injection, not reflection-based plugin discovery.
+Post-v1 replaceable vendor contract retained as a public compatibility namespace inside the `Ganglion.Hardware` assembly. `IVendorAdapter` supplies canonical M14 hardware bindings/snapshots/incremental frames and implements M13 recoverable dispatch/reconciliation. Adapter selection is explicit dependency injection, not reflection-based plugin discovery.
 
 ### `Ganglion.Vendors.Virtual`
 Built-in deterministic reference implementation of `IVendorAdapter`. It owns explicit virtual signal state, reconnect snapshots, caller-driven frame delivery, raw fault injection, deterministic execution identity, outcome evidence, and reconciliation while performing no real hardware I/O.

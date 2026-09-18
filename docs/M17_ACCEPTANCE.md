@@ -99,7 +99,7 @@ Identical definitions, connect/mutation/action/outcome sequences MUST produce va
 
 ## M17-S — Dependency/background audit
 
-Vendor abstraction/virtual assemblies MUST NOT reference Runtime, Hosting, Control, Safety, Production, Simulation, Compiler, Authoring, Release, CLI, network/vendor SDKs, and reference code MUST contain no wall-clock/background execution requirement.
+The assembly containing `IVendorAdapter` (currently `Ganglion.Hardware`) and the Virtual Vendor assembly MUST NOT reference Runtime, Hosting, Control, Safety, Production, Simulation, Compiler, Authoring, Release, CLI, network/vendor SDKs, and reference code MUST contain no wall-clock/background execution requirement.
 
 ## M17-T — Regression/version gate
 

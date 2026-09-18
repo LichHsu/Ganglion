@@ -13,31 +13,30 @@ The replacement mechanism is ordinary dependency injection through an explicit i
 
 The first implementation is a deterministic built-in Virtual Vendor that acts as the executable semantic reference for later real vendor packages.
 
-## 2. Projects
+## 2. Projects and assembly ownership
 
-M17 introduces:
+M17's public vendor contract remains the `Ganglion.Vendors.Abstractions` namespace, but post-M19 assembly consolidation compiles that namespace into `Ganglion.Hardware`. The concrete deterministic reference vendor remains separate:
 
 ```text
-src/Ganglion.Vendors.Abstractions/
+src/Ganglion.Hardware/
+  -> includes Ganglion.Vendors.Abstractions namespace
 src/Ganglion.Vendors.Virtual/
 ```
 
 Dependency direction:
 
 ```text
-Ganglion.Vendors.Abstractions
+Ganglion.Hardware / Ganglion.Vendors.Abstractions namespace
   -> Ganglion.Core
   -> Ganglion.Adapters
-  -> Ganglion.Hardware
 
 Ganglion.Vendors.Virtual
-  -> Ganglion.Vendors.Abstractions
   -> Ganglion.Core
   -> Ganglion.Adapters
   -> Ganglion.Hardware
 ```
 
-Neither project may depend on Runtime, Hosting, Control, Safety, Production, Simulation, Compiler, Authoring, Release, CLI, a network protocol, or a vendor SDK.
+The assembly containing the vendor contract and the Virtual Vendor project MUST NOT depend on Runtime, Hosting, Control, Safety, Production, Simulation, Compiler, Authoring, Release, CLI, a network protocol, or a vendor SDK.
 
 Ganglion.Production does not gain a dependency on a concrete vendor package.
 
@@ -324,7 +323,7 @@ M17 does not implement:
 ## 21. Implementation order
 
 ```text
-1. Vendor abstractions project
+1. Vendor abstraction contract in the Hardware assembly
 2. IVendorAdapter contract/descriptor/connection state
 3. Virtual Vendor signal state and connect snapshot
 4. queued incremental delivery
