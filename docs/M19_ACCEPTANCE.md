@@ -1,6 +1,6 @@
 # M19 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/26_INDEPENDENT_ANALYSIS_PATTERN_AND_STATIC_LOG_VERIFICATION.md`
 
 ## M19-A — Runtime side is pattern-blind

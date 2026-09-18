@@ -18,7 +18,7 @@ It is not a Windows Service/systemd/container/remote-deployment milestone.
 
 ## M19
 
-Offline conformance over frozen evidence with strict execution/verifier separation.
+Offline conformance over frozen evidence with strict execution/verifier separation. **M19 is complete and CI-validated.**
 
 The NCS never loads or knows about `.gngp`. It runs its ordinary `.gngc` and emits the ordinary M18 immutable log with no analysis-pattern configuration.
 

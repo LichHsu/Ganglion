@@ -298,7 +298,7 @@ Acceptance gate: `docs/M18_ACCEPTANCE.md`
 
 Exit: M18-A through M18-T and M1-M17 regressions pass; a local process can run without verifier intervention, stop cleanly, and produce a frozen immutable execution log.
 
-## M19 — Independent analysis pattern + static log verification — Design Ready
+## M19 — Independent analysis pattern + static log verification — Complete
 
 - NCS execution remains completely unaware of analysis patterns.
 - LocalHost runs only the validated `.gngc`/manifest/vendor configuration and emits the normal immutable M18 log.
@@ -335,7 +335,7 @@ target.gngc + target.gnga ---> target.gngp                  |
 
 The NCS/LocalHost side has no `.gngp` input or setting.
 
-Exit: M19-A through M19-T and full M1-M18 regressions pass; independent offline verification proves frozen evidence conforms without pattern/verifier participation in execution.
+Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and release-baseline smoke pass; independent offline verification proves frozen evidence conforms without pattern/verifier participation in execution.
 
 ## Explicitly deferred beyond M19
 

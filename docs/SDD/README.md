@@ -48,4 +48,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 and M18 are as-built and validated by CI. M18 establishes Execution Log schema 1 and Local Host contract 1 while remaining pattern/verifier-blind. M19 now has a normative independent verifier-side analysis-pattern design and acceptance contract and is code-generation-ready.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M19 are as-built and validated by CI. M18 keeps the execution producer pattern/verifier-blind; M19 adds independent verifier-side Analysis Pattern Source 1, Analysis Pattern Artifact schema 1, and Log Verifier contract 1 without changing the frozen Ganglion v1.0.0 matrix.

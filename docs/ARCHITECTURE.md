@@ -120,3 +120,10 @@ Post-v1 replaceable vendor contract. `IVendorAdapter` supplies canonical M14 har
 
 ### `Ganglion.Vendors.Virtual`
 Built-in deterministic reference implementation of `IVendorAdapter`. It owns explicit virtual signal state, reconnect snapshots, caller-driven frame delivery, raw fault injection, deterministic execution identity, outcome evidence, and reconciliation while performing no real hardware I/O.
+
+
+### `Ganglion.Analysis`
+Offline M19 verifier-side pattern compiler. It consumes human-authored `.gnga` plus one exact canonical target `.gngc` and emits a deterministic self-contained `.gngp` containing target identity, embedded target bytes, normalized property rules, and content-addressed PatternArtifactVersion. It never participates in NCS execution.
+
+### `Ganglion.LogVerifier`
+Independent static consumer of frozen M18 execution evidence. It loads only immutable log bytes plus `.gngp`, validates canonical/hash-chain integrity, checks universal Ganglion control/evidence relationships, then evaluates NCS-specific property rules. It does not reference or instantiate LocalHost, Production, Hosting, Runtime, Control, Safety, Hardware, Vendors, or Simulation.

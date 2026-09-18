@@ -29,6 +29,8 @@ M1 through M16 provide the deterministic reference runtime, temporal circuit sem
 - Ganglion.Vendors.Virtual: built-in deterministic vendor semantic reference with reconnect snapshots, caller-driven frames, fault injection, action dispatch, outcome evidence, and reconciliation.
 - Ganglion.LogSchema: post-v1 immutable execution-log schema with canonical compact JSON records, contiguous sequence identity, and deterministic SHA-256 hash chaining independent of runtime/control mutation semantics.
 - Ganglion.LocalHost: manually operated local executable/session that composes Production + one vendor adapter, supports graceful local stop, and emits immutable execution facts without verifier/pattern participation.
+- Ganglion.Analysis: offline `.gnga` compiler and canonical self-contained `.gngp` artifact. Each pattern embeds the exact target canonical `.gngc`, binds deployment identity, normalizes property rules, and computes a deterministic PatternArtifactVersion.
+- Ganglion.LogVerifier: independent offline verifier over frozen immutable log + `.gngp`; validates integrity, universal Ganglion conformance, then NCS-specific Forbid/RequireCount/Before/EventuallyAfter/MaxOpen rules without executing the NCS.
 - Ganglion.Cli: deterministic `compile`, `verify`, `inspect`, `manifest`, `validate`, and `version` commands, strict UTF-8 input, canonical deployment outputs, JSON/text reporting, and stable exit codes.
 - Ganglion.Runtime.Tests: M1-M16 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, topology-verification, deployment-integrity, hosting, control-composition, asynchronous-lifecycle, restart-reconciliation, CLI, and closed-loop determinism tests.
 
@@ -87,9 +89,32 @@ Post-v1 development is intentionally narrow:
 ```text
 M17  replaceable vendor adapter + built-in Virtual Vendor — complete
 M18  manually operated local executable + immutable execution log — complete
-M19  verifier-side self-contained analysis patterns + independent static log verifier/pilot
+M19  verifier-side self-contained analysis patterns + independent static log verifier/pilot — complete
 ```
 
 The next host is not a deployment/service platform. It is a local process that can be started and stopped manually. Service managers, remote deployment, HA, and UI remain deferred.
 
 Final pilot acceptance will use frozen execution evidence. A normal NCS run sees only its `.gngc`/normal local configuration and produces an append-only/hash-chained immutable log; it never loads `.gngp` or verifier settings. Separately, analysis source is compiled against the exact target `.gngc` into a self-contained `.gngp` that embeds those canonical target bytes as verifier-side static context. After the run, the independent LogVerifier consumes only `.gngp` + frozen log and applies integrity, universal Ganglion conformance, and NCS-specific property rules. Patterns constrain invariants, lifecycle, causality, logical-time relationships, concurrency, and forbidden behavior rather than prescribing one exact golden trace.
+
+
+## Offline analysis and log verification
+
+M19 keeps execution and verification as mutual black boxes during the run:
+
+```text
+target.gngc ---------------------> normal NCS execution ---------------------> execution.gnglog
+
+target.gngc + target.gnga ------> Ganglion.Analysis ------> target.gngp
+
+target.gngp + execution.gnglog -> Ganglion.LogVerifier -> PASS / FAIL
+```
+
+The NCS/LocalHost never receives `.gngp` or verifier settings. M19 v1 `.gngp` embeds the exact canonical target `.gngc` so the verifier needs only the frozen log and pattern artifact.
+
+Compile a verifier-side pattern:
+
+    dotnet run --project src/Ganglion.Analysis/Ganglion.Analysis.csproj -- compile target.gnga --artifact target.gngc --output target.gngp --format json
+
+Verify frozen execution evidence:
+
+    dotnet run --project src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj -- verify execution.gnglog --pattern target.gngp --format json
