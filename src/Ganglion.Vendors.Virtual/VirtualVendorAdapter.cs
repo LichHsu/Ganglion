@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using Ganglion.Adapters;
 using Ganglion.Core;
 using Ganglion.Hardware;
@@ -235,6 +236,7 @@ public sealed class VirtualVendorAdapter
     }
 
     public bool TryReceiveIncremental(
+        [NotNullWhen(true)]
         out HardwareBooleanIncrementalFrame? frame)
     {
         if (pendingFrames.Count == 0)
