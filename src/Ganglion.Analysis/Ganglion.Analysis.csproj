@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Core/Ganglion.Core.csproj" />
     <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />

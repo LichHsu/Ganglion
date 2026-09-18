@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Analysis/Ganglion.Analysis.csproj" />
     <ProjectReference Include="../Ganglion.LogSchema/Ganglion.LogSchema.csproj" />
