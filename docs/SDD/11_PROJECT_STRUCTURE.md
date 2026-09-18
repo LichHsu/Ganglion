@@ -25,7 +25,6 @@
 │  ├─ Ganglion.Runtime/
 │  ├─ Ganglion.Circuits/
 │  ├─ Ganglion.Simulation/
-│  ├─ Ganglion.Observability/
 │  ├─ Ganglion.Adapters/
 │  ├─ Ganglion.Safety/
 │  ├─ Ganglion.Authoring/
@@ -37,7 +36,6 @@
 │  ├─ Ganglion.Hardware/
 │  ├─ Ganglion.Production/
 │  ├─ Ganglion.Release/
-│  ├─ Ganglion.Vendors.Abstractions/
 │  ├─ Ganglion.Vendors.Virtual/
 │  ├─ Ganglion.LogSchema/
 │  ├─ Ganglion.LocalHost/
@@ -54,10 +52,9 @@
 | Path | Owns | Must not own |
 | --- | --- | --- |
 | src/Ganglion.Core | semantic contracts/value types | scheduler, hardware, UI, DB |
-| src/Ganglion.Runtime | deterministic execution/state | concrete IO, safety rules |
+| src/Ganglion.Runtime | deterministic execution/state plus passive trace/causal projections (`Ganglion.Observability` compatibility namespace) | concrete IO, safety rules |
 | src/Ganglion.Circuits | reusable network compositions | privileged scheduler logic |
 | src/Ganglion.Simulation | virtual time/replay/closed-loop test composition | production vendor drivers |
-| src/Ganglion.Observability | passive trace/explanation projections | semantic mutation |
 | src/Ganglion.Adapters | external boundary contracts/encoding/execution interfaces | neuron internals |
 | src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
 | src/Ganglion.Authoring | source text, tokens, syntax trees, spans, parser diagnostics | runtime execution, hardware, safety decisions |
@@ -66,11 +63,10 @@
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
 | src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
 | src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition, plus M13 recovery state/reconciliation barrier | vendor drivers, remote transport, storage implementation, UI |
-| src/Ganglion.Recovery | deterministic lifecycle recovery-checkpoint serialization/deserialization | safety evaluation, dispatch, hardware/network/storage provider, runtime stepping |
-| src/Ganglion.Hardware | vendor-neutral connection/snapshot/frame ingress protocol and reference recoverable action boundary | runtime/control/safety, vendor SDK, network protocol, persistence, background polling |
+| src/Ganglion.Recovery | deterministic lifecycle recovery-checkpoint serialization/deserialization; kept separate to enforce dependency isolation from Safety | safety evaluation, dispatch, hardware/network/storage provider, runtime stepping |
+| src/Ganglion.Hardware | vendor-neutral connection/snapshot/frame ingress protocol, reference recoverable action boundary, and the public `Ganglion.Vendors.Abstractions` compatibility namespace | runtime/control/safety, vendor SDK, network protocol, persistence, background polling |
 | src/Ganglion.Production | headless production host kernel, deployment activation, recovery orchestration, checkpoint persistence fence, health, graceful stop, deterministic operational limits | compiler/authoring/simulation, vendor SDK, service framework, remote API |
 | src/Ganglion.Release | top-level product release compatibility matrix and deterministic release-baseline output | control/runtime semantics, hardware behavior, compilation, deployment mutation |
-| src/Ganglion.Vendors.Abstractions | replaceable vendor adapter identity, connection/pull-ingress contract, M13 recoverable-dispatch composition | runtime/control/safety, plugin discovery, vendor SDK, service framework |
 | src/Ganglion.Vendors.Virtual | deterministic built-in Virtual Vendor signal state, frames, dispatch/outcome/reconciliation reference behavior and explicit fault injection | real hardware I/O, runtime/control/safety, background scheduling, vendor SDK |
 | src/Ganglion.LogSchema | immutable execution-log record schema, canonical encoding and hash-chain primitives | runtime/control/production mutation, verifier rules, NCS expected behavior |
 | src/Ganglion.LocalHost | manually operated local executable/session composition, Vendor+Production orchestration, projection of returned Control evidence, and immutable fact logging | control-semantic ownership/bypass, `.gngp`/analysis knowledge, service/remote deployment, dynamic plugin discovery |
@@ -91,3 +87,13 @@ A new project/package requires:
 2. dependency direction analysis;
 3. update to this document;
 4. ADR if cross-cutting or long-lived.
+
+
+## Post-M19 assembly consolidation
+
+To reduce assembly-per-concept overhead without changing public semantics:
+
+- the public `Ganglion.Observability` namespace is compiled into `Ganglion.Runtime`;
+- the public `Ganglion.Vendors.Abstractions` namespace is compiled into `Ganglion.Hardware`.
+
+`Ganglion.Recovery` remains a separate assembly because the M13 dependency audit relies on that physical boundary to keep recovery serialization independent of `Ganglion.Safety`. The consolidated namespaces/API surfaces remain unchanged. `Ganglion.Vendors.Abstractions` adds no new dependency to Hardware because the contract already depended on Hardware types. This packaging consolidation does not change runtime semantics, checkpoint bytes, vendor contract version, or other compatibility versions.

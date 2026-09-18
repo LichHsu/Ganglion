@@ -50,7 +50,6 @@ Ganglion.LocalHost
   -> Ganglion.Hardware
   -> Ganglion.Control
   -> Ganglion.Production
-  -> Ganglion.Vendors.Abstractions
   -> Ganglion.Vendors.Virtual
   -> Ganglion.LogSchema
 ```

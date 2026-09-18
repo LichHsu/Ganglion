@@ -54,7 +54,7 @@ Boundary contracts for converting external/raw state into semantic input and con
 Deterministic authorization boundary for `ActionIntent`. It is deliberately not an SNN. It evaluates hard constraints and emits authorization/denial results with explicit reasons.
 
 ### `Ganglion.Observability`
-Passive traces, causal graphs, explanation queries, event recording, snapshots, and replay comparison utilities.
+Passive traces and causal/explanation queries retained as a public compatibility namespace inside the `Ganglion.Runtime` assembly. It is a logical API boundary, not a separate assembly/version boundary.
 
 ### `Ganglion.Deployment`
 Offline compiled-artifact integrity, compatibility, exact-byte identity, and deterministic deployment-manifest verification.
@@ -66,7 +66,7 @@ Validated in-process activation and caller-driven runtime-session orchestration.
 Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`; M13 adds recovery checkpoints, explicit reconciliation, and replay-safe idempotent dispatch through `IRecoverableActionDispatcher`. It owns no vendor driver, background scheduler, retry loop, or storage provider.
 
 ### `Ganglion.Recovery`
-Deterministic serialization for M13 lifecycle recovery checkpoints. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping.
+Deterministic serialization for M13 lifecycle recovery checkpoints. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping. It remains a separate assembly because that physical boundary enforces recovery serialization independence from Safety.
 
 ## Dependency rules
 
@@ -80,7 +80,6 @@ Core
  |-- Simulation
  |-- Adapters
  |-- Safety
- |-- Observability
  |-- Deployment
  |-- Hosting
  |-- Control
@@ -104,7 +103,7 @@ Definitions are immutable during one execution. Mutable runtime state is explici
 
 
 ### `Ganglion.Hardware`
-Vendor-neutral physical integration boundary. It validates connection generations, authoritative reconnect snapshots, globally sequenced incremental frames, explicit stale/duplicate/gap semantics, and supplies a reference recoverable action dispatcher. It does not depend on runtime/control/safety or any vendor/network SDK.
+Vendor-neutral physical integration boundary. It validates connection generations, authoritative reconnect snapshots, globally sequenced incremental frames, explicit stale/duplicate/gap semantics, and supplies a reference recoverable action dispatcher. The public `Ganglion.Vendors.Abstractions` namespace is compiled into this assembly because its adapter contract already depends on these hardware contracts and adds no dependency edge. Hardware does not depend on runtime/control/safety or any vendor/network SDK.
 
 
 ### `Ganglion.Production`
@@ -116,7 +115,7 @@ Top-level release metadata only. It exposes the Ganglion v1.0.0 compatibility ma
 
 
 ### `Ganglion.Vendors.Abstractions`
-Post-v1 replaceable vendor contract. `IVendorAdapter` supplies canonical M14 hardware bindings/snapshots/incremental frames and implements M13 recoverable dispatch/reconciliation. Adapter selection is explicit dependency injection, not reflection-based plugin discovery.
+Post-v1 replaceable vendor contract retained as a public compatibility namespace inside the `Ganglion.Hardware` assembly. `IVendorAdapter` supplies canonical M14 hardware bindings/snapshots/incremental frames and implements M13 recoverable dispatch/reconciliation. Adapter selection is explicit dependency injection, not reflection-based plugin discovery.
 
 ### `Ganglion.Vendors.Virtual`
 Built-in deterministic reference implementation of `IVendorAdapter`. It owns explicit virtual signal state, reconnect snapshots, caller-driven frame delivery, raw fault injection, deterministic execution identity, outcome evidence, and reconciliation while performing no real hardware I/O.
