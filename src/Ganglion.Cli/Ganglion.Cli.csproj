@@ -7,5 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Authoring/Ganglion.Authoring.csproj" />
     <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />
+    <ProjectReference Include="../Ganglion.Deployment/Ganglion.Deployment.csproj" />
   </ItemGroup>
 </Project>

@@ -24,6 +24,11 @@ public static class DeploymentArtifactInspector
         try
         {
             json = StrictUtf8.GetString(bytes);
+            if (json.Length > 0 &&
+                json[0] == '﻿')
+            {
+                json = json[1..];
+            }
         }
         catch (DecoderFallbackException)
         {
@@ -128,6 +133,11 @@ public static class DeploymentArtifactInspector
             manifestJson =
                 StrictUtf8.GetString(
                     manifestBytes);
+            if (manifestJson.Length > 0 &&
+                manifestJson[0] == '﻿')
+            {
+                manifestJson = manifestJson[1..];
+            }
         }
         catch (DecoderFallbackException)
         {

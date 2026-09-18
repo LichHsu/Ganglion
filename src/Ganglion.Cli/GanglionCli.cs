@@ -1,12 +1,13 @@
 using System.Text;
 using Ganglion.Authoring;
 using Ganglion.Compiler;
+using Ganglion.Deployment;
 
 namespace Ganglion.Cli;
 
 public static class GanglionCli
 {
-    public const string ToolVersion = "1.0.0";
+    public const string ToolVersion = "1.1.0";
 
     private static readonly UTF8Encoding StrictUtf8 =
         new(
@@ -77,6 +78,24 @@ public static class GanglionCli
 
             "verify" => RunBuildCommand(
                 isCompile: false,
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "inspect" => RunArtifactCommand(
+                ArtifactCommandKind.Inspect,
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "manifest" => RunArtifactCommand(
+                ArtifactCommandKind.Manifest,
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "validate" => RunArtifactCommand(
+                ArtifactCommandKind.Validate,
                 args[1..],
                 stdout,
                 workingDirectory),
@@ -195,6 +214,237 @@ public static class GanglionCli
         return 0;
     }
 
+
+    private static int RunArtifactCommand(
+        ArtifactCommandKind kind,
+        string[] args,
+        TextWriter stdout,
+        string workingDirectory)
+    {
+        var parsed =
+            ParseArtifactArguments(
+                kind,
+                args);
+
+        var artifactPath =
+            ResolveInputPath(
+                workingDirectory,
+                parsed.ArtifactPath,
+                ".gngc",
+                "artifact");
+
+        var artifactBytes =
+            File.ReadAllBytes(artifactPath);
+
+        ArtifactInspectionResult result;
+
+        if (kind == ArtifactCommandKind.Validate &&
+            parsed.ManifestPath is { } manifestPath)
+        {
+            var manifestFullPath =
+                ResolveInputPath(
+                    workingDirectory,
+                    manifestPath,
+                    ".gngm",
+                    "manifest");
+
+            result =
+                DeploymentArtifactInspector.ValidateWithManifest(
+                    artifactBytes,
+                    File.ReadAllBytes(
+                        manifestFullPath));
+        }
+        else
+        {
+            result =
+                DeploymentArtifactInspector.Inspect(
+                    artifactBytes);
+        }
+
+        if (kind == ArtifactCommandKind.Manifest &&
+            result.IsValid)
+        {
+            var manifest =
+                DeploymentArtifactInspector.CreateManifest(
+                    result);
+
+            var manifestJson =
+                DeploymentManifestSerializer.Serialize(
+                    manifest);
+
+            var outputPath =
+                ResolveOutputPath(
+                    workingDirectory,
+                    parsed.OutputPath!);
+
+            WriteUtf8(
+                outputPath,
+                manifestJson);
+
+            result =
+                result with
+                {
+                    Manifest = manifest,
+                };
+        }
+
+        var reportJson =
+            DeploymentToolReportSerializer.Serialize(
+                result);
+
+        if (parsed.Format == ConsoleFormat.Json)
+        {
+            stdout.WriteLine(reportJson);
+        }
+        else
+        {
+            stdout.WriteLine(
+                DeploymentToolReportSerializer.FormatText(
+                    result));
+        }
+
+        return result.IsValid ? 0 : 1;
+    }
+
+    private static ArtifactCommandArguments
+        ParseArtifactArguments(
+            ArtifactCommandKind kind,
+            string[] args)
+    {
+        string? artifactPath = null;
+        string? outputPath = null;
+        string? manifestPath = null;
+        var format = ConsoleFormat.Text;
+
+        for (var index = 0;
+             index < args.Length;
+             index++)
+        {
+            var argument = args[index];
+
+            switch (argument)
+            {
+                case "--output":
+                case "-o":
+                    outputPath = ReadOptionValue(
+                        args,
+                        ref index,
+                        argument);
+                    break;
+
+                case "--manifest":
+                    manifestPath = ReadOptionValue(
+                        args,
+                        ref index,
+                        argument);
+                    break;
+
+                case "--format":
+                    var formatText =
+                        ReadOptionValue(
+                            args,
+                            ref index,
+                            argument);
+
+                    format = formatText switch
+                    {
+                        "text" => ConsoleFormat.Text,
+                        "json" => ConsoleFormat.Json,
+                        _ => throw new UsageException(
+                            "--format must be 'text' or 'json'."),
+                    };
+                    break;
+
+                default:
+                    if (argument.StartsWith(
+                            "-",
+                            StringComparison.Ordinal))
+                    {
+                        throw new UsageException(
+                            $"Unknown option '{argument}'.");
+                    }
+
+                    if (artifactPath is not null)
+                    {
+                        throw new UsageException(
+                            "Exactly one .gngc artifact is required.");
+                    }
+
+                    artifactPath = argument;
+                    break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(
+                artifactPath))
+        {
+            throw new UsageException(
+                "Exactly one .gngc artifact is required.");
+        }
+
+        if (!string.Equals(
+                Path.GetExtension(artifactPath),
+                ".gngc",
+                StringComparison.Ordinal))
+        {
+            throw new UsageException(
+                "Artifact input must use the .gngc extension.");
+        }
+
+        if (kind == ArtifactCommandKind.Manifest)
+        {
+            if (string.IsNullOrWhiteSpace(
+                    outputPath))
+            {
+                throw new UsageException(
+                    "manifest requires --output <file.gngm>.");
+            }
+
+            if (!string.Equals(
+                    Path.GetExtension(outputPath),
+                    ".gngm",
+                    StringComparison.Ordinal))
+            {
+                throw new UsageException(
+                    "manifest output must use the .gngm extension.");
+            }
+
+            if (manifestPath is not null)
+            {
+                throw new UsageException(
+                    "manifest does not accept --manifest.");
+            }
+        }
+        else if (outputPath is not null)
+        {
+            throw new UsageException(
+                $"{kind.ToString().ToLowerInvariant()} does not accept --output.");
+        }
+
+        if (kind != ArtifactCommandKind.Validate &&
+            manifestPath is not null)
+        {
+            throw new UsageException(
+                $"{kind.ToString().ToLowerInvariant()} does not accept --manifest.");
+        }
+
+        if (manifestPath is not null &&
+            !string.Equals(
+                Path.GetExtension(manifestPath),
+                ".gngm",
+                StringComparison.Ordinal))
+        {
+            throw new UsageException(
+                "--manifest input must use the .gngm extension.");
+        }
+
+        return new ArtifactCommandArguments(
+            artifactPath,
+            outputPath,
+            manifestPath,
+            format);
+    }
+
     private static int RunVersion(
         string[] args,
         TextWriter stdout)
@@ -217,6 +467,8 @@ public static class GanglionCli
             $"AuthoringLanguage {GanglionCompiler.AuthoringLanguageVersion}");
         stdout.WriteLine(
             $"StandardLibrary {GanglionCompiler.StandardLibraryVersion}");
+        stdout.WriteLine(
+            $"DeploymentManifestSchema {DeploymentManifestSerializer.SchemaVersion}");
 
         return 0;
     }
@@ -442,6 +694,37 @@ public static class GanglionCli
                 workingDirectory,
                 fullPath));
 
+
+    private static string ResolveInputPath(
+        string workingDirectory,
+        string path,
+        string expectedExtension,
+        string kind)
+    {
+        var fullPath =
+            Path.GetFullPath(
+                path,
+                workingDirectory);
+
+        if (!string.Equals(
+                Path.GetExtension(fullPath),
+                expectedExtension,
+                StringComparison.Ordinal))
+        {
+            throw new UsageException(
+                $"{kind} input must use the {expectedExtension} extension.");
+        }
+
+        if (!File.Exists(fullPath))
+        {
+            throw new FileNotFoundException(
+                $"{kind} path '{path}' does not exist.",
+                fullPath);
+        }
+
+        return fullPath;
+    }
+
     private static string ResolveOutputPath(
         string workingDirectory,
         string path)
@@ -502,6 +785,19 @@ public static class GanglionCli
         "  ganglion compile <input>... --output <file.gngc> [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion version";
+
+    private sealed record ArtifactCommandArguments(
+        string ArtifactPath,
+        string? OutputPath,
+        string? ManifestPath,
+        ConsoleFormat Format);
+
+    private enum ArtifactCommandKind
+    {
+        Inspect = 0,
+        Manifest = 1,
+        Validate = 2,
+    }
 
     private sealed record BuildArguments(
         IReadOnlyList<string> Inputs,
