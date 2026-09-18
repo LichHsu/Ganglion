@@ -495,12 +495,12 @@ public static class GanglionCli
 
     private static string NormalizePath(
         string path) =>
-        path.Replace('\\\\', '/');
+        path.Replace('\\', '/');
 
     private const string UsageText =
-        "Usage:\\n" +
-        "  ganglion compile <input>... --output <file.gngc> [--strict] [--report <file.json>] [--format text|json]\\n" +
-        "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]\\n" +
+        "Usage:\n" +
+        "  ganglion compile <input>... --output <file.gngc> [--strict] [--report <file.json>] [--format text|json]\n" +
+        "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion version";
 
     private sealed record BuildArguments(
