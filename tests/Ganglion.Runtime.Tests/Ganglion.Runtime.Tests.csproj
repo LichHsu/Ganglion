@@ -15,5 +15,6 @@
     <ProjectReference Include="../../src/Ganglion.Observability/Ganglion.Observability.csproj" />
     <ProjectReference Include="../../src/Ganglion.Adapters/Ganglion.Adapters.csproj" />
     <ProjectReference Include="../../src/Ganglion.Safety/Ganglion.Safety.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Authoring/Ganglion.Authoring.csproj" />
   </ItemGroup>
 </Project>

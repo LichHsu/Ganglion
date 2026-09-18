@@ -6,5 +6,6 @@
   <Project Path="src/Ganglion.Observability/Ganglion.Observability.csproj" />
   <Project Path="src/Ganglion.Adapters/Ganglion.Adapters.csproj" />
   <Project Path="src/Ganglion.Safety/Ganglion.Safety.csproj" />
+  <Project Path="src/Ganglion.Authoring/Ganglion.Authoring.csproj" />
   <Project Path="tests/Ganglion.Runtime.Tests/Ganglion.Runtime.Tests.csproj" />
 </Solution>
