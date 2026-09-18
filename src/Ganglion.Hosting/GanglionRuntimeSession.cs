@@ -1,0 +1,293 @@
+using Ganglion.Adapters;
+using Ganglion.Core;
+using Ganglion.Runtime;
+
+namespace Ganglion.Hosting;
+
+public sealed class GanglionRuntimeSession
+{
+    public const string ContractVersion = "1";
+
+    private readonly ValidatedRuntimeArtifact artifact;
+    private readonly ReferenceRuntime runtime;
+    private readonly ActionIntentProjector projector;
+
+    private RuntimeSessionState state;
+    private int processedGeneratedSpikeCount;
+
+    public GanglionRuntimeSession(
+        ValidatedRuntimeArtifact artifact,
+        RuntimeConfiguration? configuration = null)
+        : this(
+            artifact,
+            new ReferenceRuntime(
+                artifact?.Network ??
+                throw new ArgumentNullException(nameof(artifact)),
+                configuration),
+            0)
+    {
+    }
+
+    private GanglionRuntimeSession(
+        ValidatedRuntimeArtifact artifact,
+        ReferenceRuntime runtime,
+        int processedGeneratedSpikeCount)
+    {
+        this.artifact =
+            artifact ??
+            throw new ArgumentNullException(nameof(artifact));
+        this.runtime =
+            runtime ??
+            throw new ArgumentNullException(nameof(runtime));
+
+        if (processedGeneratedSpikeCount < 0 ||
+            processedGeneratedSpikeCount >
+            runtime.GeneratedSpikes.Count)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(processedGeneratedSpikeCount));
+        }
+
+        this.processedGeneratedSpikeCount =
+            processedGeneratedSpikeCount;
+
+        projector = new ActionIntentProjector(
+            artifact.NetworkVersion,
+            artifact.ActionBindings);
+
+        state = runtime.IsFaulted
+            ? RuntimeSessionState.Faulted
+            : RuntimeSessionState.Active;
+    }
+
+    public RuntimeSessionState State => state;
+    public NcsTime CurrentTime => runtime.CurrentTime;
+    public uint CurrentMicrostep => runtime.CurrentMicrostep;
+    public SemanticFault? Fault => runtime.Fault;
+
+    public IReadOnlyList<Spike> GeneratedSpikes =>
+        runtime.GeneratedSpikes.ToArray();
+
+    public IReadOnlyList<NeuronEvaluationRecord> Evaluations =>
+        runtime.Evaluations.ToArray();
+
+    public IReadOnlyList<RuntimeTraceRecord> Trace =>
+        runtime.Trace.ToArray();
+
+    public IReadOnlyList<SpikeCausalityRecord> SpikeCausality =>
+        runtime.SpikeCausality.ToArray();
+
+    public NeuronState GetNeuronState(
+        NeuronId neuronId) =>
+        runtime.GetState(neuronId);
+
+    public Spike Submit(
+        SemanticInput input)
+    {
+        EnsureActive();
+        ArgumentNullException.ThrowIfNull(input);
+
+        return RuntimeInputGateway.Inject(
+            runtime,
+            input);
+    }
+
+    public RuntimeSessionStep RunNextTimestamp()
+    {
+        EnsureActive();
+
+        var traceBefore = runtime.Trace.Count;
+        var generatedBefore =
+            runtime.GeneratedSpikes.Count;
+
+        var advanced =
+            runtime.RunNextTimestamp();
+
+        return CompleteStep(
+            advanced ||
+            runtime.Trace.Count != traceBefore,
+            generatedBefore);
+    }
+
+    public RuntimeSessionStep RunUntil(
+        NcsTime inclusiveTime)
+    {
+        EnsureActive();
+
+        var timeBefore = runtime.CurrentTime;
+        var traceBefore = runtime.Trace.Count;
+        var generatedBefore =
+            runtime.GeneratedSpikes.Count;
+
+        runtime.RunUntil(inclusiveTime);
+
+        return CompleteStep(
+            runtime.CurrentTime != timeBefore ||
+            runtime.Trace.Count != traceBefore,
+            generatedBefore);
+    }
+
+    public RuntimeSessionStep RunUntilIdle()
+    {
+        EnsureActive();
+
+        var traceBefore = runtime.Trace.Count;
+        var generatedBefore =
+            runtime.GeneratedSpikes.Count;
+
+        runtime.RunUntilIdle();
+
+        return CompleteStep(
+            runtime.Trace.Count != traceBefore,
+            generatedBefore);
+    }
+
+    public void Stop()
+    {
+        if (state == RuntimeSessionState.Faulted)
+        {
+            return;
+        }
+
+        state = RuntimeSessionState.Stopped;
+    }
+
+    public RuntimeSessionCheckpoint CreateCheckpoint()
+    {
+        EnsureActive();
+
+        return new RuntimeSessionCheckpoint(
+            ContractVersion,
+            artifact.ArtifactFileDigest,
+            artifact.ArtifactVersion,
+            artifact.NetworkVersion,
+            processedGeneratedSpikeCount,
+            runtime.CreateSnapshot());
+    }
+
+    public static GanglionRuntimeSession Restore(
+        ValidatedRuntimeArtifact artifact,
+        RuntimeSessionCheckpoint checkpoint)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        ArgumentNullException.ThrowIfNull(checkpoint);
+
+        if (!string.Equals(
+                checkpoint.RuntimeSessionContractVersion,
+                ContractVersion,
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Runtime-session contract version does not match.");
+        }
+
+        if (checkpoint.ArtifactFileDigest !=
+            artifact.ArtifactFileDigest)
+        {
+            throw new InvalidOperationException(
+                "Runtime-session checkpoint artifact file digest does not match.");
+        }
+
+        if (!string.Equals(
+                checkpoint.ArtifactVersion,
+                artifact.ArtifactVersion,
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Runtime-session checkpoint artifact version does not match.");
+        }
+
+        if (checkpoint.NetworkVersion !=
+            artifact.NetworkVersion)
+        {
+            throw new InvalidOperationException(
+                "Runtime-session checkpoint network version does not match.");
+        }
+
+        if (checkpoint.ProcessedGeneratedSpikeCount < 0 ||
+            checkpoint.ProcessedGeneratedSpikeCount >
+            checkpoint.RuntimeSnapshot.GeneratedSpikes.Length)
+        {
+            throw new InvalidOperationException(
+                "Runtime-session checkpoint generated-spike cursor is invalid.");
+        }
+
+        var restored =
+            ReferenceRuntime.Restore(
+                artifact.Network,
+                checkpoint.RuntimeSnapshot);
+
+        return new GanglionRuntimeSession(
+            artifact,
+            restored,
+            checkpoint.ProcessedGeneratedSpikeCount);
+    }
+
+    private RuntimeSessionStep CompleteStep(
+        bool advanced,
+        int generatedBefore)
+    {
+        var generated =
+            runtime.GeneratedSpikes;
+
+        var newGenerated =
+            generated
+                .Skip(generatedBefore)
+                .ToArray();
+
+        var newIntents =
+            ProjectPendingIntents();
+
+        if (runtime.IsFaulted)
+        {
+            state =
+                RuntimeSessionState.Faulted;
+        }
+
+        return new RuntimeSessionStep(
+            state,
+            runtime.CurrentTime,
+            advanced,
+            newGenerated,
+            newIntents,
+            runtime.Fault);
+    }
+
+    private ActionIntent[] ProjectPendingIntents()
+    {
+        var generated =
+            runtime.GeneratedSpikes;
+
+        if (processedGeneratedSpikeCount >
+            generated.Count)
+        {
+            throw new InvalidOperationException(
+                "Runtime-session generated-spike cursor exceeds runtime output.");
+        }
+
+        var intents =
+            new List<ActionIntent>();
+
+        while (processedGeneratedSpikeCount <
+               generated.Count)
+        {
+            var spike =
+                generated[
+                    processedGeneratedSpikeCount++];
+
+            intents.AddRange(
+                projector.Project(spike));
+        }
+
+        return intents.ToArray();
+    }
+
+    private void EnsureActive()
+    {
+        if (state != RuntimeSessionState.Active)
+        {
+            throw new InvalidOperationException(
+                $"Runtime session is '{state}' and cannot execute this operation.");
+        }
+    }
+}
