@@ -4,6 +4,12 @@ Ganglion is a deterministic neuromorphic control system for event-driven industr
 
 Its execution model is built around **spikes, neurons, synapses, logical time, and deterministic temporal scheduling**. Neural computation may decide an action intent; a separate deterministic safety boundary decides whether that intent may reach the physical world.
 
+## Lifecycle status
+
+Ganglion's planned M0-M19 implementation lifecycle is complete. M1-M16 remain the frozen v1.0.0 compatibility baseline; M17-M19 complete the focused post-v1 sequence with a replaceable vendor boundary, immutable execution evidence, and independent offline verification.
+
+The repository is now in maintenance mode. There is no implicit M20: new feature development requires a new specification cycle with an owning SDD and acceptance contract before implementation. See `docs/PROJECT_LIFECYCLE.md`.
+
 ## Current implementation
 
 M1 through M16 provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, deterministic external control boundaries, a deterministic authoring compiler, deterministic time-decaying neural evidence, deterministic static topology verification, a CI-ready build CLI, an offline deployment-integrity boundary, a validated local runtime-session host, deterministic safety-gated local control composition, an asynchronous external action lifecycle, restart-safe execution reconciliation, a vendor-neutral hardware integration boundary, a headless production host kernel, deterministic production resource limits, and the Ganglion v1.0.0 release compatibility baseline:

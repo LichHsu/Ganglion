@@ -346,3 +346,10 @@ Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and re
 - Graphical Studio/UI.
 - Automatic vendor discovery/loading frameworks.
 - Functional-safety certification.
+
+
+## Project lifecycle closure — Complete
+
+M0-M19 are the completed planned implementation lifecycle. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline; M17-M19 form the completed focused post-v1 sequence.
+
+After M19 the default repository state is maintenance mode, not an implicit next milestone. New feature work requires a new specification cycle with an owning SDD and acceptance contract committed before implementation. See `docs/PROJECT_LIFECYCLE.md` for the closure boundary and maintenance rules.

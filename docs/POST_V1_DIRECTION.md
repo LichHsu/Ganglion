@@ -1,6 +1,6 @@
 # Focused Post-v1 Direction
 
-**Status:** Planning context only — milestone SDDs remain authoritative once committed.
+**Status:** Complete — M17 through M19 are implemented and CI-validated; milestone SDDs remain authoritative.
 
 Ganglion v1.0.0 is frozen at M1-M16. Post-v1 work is intentionally constrained to making the system locally usable with replaceable vendors and independently auditable execution evidence.
 
@@ -44,3 +44,10 @@ Integrity, generic Ganglion conformance, and NCS-specific pattern conformance re
 ## Deferred
 
 Service managers, remote deployment/management, HA/distributed execution, Studio/UI, dynamic vendor discovery, and certification programs remain outside this focused sequence.
+
+
+## Lifecycle closure
+
+M17-M19 complete the focused post-v1 sequence. The project now defaults to maintenance mode. Deferred capabilities are not unfinished M19 work and require a new specification cycle before implementation.
+
+See `docs/PROJECT_LIFECYCLE.md` for the repository-wide closure and reopening rules.
