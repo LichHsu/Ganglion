@@ -185,11 +185,12 @@ dotnet run --project src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj -- \
 1. [文件首頁](docs/index.md)
 2. [系統架構](docs/ARCHITECTURE.md)
 3. [圖表總覽](docs/DIAGRAMS.md)
-4. [Execution Semantics](docs/EXECUTION_SEMANTICS.md)
-5. [Safety Boundary](docs/SAFETY_BOUNDARY.md)
-6. [System Design Description](docs/SDD/README.md)
-7. [Roadmap](docs/ROADMAP.md)
-8. [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)
+4. [GitHub 文件策略](docs/DOCUMENTATION_STRATEGY.md)
+5. [Execution Semantics](docs/EXECUTION_SEMANTICS.md)
+6. [Safety Boundary](docs/SAFETY_BOUNDARY.md)
+7. [System Design Description](docs/SDD/README.md)
+8. [Roadmap](docs/ROADMAP.md)
+9. [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)
 
 ## v1.0.0 相容性基線
 
@@ -377,11 +378,12 @@ Recommended reading order:
 1. [Documentation home](docs/index.md)
 2. [System architecture](docs/ARCHITECTURE.md)
 3. [Diagram catalog](docs/DIAGRAMS.md)
-4. [Execution Semantics](docs/EXECUTION_SEMANTICS.md)
-5. [Safety Boundary](docs/SAFETY_BOUNDARY.md)
-6. [System Design Description](docs/SDD/README.md)
-7. [Roadmap](docs/ROADMAP.md)
-8. [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)
+4. [GitHub documentation strategy](docs/DOCUMENTATION_STRATEGY.md)
+5. [Execution Semantics](docs/EXECUTION_SEMANTICS.md)
+6. [Safety Boundary](docs/SAFETY_BOUNDARY.md)
+7. [System Design Description](docs/SDD/README.md)
+8. [Roadmap](docs/ROADMAP.md)
+9. [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)
 
 ## v1.0.0 compatibility baseline
 
