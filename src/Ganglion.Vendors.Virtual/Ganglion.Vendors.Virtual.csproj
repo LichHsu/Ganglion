@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Ganglion.Core/Ganglion.Core.csproj" />
+    <ProjectReference Include="../Ganglion.Adapters/Ganglion.Adapters.csproj" />
+    <ProjectReference Include="../Ganglion.Hardware/Ganglion.Hardware.csproj" />
+    <ProjectReference Include="../Ganglion.Vendors.Abstractions/Ganglion.Vendors.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

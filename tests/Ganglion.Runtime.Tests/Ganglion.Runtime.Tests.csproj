@@ -24,6 +24,8 @@
     <ProjectReference Include="../../src/Ganglion.Hardware/Ganglion.Hardware.csproj" />
     <ProjectReference Include="../../src/Ganglion.Production/Ganglion.Production.csproj" />
     <ProjectReference Include="../../src/Ganglion.Release/Ganglion.Release.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Vendors.Abstractions/Ganglion.Vendors.Abstractions.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Vendors.Virtual/Ganglion.Vendors.Virtual.csproj" />
     <ProjectReference Include="../../src/Ganglion.Cli/Ganglion.Cli.csproj" />
   </ItemGroup>
 </Project>

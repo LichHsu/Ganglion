@@ -15,6 +15,8 @@
   <Project Path="src/Ganglion.Hardware/Ganglion.Hardware.csproj" />
   <Project Path="src/Ganglion.Production/Ganglion.Production.csproj" />
   <Project Path="src/Ganglion.Release/Ganglion.Release.csproj" />
+  <Project Path="src/Ganglion.Vendors.Abstractions/Ganglion.Vendors.Abstractions.csproj" />
+  <Project Path="src/Ganglion.Vendors.Virtual/Ganglion.Vendors.Virtual.csproj" />
   <Project Path="src/Ganglion.Cli/Ganglion.Cli.csproj" />
   <Project Path="tests/Ganglion.Runtime.Tests/Ganglion.Runtime.Tests.csproj" />
 </Solution>
