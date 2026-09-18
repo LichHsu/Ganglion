@@ -122,6 +122,14 @@ No background worker, timer, Task.Delay, Thread.Sleep, wall-clock polling, or im
 
 The maximum step count is a deterministic guard against integration-level non-quiescence.
 
+M11 adds one read-only M10 hosting projection:
+
+```text
+RuntimeSession.TryGetNextScheduledTime(out NcsTime)
+```
+
+It delegates to the existing ReferenceRuntime query and has no observer effect. It exists so the control layer can test quiescence without speculatively consuming an extra timestamp.
+
 ## 7. Intent batch processing
 
 Every `RuntimeSessionStep.NewActionIntents` collection is one arbitration batch.
@@ -174,6 +182,7 @@ Each outcome MUST satisfy:
 - CorrelationSequence equals the authorized intent correlation;
 - LogicalTimestamp is strictly greater than the runtime session's currently committed logical time;
 - ActionOutcomeId is non-empty;
+- ActionOutcomeStatus is a defined enum value;
 - duplicate ActionOutcomeId values within the returned set are rejected.
 
 Violation produces a control-integration fault. Invalid outcomes are not submitted to runtime.
@@ -185,6 +194,8 @@ Each valid ActionOutcome is passed exactly once to the configured `OutcomeFeedba
 If encoding returns null, the outcome remains recorded but produces no SemanticInput.
 
 If encoding returns a SemanticInput, the control session submits it through its normal `Submit` path.
+
+If encoding or feedback admission throws, the session fails-stop with FeedbackFailure. The failed feedback is not retried.
 
 The feedback input therefore remains subject to all M10/runtime time and input rules.
 
@@ -204,7 +215,15 @@ ControlStep
   ActionOutcomes[]
   FeedbackInputs[]
   ControlFault?
+
+ControlRunResult
+  State
+  CurrentTime
+  Steps[]
+  ControlFault?
 ```
+
+A ControlStep represents one runtime timestamp operation. RunUntilQuiescent returns one ControlRunResult containing the ordered ControlStep sequence produced by that call.
 
 Arrays contain evidence produced only by that control operation.
 
@@ -226,6 +245,7 @@ ArbitrationFailure
 SafetyEvaluationFailure
 ExecutorFailure
 InvalidExecutorOutcome
+FeedbackFailure
 ControlCycleLimitExceeded
 ```
 
@@ -272,7 +292,9 @@ For each timestamp step:
 8. encode and submit outcome feedback;
 9. repeat on the next logical timestamp.
 
-If RunNextTimestamp reports no advancement and the step produced no new intent/evidence/feedback, the control session is quiescent.
+Before each iteration, the control layer uses RuntimeSession.TryGetNextScheduledTime. If no timestamp exists, it is quiescent without consuming runtime work.
+
+If pending work exists after maxTimestampSteps successful timestamp advances, the session faults with ControlCycleLimitExceeded before consuming the next timestamp.
 
 Feedback with future logical timestamps becomes ordinary scheduled runtime input and is handled by subsequent iterations.
 

@@ -102,7 +102,19 @@ Stop an Active control session before execution.
 
 Stop MUST not call executor, create ActionOutcome, or inject feedback. Submit/run operations are rejected afterward.
 
-## M11-O — Dependency and version gate
+## M11-O — Feedback admission failure is fail-stop
+
+Configure outcome feedback so a produced SemanticInput cannot be admitted by the owned RuntimeSession.
+
+The control session MUST transition to Faulted with FeedbackFailure and MUST NOT retry or bypass RuntimeInputGateway.
+
+## M11-P — Quiescence observation has no extra execution
+
+RunUntilQuiescent on a session whose final scheduled timestamp exactly equals the maxTimestampSteps boundary.
+
+It MUST finish successfully when no further work remains and MUST NOT consume an additional timestamp merely to test quiescence.
+
+## M11-Q — Dependency and version gate
 
 Ganglion.Control MUST reference Hosting, Adapters, Safety, and Core but not Simulation, Compiler, Authoring, CLI, or hardware/vendor implementations.
 
@@ -114,4 +126,4 @@ M1-M10 tests and deployment CI smoke remain green.
 
 ## Exit criteria
 
-M11 is complete only when M11-A through M11-O pass, full CI is green, and README/ROADMAP/SDD/ADR reflect the implemented safety-gated control composition.
+M11 is complete only when M11-A through M11-Q pass, full CI is green, and README/ROADMAP/SDD/ADR reflect the implemented safety-gated control composition.

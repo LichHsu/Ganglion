@@ -140,9 +140,10 @@ Execution is caller-driven through operations such as:
 RunNextTimestamp()
 RunUntil(NcsTime inclusiveTime)
 RunUntilIdle()
+TryGetNextScheduledTime(out NcsTime timestamp)
 ```
 
-These delegate to the existing ReferenceRuntime behavior.
+The run operations delegate to the existing ReferenceRuntime behavior. TryGetNextScheduledTime is a read-only projection used by higher orchestration layers to observe whether work remains without consuming it.
 
 The hosting layer MUST NOT invent an alternate scheduler or event ordering.
 
