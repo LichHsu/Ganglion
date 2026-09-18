@@ -47,7 +47,7 @@ Owns reusable network patterns that compile/expand into standard definitions. MU
 Owns virtual-time orchestration, replay harnesses, snapshot serialization helpers, and closed-loop virtual test composition.
 
 ### Ganglion.Observability
-Owns passive queries/projections over runtime trace, causality, and diagnostics. MUST NOT mutate semantic state or consume semantic sequence numbers.
+Logical compatibility namespace compiled into the `Ganglion.Runtime` assembly. It owns passive queries/projections over runtime trace, causality, and diagnostics and MUST NOT mutate semantic state or consume semantic sequence numbers. It is not a separate deployment or version boundary.
 
 ### Ganglion.Adapters
 Owns external observation contracts, sensory encoding, action-boundary bindings, executor contracts, and outcome-to-input adaptation. Vendor-specific implementations should remain separate extensions.
@@ -63,12 +63,11 @@ Allowed base direction:
 Core
  ^  ^  ^  ^  ^  ^
  |  |  |  |  |  |
-Runtime Circuits Simulation Observability Adapters Safety
+Runtime Circuits Simulation Adapters Safety
 ```
 
 Additional allowed dependencies:
 - Simulation MAY depend on Runtime, Adapters, Safety, Circuits, Observability for test composition.
-- Observability MAY depend on Runtime read models.
 - Adapters MAY depend on Runtime only through public semantic input/output contracts; avoid scheduler internals.
 - Safety MAY depend on Core contracts only unless a later ADR explicitly expands this.
 

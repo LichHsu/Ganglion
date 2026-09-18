@@ -54,7 +54,7 @@ Boundary contracts for converting external/raw state into semantic input and con
 Deterministic authorization boundary for `ActionIntent`. It is deliberately not an SNN. It evaluates hard constraints and emits authorization/denial results with explicit reasons.
 
 ### `Ganglion.Observability`
-Passive traces, causal graphs, explanation queries, event recording, snapshots, and replay comparison utilities.
+Passive traces and causal/explanation queries retained as a public compatibility namespace inside the `Ganglion.Runtime` assembly. It is a logical API boundary, not a separate assembly/version boundary.
 
 ### `Ganglion.Deployment`
 Offline compiled-artifact integrity, compatibility, exact-byte identity, and deterministic deployment-manifest verification.
@@ -66,7 +66,7 @@ Validated in-process activation and caller-driven runtime-session orchestration.
 Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`; M13 adds recovery checkpoints, explicit reconciliation, and replay-safe idempotent dispatch through `IRecoverableActionDispatcher`. It owns no vendor driver, background scheduler, retry loop, or storage provider.
 
 ### `Ganglion.Recovery`
-Deterministic serialization for M13 lifecycle recovery checkpoints. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping.
+Deterministic M13 lifecycle checkpoint serialization retained as a public compatibility namespace inside the `Ganglion.Control` assembly. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping.
 
 ## Dependency rules
 
@@ -80,11 +80,9 @@ Core
  |-- Simulation
  |-- Adapters
  |-- Safety
- |-- Observability
  |-- Deployment
  |-- Hosting
  |-- Control
- |-- Recovery
  |-- Hardware
  |-- Production
  |-- Release

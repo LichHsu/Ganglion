@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="../Ganglion.Core/Ganglion.Core.csproj" />
-    <ProjectReference Include="../Ganglion.Runtime/Ganglion.Runtime.csproj" />
-  </ItemGroup>
-</Project>

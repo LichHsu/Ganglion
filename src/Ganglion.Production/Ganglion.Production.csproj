@@ -5,7 +5,6 @@
     <ProjectReference Include="../Ganglion.Safety/Ganglion.Safety.csproj" />
     <ProjectReference Include="../Ganglion.Hosting/Ganglion.Hosting.csproj" />
     <ProjectReference Include="../Ganglion.Control/Ganglion.Control.csproj" />
-    <ProjectReference Include="../Ganglion.Recovery/Ganglion.Recovery.csproj" />
     <ProjectReference Include="../Ganglion.Hardware/Ganglion.Hardware.csproj" />
   </ItemGroup>
 </Project>

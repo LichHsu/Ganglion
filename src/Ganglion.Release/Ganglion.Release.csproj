@@ -8,7 +8,6 @@
     <ProjectReference Include="../Ganglion.Deployment/Ganglion.Deployment.csproj" />
     <ProjectReference Include="../Ganglion.Hosting/Ganglion.Hosting.csproj" />
     <ProjectReference Include="../Ganglion.Control/Ganglion.Control.csproj" />
-    <ProjectReference Include="../Ganglion.Recovery/Ganglion.Recovery.csproj" />
     <ProjectReference Include="../Ganglion.Hardware/Ganglion.Hardware.csproj" />
     <ProjectReference Include="../Ganglion.Production/Ganglion.Production.csproj" />
     <ProjectReference Include="../Ganglion.Cli/Ganglion.Cli.csproj" />

@@ -25,7 +25,6 @@
 │  ├─ Ganglion.Runtime/
 │  ├─ Ganglion.Circuits/
 │  ├─ Ganglion.Simulation/
-│  ├─ Ganglion.Observability/
 │  ├─ Ganglion.Adapters/
 │  ├─ Ganglion.Safety/
 │  ├─ Ganglion.Authoring/
@@ -33,7 +32,6 @@
 │  ├─ Ganglion.Deployment/
 │  ├─ Ganglion.Hosting/
 │  ├─ Ganglion.Control/
-│  ├─ Ganglion.Recovery/
 │  ├─ Ganglion.Hardware/
 │  ├─ Ganglion.Production/
 │  ├─ Ganglion.Release/
@@ -54,10 +52,9 @@
 | Path | Owns | Must not own |
 | --- | --- | --- |
 | src/Ganglion.Core | semantic contracts/value types | scheduler, hardware, UI, DB |
-| src/Ganglion.Runtime | deterministic execution/state | concrete IO, safety rules |
+| src/Ganglion.Runtime | deterministic execution/state plus passive trace/causal projections (`Ganglion.Observability` compatibility namespace) | concrete IO, safety rules |
 | src/Ganglion.Circuits | reusable network compositions | privileged scheduler logic |
 | src/Ganglion.Simulation | virtual time/replay/closed-loop test composition | production vendor drivers |
-| src/Ganglion.Observability | passive trace/explanation projections | semantic mutation |
 | src/Ganglion.Adapters | external boundary contracts/encoding/execution interfaces | neuron internals |
 | src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
 | src/Ganglion.Authoring | source text, tokens, syntax trees, spans, parser diagnostics | runtime execution, hardware, safety decisions |
@@ -65,8 +62,7 @@
 | src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, build artifact writes | parsing/lowering semantics, runtime hosting, safety, hardware/network deployment |
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
 | src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
-| src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition, plus M13 recovery state/reconciliation barrier | vendor drivers, remote transport, storage implementation, UI |
-| src/Ganglion.Recovery | deterministic lifecycle recovery-checkpoint serialization/deserialization | safety evaluation, dispatch, hardware/network/storage provider, runtime stepping |
+| src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition, M13 recovery state/reconciliation barrier, and checkpoint serialization (`Ganglion.Recovery` compatibility namespace) | vendor drivers, remote transport, storage implementation, UI |
 | src/Ganglion.Hardware | vendor-neutral connection/snapshot/frame ingress protocol and reference recoverable action boundary | runtime/control/safety, vendor SDK, network protocol, persistence, background polling |
 | src/Ganglion.Production | headless production host kernel, deployment activation, recovery orchestration, checkpoint persistence fence, health, graceful stop, deterministic operational limits | compiler/authoring/simulation, vendor SDK, service framework, remote API |
 | src/Ganglion.Release | top-level product release compatibility matrix and deterministic release-baseline output | control/runtime semantics, hardware behavior, compilation, deployment mutation |
@@ -91,3 +87,13 @@ A new project/package requires:
 2. dependency direction analysis;
 3. update to this document;
 4. ADR if cross-cutting or long-lived.
+
+
+## Post-M19 assembly consolidation
+
+To reduce assembly-per-concept overhead without changing public semantics:
+
+- the public `Ganglion.Observability` namespace is compiled into `Ganglion.Runtime`;
+- the public `Ganglion.Recovery` namespace is compiled into `Ganglion.Control`.
+
+The namespace/API surfaces and persisted formats remain unchanged. This is an implementation-only packaging consolidation; it does not change runtime semantics, safety behavior, checkpoint bytes, or compatibility versions.
