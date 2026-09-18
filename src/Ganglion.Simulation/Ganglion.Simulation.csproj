@@ -2,5 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Core/Ganglion.Core.csproj" />
     <ProjectReference Include="../Ganglion.Runtime/Ganglion.Runtime.csproj" />
+    <ProjectReference Include="../Ganglion.Adapters/Ganglion.Adapters.csproj" />
+    <ProjectReference Include="../Ganglion.Safety/Ganglion.Safety.csproj" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,5 @@
 # Ganglion.Simulation
 
-Virtual-time harness for the deterministic reference runtime.
+Virtual-time and closed-loop harnesses for the deterministic reference runtime.
 
-The harness never reads wall-clock time. Tests and examples explicitly inject semantic inputs and advance logical time with `AdvanceTo`, `AdvanceBy`, or `RunUntilIdle`.
+M4 adds virtual level sensors, a deterministic virtual action executor, and ClosedLoopSimulation. The closed loop advances one logical timestamp at a time so generated ActionIntent processing, safety decisions, execution outcomes, and feedback inputs are interleaved before later pending runtime events.

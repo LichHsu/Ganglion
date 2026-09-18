@@ -122,6 +122,29 @@ public sealed class ReferenceRuntime
 
     public void RunUntilIdle() => RunCore(null);
 
+    public bool TryGetNextScheduledTime(out NcsTime timestamp)
+    {
+        if (scheduler.TryPeek(out var next))
+        {
+            timestamp = next.Timestamp;
+            return true;
+        }
+
+        timestamp = default;
+        return false;
+    }
+
+    public bool RunNextTimestamp()
+    {
+        if (!scheduler.TryPeek(out var next))
+        {
+            return false;
+        }
+
+        RunCore(next.Timestamp);
+        return true;
+    }
+
     public void RunUntil(NcsTime inclusiveTime)
     {
         if (inclusiveTime < CurrentTime)
