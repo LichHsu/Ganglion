@@ -2,6 +2,7 @@ using System.Text;
 using Ganglion.Adapters;
 using Ganglion.Authoring;
 using Ganglion.Compiler;
+using Ganglion.Control;
 using Ganglion.Core;
 using Ganglion.Deployment;
 using Ganglion.Hardware;
@@ -748,8 +749,10 @@ public sealed class VendorAdapterTests
                 NcsTime.FromMilliseconds(4));
 
         Assert.Equal(
-            left.Connect(request),
-            right.Connect(request));
+            SnapshotSignature(
+                left.Connect(request)),
+            SnapshotSignature(
+                right.Connect(request)));
 
         foreach (var vendor in new[]
                  {
@@ -811,10 +814,12 @@ public sealed class VendorAdapterTests
                 null);
 
         Assert.Equal(
-            left.Reconcile(
-                requestLeft),
-            right.Reconcile(
-                requestLeft));
+            ReconciliationSignature(
+                left.Reconcile(
+                    requestLeft)),
+            ReconciliationSignature(
+                right.Reconcile(
+                    requestLeft)));
 
         Assert.Equal(
             left.ExternalCreateCount,
@@ -887,6 +892,31 @@ public sealed class VendorAdapterTests
             GanglionReleaseInfo.Current
                 .ProductionHostContractVersion);
     }
+
+    private static string SnapshotSignature(
+        HardwareBooleanSnapshotFrame snapshot) =>
+        string.Join(
+            "|",
+            snapshot.ConnectionGeneration,
+            snapshot.Sequence,
+            snapshot.LogicalTimestamp.Nanoseconds,
+            string.Join(
+                ",",
+                snapshot.Values.Select(
+                    static value =>
+                        $"{value.SignalId.Value}:{value.Value}:{value.Quality}:{value.CorrelationSequence}")));
+
+    private static string ReconciliationSignature(
+        ActionExecutionReconciliationResult result) =>
+        string.Join(
+            "|",
+            result.ExecutionId.Value,
+            result.Disposition,
+            string.Join(
+                ",",
+                result.Outcomes.Select(
+                    static outcome =>
+                        $"{outcome.Id.Value}:{outcome.Status}:{outcome.LogicalTimestamp.Nanoseconds}:{outcome.CorrelationSequence}")));
 
     private static VirtualVendorAdapter Vendor(
         params VirtualBooleanSignalDefinition[] definitions) =>
