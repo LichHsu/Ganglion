@@ -63,7 +63,7 @@ Offline compiled-artifact integrity, compatibility, exact-byte identity, and det
 Validated in-process activation and caller-driven runtime-session orchestration. It accepts `SemanticInput`, delegates execution to the reference runtime, projects generated spikes to `ActionIntent` exactly once, and owns in-memory session checkpoint/restore. It deliberately stops before arbitration, safety authorization, and executor/hardware side effects.
 
 ### `Ganglion.Control`
-Deterministic safety-gated orchestration above Hosting. It consumes complete `ActionIntent` batches, applies explicit arbitration and `ISafetyKernel` authorization, invokes an injected `IActionExecutor` only for allowed intents, validates outcomes, and closes feedback through ordinary `SemanticInput`. It owns no vendor driver, background scheduler, retry loop, or persistent external-state recovery.
+Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`, tracks pending executions, accepts later `ActionOutcome` evidence, validates lifecycle transitions/deduplication, and closes feedback through ordinary `SemanticInput`. It owns no vendor driver, background scheduler, retry loop, persistence, or restart reconciliation.
 
 ## Dependency rules
 

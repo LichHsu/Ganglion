@@ -178,7 +178,7 @@ Acceptance gate: `docs/M11_ACCEPTANCE.md`
 Exit: M11-A through M11-Q, full regression suite, and M9 deployment smoke pass with Control Session contract 1, Runtime Session contract 1, and Runtime SemanticVersion 0.4.
 
 
-## M12 — Asynchronous action lifecycle — Design Ready
+## M12 — Asynchronous action lifecycle — Complete
 
 Detailed design: `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`  
 Acceptance gate: `docs/M12_ACCEPTANCE.md`
@@ -193,4 +193,4 @@ Acceptance gate: `docs/M12_ACCEPTANCE.md`
 - Runtime may quiesce while external executions remain pending.
 - No persistence/reconciliation/cancellation/vendor driver yet.
 
-Exit: M12-A through M12-T and M1-M11 regressions pass.
+Exit: M12-A through M12-T, full regression suite, and M9 deployment smoke pass with Action Lifecycle contract 1 and no Runtime/Hosting/Control contract version changes.

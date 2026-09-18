@@ -1,6 +1,6 @@
 # M12 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`
 
 ## M12-A — Allowed intent dispatches once

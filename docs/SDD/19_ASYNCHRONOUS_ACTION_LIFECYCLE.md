@@ -1,6 +1,6 @@
 # Asynchronous Action Lifecycle — M12
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M12 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **RuntimeSessionContractVersion:** remains 1  
 **ControlSessionContractVersion:** remains 1  

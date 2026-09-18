@@ -48,7 +48,7 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-M1-M11 are complete.
+M1-M12 are complete.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
@@ -64,4 +64,6 @@ For M10 maintenance, use `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md` a
 
 For M11 maintenance, use `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md` and `docs/M11_ACCEPTANCE.md` as the owning contracts. `Ganglion.Control` must preserve the explicit arbitration -> Safety Kernel -> executor order, validate outcomes before feedback, never retry implicitly, and must not add Simulation, vendor-driver, remote-transport, or persistence dependencies.
 
-M12 code generation is authorized only against `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md` and `docs/M12_ACCEPTANCE.md`. Preserve the existing synchronous M11 path. The M12 lifecycle path must separate dispatch from later ActionOutcome evidence, enforce ledger identity/state transitions, deduplicate exact repeated outcomes, and must not add persistence, reconciliation, cancellation, vendor-driver, or background-polling behavior.
+For M12 maintenance, use `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md` and `docs/M12_ACCEPTANCE.md` as the owning contracts. Preserve the existing synchronous M11 path. The M12 lifecycle path must separate dispatch from later ActionOutcome evidence, enforce ledger identity/state transitions, deduplicate exact repeated outcomes, and must not add persistence, reconciliation, cancellation, vendor-driver, or background-polling behavior.
+
+No post-M12 milestone is authorized until its detailed SDD and acceptance contract are committed first.
