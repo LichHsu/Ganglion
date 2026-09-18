@@ -131,3 +131,16 @@ RecoveryContractVersion identifies restart/reconciliation behavior.
 RecoveryCheckpointFormatVersion identifies deterministic persisted checkpoint JSON structure.
 
 Neither changes neural Runtime SemanticVersion nor the existing RuntimeSession, ControlSession, or ActionLifecycle contract versions.
+
+
+## M14 hardware integration contract
+
+M14 introduces:
+
+```text
+HardwareIntegrationContractVersion = "1"
+```
+
+This version identifies the vendor-neutral connection-generation, snapshot, global-frame-sequence, sensory-ingress, and reference recoverable-dispatch behavior.
+
+It does not change Runtime SemanticVersion or recovery/control lifecycle versions.

@@ -68,4 +68,4 @@ For M12 maintenance, use `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md` and `doc
 
 For M13 maintenance, use `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md` and `docs/M13_ACCEPTANCE.md` as the owning contracts. Recovery must fail closed before new actuation, preserve accepted-outcome deduplication, and use deterministic ActionIntentId external idempotency through DispatchOrRecover. Do not claim restart safety for plain IActionDispatcher, and do not add background polling, vendor drivers, storage providers, retry, or cancellation.
 
-No post-M13 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M14 code generation is authorized only against `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md` and `docs/M14_ACCEPTANCE.md`. Hardware ingress must use explicit generation + authoritative snapshot + global sequence; never use wall-clock arrival order as freshness. Ganglion.Hardware must stay vendor-neutral and must not depend on Runtime, Hosting, Control, Safety, Simulation, network protocols, databases, or vendor SDKs.

@@ -135,3 +135,12 @@ M13:
 - missing/ambiguous external execution evidence fails closed;
 - replayed ActionIntentId uses DispatchOrRecover and cannot duplicate physical command;
 - M1-M12 regression and deployment smoke preservation.
+
+
+M14:
+- all scenarios M14-A through M14-T in `docs/M14_ACCEPTANCE.md`;
+- level state is authoritative only after generation snapshot reconciliation;
+- old generations/duplicates/gaps have explicit deterministic outcomes;
+- reference recoverable hardware dispatcher satisfies M13 idempotent intent lookup;
+- Ganglion.Hardware remains independent of Runtime/Hosting/Control/Safety/Simulation;
+- M1-M13 regression and deployment smoke preservation.

@@ -29,6 +29,7 @@ This directory is the system-level design map. It does not duplicate the normati
 19. `18_SAFETY_GATED_CONTROL_COMPOSITION.md`
 20. `19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`
 21. `20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`
+22. `21_HARDWARE_INTEGRATION_BOUNDARY.md`
 
 ## Canonical normative documents
 
@@ -42,4 +43,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M13 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M13 are as-built and validated by CI. M14 now has a normative vendor-neutral hardware-integration design and acceptance contract and is code-generation-ready.

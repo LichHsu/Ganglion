@@ -211,3 +211,20 @@ Acceptance gate: `docs/M13_ACCEPTANCE.md`
 - No background polling, vendor adapter, storage scheduling, retry, or cancellation.
 
 Exit: M13-A through M13-T, full regression suite, and deployment CLI smoke pass with Recovery contract 1 and Recovery Checkpoint format 1.
+
+
+## M14 — Hardware integration boundary — Design Ready
+
+Detailed design: `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md`  
+Acceptance gate: `docs/M14_ACCEPTANCE.md`
+
+- Vendor-neutral HardwareSignalId -> BooleanSensoryBinding mapping.
+- Explicit Disconnected/Synchronizing/Ready/Faulted connection lifecycle.
+- Strictly increasing connection generations.
+- Authoritative startup/reconnect snapshots for level bindings.
+- Global per-generation frame sequence with stale/duplicate/gap semantics.
+- Explicit quality preservation through existing BooleanSensoryAdapter.
+- Deterministic in-memory ReferenceRecoverableHardwareDispatcher.
+- No vendor SDK, network protocol, wall-clock loop, or hardware claim.
+
+Exit: M14-A through M14-T and M1-M13 regressions pass.
