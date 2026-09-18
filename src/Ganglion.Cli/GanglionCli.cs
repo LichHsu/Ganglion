@@ -147,13 +147,6 @@ public static class GanglionCli
                 reportJson);
         }
 
-        WriteConsole(
-            stdout,
-            parsed.Format,
-            result,
-            verificationMode,
-            reportJson);
-
         var hasErrors =
             result.Diagnostics.Any(
                 static diagnostic =>
@@ -162,6 +155,12 @@ public static class GanglionCli
 
         if (hasErrors)
         {
+            WriteConsole(
+                stdout,
+                parsed.Format,
+                result,
+                verificationMode,
+                reportJson);
             return 1;
         }
 
@@ -185,6 +184,13 @@ public static class GanglionCli
                 outputPath,
                 artifactJson);
         }
+
+        WriteConsole(
+            stdout,
+            parsed.Format,
+            result,
+            verificationMode,
+            reportJson);
 
         return 0;
     }

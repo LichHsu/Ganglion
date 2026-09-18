@@ -17,3 +17,7 @@ jobs:
         run: dotnet restore Ganglion.slnx
       - name: Test
         run: dotnet test Ganglion.slnx --configuration Release --no-restore
+      - name: CLI compile smoke
+        run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- compile examples/TransferCell.ganglion --strict --output "$RUNNER_TEMP/TransferCell.gngc" --format json
+      - name: CLI verify smoke
+        run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- verify examples/TransferCell.ganglion --strict --format json
