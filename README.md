@@ -6,16 +6,19 @@ Its execution model is built around **spikes, neurons, synapses, logical time, a
 
 ## Current implementation
 
-M1 through M3 now provide the deterministic reference runtime, temporal circuit semantics, and deterministic state recovery/observability:
+M1 through M4 now provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, and deterministic external control boundaries:
 
 - Ganglion.Core: logical time, stable IDs, immutable network definitions, standard neuron kinds, spikes, neuron state, and semantic faults.
 - Ganglion.Runtime: deterministic priority scheduler, same-time batching, threshold integration, positive-delay delivery, zero-delay microsteps, generic temporal wakeups, and propagation-cycle protection.
 - Ganglion.Circuits: resettable timeout, heartbeat/watchdog, debounce, set/reset latch, and timed sequence builders.
 - Ganglion.Simulation: explicit virtual-time control, snapshot JSON round-trip, operation journaling, and deterministic replay.
 - Ganglion.Observability: passive trace capture and causal explanation over generated spikes.
-- Ganglion.Runtime.Tests: acceptance scenarios A, B, C, D plus temporal-circuit, snapshot/restore, replay, causal, and determinism regression tests.
+- Ganglion.Adapters: sensory encoding/reconciliation, ActionIntent projection, deterministic resource arbitration, executor contracts, and outcome feedback.
+- Ganglion.Safety: deterministic fail-closed policy evaluation with explicit safety context and stable denial reasons.
+- Ganglion.Simulation: closed-loop virtual sensor -> runtime -> intent -> safety -> executor -> outcome -> runtime simulation.
+- Ganglion.Runtime.Tests: M1-M4 semantic, temporal, recovery, causality, external-boundary, safety, arbitration, and closed-loop determinism tests.
 
-Adapters, safety integration, UI, hardware, distributed execution, and learning remain later milestones.
+Real hardware, UI, persistence, distributed execution, authoring DSL, advanced neural profiles, and learning remain later milestones.
 
 ## Build and test
 
@@ -25,4 +28,4 @@ Requires .NET 10 SDK.
 
 Start with `docs/SDD/README.md` for the system design map, then `docs/EXECUTION_SEMANTICS.md` for normative runtime behavior.
 
-M1-M3 are implemented and green. M4 code generation is gated by `docs/SDD/07_EXTERNAL_BOUNDARIES.md` and `docs/M4_ACCEPTANCE.md`.
+M1-M4 are implemented and green. M5 must receive a detailed design/acceptance gate before code generation begins.

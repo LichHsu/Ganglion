@@ -41,12 +41,16 @@ Exit: acceptance scenario B passes without wall-clock waits.
 
 Exit: snapshot/replay equivalence tests pass.
 
-## M4 — External boundaries
+## M4 — External boundaries — Complete
 
-- Sensory adapter contracts.
-- `ActionIntent` contracts.
-- Deterministic safety-kernel skeleton.
-- Virtual action executor for closed-loop simulation.
+- Sensory adapter contracts with explicit edge/level reconciliation semantics.
+- Deterministic `ActionIntent` projection and independent intent identity.
+- Exclusive-resource deterministic arbitration.
+- Deterministic fail-closed safety-kernel skeleton.
+- Virtual action executor and correlated outcome feedback.
+- Closed-loop virtual simulation advancing one logical timestamp at a time.
+
+Exit: M4-A through M4-G and repeated closed-loop determinism tests pass.
 
 ## M5 — Industrial authoring layer
 

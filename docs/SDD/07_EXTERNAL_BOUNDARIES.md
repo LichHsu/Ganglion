@@ -1,7 +1,7 @@
 # External Boundaries — M4 Detailed Design
 
-**Status:** Normative design for M4 implementation  
-**Code generation gate:** Ready after acceptance tests are written from this document
+**Status:** Implemented normative design — M4 Complete  
+**Implementation baseline:** M4-A through M4-G validated by CI
 
 ## Goal
 
@@ -88,11 +88,13 @@ Priority (explicit, deterministic)
 
 Multiple intents may target the same physical resource. M4 MUST NOT use race timing or last-writer-wins.
 
-The ActionArbiter receives a deterministic batch and orders/conflicts by an explicit tuple such as:
+The ActionArbiter receives a deterministic batch and orders/conflicts by:
 
 ```text
 (LogicalTimestamp, Priority, TargetResourceId, ActionIntentId)
 ```
+
+`Priority` is an integer where a lower numeric value has higher precedence. Equal-priority conflicts are resolved by ordinal `ActionIntentId`.
 
 Resource policy is explicit:
 - compatible intents may coexist only if policy says so;

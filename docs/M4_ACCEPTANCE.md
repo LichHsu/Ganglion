@@ -1,5 +1,7 @@
 # M4 Acceptance Contract
 
+**Status:** Complete — validated by CI
+
 This file is a concise implementation gate. Detailed design is owned by `docs/SDD/07_EXTERNAL_BOUNDARIES.md`.
 
 M4 is complete only when deterministic tests prove:
