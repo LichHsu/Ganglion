@@ -1,6 +1,6 @@
 # Production Hardening and v1 Release Gate — M16
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M16 Complete / Ganglion v1.0.0 baseline  
 **Ganglion Release Version:** 1.0.0  
 **Runtime SemanticVersion:** remains 0.4  
 **Acceptance gate:** `docs/M16_ACCEPTANCE.md`

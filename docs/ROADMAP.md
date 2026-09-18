@@ -247,7 +247,7 @@ Acceptance gate: `docs/M15_ACCEPTANCE.md`
 Exit: M15-A through M15-T, full regression suite, and deployment CLI smoke pass with Production Host contract 1.
 
 
-## M16 — Production hardening and v1 release gate — Design Ready
+## M16 — Production hardening and v1 release gate — Complete
 
 Detailed design: `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md`  
 Acceptance gate: `docs/M16_ACCEPTANCE.md`
@@ -261,4 +261,4 @@ Acceptance gate: `docs/M16_ACCEPTANCE.md`
 - Add dependency/fault-injection/release audits.
 - Preserve Runtime SemanticVersion 0.4 and M1-M15 behavior.
 
-Exit: M16-A through M16-T, full regression, CLI deployment smoke, and release-baseline smoke pass.
+Exit: M16-A through M16-T, full M1-M15 regression, CLI deployment smoke, and release-baseline smoke pass. Ganglion v1.0.0 baseline established.

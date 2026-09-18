@@ -48,7 +48,7 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-M1-M15 are complete.
+M1-M16 are complete and constitute the Ganglion v1.0.0 baseline.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
@@ -72,4 +72,6 @@ For M14 maintenance, use `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md` and `doc
 
 For M15 maintenance, use `docs/SDD/22_PRODUCTION_HOST_KERNEL.md` and `docs/M15_ACCEPTANCE.md` as the owning contracts. Production success must cross the checkpoint persistence fence; recovery remains explicit/caller-driven; invalid deployment or persistence faults fail-stop. Do not add vendor SDKs, background polling, remote APIs, hot reload, service frameworks, or compiler dependencies.
 
-M16 code generation is authorized only against `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md` and `docs/M16_ACCEPTANCE.md`. M16 is a hardening/release gate, not a feature-expansion milestone. Keep Runtime SemanticVersion 0.4; enforce production limits deterministically; preserve M13 idempotent crash recovery; do not add vendor drivers, distributed runtime, service frameworks, UI, learning, or certification claims.
+For M16/v1 maintenance, use `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md` and `docs/M16_ACCEPTANCE.md` as the owning contracts. M16 is a hardening/release gate, not a feature-expansion milestone. Keep Runtime SemanticVersion 0.4; enforce production limits deterministically; preserve M13 idempotent crash recovery; do not add vendor drivers, distributed runtime, service frameworks, UI, learning, or certification claims.
+
+No post-v1 milestone is authorized until its detailed SDD and acceptance contract are committed first.

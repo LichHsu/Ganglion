@@ -1,6 +1,6 @@
 # M16 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md`
 
 ## M16-A — Release baseline is exact

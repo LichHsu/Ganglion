@@ -6,7 +6,7 @@ Its execution model is built around **spikes, neurons, synapses, logical time, a
 
 ## Current implementation
 
-M1 through M15 now provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, deterministic external control boundaries, a deterministic authoring compiler, deterministic time-decaying neural evidence, deterministic static topology verification, a CI-ready build CLI, an offline deployment-integrity boundary, a validated local runtime-session host, deterministic safety-gated local control composition, an asynchronous external action lifecycle, restart-safe execution reconciliation, a vendor-neutral hardware integration boundary, and a headless production host kernel:
+M1 through M16 provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, deterministic external control boundaries, a deterministic authoring compiler, deterministic time-decaying neural evidence, deterministic static topology verification, a CI-ready build CLI, an offline deployment-integrity boundary, a validated local runtime-session host, deterministic safety-gated local control composition, an asynchronous external action lifecycle, restart-safe execution reconciliation, a vendor-neutral hardware integration boundary, a headless production host kernel, deterministic production resource limits, and the Ganglion v1.0.0 release compatibility baseline:
 
 - Ganglion.Core: logical time, stable IDs, immutable network definitions, accumulator/timeout/latch/leaky-accumulator neuron kinds, spikes, neuron state, and semantic faults.
 - Ganglion.Runtime: deterministic priority scheduler, same-time batching, threshold integration, quantized lazy leak, positive-delay delivery, zero-delay microsteps, generic temporal wakeups, snapshot format v2, and propagation-cycle protection.
@@ -23,11 +23,12 @@ M1 through M15 now provide the deterministic reference runtime, temporal circuit
 - Ganglion.Control: deterministic synchronous and asynchronous safety-gated orchestration. The M12 lifecycle path separates authorized dispatch from later external `ActionOutcome` ingress; M13 adds recovery checkpoints, a `Reconciling` actuation barrier, external execution reconciliation, and replay-safe `DispatchOrRecover` using deterministic `ActionIntentId` idempotency.
 - Ganglion.Recovery: deterministic compact UTF-8 recovery-checkpoint serialization for runtime/ledger/outcome restart state without owning storage or external execution.
 - Ganglion.Hardware: vendor-neutral connection-generation/snapshot/sequence ingress plus an in-memory reference recoverable dispatcher implementing M13 idempotency/reconciliation contracts without vendor SDK dependencies.
-- Ganglion.Production: validated artifact+manifest activation, explicit recovery orchestration, hardware ingress composition, atomic recovery-checkpoint persistence fences, passive health, and graceful stop.
+- Ganglion.Production: validated artifact+manifest activation, explicit recovery orchestration, hardware ingress composition, atomic recovery-checkpoint persistence fences, passive health, graceful stop, and deterministic artifact/manifest/checkpoint/binding/run limits.
+- Ganglion.Release: top-level Ganglion v1.0.0 compatibility matrix and deterministic compact JSON release-baseline output sourced from subsystem-owned version constants.
 - Ganglion.Cli: deterministic `compile`, `verify`, `inspect`, `manifest`, `validate`, and `version` commands, strict UTF-8 input, canonical deployment outputs, JSON/text reporting, and stable exit codes.
-- Ganglion.Runtime.Tests: M1-M15 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, topology-verification, deployment-integrity, hosting, control-composition, asynchronous-lifecycle, restart-reconciliation, CLI, and closed-loop determinism tests.
+- Ganglion.Runtime.Tests: M1-M16 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, topology-verification, deployment-integrity, hosting, control-composition, asynchronous-lifecycle, restart-reconciliation, CLI, and closed-loop determinism tests.
 
-Real hardware, UI, persistence, distributed execution, additional advanced neural profiles, and learning remain later milestones. M6 intentionally does not include online learning, STDP, stochastic firing, or live topology mutation.
+Actual vendor hardware drivers, UI, distributed execution, additional advanced neural profiles, and learning remain outside the v1.0.0 baseline. M6 intentionally does not include online learning, STDP, stochastic firing, or live topology mutation.
 
 ## Build and test
 
@@ -37,7 +38,7 @@ Requires .NET 10 SDK.
 
 Start with `docs/SDD/README.md` for the system design map, then `docs/EXECUTION_SEMANTICS.md` for normative runtime behavior.
 
-M1-M15 are implemented and green. The current compatibility matrix is CLI `1.1.0`, Runtime SemanticVersion `0.4`, snapshot format `2`, Compiler `1.2.0`, compiled artifact schema `2`, Authoring Language `1`, Standard Library `1`, Deployment Manifest schema `1`, Runtime Session contract `1`, Control Session contract `1`, Action Lifecycle contract `1`, Recovery contract `1`, and Recovery Checkpoint format `1`, and Hardware Integration contract `1`, and Production Host contract `1`. Ganglion Authoring Language v1 exposes pulse/Boolean inputs, accumulator and leaky-accumulator neurons, weighted/delayed connections, standard temporal circuits, qualified module references, and action bindings without hidden PLC-style temporal semantics. See `examples/TransferCell.ganglion`.
+M1-M16 define the Ganglion **v1.0.0** baseline. Its compatibility matrix is CLI `1.1.0`, Runtime SemanticVersion `0.4`, snapshot format `2`, Compiler `1.2.0`, compiled artifact schema `2`, Authoring Language `1`, Standard Library `1`, Deployment Manifest schema `1`, Runtime Session contract `1`, Control Session contract `1`, Action Lifecycle contract `1`, Recovery contract `1`, Recovery Checkpoint format `1`, Hardware Integration contract `1`, and Production Host contract `1`. Ganglion Authoring Language v1 exposes pulse/Boolean inputs, accumulator and leaky-accumulator neurons, weighted/delayed connections, standard temporal circuits, qualified module references, and action bindings without hidden PLC-style temporal semantics. See `examples/TransferCell.ganglion`.
 
 
 ## CLI
@@ -63,4 +64,13 @@ Inspect an artifact without writing files:
 
     dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- inspect TransferCell.gngc --format json
 
-M9 verifies integrity and compatibility. M10 activates a validated artifact as an in-process, caller-driven `GanglionRuntimeSession`. M11 provides a synchronous safety-gated control path. M12 adds an asynchronous dispatch/outcome lifecycle. M13 adds deterministic recovery checkpoints plus `IRecoverableActionDispatcher`, so stale-checkpoint replay adopts an existing external execution instead of re-sending the physical command. Storage scheduling and actual vendor hardware adapters remain outside the current baseline; M14 supplies the vendor-neutral contract/reference boundary only.
+M9 verifies integrity and compatibility. M10 activates a validated artifact as an in-process, caller-driven `GanglionRuntimeSession`. M11 provides a synchronous safety-gated control path. M12 adds an asynchronous dispatch/outcome lifecycle. M13 adds deterministic recovery checkpoints plus `IRecoverableActionDispatcher`, so stale-checkpoint replay adopts an existing external execution instead of re-sending the physical command. M14 defines the vendor-neutral hardware boundary, M15 composes the headless production host, and M16 hardens that stack into the v1.0.0 release baseline.
+
+
+## v1 release baseline
+
+Print the machine-readable Ganglion v1.0.0 compatibility matrix:
+
+    dotnet run --project src/Ganglion.Release/Ganglion.Release.csproj
+
+The v1.0.0 baseline is a deterministic control-platform release contract. It does **not** claim hard real-time guarantees on a general-purpose OS, functional-safety certification, or bundled vendor PLC/robot/drive drivers.
