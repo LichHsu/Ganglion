@@ -56,6 +56,7 @@ public static class DeploymentArtifactInspector
                 ArgumentException or
                 FormatException or
                 OverflowException or
+                KeyNotFoundException or
                 System.Text.Json.JsonException)
         {
             findings.Add(Finding(
@@ -164,6 +165,7 @@ public static class DeploymentArtifactInspector
                 ArgumentException or
                 FormatException or
                 OverflowException or
+                KeyNotFoundException or
                 System.Text.Json.JsonException)
         {
             findings.Add(Finding(
