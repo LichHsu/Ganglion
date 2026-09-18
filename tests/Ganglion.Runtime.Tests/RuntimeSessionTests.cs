@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 using Ganglion.Adapters;
 using Ganglion.Authoring;
@@ -6,6 +7,7 @@ using Ganglion.Core;
 using Ganglion.Deployment;
 using Ganglion.Hosting;
 using Ganglion.Runtime;
+using Ganglion.Simulation;
 
 namespace Ganglion.Runtime.Tests;
 
@@ -78,6 +80,29 @@ public sealed class RuntimeSessionTests
                 canonical,
                 Encoding.UTF8.GetBytes(
                     otherManifest)));
+
+        var incompatible =
+            RehashForRuntime(
+                CompileArtifact(
+                    BasicProgram(
+                        "Incompatible")),
+                "9.9");
+
+        var incompatibleBytes =
+            Encoding.UTF8.GetBytes(
+                CanonicalArtifactSerializer.Serialize(
+                    incompatible));
+
+        var exception =
+            Assert.Throws<RuntimeArtifactValidationException>(
+                () => RuntimeArtifactLoader.Load(
+                    incompatibleBytes));
+
+        Assert.Contains(
+            exception.Findings,
+            static finding =>
+                finding.Code ==
+                DeploymentValidationCodes.RuntimeSemanticIncompatible);
     }
 
     [Fact]
@@ -276,12 +301,14 @@ public sealed class RuntimeSessionTests
             right.RunUntilIdle();
 
         Assert.Equal(
-            leftStep,
-            rightStep);
+            StepSignature(leftStep),
+            StepSignature(rightStep));
 
         Assert.Equal(
-            left.CreateCheckpoint(),
-            right.CreateCheckpoint());
+            CheckpointSignature(
+                left.CreateCheckpoint()),
+            CheckpointSignature(
+                right.CreateCheckpoint()));
     }
 
     [Fact]
@@ -339,11 +366,13 @@ public sealed class RuntimeSessionTests
             restored.RunUntilIdle();
 
         Assert.Equal(
-            originalNext,
-            restoredNext);
+            StepSignature(originalNext),
+            StepSignature(restoredNext));
         Assert.Equal(
-            original.CreateCheckpoint(),
-            restored.CreateCheckpoint());
+            CheckpointSignature(
+                original.CreateCheckpoint()),
+            CheckpointSignature(
+                restored.CreateCheckpoint()));
     }
 
     [Fact]
@@ -433,9 +462,11 @@ public sealed class RuntimeSessionTests
         var session =
             new GanglionRuntimeSession(
                 loaded,
-                new RuntimeConfiguration(
-                    MaxMicrostepsPerTimestamp: 32,
-                    MaxEventsPerTimestamp: 100_000));
+                new RuntimeConfiguration
+                {
+                    MaxMicrostepsPerTimestamp = 32,
+                    MaxEventsPerTimestamp = 100_000,
+                });
 
         session.Submit(
             Input(
@@ -543,8 +574,10 @@ public sealed class RuntimeSessionTests
         _ = observed.CreateCheckpoint();
 
         Assert.Equal(
-            control.RunUntilIdle(),
-            observed.RunUntilIdle());
+            StepSignature(
+                control.RunUntilIdle()),
+            StepSignature(
+                observed.RunUntilIdle()));
     }
 
     [Fact]
@@ -598,6 +631,12 @@ public sealed class RuntimeSessionTests
     }
 
     private static byte[] CompileBytes(
+        string source) =>
+        Encoding.UTF8.GetBytes(
+            CanonicalArtifactSerializer.Serialize(
+                CompileArtifact(source)));
+
+    private static CompiledGanglionArtifact CompileArtifact(
         string source)
     {
         var result =
@@ -617,14 +656,110 @@ public sealed class RuntimeSessionTests
                     static diagnostic =>
                         $"{diagnostic.Code}: {diagnostic.Message}")));
 
-        var artifact =
-            Assert.IsType<CompiledGanglionArtifact>(
-                result.Artifact);
-
-        return Encoding.UTF8.GetBytes(
-            CanonicalArtifactSerializer.Serialize(
-                artifact));
+        return Assert.IsType<CompiledGanglionArtifact>(
+            result.Artifact);
     }
+
+    private static CompiledGanglionArtifact RehashForRuntime(
+        CompiledGanglionArtifact artifact,
+        string runtimeSemanticVersion)
+    {
+        var hashingType =
+            typeof(GanglionCompiler)
+                .Assembly
+                .GetType(
+                    "Ganglion.Compiler.CanonicalHashing",
+                    throwOnError: true)!;
+
+        var computeNetwork =
+            hashingType.GetMethod(
+                "ComputeNetworkVersion",
+                BindingFlags.Public |
+                BindingFlags.NonPublic |
+                BindingFlags.Static)!;
+
+        var networkVersion =
+            (NetworkVersion)computeNetwork.Invoke(
+                null,
+                [
+                    artifact.Network.Neurons,
+                    artifact.Network.Synapses,
+                    runtimeSemanticVersion,
+                ])!;
+
+        var network =
+            new NetworkDefinition(
+                networkVersion,
+                artifact.Network.Neurons,
+                artifact.Network.Synapses);
+
+        var computeArtifact =
+            hashingType.GetMethod(
+                "ComputeArtifactVersion",
+                BindingFlags.Public |
+                BindingFlags.NonPublic |
+                BindingFlags.Static)!;
+
+        var artifactVersion =
+            (ArtifactVersion)computeArtifact.Invoke(
+                null,
+                [
+                    artifact.AuthoringLanguageVersion,
+                    artifact.CompilerVersion,
+                    artifact.StandardLibraryVersion,
+                    runtimeSemanticVersion,
+                    network,
+                    artifact.SensoryBindings,
+                    artifact.ActionBindings,
+                ])!;
+
+        return artifact with
+        {
+            RuntimeSemanticVersion =
+                runtimeSemanticVersion,
+            Network = network,
+            ArtifactVersion =
+                artifactVersion,
+        };
+    }
+
+    private static string StepSignature(
+        RuntimeSessionStep step) =>
+        string.Join(
+            "\n",
+            [
+                $"state={step.State}",
+                $"time={step.CurrentTime.Nanoseconds}",
+                $"advanced={step.Advanced}",
+                $"fault={step.Fault}",
+                "spikes=" +
+                string.Join(
+                    "|",
+                    step.NewGeneratedSpikes.Select(
+                        static spike =>
+                            $"{spike.Sequence}:{spike.SourceId.Value}:{spike.Timestamp.Nanoseconds}:{spike.Strength}:{spike.CorrelationSequence}")),
+                "intents=" +
+                string.Join(
+                    "|",
+                    step.NewActionIntents.Select(
+                        static intent =>
+                            $"{intent.Id.Value}:{intent.BindingId.Value}:{intent.IntentType}:{intent.TargetResourceId.Value}:{intent.Payload}:{intent.LogicalTimestamp.Nanoseconds}:{intent.SourceSpikeSequence}:{intent.CorrelationSequence}:{intent.NetworkVersion.Value}:{intent.Priority}")),
+            ]);
+
+    private static string CheckpointSignature(
+        RuntimeSessionCheckpoint checkpoint) =>
+        string.Join(
+            "\n",
+            [
+                checkpoint.RuntimeSessionContractVersion,
+                checkpoint.ArtifactFileDigest.Value,
+                checkpoint.ArtifactVersion,
+                checkpoint.NetworkVersion.Value,
+                checkpoint.ProcessedGeneratedSpikeCount.ToString(
+                    System.Globalization.CultureInfo.InvariantCulture),
+                RuntimeSnapshotJson.Serialize(
+                    checkpoint.RuntimeSnapshot),
+            ]);
 
     private static SemanticInput Input(
         string sourceNeuronId,

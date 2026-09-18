@@ -24,8 +24,9 @@ public sealed class ValidatedRuntimeArtifact
         ArtifactFileDigest = artifactFileDigest;
         ArtifactVersion = artifactVersion;
         Network = network ?? throw new ArgumentNullException(nameof(network));
-        ActionBindings = actionBindings?.ToArray()
-            ?? throw new ArgumentNullException(nameof(actionBindings));
+        ActionBindings = Array.AsReadOnly(
+            actionBindings?.ToArray()
+            ?? throw new ArgumentNullException(nameof(actionBindings)));
         Manifest = manifest;
     }
 
