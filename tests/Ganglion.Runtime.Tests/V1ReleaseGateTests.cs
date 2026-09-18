@@ -887,6 +887,7 @@ public sealed class V1ReleaseGateTests
         store.FailWrites = false;
 
         return new CrashWindowScenario(
+            module,
             deployment,
             dispatcher,
             store,
@@ -1295,21 +1296,11 @@ public sealed class V1ReleaseGateTests
         GanglionProductionHost Host);
 
     private sealed record CrashWindowScenario(
+        string Module,
         DeploymentBytes Deployment,
         ReferenceRecoverableHardwareDispatcher Dispatcher,
         DurableMemoryCheckpointStore Store,
-        GanglionProductionHost CrashedHost)
-    {
-        public string Module =>
-            RuntimeArtifactLoader.Load(
-                Deployment.ArtifactBytes,
-                Deployment.ManifestBytes)
-            .ArtifactVersion.Split(
-                ':',
-                StringSplitOptions.RemoveEmptyEntries)
-            .FirstOrDefault() ??
-            throw new InvalidOperationException();
-    }
+        GanglionProductionHost CrashedHost);
 
     private sealed class DurableMemoryCheckpointStore
         : IRecoveryCheckpointStore
