@@ -317,6 +317,50 @@ public sealed class AdvancedNeuralSemanticsTests
     }
 
     [Fact]
+    public void LeakToZeroClearsExpiredCausalEvidence()
+    {
+        var source = new NeuronId("Source");
+        var evidence = new NeuronId("Evidence");
+        var runtime = LeakyRuntime(source, evidence);
+
+        var expired = runtime.InjectExternalSpike(
+            source,
+            0.2m,
+            NcsTime.Zero);
+        runtime.RunUntilIdle();
+
+        var retained = runtime.InjectExternalSpike(
+            source,
+            0.1m,
+            NcsTime.FromMilliseconds(200));
+        runtime.RunUntilIdle();
+
+        var firing = runtime.InjectExternalSpike(
+            source,
+            0.9m,
+            NcsTime.FromMilliseconds(210));
+        runtime.RunUntilIdle();
+
+        var output = Assert.Single(
+            runtime.GeneratedSpikes,
+            spike => spike.SourceId == evidence);
+
+        var causality = Assert.Single(
+            runtime.SpikeCausality,
+            item => item.SpikeSequence == output.Sequence);
+
+        Assert.DoesNotContain(
+            expired.Sequence,
+            causality.CauseSequences);
+        Assert.Contains(
+            retained.Sequence,
+            causality.CauseSequences);
+        Assert.Contains(
+            firing.Sequence,
+            causality.CauseSequences);
+    }
+
+    [Fact]
     public void LeakyDefinitionRejectsInvalidConfiguration()
     {
         var id = new NeuronId("L");

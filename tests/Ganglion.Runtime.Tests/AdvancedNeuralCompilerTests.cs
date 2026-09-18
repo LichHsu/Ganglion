@@ -1,7 +1,10 @@
 using System.Globalization;
+using Ganglion.Adapters;
 using Ganglion.Authoring;
 using Ganglion.Compiler;
 using Ganglion.Core;
+using Ganglion.Safety;
+using Ganglion.Simulation;
 
 namespace Ganglion.Runtime.Tests;
 
@@ -156,6 +159,55 @@ public sealed class AdvancedNeuralCompilerTests
     }
 
     [Fact]
+    public void M6L_CompiledLeakyEvidenceRemainsBehindSafetyBoundary()
+    {
+        var artifact = Compile(
+            """
+            ganglion 1;
+            module Neural {
+                input pulse Sensor;
+                neuron Evidence leaky
+                    threshold 1.0
+                    leak 0.2
+                    every 100ms;
+                connect sensor_evidence:
+                    Sensor -> Evidence
+                    weight 1.0
+                    delay 0ms;
+                action Act
+                    from Evidence
+                    intent "Act"
+                    resource "Tool"
+                    payload "Run";
+            }
+            """);
+
+        var first = RunClosedLoop(
+            artifact,
+            ready: true);
+        var second = RunClosedLoop(
+            artifact,
+            ready: true);
+
+        Assert.Equal(first, second);
+        Assert.Equal(1, first.IntentCount);
+        Assert.Equal(1, first.SafetyDecisionCount);
+        Assert.Equal(1, first.AllowedSafetyDecisionCount);
+        Assert.Equal(1, first.ExecutorInvocationCount);
+        Assert.Equal(1, first.OutcomeCount);
+
+        var denied = RunClosedLoop(
+            artifact,
+            ready: false);
+
+        Assert.Equal(1, denied.IntentCount);
+        Assert.Equal(1, denied.SafetyDecisionCount);
+        Assert.Equal(0, denied.AllowedSafetyDecisionCount);
+        Assert.Equal(0, denied.ExecutorInvocationCount);
+        Assert.Equal(0, denied.OutcomeCount);
+    }
+
+    [Fact]
     public void ArtifactSchemaTwoRoundTripsLeakParameters()
     {
         var artifact = Compile(
@@ -189,6 +241,98 @@ public sealed class AdvancedNeuralCompilerTests
             NcsTime.FromMilliseconds(100),
             leaky.LeakInterval);
     }
+
+    private static ClosedLoopResult RunClosedLoop(
+        CompiledGanglionArtifact artifact,
+        bool ready)
+    {
+        var executor =
+            new VirtualActionExecutor(new NcsTime(1));
+
+        var safety = new ReferenceSafetyKernel(
+            new SafetyPolicy(
+                new SafetyPolicyVersion("m6-policy"),
+                ["Ready"]));
+
+        var loop = new ClosedLoopSimulation(
+            artifact.Network,
+            artifact.ActionBindings,
+            safety,
+            executor,
+            new OutcomeFeedbackAdapter(
+                new OutcomeFeedbackBinding(
+                    new SemanticInputBindingId(
+                        "m6-feedback"))));
+
+        loop.Inject(new SemanticInput(
+            new SemanticInputBindingId("sensor"),
+            new NeuronId("Neural::Sensor"),
+            NcsTime.Zero,
+            0.6m,
+            SemanticInputKind.Observation,
+            ObservationQuality.Good,
+            1,
+            100));
+
+        loop.Inject(new SemanticInput(
+            new SemanticInputBindingId("sensor"),
+            new NeuronId("Neural::Sensor"),
+            NcsTime.FromMilliseconds(50),
+            0.5m,
+            SemanticInputKind.Observation,
+            ObservationQuality.Good,
+            2,
+            100));
+
+        loop.RunUntilQuiescent(
+            new SafetyContextSnapshot(
+                "m6-context",
+                NcsTime.Zero,
+                NcsTime.FromMilliseconds(1000),
+                [new SafetyFact("Ready", ready)]));
+
+        return new ClosedLoopResult(
+            string.Join(
+                "|",
+                loop.Runtime.GeneratedSpikes.Select(
+                    static spike =>
+                        $"{spike.SourceId.Value}:{spike.Timestamp.Nanoseconds}:{spike.Strength}:{spike.CorrelationSequence}")),
+            string.Join(
+                "|",
+                loop.Intents.Select(
+                    static intent =>
+                        $"{intent.Id.Value}:{intent.IntentType}:{intent.TargetResourceId.Value}:{intent.Payload}:{intent.CorrelationSequence}")),
+            string.Join(
+                "|",
+                loop.SafetyDecisions.Select(
+                    static decision =>
+                        $"{decision.Id.Value}:{decision.Allowed}:{decision.PolicyVersion.Value}:{decision.ContextVersion}")),
+            string.Join(
+                "|",
+                loop.Outcomes.Select(
+                    static outcome =>
+                        $"{outcome.Id.Value}:{outcome.Status}:{outcome.LogicalTimestamp.Nanoseconds}:{outcome.CorrelationSequence}")),
+            RuntimeSnapshotJson.Serialize(
+                loop.Simulation.Snapshot()),
+            loop.Intents.Count,
+            loop.SafetyDecisions.Count,
+            loop.SafetyDecisions.Count(
+                static decision => decision.Allowed),
+            executor.Invocations.Count,
+            loop.Outcomes.Count);
+    }
+
+    private sealed record ClosedLoopResult(
+        string Spikes,
+        string Intents,
+        string SafetyDecisions,
+        string Outcomes,
+        string Snapshot,
+        int IntentCount,
+        int SafetyDecisionCount,
+        int AllowedSafetyDecisionCount,
+        int ExecutorInvocationCount,
+        int OutcomeCount);
 
     private static string Program(
         string leak,
