@@ -37,6 +37,8 @@
 │  ├─ Ganglion.Hardware/
 │  ├─ Ganglion.Production/
 │  ├─ Ganglion.Release/
+│  ├─ Ganglion.Vendors.Abstractions/
+│  ├─ Ganglion.Vendors.Virtual/
 │  └─ Ganglion.Cli/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
@@ -64,6 +66,8 @@
 | src/Ganglion.Hardware | vendor-neutral connection/snapshot/frame ingress protocol and reference recoverable action boundary | runtime/control/safety, vendor SDK, network protocol, persistence, background polling |
 | src/Ganglion.Production | headless production host kernel, deployment activation, recovery orchestration, checkpoint persistence fence, health, graceful stop, deterministic operational limits | compiler/authoring/simulation, vendor SDK, service framework, remote API |
 | src/Ganglion.Release | top-level product release compatibility matrix and deterministic release-baseline output | control/runtime semantics, hardware behavior, compilation, deployment mutation |
+| src/Ganglion.Vendors.Abstractions | replaceable vendor adapter identity, connection/pull-ingress contract, M13 recoverable-dispatch composition | runtime/control/safety, plugin discovery, vendor SDK, service framework |
+| src/Ganglion.Vendors.Virtual | deterministic built-in Virtual Vendor signal state, frames, dispatch/outcome/reconciliation reference behavior and explicit fault injection | real hardware I/O, runtime/control/safety, background scheduling, vendor SDK |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |

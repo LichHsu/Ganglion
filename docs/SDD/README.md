@@ -32,6 +32,7 @@ This directory is the system-level design map. It does not duplicate the normati
 22. `21_HARDWARE_INTEGRATION_BOUNDARY.md`
 23. `22_PRODUCTION_HOST_KERNEL.md`
 24. `23_PRODUCTION_HARDENING_AND_V1_RELEASE.md`
+25. `24_PLUGGABLE_VENDOR_AND_VIRTUAL_VENDOR.md`
 
 ## Canonical normative documents
 
@@ -45,4 +46,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. The focused post-v1 roadmap is M17 replaceable vendor integration + Virtual Vendor, M18 local executable + immutable execution log, and M19 NCS-specific compiled analysis patterns + independent static log conformance/pilot. Each milestone still requires its own detailed SDD and acceptance contract before code generation.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 now has a normative replaceable-vendor/Virtual-Vendor design and acceptance contract and is code-generation-ready. M18/M19 remain planned and still require their own detailed SDD and acceptance contracts.

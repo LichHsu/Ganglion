@@ -170,3 +170,16 @@ GanglionReleaseVersion = "1.0.0"
 This is a compatibility matrix over the existing independent version domains. It does not replace or renumber Runtime SemanticVersion.
 
 The v1 matrix is owned by `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md` and exposed by Ganglion.Release.
+
+
+## M17 vendor adapter contract
+
+M17 introduces post-v1:
+
+```text
+VendorAdapterContractVersion = "1"
+```
+
+This contract version identifies the replaceable vendor connection/ingress/recoverable-dispatch surface.
+
+It is not retroactively added to the frozen Ganglion v1.0.0 compatibility matrix.

@@ -163,3 +163,12 @@ M16:
 - byte-identical final checkpoint under repeated soak;
 - live release compatibility matrix from subsystem constants;
 - M1-M15 regression, deployment CLI smoke, and release-baseline smoke preservation.
+
+
+M17:
+- all scenarios M17-A through M17-T in `docs/M17_ACCEPTANCE.md`;
+- vendor replacement is proven through `IVendorAdapter` rather than concrete Virtual Vendor dependencies;
+- Virtual Vendor reconnect/snapshot/frame semantics satisfy M14 unchanged;
+- Virtual Vendor recoverable dispatch/reconciliation satisfies M13 unchanged;
+- no background/wall-clock/vendor-SDK dependency is introduced;
+- M1-M16 v1.0.0 regressions, CLI smoke, and release-baseline smoke remain green.
