@@ -56,3 +56,18 @@ old artifact -> validated migration -> new artifact/version
 ```
 
 Migration must not silently happen inside semantic execution.
+
+
+## M6 version transition
+
+M6 advances runtime SemanticVersion from `0.3` to `0.4` because it adds a new stateful neuron semantic profile.
+
+It also introduces/enforces:
+
+- snapshot format version `2`, which contains leaky-neuron anchor state;
+- compiled artifact schema version `2`;
+- compiler version `1.1.0`.
+
+AuthoringLanguageVersion remains `1` and StandardLibraryVersion remains `1`.
+
+A semantic-version 0.3 snapshot is not silently migrated by the 0.4 runtime.

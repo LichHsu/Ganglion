@@ -62,7 +62,7 @@ ResetPolicy
 TemporalDuration
 ```
 
-Semantic version 0.2 defines `Accumulator`, `ResettableTimeout`, and `SetResetLatch` as standard deterministic neuron kinds. Circuit names such as watchdog and debounce are higher-level compositions, not scheduler event kinds.
+Semantic version 0.4 defines `Accumulator`, `ResettableTimeout`, `SetResetLatch`, and `LeakyAccumulator` as standard deterministic neuron kinds. `LeakyAccumulator` adds immutable `LeakAmount` and `LeakInterval` definition parameters. Circuit names such as watchdog and debounce are higher-level compositions, not scheduler event kinds.
 
 ## `NeuronState`
 
@@ -72,6 +72,7 @@ Mutable semantic state owned by the runtime and never by UI/adapters. Reference 
 Potential: decimal
 RefractoryUntil: NcsTime
 LastEvaluatedAt: NcsTime
+LeakAnchorAt: NcsTime
 Generation: ulong
 ```
 

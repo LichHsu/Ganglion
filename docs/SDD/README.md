@@ -34,4 +34,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M5 are as-built and validated by CI. M6 remains a bounded future design and requires its own detailed milestone design and acceptance contract before implementation.
+M1-M5 are as-built and validated by CI. M6 now has a normative detailed design and acceptance contract and is code-generation-ready.

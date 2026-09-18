@@ -1,6 +1,6 @@
 # Execution Semantics
 
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** Normative
 
 This document defines Ganglion's core execution contract. Implementations must not change these rules for convenience or optimization.
@@ -90,15 +90,71 @@ A neuron may define a refractory duration. During the refractory interval it can
 
 ### 5.3 Standard neuron profiles
 
-Semantic version 0.2 defines three deterministic standard neuron profiles:
+Semantic version 0.4 defines four deterministic standard neuron profiles:
 
 - `Accumulator`: the v0.1 integrate/threshold/reset behavior.
 - `ResettableTimeout`: each delivered input increments a deterministic generation and schedules a temporal wakeup at `input time + TemporalDuration`. Only a wakeup whose generation still matches the neuron fires; older wakeups are stale and are ignored.
 - `SetResetLatch`: positive batched contribution sets persistent potential to the neuron's threshold, negative contribution resets it to zero, and zero net contribution preserves the prior state. The neuron fires only on a transition from reset to set.
+- `LeakyAccumulator`: an event-driven accumulator with deterministic quantized linear decay toward zero before each input batch is integrated.
 
 A temporal wakeup is a generic scheduled neuron-evaluation event. Timer, debounce, and watchdog names do not receive scheduler privileges; they are circuit patterns built from these standard profiles and synapses.
 
 For `ResettableTimeout`, a reset must be delivered strictly before its wakeup timestamp to invalidate that wakeup. An external spike at the exact wakeup timestamp reaches a zero-delay downstream target in a later microstep and therefore does not retroactively cancel the already-due wakeup.
+
+### 5.4 LeakyAccumulator semantics
+
+A `LeakyAccumulator` adds two immutable definition parameters:
+
+```text
+LeakAmount: decimal > 0
+LeakInterval: NcsTime > 0
+```
+
+Its runtime state includes an independent `LeakAnchorAt`. The anchor is not the same concept as `LastEvaluatedAt`; frequent evaluations MUST NOT prevent elapsed leak quanta from accumulating.
+
+Before a non-stale input batch at logical time `T` is integrated:
+
+```text
+ElapsedNs = T - LeakAnchorAt
+LeakQuanta = floor(ElapsedNs / LeakIntervalNs)
+LeakMagnitude = LeakAmount * LeakQuanta
+```
+
+Potential moves toward zero and never crosses zero because of leak alone:
+
+```text
+if PreviousPotential > 0:
+    PotentialAfterLeak = max(0, PreviousPotential - LeakMagnitude)
+else if PreviousPotential < 0:
+    PotentialAfterLeak = min(0, PreviousPotential + LeakMagnitude)
+else:
+    PotentialAfterLeak = 0
+```
+
+The anchor advances only by complete quanta:
+
+```text
+LeakAnchorAt = LeakAnchorAt + LeakQuanta * LeakInterval
+```
+
+This preserves sub-interval remainder across arbitrarily frequent evaluations.
+
+If the neuron is not refractory, the same-time input batch is then integrated exactly once:
+
+```text
+PotentialAfterIntegration = PotentialAfterLeak + sum(InputStrength * SynapseWeight)
+Fired = PotentialAfterIntegration >= Threshold
+```
+
+If the neuron is refractory, incoming values are ignored using the same rule as `Accumulator`; leak/anchor advancement remains deterministic.
+
+On firing, `ResetToZero` applies, `LeakAnchorAt` becomes the firing timestamp, and refractory behavior is identical to `Accumulator`.
+
+Causal contributors retained from earlier batches remain associated while leaked potential remains non-zero. If leak reaches exactly zero before integrating the current batch, previously retained contributors are cleared before current-batch contributors are added.
+
+Leak is lazy and event-driven. A `LeakyAccumulator` does not schedule periodic wakeups solely to decay. Because leak only moves potential toward zero, decay alone cannot cause a positive-threshold firing.
+
+Semantic version 0.4 intentionally does not define exponential decay, floating-point transcendental functions, stochastic firing, adaptive leak, or online learning.
 
 ## 6. Synapse
 
@@ -336,9 +392,9 @@ Explicit PRNG state if a future semantic version permits randomness
 
 Restoring a snapshot and replaying identical subsequent operations must reproduce the original subsequent execution.
 
-Semantic version 0.3 requires the reference runtime snapshot to preserve pending-event ordering and sequence identities exactly. Restore rejects a snapshot whose semantic version or network version does not match the target runtime.
+Semantic version 0.4 requires the reference runtime snapshot to preserve pending-event ordering, sequence identities, and `LeakAnchorAt` exactly. Snapshot format version 2 is the first format that contains the M6 leak state. Restore rejects a snapshot whose snapshot-format version, semantic version, or network version does not match the target runtime.
 
-The v0.3 reference implementation snapshots healthy executions only. A faulted runtime remains diagnosable through its trace/fault record but is not restartable from a new snapshot.
+The v0.4 reference implementation snapshots healthy executions only. A faulted runtime remains diagnosable through its trace/fault record but is not restartable from a new snapshot.
 
 ## 24. Trace and replay
 
@@ -416,10 +472,10 @@ Both inputs arrive in the same timestamp/microstep. They are batched, potential 
 
 A zero-delay cycle that produces unbounded firing must terminate with `PropagationCycleFault` at the configured deterministic limit.
 
-## 29. Non-goals for v0.1
+## 29. Non-goals for semantic version 0.4
 
 - Online learning / STDP
-- Automatic weight or threshold mutation
+- Automatic weight, threshold, leak, or topology mutation
 - GPU acceleration
 - Distributed runtime / remote synapses
 - Dynamic topology / hot swap

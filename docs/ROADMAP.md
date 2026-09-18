@@ -69,9 +69,20 @@ Acceptance gate: `docs/M5_ACCEPTANCE.md`
 
 Exit: M5-A through M5-N, decimal canonicalization, and compiler-target compatibility tests pass with no runtime SemanticVersion change.
 
-## M6 — Optional advanced neural semantics
+## M6 — Deterministic advanced neural semantics — Design Ready
 
-Only after the reference runtime is mature, evaluate versioned neuron profiles such as explicit leak/decay, rate coding, population coding, adaptive parameters, or learning. These must not silently alter v0.1 behavior.
+Detailed design: `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md`  
+Acceptance gate: `docs/M6_ACCEPTANCE.md`
+
+- Add one explicit `LeakyAccumulator` profile with deterministic quantized linear decay.
+- Preserve sparse event-driven execution; no scan/tick loop.
+- Persist independent leak-anchor state through snapshot/replay.
+- Add authoring/compiler support and canonical leak-parameter hashing.
+- Advance runtime SemanticVersion to 0.4 and compiled artifact/snapshot schemas explicitly.
+- Keep existing Accumulator/Timeout/Latch behavior unchanged.
+- Keep online learning, STDP, probabilistic firing, adaptive parameters, and live topology mutation out of scope.
+
+Exit: M6-A through M6-M pass with M1-M5 regressions green.
 
 ## Deferred
 

@@ -52,4 +52,4 @@ M1-M5 are complete.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
-M6 code generation is not authorized until a detailed M6 SDD and acceptance contract exist.
+M6 code generation is authorized only against `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_ACCEPTANCE.md`. Do not expand M6 into online learning, STDP, stochastic firing, exponential floating-point LIF, or live topology mutation.

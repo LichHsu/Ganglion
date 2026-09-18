@@ -65,3 +65,11 @@ Future property tests should cover:
 - compiler output is invariant to comments/whitespace/file path;
 - stable compiler IDs do not depend on source spans;
 - canonical artifact/hash output is culture/timezone independent.
+
+
+M6:
+- all scenarios M6-A through M6-M in `docs/M6_ACCEPTANCE.md`;
+- pre-M6 neuron-profile regression equivalence;
+- leaky snapshot/replay continuity;
+- canonical compiler/hash sensitivity to leak parameters;
+- no observer effect and no wall-clock/floating-point semantic dependency.
