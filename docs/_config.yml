@@ -1,0 +1,11 @@
+title: Ganglion NCS
+description: Deterministic neuromorphic control system for event-driven industrial automation
+markdown: kramdown
+relative_links:
+  enabled: true
+  collections: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
