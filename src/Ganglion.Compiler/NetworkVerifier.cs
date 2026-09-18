@@ -306,7 +306,7 @@ internal static class NetworkVerifier
             }
 
             dependencies.Add(
-                ¤"{sourceModule}\u001f{targetModule}");
+                $"{sourceModule}\u001f{targetModule}");
         }
 
         return dependencies
@@ -353,7 +353,7 @@ internal static class NetworkVerifier
             diagnostics.Add(new AuthoringDiagnostic(
                 CompilerDiagnosticCodes.PotentialZeroDelayCycle,
                 severity,
-                ¤"Potential zero-delay cycle contains neurons: {string.Join(", ", cycle.NeuronIds.Select(static id => id.Value))}.",
+                $"Potential zero-delay cycle contains neurons: {string.Join(", ", cycle.NeuronIds.Select(static id => id.Value))}.",
                 source?.SourcePath ?? string.Empty,
                 source?.SourceSpan ?? new SourceSpan(0, 0)));
         }
@@ -368,7 +368,7 @@ internal static class NetworkVerifier
             diagnostics.Add(new AuthoringDiagnostic(
                 CompilerDiagnosticCodes.UnreachableNeuron,
                 severity,
-                ¤"Neuron '{neuronId.Value}' is unreachable from declared external inputs.",
+                $"Neuron '{neuronId.Value}' is unreachable from declared external inputs.",
                 source?.SourcePath ?? string.Empty,
                 source?.SourceSpan ?? new SourceSpan(0, 0)));
         }
@@ -386,7 +386,7 @@ internal static class NetworkVerifier
             diagnostics.Add(new AuthoringDiagnostic(
                 CompilerDiagnosticCodes.UnreachableActionSource,
                 severity,
-                ¤"Action '{action.ActionBindingId.Value}' uses unreachable source neuron '{action.SourceNeuronId.Value}'.",
+                $"Action '{action.ActionBindingId.Value}' uses unreachable source neuron '{action.SourceNeuronId.Value}'.",
                 source?.SourcePath ?? string.Empty,
                 source?.SourceSpan ?? new SourceSpan(0, 0)));
         }
