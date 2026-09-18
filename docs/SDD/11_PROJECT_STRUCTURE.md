@@ -1,0 +1,61 @@
+# Project Structure and Path Ownership
+
+**Status:** Normative path map
+
+## Repository structure
+
+```text
+/
+├─ AGENTS.md
+├─ README.md
+├─ Ganglion.slnx
+├─ Directory.Build.props
+├─ docs/
+│  ├─ EXECUTION_SEMANTICS.md
+│  ├─ SAFETY_BOUNDARY.md
+│  ├─ DOMAIN_MODEL.md
+│  ├─ TESTING.md
+│  ├─ ROADMAP.md
+│  ├─ VISION.md
+│  ├─ ARCHITECTURE.md
+│  ├─ SDD/
+│  └─ ADR/
+├─ src/
+│  ├─ Ganglion.Core/
+│  ├─ Ganglion.Runtime/
+│  ├─ Ganglion.Circuits/
+│  ├─ Ganglion.Simulation/
+│  ├─ Ganglion.Observability/
+│  ├─ Ganglion.Adapters/
+│  └─ Ganglion.Safety/
+├─ tests/
+│  └─ Ganglion.Runtime.Tests/
+└─ examples/
+```
+
+## Path ownership
+
+| Path | Owns | Must not own |
+| --- | --- | --- |
+| src/Ganglion.Core | semantic contracts/value types | scheduler, hardware, UI, DB |
+| src/Ganglion.Runtime | deterministic execution/state | concrete IO, safety rules |
+| src/Ganglion.Circuits | reusable network compositions | privileged scheduler logic |
+| src/Ganglion.Simulation | virtual time/replay/closed-loop test composition | production vendor drivers |
+| src/Ganglion.Observability | passive trace/explanation projections | semantic mutation |
+| src/Ganglion.Adapters | external boundary contracts/encoding/execution interfaces | neuron internals |
+| src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
+| tests | executable verification | production semantics not described by specs |
+| docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
+| docs/ADR | durable design decisions | broad requirements/spec replacement |
+
+## Naming
+
+Public namespaces follow project names. Cross-module contracts should live in Core only when they are genuinely shared semantic concepts; do not turn Core into a miscellaneous utility package.
+
+## New project rule
+
+A new project/package requires:
+1. clear responsibility not already owned;
+2. dependency direction analysis;
+3. update to this document;
+4. ADR if cross-cutting or long-lived.

@@ -1,0 +1,57 @@
+# Verification and Acceptance
+
+**Status:** Normative release-gate map
+
+Canonical testing rules are owned by `docs/TESTING.md`.
+
+## Verification layers
+
+### Semantic tests
+Protect scheduler, neuron, synapse, time, determinism, faults, snapshot/replay.
+
+### Circuit tests
+Prove reusable temporal/control patterns without wall-clock waits.
+
+### Boundary contract tests
+Protect adapter/action/safety envelopes and forbidden direct mutation/actuation.
+
+### Closed-loop simulation tests
+Exercise sensor -> runtime -> intent -> safety -> virtual executor -> outcome -> runtime.
+
+### Equivalence tests
+Any optimized execution path must match the single-threaded reference runtime for supported semantic versions.
+
+## Current release gates
+
+M1:
+- acceptance A, C, D.
+
+M2:
+- acceptance B and no wall-clock waits.
+
+M3:
+- snapshot/restore equivalence;
+- pending delay/timeout preservation;
+- JSON snapshot round-trip;
+- deterministic operation-journal replay;
+- passive trace/causal queries.
+
+M4:
+- all scenarios M4-A through M4-G in `07_EXTERNAL_BOUNDARIES.md`.
+
+## CI policy
+
+Every normative behavioral change MUST have a deterministic test. CI must at least restore/build/test the full solution.
+
+Performance is not allowed to weaken semantic assertions.
+
+## Property/invariant candidates
+
+Future property tests should cover:
+- deterministic results across insertion permutations;
+- no observer effect;
+- safety denial prevents executor invocation;
+- missing safety context fails closed;
+- resource arbitration independent of thread order;
+- level-source reconciliation reconstructs persistent state after missed edges;
+- ActionOutcome correlation survives replay.

@@ -23,4 +23,6 @@ Requires .NET 10 SDK.
 
     dotnet test Ganglion.slnx
 
-Start with docs/EXECUTION_SEMANTICS.md. Runtime behavior must conform to that document.
+Start with `docs/SDD/README.md` for the system design map, then `docs/EXECUTION_SEMANTICS.md` for normative runtime behavior.
+
+M1-M3 are implemented and green. M4 code generation is gated by `docs/SDD/07_EXTERNAL_BOUNDARIES.md` and `docs/M4_ACCEPTANCE.md`.

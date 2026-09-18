@@ -4,15 +4,19 @@ This repository is specification-first. AI coding agents must treat the normativ
 
 ## Authority order
 
-When documents disagree, use this precedence:
+Read `docs/SDD/00_SPECIFICATION_GOVERNANCE.md` before making architectural or behavioral changes. It defines the complete conflict-resolution policy.
+
+Semantic precedence begins with:
 
 1. `docs/EXECUTION_SEMANTICS.md`
 2. `docs/SAFETY_BOUNDARY.md`
-3. `docs/DOMAIN_MODEL.md`
-4. `docs/ARCHITECTURE.md`
-5. `docs/TESTING.md`
-6. `docs/VISION.md`
-7. `README.md`
+3. specification governance
+4. `docs/DOMAIN_MODEL.md`
+5. normative `docs/SDD/` documents
+6. accepted `docs/ADR/`
+7. `docs/TESTING.md`
+
+Lower-level architecture, roadmap, vision, README, tests, and implementation cannot silently override higher-order contracts.
 
 Do not silently change execution semantics in code. If a semantic change is required, change the relevant specification first and make the implementation/test change in the same work item.
 
@@ -39,3 +43,9 @@ Do not add runtime special cases for concepts that can be expressed as reusable 
 ## Scope discipline
 
 Do not introduce UI, databases, distributed execution, ML training, GPU acceleration, hardware drivers, or vendor integration before the core acceptance scenarios are passing.
+
+## Milestone design gate
+
+Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
+
+For M4, the owning detailed design is `docs/SDD/07_EXTERNAL_BOUNDARIES.md` and the implementation gate is `docs/M4_ACCEPTANCE.md`.

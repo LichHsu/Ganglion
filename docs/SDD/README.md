@@ -1,0 +1,37 @@
+# Ganglion System Design Description
+
+**Baseline:** SDD v1.0  
+**Status:** System baseline for M1-M3 and design authority for M4  
+**Audience:** maintainers, reviewers, and AI coding agents
+
+This directory is the system-level design map. It does not duplicate the normative execution and safety rules already defined elsewhere; it tells contributors where each rule lives, which document owns each concern, and which design boundaries future milestones must preserve.
+
+## Reading order
+
+1. `00_SPECIFICATION_GOVERNANCE.md`
+2. `01_SYSTEM_SCOPE.md`
+3. `02_SYSTEM_ARCHITECTURE.md`
+4. `03_EXECUTION_MODEL.md`
+5. `04_DOMAIN_AND_DATA_MODEL.md`
+6. `05_SAFETY_MODEL.md`
+7. `06_STATE_RECOVERY_AND_OBSERVABILITY.md`
+8. `07_EXTERNAL_BOUNDARIES.md`
+9. `08_AUTHORING_AND_COMPILATION.md`
+10. `09_VERSIONING_AND_COMPATIBILITY.md`
+11. `10_VERIFICATION_AND_ACCEPTANCE.md`
+12. `11_PROJECT_STRUCTURE.md`
+13. `12_DEVELOPMENT_WORKFLOW.md`
+
+## Canonical normative documents
+
+The following existing documents remain canonical and are referenced by the SDD instead of being copied:
+
+- `../EXECUTION_SEMANTICS.md` — runtime semantics.
+- `../SAFETY_BOUNDARY.md` — neural/safety separation.
+- `../DOMAIN_MODEL.md` — semantic vocabulary and conceptual contracts.
+- `../TESTING.md` — verification strategy.
+- `../ROADMAP.md` — milestone order and status.
+
+## Baseline rule
+
+M1-M3 are as-built and validated by CI. M4 is detailed enough for implementation. M5-M6 remain bounded future designs and must receive their own detailed milestone design before code generation begins.

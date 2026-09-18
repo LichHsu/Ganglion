@@ -1,0 +1,47 @@
+# Versioning and Compatibility
+
+**Status:** Normative compatibility policy
+
+Ganglion has multiple independent version domains. They MUST NOT be conflated.
+
+## Version domains
+
+### SemanticVersion
+Defines execution meaning: scheduler order, neuron behavior, snapshot semantics, etc. Owned by `EXECUTION_SEMANTICS.md`.
+
+### NetworkVersion
+Identifies one immutable executable network definition/configuration.
+
+### SnapshotFormatVersion
+Identifies serialization schema. A format change need not change semantic behavior if migration is lossless and tested.
+
+### TraceFormatVersion
+Identifies diagnostic storage schema independently from runtime semantics.
+
+### AdapterContractVersion
+Identifies external boundary envelope/interface compatibility.
+
+### SafetyPolicyVersion
+Identifies deterministic safety policy/rule set.
+
+### AuthoringLanguageVersion / CompilerVersion
+Identifies source language and compiler behavior/artifact generation.
+
+## Compatibility rules
+
+- A runtime MUST reject a snapshot whose semantic version cannot be executed correctly.
+- A runtime MUST reject/explicitly migrate an unsupported snapshot format; never guess.
+- A snapshot MUST reference the exact NetworkVersion it resumes.
+- A SafetyDecision MUST record SafetyPolicyVersion and context version.
+- Replaying an integration scenario requires the versions of semantic runtime, network, relevant adapter contracts, safety policy, and recorded external evidence.
+- Changing a network weight/threshold/delay/topology creates a new NetworkVersion.
+- Online mutation is not a substitute for versioning.
+
+## Migration
+
+Migration tools, if introduced, are explicit offline transformations:
+```text
+old artifact -> validated migration -> new artifact/version
+```
+
+Migration must not silently happen inside semantic execution.
