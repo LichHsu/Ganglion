@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />
+  </ItemGroup>
+</Project>
