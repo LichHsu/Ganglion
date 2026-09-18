@@ -10,6 +10,74 @@ public static class ProductionHostContract
     public const string Version = "1";
 }
 
+public sealed record ProductionHostLimits
+{
+    public const int DefaultMaxArtifactBytes = 16_777_216;
+    public const int DefaultMaxManifestBytes = 1_048_576;
+    public const int DefaultMaxRecoveryCheckpointBytes = 67_108_864;
+    public const int DefaultMaxHardwareBindings = 4_096;
+    public const int DefaultMaxTimestampStepsPerRun = 4_096;
+
+    public ProductionHostLimits(
+        int maxArtifactBytes = DefaultMaxArtifactBytes,
+        int maxManifestBytes = DefaultMaxManifestBytes,
+        int maxRecoveryCheckpointBytes = DefaultMaxRecoveryCheckpointBytes,
+        int maxHardwareBindings = DefaultMaxHardwareBindings,
+        int maxTimestampStepsPerRun = DefaultMaxTimestampStepsPerRun)
+    {
+        if (maxArtifactBytes <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maxArtifactBytes));
+        }
+
+        if (maxManifestBytes <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maxManifestBytes));
+        }
+
+        if (maxRecoveryCheckpointBytes <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maxRecoveryCheckpointBytes));
+        }
+
+        if (maxHardwareBindings <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maxHardwareBindings));
+        }
+
+        if (maxTimestampStepsPerRun <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maxTimestampStepsPerRun));
+        }
+
+        MaxArtifactBytes =
+            maxArtifactBytes;
+        MaxManifestBytes =
+            maxManifestBytes;
+        MaxRecoveryCheckpointBytes =
+            maxRecoveryCheckpointBytes;
+        MaxHardwareBindings =
+            maxHardwareBindings;
+        MaxTimestampStepsPerRun =
+            maxTimestampStepsPerRun;
+    }
+
+    public int MaxArtifactBytes { get; }
+
+    public int MaxManifestBytes { get; }
+
+    public int MaxRecoveryCheckpointBytes { get; }
+
+    public int MaxHardwareBindings { get; }
+
+    public int MaxTimestampStepsPerRun { get; }
+}
+
 public enum ProductionHostState
 {
     Created = 0,
@@ -29,6 +97,7 @@ public enum ProductionHostFaultKind
     HardwareFault = 5,
     ControlFault = 6,
     InvalidHostOperation = 7,
+    ResourceLimitExceeded = 8,
 }
 
 public sealed record ProductionHostFault(

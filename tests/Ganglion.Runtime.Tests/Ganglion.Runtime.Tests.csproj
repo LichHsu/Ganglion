@@ -23,6 +23,7 @@
     <ProjectReference Include="../../src/Ganglion.Recovery/Ganglion.Recovery.csproj" />
     <ProjectReference Include="../../src/Ganglion.Hardware/Ganglion.Hardware.csproj" />
     <ProjectReference Include="../../src/Ganglion.Production/Ganglion.Production.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Release/Ganglion.Release.csproj" />
     <ProjectReference Include="../../src/Ganglion.Cli/Ganglion.Cli.csproj" />
   </ItemGroup>
 </Project>

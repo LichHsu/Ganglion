@@ -15,6 +15,7 @@ public sealed class GanglionProductionHost
     private readonly IRecoverableActionDispatcher dispatcher;
     private readonly IRecoveryCheckpointStore checkpointStore;
     private readonly IActionArbiter? arbiter;
+    private readonly ProductionHostLimits limits;
 
     private ValidatedRuntimeArtifact? artifact;
     private HardwareSensoryGateway? hardwareGateway;
@@ -30,7 +31,8 @@ public sealed class GanglionProductionHost
         ISafetyKernel safetyKernel,
         IRecoverableActionDispatcher dispatcher,
         IRecoveryCheckpointStore checkpointStore,
-        IActionArbiter? arbiter = null)
+        IActionArbiter? arbiter = null,
+        ProductionHostLimits? limits = null)
     {
         this.definition =
             definition ??
@@ -54,6 +56,10 @@ public sealed class GanglionProductionHost
 
         this.arbiter =
             arbiter;
+
+        this.limits =
+            limits ??
+            new ProductionHostLimits();
     }
 
     public ProductionHostState State =>
@@ -81,6 +87,11 @@ public sealed class GanglionProductionHost
     {
         RequireState(
             ProductionHostState.Created);
+
+        if (!ValidateActivationLimits())
+        {
+            return Health;
+        }
 
         try
         {
@@ -122,6 +133,16 @@ public sealed class GanglionProductionHost
         {
             SetFault(
                 ProductionHostFaultKind.CheckpointReadFailure);
+
+            return Health;
+        }
+
+        if (checkpointBytes is not null &&
+            checkpointBytes.Length >
+                limits.MaxRecoveryCheckpointBytes)
+        {
+            SetFault(
+                ProductionHostFaultKind.ResourceLimitExceeded);
 
             return Health;
         }
@@ -310,6 +331,17 @@ public sealed class GanglionProductionHost
     {
         RequireState(
             ProductionHostState.Ready);
+
+        if (maxTimestampSteps <= 0 ||
+            maxTimestampSteps >
+                limits.MaxTimestampStepsPerRun)
+        {
+            SetFault(
+                ProductionHostFaultKind.ResourceLimitExceeded);
+
+            throw new InvalidOperationException(
+                "Requested timestamp-step limit exceeds the production host limit.");
+        }
 
         LifecycleControlRunResult result;
 
@@ -505,16 +537,39 @@ public sealed class GanglionProductionHost
             return true;
         }
 
+        byte[] bytes;
+
         try
         {
             var checkpoint =
                 controlSession.CreateRecoveryCheckpoint();
 
-            var bytes =
+            bytes =
                 ActionLifecycleRecoveryCheckpointJson
                     .SerializeUtf8(
                         checkpoint);
+        }
+        catch
+        {
+            SetFault(
+                ProductionHostFaultKind.CheckpointWriteFailure,
+                controlSession.Fault);
 
+            return false;
+        }
+
+        if (bytes.Length >
+            limits.MaxRecoveryCheckpointBytes)
+        {
+            SetFault(
+                ProductionHostFaultKind.ResourceLimitExceeded,
+                controlSession.Fault);
+
+            return false;
+        }
+
+        try
+        {
             checkpointStore.WriteAtomic(
                 bytes);
 
@@ -528,6 +583,24 @@ public sealed class GanglionProductionHost
 
             return false;
         }
+    }
+
+    private bool ValidateActivationLimits()
+    {
+        if (definition.ArtifactBytes.Length >
+                limits.MaxArtifactBytes ||
+            definition.ManifestBytes.Length >
+                limits.MaxManifestBytes ||
+            definition.HardwareBindings.Count >
+                limits.MaxHardwareBindings)
+        {
+            SetFault(
+                ProductionHostFaultKind.ResourceLimitExceeded);
+
+            return false;
+        }
+
+        return true;
     }
 
     private void RequireState(
