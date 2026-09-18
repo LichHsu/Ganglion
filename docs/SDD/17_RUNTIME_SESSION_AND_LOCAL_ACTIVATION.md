@@ -1,6 +1,6 @@
 # Runtime Session and Local Activation — M10
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M10 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **Acceptance gate:** `docs/M10_ACCEPTANCE.md`
 

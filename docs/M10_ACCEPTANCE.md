@@ -1,6 +1,6 @@
 # M10 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md`
 
 ## M10-A — Valid artifact activation

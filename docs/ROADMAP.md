@@ -144,7 +144,7 @@ Acceptance gate: `docs/M9_ACCEPTANCE.md`
 Exit: M9-A through M9-M, full regression suite, manifest smoke, and artifact+manifest validation smoke pass with CLI 1.1.0 and Deployment Manifest schema 1.
 
 
-## M10 — Runtime session and local activation — Design Ready
+## M10 — Runtime session and local activation — Complete
 
 Detailed design: `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md`  
 Acceptance gate: `docs/M10_ACCEPTANCE.md`
@@ -158,4 +158,4 @@ Acceptance gate: `docs/M10_ACCEPTANCE.md`
 - Host stops at ActionIntent; no SafetyKernel/executor dependency.
 - No background loop, remote transport, or semantic-version change.
 
-Exit: M10-A through M10-M and M1-M9 regressions pass.
+Exit: M10-A through M10-M, full regression suite, and M9 deployment smoke pass with Runtime Session contract 1 and Runtime SemanticVersion 0.4.

@@ -56,6 +56,12 @@ Deterministic authorization boundary for `ActionIntent`. It is deliberately not 
 ### `Ganglion.Observability`
 Passive traces, causal graphs, explanation queries, event recording, snapshots, and replay comparison utilities.
 
+### `Ganglion.Deployment`
+Offline compiled-artifact integrity, compatibility, exact-byte identity, and deterministic deployment-manifest verification.
+
+### `Ganglion.Hosting`
+Validated in-process activation and caller-driven runtime-session orchestration. It accepts `SemanticInput`, delegates execution to the reference runtime, projects generated spikes to `ActionIntent` exactly once, and owns in-memory session checkpoint/restore. It deliberately stops before arbitration, safety authorization, and executor/hardware side effects.
+
 ## Dependency rules
 
 Preferred direction:
@@ -69,11 +75,13 @@ Core
  |-- Adapters
  |-- Safety
  |-- Observability
+ |-- Deployment
+ |-- Hosting
 ```
 
 Higher modules may depend on Core. Core must not depend on them.
 
-Runtime must not depend on concrete hardware adapters or UI. Safety must not reach into mutable neuron internals; it receives immutable intents plus explicit safety context.
+Runtime must not depend on concrete hardware adapters or UI. Safety must not reach into mutable neuron internals; it receives immutable intents plus explicit safety context. Hosting may compose Deployment, Adapters, Runtime, and Core but must not depend on Safety, Simulation, executors, or hardware.
 
 ## Execution topology
 
