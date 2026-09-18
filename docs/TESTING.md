@@ -11,7 +11,7 @@ Test value objects, ordering keys, numeric validation, batching, neuron integrat
 Build small networks and verify complete traces. Scenarios must use virtual logical time and exact expected output.
 
 ### Snapshot/replay tests
-Run to a checkpoint, snapshot, continue, restore into a fresh runtime, replay the same subsequent inputs, and assert identical generated spikes, intents, faults, and final state.
+Run to a checkpoint, snapshot, continue, restore into a fresh runtime, replay the same subsequent operations, and assert identical generated spikes, evaluations, traces, causal records, and final state. Snapshot JSON round-trip must preserve resumability.
 
 ### Property/invariant tests
 Important invariants include:
@@ -19,6 +19,9 @@ Important invariants include:
 - Insertion order does not change same-batch output.
 - Observers do not change semantic output.
 - Snapshot serialization round-trip preserves execution.
+- Snapshot/restore preserves pending positive-delay and temporal-wakeup events.
+- Capturing trace or causal explanations does not mutate a runtime snapshot.
+- Replaying the same simulation operation journal reproduces semantic sequence identities.
 - Logical time never decreases.
 - Disabled synapses never contribute.
 - Positive-delay delivery never arrives early.

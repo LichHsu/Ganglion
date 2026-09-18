@@ -6,15 +6,16 @@ Its execution model is built around **spikes, neurons, synapses, logical time, a
 
 ## Current implementation
 
-M1 and M2 now provide the deterministic reference runtime plus temporal circuit semantics:
+M1 through M3 now provide the deterministic reference runtime, temporal circuit semantics, and deterministic state recovery/observability:
 
 - Ganglion.Core: logical time, stable IDs, immutable network definitions, standard neuron kinds, spikes, neuron state, and semantic faults.
 - Ganglion.Runtime: deterministic priority scheduler, same-time batching, threshold integration, positive-delay delivery, zero-delay microsteps, generic temporal wakeups, and propagation-cycle protection.
 - Ganglion.Circuits: resettable timeout, heartbeat/watchdog, debounce, set/reset latch, and timed sequence builders.
-- Ganglion.Simulation: explicit virtual-time control through AdvanceTo, AdvanceBy, and RunUntilIdle.
-- Ganglion.Runtime.Tests: acceptance scenarios A, B, C, D plus temporal-circuit and determinism regression tests.
+- Ganglion.Simulation: explicit virtual-time control, snapshot JSON round-trip, operation journaling, and deterministic replay.
+- Ganglion.Observability: passive trace capture and causal explanation over generated spikes.
+- Ganglion.Runtime.Tests: acceptance scenarios A, B, C, D plus temporal-circuit, snapshot/restore, replay, causal, and determinism regression tests.
 
-Snapshot/restore, deterministic replay journal, causal explanation, adapters, safety integration, UI, hardware, distributed execution, and learning remain later milestones.
+Adapters, safety integration, UI, hardware, distributed execution, and learning remain later milestones.
 
 ## Build and test
 

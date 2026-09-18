@@ -32,7 +32,7 @@ Exit: acceptance scenarios A, C, and D pass.
 
 Exit: acceptance scenario B passes without wall-clock waits.
 
-## M3 — State recovery and observability
+## M3 — State recovery and observability — Complete
 
 - Snapshot/restore.
 - Passive trace recorder.

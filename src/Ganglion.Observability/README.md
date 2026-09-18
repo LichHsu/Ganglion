@@ -1,3 +1,3 @@
 # Ganglion.Observability
 
-Planned passive trace, causal explanation, snapshot, replay, and comparison tooling. Observation must never affect semantic execution.
+Passive trace capture and causal explanation helpers over the deterministic reference runtime. Read operations must not mutate semantic runtime state or consume semantic sequence numbers.

@@ -1,6 +1,6 @@
 # Execution Semantics
 
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** Normative
 
 This document defines Ganglion's core execution contract. Implementations must not change these rules for convenience or optimization.
@@ -320,25 +320,37 @@ Changing topology or immutable parameters creates a new network version and a ne
 A complete snapshot must contain enough state to resume deterministically, including:
 
 ```text
+Semantic runtime version
 Logical time
 Current microstep if applicable
 Network version
 All neuron states
 Pending scheduler events
 Next deterministic sequence number
+Per-timestamp execution counters
 Execution configuration
+Temporal generations
+Causal provenance needed by pending/future firings
 Explicit PRNG state if a future semantic version permits randomness
 ```
 
-Restoring a snapshot and replaying identical subsequent input must reproduce the original subsequent execution.
+Restoring a snapshot and replaying identical subsequent operations must reproduce the original subsequent execution.
+
+Semantic version 0.3 requires the reference runtime snapshot to preserve pending-event ordering and sequence identities exactly. Restore rejects a snapshot whose semantic version or network version does not match the target runtime.
+
+The v0.3 reference implementation snapshots healthy executions only. A faulted runtime remains diagnosable through its trace/fault record but is not restartable from a new snapshot.
 
 ## 24. Trace and replay
 
-Recording may include external input, deliveries, neuron evaluations, firings, state transitions, action intents, and faults.
+Recording may include external input, deliveries, neuron evaluations, temporal wakeups, firings, state transitions, action intents, and faults.
 
-Every trace record must be causally attributable through deterministic sequence/cause information.
+Trace identity is independent from semantic event/spike sequence allocation. Enabling or reading diagnostics must never consume semantic sequence numbers or alter scheduler ordering.
 
-Replay uses the same execution engine as production, but reads recorded/virtual input and never performs real actuation.
+Every generated spike has a deterministic primary `CauseSequence` plus a diagnostic causality record that may contain multiple contributing spike sequences. Accumulator causality carries forward contributors while potential is retained and clears when the neuron resets after firing.
+
+Deterministic replay must preserve the order of externally visible simulation operations, not merely sort all input spikes and inject them up front. This matters when execution and later injection are interleaved because generated events also consume deterministic sequence numbers.
+
+Replay uses the same execution engine as production, but reads a recorded operation journal/virtual input and never performs real actuation.
 
 ## 25. Simulation
 
@@ -359,7 +371,9 @@ Restore(snapshot)
 
 ## 26. Passive observation
 
-Logging, diagnostics, UI, tracing, and telemetry are passive observers. Enabling or disabling them must not alter semantic output, event order, or timing.
+Logging, diagnostics, UI, tracing, and telemetry are passive observers. Enabling, capturing, querying, or serializing them must not alter semantic output, event sequence allocation, event order, or logical timing.
+
+The reference runtime maintains a deterministic trace index that is separate from semantic sequence numbers. Trace/cause queries are read-only operations.
 
 ## 27. Required explanations
 

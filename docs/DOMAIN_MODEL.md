@@ -133,10 +133,20 @@ Evaluated safety-context version
 
 Structured deterministic execution fault. Faults are records in the execution history, not swallowed exceptions.
 
-## `NetworkSnapshot`
+## `RuntimeSnapshot`
 
-A serializable complete semantic checkpoint containing network version, execution configuration, logical time, deterministic counters, neuron states, and pending events.
+A serializable complete reference-runtime checkpoint containing semantic/runtime version, network version, execution configuration, logical time, deterministic counters, neuron states, pending scheduler events, temporal generations, retained causal provenance, and diagnostic continuity data required for exact restore.
+
+The concrete v0.3 snapshot stores pending events in scheduler order and restores their original event/spike sequence identities.
+
+## `SpikeCausalityRecord`
+
+Diagnostic record keyed by generated spike sequence. It contains all directly retained contributing spike sequences for that firing. The spike's scalar `CauseSequence` remains the deterministic primary cause while this record preserves multi-input causality.
 
 ## `ExecutionTrace`
 
-Append-only passive observation stream. Trace format should be versioned independently so storage formats may evolve without changing runtime semantics.
+Append-only passive observation stream. Trace entries have their own trace index and reference semantic event/spike sequences without allocating new semantic IDs. Trace format should be versioned independently so storage formats may evolve without changing runtime semantics.
+
+## `SimulationOperation`
+
+Journal entry representing one externally invoked simulation operation such as inject, advance-to, or run-until-idle. Replaying the ordered journal preserves interleaving between input injection and generated semantic work.

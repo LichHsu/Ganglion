@@ -2,7 +2,7 @@ using Ganglion.Core;
 
 namespace Ganglion.Runtime;
 
-internal enum RuntimePhase : byte
+public enum RuntimePhase : byte
 {
     ExternalInput = 0,
     SynapticDelivery = 1,
@@ -12,7 +12,7 @@ internal enum RuntimePhase : byte
     Observation = 5,
 }
 
-internal enum ScheduledEventKind : byte
+public enum ScheduledEventKind : byte
 {
     ExternalSpike = 0,
     SynapticDelivery = 1,
@@ -62,14 +62,45 @@ internal sealed class DeterministicScheduler
     private readonly PriorityQueue<ScheduledEvent, SchedulerKey> queue = new();
 
     public void Enqueue(ScheduledEvent scheduledEvent) =>
-        queue.Enqueue(scheduledEvent, new SchedulerKey(
+        queue.Enqueue(scheduledEvent, GetKey(scheduledEvent));
+
+    public bool TryPeek(out ScheduledEvent scheduledEvent) =>
+        queue.TryPeek(out scheduledEvent, out _);
+
+    public bool TryDequeue(out ScheduledEvent scheduledEvent) =>
+        queue.TryDequeue(out scheduledEvent, out _);
+
+    public ScheduledEvent[] SnapshotOrdered() =>
+        queue.UnorderedItems
+            .Select(static item => item.Element)
+            .OrderBy(static item => item, ScheduledEventComparer.Instance)
+            .ToArray();
+
+    public void Restore(IEnumerable<ScheduledEvent> scheduledEvents)
+    {
+        ArgumentNullException.ThrowIfNull(scheduledEvents);
+
+        queue.Clear();
+        foreach (var scheduledEvent in scheduledEvents)
+        {
+            Enqueue(scheduledEvent);
+        }
+    }
+
+    private static SchedulerKey GetKey(ScheduledEvent scheduledEvent) =>
+        new(
             scheduledEvent.Timestamp,
             scheduledEvent.Microstep,
             scheduledEvent.Phase,
             scheduledEvent.TargetId,
             scheduledEvent.SourceId,
-            scheduledEvent.Sequence));
+            scheduledEvent.Sequence);
 
-    public bool TryPeek(out ScheduledEvent scheduledEvent) => queue.TryPeek(out scheduledEvent, out _);
-    public bool TryDequeue(out ScheduledEvent scheduledEvent) => queue.TryDequeue(out scheduledEvent, out _);
+    private sealed class ScheduledEventComparer : IComparer<ScheduledEvent>
+    {
+        public static ScheduledEventComparer Instance { get; } = new();
+
+        public int Compare(ScheduledEvent x, ScheduledEvent y) =>
+            GetKey(x).CompareTo(GetKey(y));
+    }
 }
