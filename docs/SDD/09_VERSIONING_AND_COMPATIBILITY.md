@@ -86,3 +86,12 @@ Serialization schema for deterministic `.gngm` manifests. Initial version is `1`
 ArtifactFileDigest is distinct from ArtifactVersion. The former identifies transported bytes; the latter identifies compiler-defined deployment-relevant semantic content.
 
 M9 compatibility requires supported RuntimeSemanticVersion, AuthoringLanguageVersion, StandardLibraryVersion, and compiled artifact schema. CompilerVersion is retained as provenance rather than an exact deployment compatibility gate.
+
+
+## M10 runtime-session contract
+
+M10 introduces `RuntimeSessionContractVersion = "1"`.
+
+This version identifies hosting lifecycle/checkpoint behavior such as the processed generated-spike cursor. It does not change neural execution semantics or Runtime SemanticVersion.
+
+A RuntimeSession checkpoint must additionally bind exact ArtifactFileDigest, ArtifactVersion, and NetworkVersion before delegating semantic restoration to the Runtime snapshot contract.

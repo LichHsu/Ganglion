@@ -60,4 +60,4 @@ For M8 maintenance, use `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/
 
 For M9 maintenance, use `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` and `docs/M9_ACCEPTANCE.md` as the owning contracts. Keep artifact integrity/compatibility separate from runtime execution. Do not add remote deployment, signatures/key management, or change Runtime 0.4 / Compiler 1.2.0 / artifact schema 2.
 
-No post-M9 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M10 code generation is authorized only against `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md` and `docs/M10_ACCEPTANCE.md`. Ganglion.Hosting must stop at ActionIntent, encapsulate mutable ReferenceRuntime, use RuntimeInputGateway for SemanticInput, and must not reference Ganglion.Safety, Ganglion.Simulation, or executor/hardware implementations.

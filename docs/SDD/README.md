@@ -25,6 +25,7 @@ This directory is the system-level design map. It does not duplicate the normati
 15. `14_STATIC_VERIFICATION.md`
 16. `15_BUILD_AND_DEPLOYMENT_TOOLING.md`
 17. `16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md`
+18. `17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md`
 
 ## Canonical normative documents
 
@@ -38,4 +39,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M9 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M9 are as-built and validated by CI. M10 now has a normative runtime-session/local-activation design and acceptance contract and is code-generation-ready.

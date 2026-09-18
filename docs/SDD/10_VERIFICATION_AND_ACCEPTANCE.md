@@ -98,3 +98,12 @@ M9:
 - manifest round-trip and mismatch detection;
 - compatibility failures preserve inspectable artifact metadata;
 - M1-M8 regression and CLI smoke preservation.
+
+
+M10:
+- all scenarios M10-A through M10-M in `docs/M10_ACCEPTANCE.md`;
+- invalid deployment evidence cannot instantiate runtime state;
+- ActionIntent projection is exactly-once across normal execution and checkpoint restore;
+- no observer effect or background/wall-clock execution;
+- Ganglion.Hosting dependency graph excludes Safety/Simulation/executor ownership;
+- M1-M9 regression and deployment smoke preservation.

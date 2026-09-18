@@ -142,3 +142,20 @@ Acceptance gate: `docs/M9_ACCEPTANCE.md`
 - No remote deployment or digital signing.
 
 Exit: M9-A through M9-M, full regression suite, manifest smoke, and artifact+manifest validation smoke pass with CLI 1.1.0 and Deployment Manifest schema 1.
+
+
+## M10 — Runtime session and local activation — Design Ready
+
+Detailed design: `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md`  
+Acceptance gate: `docs/M10_ACCEPTANCE.md`
+
+- Activate only M9-validated canonical artifacts/manifests.
+- Encapsulate ReferenceRuntime behind a caller-driven RuntimeSession.
+- Accept external input only as SemanticInput through RuntimeInputGateway.
+- Project each generated spike to ActionIntent exactly once.
+- Deterministic Active/Faulted/Stopped lifecycle.
+- Session checkpoint/restore preserves intent-projection cursor.
+- Host stops at ActionIntent; no SafetyKernel/executor dependency.
+- No background loop, remote transport, or semantic-version change.
+
+Exit: M10-A through M10-M and M1-M9 regressions pass.

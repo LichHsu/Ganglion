@@ -30,6 +30,8 @@
 │  ├─ Ganglion.Safety/
 │  ├─ Ganglion.Authoring/
 │  ├─ Ganglion.Compiler/
+│  ├─ Ganglion.Deployment/
+│  ├─ Ganglion.Hosting/
 │  └─ Ganglion.Cli/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
@@ -51,6 +53,7 @@
 | src/Ganglion.Compiler | symbol binding, validation, deterministic lowering, artifacts, source maps, canonical hashing | mutable runtime state, safety authorization, UI/hardware |
 | src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, build artifact writes | parsing/lowering semantics, runtime hosting, safety, hardware/network deployment |
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
+| src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |
