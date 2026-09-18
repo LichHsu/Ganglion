@@ -1,7 +1,7 @@
 # Authoring and Compilation — M5 Detailed Design
 
-**Status:** Normative design for M5 implementation  
-**Code generation gate:** Ready when `docs/M5_ACCEPTANCE.md` tests are added first  
+**Status:** Implemented normative design — M5 Complete  
+**Implementation baseline:** M5-A through M5-N plus compiler-target compatibility validated by CI  
 **Language version:** Ganglion Authoring Language 1  
 **Compiler baseline:** deterministic offline compiler
 
@@ -738,6 +738,8 @@ GNG3004 SequenceHasNoSteps
 GNG3005 InvalidActionDefinition
 GNG3006 InvalidBooleanInputDefinition
 GNG4001 NetworkValidationFailed
+GNG4002 UnsupportedRuntimeSemanticVersion
+GNG4003 UnsupportedStandardLibraryVersion
 ```
 
 Messages may improve between compiler versions; code meaning MUST remain stable within a major authoring-language version.
@@ -897,6 +899,8 @@ M5 does not change runtime `SemanticVersion`.
 The compiled artifact MUST state which runtime semantic version it targets.
 
 A compiler MUST refuse to emit an artifact if it cannot target the configured runtime semantic version exactly.
+
+The M5 implementation supports runtime semantic version `0.3` and compiler standard-library version `1`. Unsupported configured targets produce stable error diagnostics and no artifact.
 
 AuthoringLanguageVersion, CompilerVersion, StandardLibraryVersion, ArtifactVersion, and NetworkVersion are separate identities.
 

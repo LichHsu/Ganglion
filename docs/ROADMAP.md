@@ -52,7 +52,7 @@ Exit: snapshot/replay equivalence tests pass.
 
 Exit: M4-A through M4-G and repeated closed-loop determinism tests pass.
 
-## M5 — Industrial authoring layer — Design Ready
+## M5 — Industrial authoring layer — Complete
 
 Detailed design: `docs/SDD/08_AUTHORING_AND_COMPILATION.md`  
 Acceptance gate: `docs/M5_ACCEPTANCE.md`
@@ -67,7 +67,7 @@ Acceptance gate: `docs/M5_ACCEPTANCE.md`
 - Deterministic diagnostics and source maps.
 - Execution-equivalence verification against hand-built M1-M4 definitions.
 
-Exit: M5-A through M5-N pass with no runtime SemanticVersion change.
+Exit: M5-A through M5-N, decimal canonicalization, and compiler-target compatibility tests pass with no runtime SemanticVersion change.
 
 ## M6 — Optional advanced neural semantics
 

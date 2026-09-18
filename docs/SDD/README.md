@@ -1,7 +1,7 @@
 # Ganglion System Design Description
 
 **Baseline:** SDD v1.0  
-**Status:** System baseline for M1-M4; M5 design authority  
+**Status:** System baseline for M1-M5  
 **Audience:** maintainers, reviewers, and AI coding agents
 
 This directory is the system-level design map. It does not duplicate the normative execution and safety rules already defined elsewhere; it tells contributors where each rule lives, which document owns each concern, and which design boundaries future milestones must preserve.
@@ -34,4 +34,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M4 are as-built and validated by CI. M5 now has a normative detailed design and acceptance contract and is code-generation-ready. M6 remains a bounded future design and requires its own detailed milestone design before implementation.
+M1-M5 are as-built and validated by CI. M6 remains a bounded future design and requires its own detailed milestone design and acceptance contract before implementation.

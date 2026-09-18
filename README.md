@@ -6,7 +6,7 @@ Its execution model is built around **spikes, neurons, synapses, logical time, a
 
 ## Current implementation
 
-M1 through M4 now provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, and deterministic external control boundaries:
+M1 through M5 now provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, deterministic external control boundaries, and a deterministic authoring compiler:
 
 - Ganglion.Core: logical time, stable IDs, immutable network definitions, standard neuron kinds, spikes, neuron state, and semantic faults.
 - Ganglion.Runtime: deterministic priority scheduler, same-time batching, threshold integration, positive-delay delivery, zero-delay microsteps, generic temporal wakeups, and propagation-cycle protection.
@@ -16,9 +16,11 @@ M1 through M4 now provide the deterministic reference runtime, temporal circuit 
 - Ganglion.Adapters: sensory encoding/reconciliation, ActionIntent projection, deterministic resource arbitration, executor contracts, and outcome feedback.
 - Ganglion.Safety: deterministic fail-closed policy evaluation with explicit safety context and stable denial reasons.
 - Ganglion.Simulation: closed-loop virtual sensor -> runtime -> intent -> safety -> executor -> outcome -> runtime simulation.
-- Ganglion.Runtime.Tests: M1-M4 semantic, temporal, recovery, causality, external-boundary, safety, arbitration, and closed-loop determinism tests.
+- Ganglion.Authoring: deterministic lexer/parser, source spans, syntax trees, and syntax diagnostics for Ganglion Authoring Language v1.
+- Ganglion.Compiler: deterministic symbol binding/lowering, stable IDs, source maps, canonical artifacts, and content-addressed NetworkVersion/ArtifactVersion values.
+- Ganglion.Runtime.Tests: M1-M5 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, and closed-loop equivalence tests.
 
-Real hardware, UI, persistence, distributed execution, authoring DSL, advanced neural profiles, and learning remain later milestones.
+Real hardware, UI, persistence, distributed execution, advanced neural profiles, and learning remain later milestones.
 
 ## Build and test
 
@@ -28,4 +30,4 @@ Requires .NET 10 SDK.
 
 Start with `docs/SDD/README.md` for the system design map, then `docs/EXECUTION_SEMANTICS.md` for normative runtime behavior.
 
-M1-M4 are implemented and green. M5 now has a detailed design and acceptance gate and is ready for compiler implementation. The v1 authoring language is deliberately explicit: it exposes inputs, neurons, weighted/delayed connections, standard temporal circuits, and action bindings without inventing hidden PLC-style temporal semantics.
+M1-M5 are implemented and green. Ganglion Authoring Language v1 is deliberately explicit: it exposes pulse/Boolean inputs, accumulator neurons, weighted/delayed connections, standard temporal circuits, qualified module references, and action bindings without inventing hidden PLC-style temporal semantics. See `examples/TransferCell.ganglion`.

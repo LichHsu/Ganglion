@@ -1,6 +1,6 @@
 # M5 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/08_AUTHORING_AND_COMPILATION.md`
 
 M5 is complete only when all required scenarios below pass deterministically.

@@ -1,0 +1,55 @@
+ganglion 1;
+
+module TransferCell {
+    input pulse StartTransfer;
+    input pulse Heartbeat;
+    input pulse WaferDetected;
+    input pulse WaferRemoved;
+
+    input bool Door mode level {
+        true -> DoorClosed;
+        false -> DoorOpen;
+        unknown -> DoorUnknown;
+    };
+
+    neuron MoveEvidence accumulator threshold 1.0;
+
+    connect wafer_move:
+        WaferDetected -> MoveEvidence
+        weight 0.6
+        delay 0ms;
+
+    connect door_closed_move:
+        DoorClosed -> MoveEvidence
+        weight 0.5
+        delay 0ms;
+
+    connect door_open_inhibit:
+        DoorOpen -> MoveEvidence
+        weight -2.0
+        delay 0ms;
+
+    watchdog CommunicationLost
+        from Heartbeat
+        timeout 1000ms;
+
+    debounce WaferStable
+        from WaferDetected
+        quiet 50ms;
+
+    latch HasWafer
+        set WaferDetected
+        reset WaferRemoved;
+
+    sequence Transfer
+        from StartTransfer
+        delay 10ms
+        steps Clamp, Vacuum, Move;
+
+    action MoveAxis
+        from Move
+        intent "MoveAxis"
+        resource "TransferAxis"
+        payload "Target=Process"
+        priority 0;
+}
