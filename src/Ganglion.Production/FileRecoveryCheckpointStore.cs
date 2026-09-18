@@ -18,7 +18,8 @@ public sealed class FileRecoveryCheckpointStore
         }
 
         this.path =
-            Path.GetFullPath(path);
+            System.IO.Path.GetFullPath(
+                path);
 
         tempPath =
             this.path + ".tmp";

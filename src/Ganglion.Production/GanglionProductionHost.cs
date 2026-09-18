@@ -97,9 +97,19 @@ public sealed class GanglionProductionHost
             return Health;
         }
 
-        hardwareGateway =
-            new HardwareSensoryGateway(
-                definition.HardwareBindings);
+        try
+        {
+            hardwareGateway =
+                new HardwareSensoryGateway(
+                    definition.HardwareBindings);
+        }
+        catch
+        {
+            SetFault(
+                ProductionHostFaultKind.ActivationFailure);
+
+            return Health;
+        }
 
         byte[]? checkpointBytes;
 
@@ -336,7 +346,8 @@ public sealed class GanglionProductionHost
 
         if (!PersistCheckpoint())
         {
-            return result;
+            throw new InvalidOperationException(
+                "Production checkpoint persistence failed.");
         }
 
         state =
@@ -391,7 +402,8 @@ public sealed class GanglionProductionHost
 
         if (!PersistCheckpoint())
         {
-            return result;
+            throw new InvalidOperationException(
+                "Production checkpoint persistence failed.");
         }
 
         state =
@@ -476,7 +488,11 @@ public sealed class GanglionProductionHost
                 return result;
             }
 
-            PersistCheckpoint();
+            if (!PersistCheckpoint())
+            {
+                throw new InvalidOperationException(
+                    "Production checkpoint persistence failed.");
+            }
         }
 
         return result;
