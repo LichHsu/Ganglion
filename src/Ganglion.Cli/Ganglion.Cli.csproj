@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ganglion</AssemblyName>
+    <RootNamespace>Ganglion.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Ganglion.Authoring/Ganglion.Authoring.csproj" />
+    <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />
+  </ItemGroup>
+</Project>

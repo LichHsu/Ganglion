@@ -1,0 +1,519 @@
+using System.Text;
+using Ganglion.Authoring;
+using Ganglion.Compiler;
+
+namespace Ganglion.Cli;
+
+public static class GanglionCli
+{
+    public const string ToolVersion = "1.0.0";
+
+    private static readonly UTF8Encoding StrictUtf8 =
+        new(
+            encoderShouldEmitUTF8Identifier: false,
+            throwOnInvalidBytes: true);
+
+    public static int Run(
+        string[] args,
+        TextWriter stdout,
+        TextWriter stderr,
+        string workingDirectory)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        ArgumentNullException.ThrowIfNull(stdout);
+        ArgumentNullException.ThrowIfNull(stderr);
+        ArgumentException.ThrowIfNullOrWhiteSpace(
+            workingDirectory);
+
+        try
+        {
+            return RunCore(
+                args,
+                stdout,
+                workingDirectory);
+        }
+        catch (UsageException exception)
+        {
+            stderr.WriteLine(
+                $"error: {exception.Message}");
+            stderr.WriteLine(UsageText);
+            return 2;
+        }
+        catch (Exception exception)
+            when (exception is IOException or
+                  UnauthorizedAccessException or
+                  DecoderFallbackException)
+        {
+            stderr.WriteLine(
+                $"error: {exception.Message}");
+            return 3;
+        }
+        catch (Exception exception)
+        {
+            stderr.WriteLine(
+                $"internal error: {exception.Message}");
+            return 4;
+        }
+    }
+
+    private static int RunCore(
+        string[] args,
+        TextWriter stdout,
+        string workingDirectory)
+    {
+        if (args.Length == 0)
+        {
+            throw new UsageException(
+                "A command is required.");
+        }
+
+        return args[0] switch
+        {
+            "compile" => RunBuildCommand(
+                isCompile: true,
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "verify" => RunBuildCommand(
+                isCompile: false,
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "version" => RunVersion(
+                args[1..],
+                stdout),
+
+            "--help" or "-h" or "help" =>
+                RunHelp(args[1..], stdout),
+
+            _ => throw new UsageException(
+                $"Unknown command '{args[0]}'."),
+        };
+    }
+
+    private static int RunBuildCommand(
+        bool isCompile,
+        string[] args,
+        TextWriter stdout,
+        string workingDirectory)
+    {
+        var parsed = ParseBuildArguments(
+            isCompile,
+            args);
+
+        var sources = DiscoverSources(
+            parsed.Inputs,
+            workingDirectory);
+
+        if (sources.Count == 0)
+        {
+            throw new UsageException(
+                "No .ganglion source files were discovered.");
+        }
+
+        var sourceTexts = sources
+            .Select(path => new SourceText(
+                ToDisplayPath(
+                    workingDirectory,
+                    path),
+                ReadStrictUtf8(path)))
+            .ToArray();
+
+        var verificationMode =
+            parsed.Strict
+                ? VerificationMode.Strict
+                : VerificationMode.Advisory;
+
+        var result = GanglionCompiler.Compile(
+            new GanglionCompilation(
+                sourceTexts,
+                new CompilerOptions(
+                    VerificationMode:
+                        verificationMode)));
+
+        var reportJson =
+            ToolReportSerializer.Serialize(
+                result,
+                verificationMode);
+
+        if (parsed.ReportPath is { } reportPath)
+        {
+            WriteUtf8(
+                ResolveOutputPath(
+                    workingDirectory,
+                    reportPath),
+                reportJson);
+        }
+
+        WriteConsole(
+            stdout,
+            parsed.Format,
+            result,
+            verificationMode,
+            reportJson);
+
+        var hasErrors =
+            result.Diagnostics.Any(
+                static diagnostic =>
+                    diagnostic.Severity ==
+                    DiagnosticSeverity.Error);
+
+        if (hasErrors)
+        {
+            return 1;
+        }
+
+        if (isCompile)
+        {
+            var artifact =
+                result.Artifact
+                ?? throw new InvalidOperationException(
+                    "Compiler succeeded without an artifact.");
+
+            var outputPath =
+                ResolveOutputPath(
+                    workingDirectory,
+                    parsed.OutputPath!);
+
+            var artifactJson =
+                CanonicalArtifactSerializer.Serialize(
+                    artifact);
+
+            WriteUtf8(
+                outputPath,
+                artifactJson);
+        }
+
+        return 0;
+    }
+
+    private static int RunVersion(
+        string[] args,
+        TextWriter stdout)
+    {
+        if (args.Length != 0)
+        {
+            throw new UsageException(
+                "version does not accept arguments.");
+        }
+
+        stdout.WriteLine(
+            $"Ganglion CLI {ToolVersion}");
+        stdout.WriteLine(
+            $"Compiler {GanglionCompiler.CompilerVersion}");
+        stdout.WriteLine(
+            $"RuntimeSemantic {GanglionCompiler.SupportedRuntimeSemanticVersion}");
+        stdout.WriteLine(
+            $"ArtifactSchema {CanonicalArtifactSerializer.SchemaVersion}");
+        stdout.WriteLine(
+            $"AuthoringLanguage {GanglionCompiler.AuthoringLanguageVersion}");
+        stdout.WriteLine(
+            $"StandardLibrary {GanglionCompiler.StandardLibraryVersion}");
+
+        return 0;
+    }
+
+    private static int RunHelp(
+        string[] args,
+        TextWriter stdout)
+    {
+        if (args.Length != 0)
+        {
+            throw new UsageException(
+                "help does not accept arguments.");
+        }
+
+        stdout.WriteLine(UsageText);
+        return 0;
+    }
+
+    private static BuildArguments ParseBuildArguments(
+        bool isCompile,
+        string[] args)
+    {
+        var inputs = new List<string>();
+        string? outputPath = null;
+        string? reportPath = null;
+        var strict = false;
+        var format = ConsoleFormat.Text;
+
+        for (var index = 0;
+             index < args.Length;
+             index++)
+        {
+            var argument = args[index];
+
+            switch (argument)
+            {
+                case "--strict":
+                    strict = true;
+                    break;
+
+                case "--output":
+                case "-o":
+                    outputPath = ReadOptionValue(
+                        args,
+                        ref index,
+                        argument);
+                    break;
+
+                case "--report":
+                    reportPath = ReadOptionValue(
+                        args,
+                        ref index,
+                        argument);
+                    break;
+
+                case "--format":
+                    var formatText =
+                        ReadOptionValue(
+                            args,
+                            ref index,
+                            argument);
+
+                    format = formatText switch
+                    {
+                        "text" => ConsoleFormat.Text,
+                        "json" => ConsoleFormat.Json,
+                        _ => throw new UsageException(
+                            "--format must be 'text' or 'json'."),
+                    };
+                    break;
+
+                default:
+                    if (argument.StartsWith(
+                            '-',
+                            StringComparison.Ordinal))
+                    {
+                        throw new UsageException(
+                            $"Unknown option '{argument}'.");
+                    }
+
+                    inputs.Add(argument);
+                    break;
+            }
+        }
+
+        if (inputs.Count == 0)
+        {
+            throw new UsageException(
+                "At least one input file or directory is required.");
+        }
+
+        if (isCompile &&
+            string.IsNullOrWhiteSpace(outputPath))
+        {
+            throw new UsageException(
+                "compile requires --output <file.gngc>.");
+        }
+
+        if (!isCompile &&
+            outputPath is not null)
+        {
+            throw new UsageException(
+                "verify does not accept --output.");
+        }
+
+        if (isCompile &&
+            !string.Equals(
+                Path.GetExtension(outputPath),
+                ".gngc",
+                StringComparison.Ordinal))
+        {
+            throw new UsageException(
+                "compile output must use the .gngc extension.");
+        }
+
+        return new BuildArguments(
+            inputs,
+            outputPath,
+            reportPath,
+            strict,
+            format);
+    }
+
+    private static string ReadOptionValue(
+        string[] args,
+        ref int index,
+        string optionName)
+    {
+        if (index + 1 >= args.Length)
+        {
+            throw new UsageException(
+                $"{optionName} requires a value.");
+        }
+
+        index++;
+        return args[index];
+    }
+
+    private static IReadOnlyList<string>
+        DiscoverSources(
+            IEnumerable<string> inputs,
+            string workingDirectory)
+    {
+        var discovered = new HashSet<string>(
+            StringComparer.Ordinal);
+
+        foreach (var input in inputs)
+        {
+            var fullPath =
+                Path.GetFullPath(
+                    input,
+                    workingDirectory);
+
+            if (File.Exists(fullPath))
+            {
+                if (!string.Equals(
+                        Path.GetExtension(fullPath),
+                        ".ganglion",
+                        StringComparison.Ordinal))
+                {
+                    throw new UsageException(
+                        $"Input file '{input}' must use the .ganglion extension.");
+                }
+
+                discovered.Add(
+                    NormalizePath(fullPath));
+                continue;
+            }
+
+            if (Directory.Exists(fullPath))
+            {
+                foreach (var file in
+                         Directory.EnumerateFiles(
+                             fullPath,
+                             "*",
+                             SearchOption.AllDirectories))
+                {
+                    if (!string.Equals(
+                            Path.GetExtension(file),
+                            ".ganglion",
+                            StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    discovered.Add(
+                        NormalizePath(
+                            Path.GetFullPath(file)));
+                }
+
+                continue;
+            }
+
+            throw new IOException(
+                $"Input path '{input}' does not exist.");
+        }
+
+        return discovered
+            .OrderBy(
+                static path => path,
+                StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private static string ReadStrictUtf8(
+        string path)
+    {
+        var text =
+            StrictUtf8.GetString(
+                File.ReadAllBytes(path));
+
+        return text.Length > 0 &&
+               text[0] == '﻿'
+            ? text[1..]
+            : text;
+    }
+
+    private static string ToDisplayPath(
+        string workingDirectory,
+        string fullPath) =>
+        NormalizePath(
+            Path.GetRelativePath(
+                workingDirectory,
+                fullPath));
+
+    private static string ResolveOutputPath(
+        string workingDirectory,
+        string path)
+    {
+        var fullPath =
+            Path.GetFullPath(
+                path,
+                workingDirectory);
+
+        var parent =
+            Path.GetDirectoryName(fullPath);
+
+        if (string.IsNullOrEmpty(parent) ||
+            !Directory.Exists(parent))
+        {
+            throw new DirectoryNotFoundException(
+                $"Output directory does not exist for '{path}'.");
+        }
+
+        return fullPath;
+    }
+
+    private static void WriteUtf8(
+        string path,
+        string content)
+    {
+        File.WriteAllText(
+            path,
+            content,
+            StrictUtf8);
+    }
+
+    private static void WriteConsole(
+        TextWriter stdout,
+        ConsoleFormat format,
+        CompilationResult result,
+        VerificationMode verificationMode,
+        string reportJson)
+    {
+        if (format == ConsoleFormat.Json)
+        {
+            stdout.WriteLine(reportJson);
+            return;
+        }
+
+        stdout.WriteLine(
+            ToolReportSerializer.FormatText(
+                result,
+                verificationMode));
+    }
+
+    private static string NormalizePath(
+        string path) =>
+        path.Replace('\', '/');
+
+    private const string UsageText =
+        "Usage:
+" +
+        "  ganglion compile <input>... --output <file.gngc> [--strict] [--report <file.json>] [--format text|json]
+" +
+        "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]
+" +
+        "  ganglion version";
+
+    private sealed record BuildArguments(
+        IReadOnlyList<string> Inputs,
+        string? OutputPath,
+        string? ReportPath,
+        bool Strict,
+        ConsoleFormat Format);
+
+    private enum ConsoleFormat
+    {
+        Text = 0,
+        Json = 1,
+    }
+
+    private sealed class UsageException(
+        string message)
+        : Exception(message);
+}

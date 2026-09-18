@@ -134,7 +134,8 @@ public static class GanglionCompiler
             return new CompilationResult(
                 SortDiagnostics(diagnostics),
                 null,
-                verification.Report);
+                verification.Report,
+                network.Version);
         }
 
         var artifactVersion = CanonicalHashing.ComputeArtifactVersion(
@@ -160,7 +161,8 @@ public static class GanglionCompiler
         return new CompilationResult(
             SortDiagnostics(diagnostics),
             artifact,
-            verification.Report);
+            verification.Report,
+            network.Version);
     }
 
     private static void ValidateTargetVersions(

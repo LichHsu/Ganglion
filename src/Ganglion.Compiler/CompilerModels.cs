@@ -101,7 +101,8 @@ public sealed record CompiledGanglionArtifact(
 public sealed record CompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,
     CompiledGanglionArtifact? Artifact,
-    NetworkVerificationReport? VerificationReport = null)
+    NetworkVerificationReport? VerificationReport = null,
+    NetworkVersion? NetworkVersion = null)
 {
     public bool Success =>
         Artifact is not null &&
