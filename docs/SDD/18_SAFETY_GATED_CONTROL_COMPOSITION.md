@@ -69,8 +69,9 @@ The control session accepts:
 - one `ISafetyKernel`;
 - one `IActionExecutor`;
 - one `OutcomeFeedbackAdapter`;
-- optional `IActionArbiter`, defaulting to `ExclusiveResourceArbiter`;
-- optional RuntimeConfiguration used only when constructing the owned runtime session.
+- optional `IActionArbiter`, defaulting to `ExclusiveResourceArbiter`.
+
+M11 does not accept or reinterpret RuntimeConfiguration. Runtime configuration remains owned by the Hosting/Runtime activation boundary.
 
 ## 4. Lifecycle
 
