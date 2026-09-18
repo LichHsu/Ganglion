@@ -167,6 +167,6 @@ internal static class CanonicalHashing
     private static string Hash(byte[] bytes)
     {
         var hash = SHA256.HashData(bytes);
-        return $"sha256:${Convert.ToHexString(hash).ToLowerInvariant()}";
+        return $"sha256:{Convert.ToHexString(hash).ToLowerInvariant()}";
     }
 }

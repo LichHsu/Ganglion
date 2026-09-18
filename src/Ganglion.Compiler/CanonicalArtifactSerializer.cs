@@ -236,5 +236,5 @@ public static class CanonicalArtifactSerializer
         string propertyName) =>
         element.GetProperty(propertyName).GetString()
         ?? throw new InvalidOperationException(
-            $"Missing string property '${propertyName}'.");
+            $"Missing string property '{propertyName}'.");
 }

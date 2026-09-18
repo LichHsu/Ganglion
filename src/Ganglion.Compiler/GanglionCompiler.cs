@@ -158,7 +158,7 @@ public static class GanglionCompiler
             {
                 diagnostics.Add(Diagnostic(
                     CompilerDiagnosticCodes.DuplicateSymbol,
-                    $"Duplicate module '${module.Name}'.",
+                    $"Duplicate module '{module.Name}'.",
                     unit.Source,
                     module.Span));
                 continue;
@@ -258,7 +258,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.DuplicateSymbol,
-                $"Duplicate symbol '${module.Name}::${name}'.",
+                $"Duplicate symbol '{module.Name}::{name}'.",
                 module.Source,
                 declaration.Span));
         }
@@ -363,7 +363,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidBooleanInputDefinition,
-                $"Boolean input '${module.Name}::${declaration.Name}' must define three distinct target symbols.",
+                $"Boolean input '{module.Name}::{declaration.Name}' must define three distinct target symbols.",
                 module.Source,
                 declaration.Span));
             return;
@@ -427,7 +427,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidThreshold,
-                $"Neuron '${module.Name}::${declaration.Name}' has invalid threshold '${declaration.ThresholdText}'.",
+                $"Neuron '{module.Name}::{declaration.Name}' has invalid threshold '{declaration.ThresholdText}'.",
                 module.Source,
                 declaration.Span));
             return;
@@ -440,7 +440,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidDuration,
-                $"Neuron '${module.Name}::${declaration.Name}' has invalid refractory duration '${refractoryText}'.",
+                $"Neuron '{module.Name}::{declaration.Name}' has invalid refractory duration '{refractoryText}'.",
                 module.Source,
                 declaration.Span));
             return;
@@ -472,7 +472,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidWeight,
-                $"Connection '${module.Name}::${declaration.Name}' has invalid weight '${declaration.WeightText}'.",
+                $"Connection '{module.Name}::{declaration.Name}' has invalid weight '{declaration.WeightText}'.",
                 module.Source,
                 declaration.Span));
             return;
@@ -482,7 +482,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidDuration,
-                $"Connection '${module.Name}::${declaration.Name}' has invalid delay '${declaration.DelayText}'.",
+                $"Connection '{module.Name}::{declaration.Name}' has invalid delay '{declaration.DelayText}'.",
                 module.Source,
                 declaration.Span));
             return;
@@ -524,7 +524,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidDuration,
-                $"${operatorName} '${module.Name}::${name}' has invalid duration '${durationText}'.",
+                $"{operatorName} '{module.Name}::{name}' has invalid duration '{durationText}'.",
                 module.Source,
                 declaration.Span));
             return;
@@ -537,7 +537,7 @@ public static class GanglionCompiler
 
         var outputId = NeuronIdFor(module.Name, name);
         var synapseId =
-            new SynapseId($"${module.Name}::${operatorName}:${name}:input");
+            new SynapseId($"{module.Name}::${operatorName}:{name}:input");
 
         CircuitFragment fragment = operatorName switch
         {
@@ -564,14 +564,14 @@ public static class GanglionCompiler
             SourceSymbolKind.TemporalCircuitOutput,
             GeneratedDefinitionKind.Neuron,
             outputId.Value,
-            $"${operatorName}-output");
+            $"{operatorName}-output");
 
         AddMap(
             symbolMap, module, declaration,
             SourceSymbolKind.TemporalCircuitOutput,
             GeneratedDefinitionKind.Synapse,
             synapseId.Value,
-            $"${operatorName}-input");
+            $"{operatorName}-input");
     }
 
     private static void LowerLatch(
@@ -595,9 +595,9 @@ public static class GanglionCompiler
 
         var outputId = NeuronIdFor(module.Name, declaration.Name);
         var setSynapseId =
-            new SynapseId($"${module.Name}::$latch:${declaration.Name}:set");
+            new SynapseId($"{module.Name}::$latch:{declaration.Name}:set");
         var resetSynapseId =
-            new SynapseId($"${module.Name}::$latch:${declaration.Name}:reset");
+            new SynapseId($"{module.Name}::$latch:{declaration.Name}:reset");
 
         var fragment = StandardCircuits.SetResetLatch(
             setSource.Value,
@@ -649,7 +649,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.SequenceHasNoSteps,
-                $"Sequence '${module.Name}::${declaration.Name}' must contain at least one step.",
+                $"Sequence '{module.Name}::{declaration.Name}' must contain at least one step.",
                 module.Source,
                 declaration.Span));
             return;
@@ -659,7 +659,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidDuration,
-                $"Sequence '${module.Name}::${declaration.Name}' has invalid delay '${declaration.DelayText}'.",
+                $"Sequence '{module.Name}::{declaration.Name}' has invalid delay '{declaration.DelayText}'.",
                 module.Source,
                 declaration.Span));
             return;
@@ -677,7 +677,7 @@ public static class GanglionCompiler
             .Select(step => NeuronIdFor(module.Name, step))
             .ToArray();
 
-        var prefix = $"${module.Name}::$sequence:${declaration.Name}:edge";
+        var prefix = $"{module.Name}::$sequence:{declaration.Name}:edge";
         CircuitFragment fragment;
 
         try
@@ -745,7 +745,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidActionDefinition,
-                $"Action '${module.Name}::${declaration.Name}' is invalid.",
+                $"Action '{module.Name}::{declaration.Name}' is invalid.",
                 module.Source,
                 declaration.Span));
             return;
@@ -787,7 +787,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.InvalidQualifiedReference,
-                $"Unknown module '${targetModuleName}' in reference '${reference.DisplayName}'.",
+                $"Unknown module '{targetModuleName}' in reference '{reference.DisplayName}'.",
                 currentModule.Source,
                 reference.Span));
             return null;
@@ -797,7 +797,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.UnknownSymbol,
-                $"Unknown symbol '${reference.DisplayName}' referenced by '${currentModule.Name}::${declaration.Name}'.",
+                $"Unknown symbol '{reference.DisplayName}' referenced by '{currentModule.Name}::{declaration.Name}'.",
                 currentModule.Source,
                 reference.Span));
             return null;
@@ -807,7 +807,7 @@ public static class GanglionCompiler
         {
             diagnostics.Add(Diagnostic(
                 CompilerDiagnosticCodes.UnknownSymbol,
-                $"Symbol '${reference.DisplayName}' is not a neuron source/target.",
+                $"Symbol '{reference.DisplayName}' is not a neuron source/target.",
                 currentModule.Source,
                 reference.Span));
             return null;
@@ -879,7 +879,7 @@ public static class GanglionCompiler
         new(FullyQualified(moduleName, localName));
 
     private static string FullyQualified(string moduleName, string localName) =>
-        $"${moduleName}::${localName}";
+        $"{moduleName}::{localName}";
 
     private static void AddMap(
         ICollection<SymbolMapEntry> symbolMap,
