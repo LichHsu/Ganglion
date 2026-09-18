@@ -30,7 +30,7 @@ Do not silently change execution semantics in code. If a semantic change is requ
 - External inputs may enter only through defined adapter/input boundaries.
 - Neural outputs are `ActionIntent`; they never directly operate physical hardware.
 - Hard safety is outside the neural runtime and cannot be bypassed by neural topology or weights.
-- Version 0.1 has no online learning or live topology mutation.
+- The current semantic baseline (0.4) has no online learning, stochastic firing, adaptive parameters, or live topology mutation.
 
 ## Implementation approach
 
@@ -48,8 +48,10 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-M1-M5 are complete.
+M1-M6 are complete.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
-M6 code generation is authorized only against `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_ACCEPTANCE.md`. Do not expand M6 into online learning, STDP, stochastic firing, exponential floating-point LIF, or live topology mutation.
+For M6 maintenance, use `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_ACCEPTANCE.md` as the owning contracts. Do not reinterpret `LeakyAccumulator` as exponential floating-point LIF or expand it into online learning, STDP, stochastic firing, or live topology mutation.
+
+No post-M6 semantic milestone is authorized until its detailed SDD and acceptance contract are committed first.

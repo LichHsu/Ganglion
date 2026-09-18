@@ -1,7 +1,7 @@
 # Ganglion System Design Description
 
 **Baseline:** SDD v1.0  
-**Status:** System baseline for M1-M5  
+**Status:** System baseline for M1-M6  
 **Audience:** maintainers, reviewers, and AI coding agents
 
 This directory is the system-level design map. It does not duplicate the normative execution and safety rules already defined elsewhere; it tells contributors where each rule lives, which document owns each concern, and which design boundaries future milestones must preserve.
@@ -21,6 +21,7 @@ This directory is the system-level design map. It does not duplicate the normati
 11. `10_VERIFICATION_AND_ACCEPTANCE.md`
 12. `11_PROJECT_STRUCTURE.md`
 13. `12_DEVELOPMENT_WORKFLOW.md`
+14. `13_ADVANCED_NEURAL_SEMANTICS.md`
 
 ## Canonical normative documents
 
@@ -34,4 +35,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M5 are as-built and validated by CI. M6 now has a normative detailed design and acceptance contract and is code-generation-ready.
+M1-M6 are as-built and validated by CI. Future semantic milestones require their own detailed SDD and acceptance contract before code generation.

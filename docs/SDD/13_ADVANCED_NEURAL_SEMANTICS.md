@@ -1,6 +1,6 @@
 # Advanced Neural Semantics — M6
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M6 Complete  
 **Owning runtime contract:** `docs/EXECUTION_SEMANTICS.md` semantic version 0.4  
 **Acceptance gate:** `docs/M6_ACCEPTANCE.md`
 

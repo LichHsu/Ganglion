@@ -69,7 +69,7 @@ Acceptance gate: `docs/M5_ACCEPTANCE.md`
 
 Exit: M5-A through M5-N, decimal canonicalization, and compiler-target compatibility tests pass with no runtime SemanticVersion change.
 
-## M6 — Deterministic advanced neural semantics — Design Ready
+## M6 — Deterministic advanced neural semantics — Complete
 
 Detailed design: `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md`  
 Acceptance gate: `docs/M6_ACCEPTANCE.md`
@@ -82,7 +82,7 @@ Acceptance gate: `docs/M6_ACCEPTANCE.md`
 - Keep existing Accumulator/Timeout/Latch behavior unchanged.
 - Keep online learning, STDP, probabilistic firing, adaptive parameters, and live topology mutation out of scope.
 
-Exit: M6-A through M6-M pass with M1-M5 regressions green.
+Exit: M6-A through M6-M, causal-expiry coverage, and M1-M5 regressions pass with Runtime SemanticVersion 0.4, snapshot format 2, Compiler 1.1.0, and artifact schema 2.
 
 ## Deferred
 

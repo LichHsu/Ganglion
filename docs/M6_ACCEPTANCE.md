@@ -1,6 +1,6 @@
 # M6 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md`
 
 M6 is complete only when all scenarios below pass deterministically.

@@ -946,3 +946,20 @@ M5 code SHOULD be generated in this order:
 ```
 
 Do not start with a CLI, editor, syntax highlighting, or UI.
+
+
+## 22. Post-M6 compatibility note
+
+The M5 implementation originally targeted runtime semantic version `0.3` and compiled artifact schema `1`.
+
+After M6, the current compiler baseline is:
+
+```text
+CompilerVersion = "1.1.0"
+RuntimeSemanticVersion = "0.4"
+CompiledArtifactSchema = 2
+AuthoringLanguageVersion = "1"
+StandardLibraryVersion = "1"
+```
+
+M6 adds the `leaky` neuron form without changing the authoring-language major version or standard-circuit library version. See `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` for its normative semantics.

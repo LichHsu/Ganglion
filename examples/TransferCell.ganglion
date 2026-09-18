@@ -12,7 +12,10 @@ module TransferCell {
         unknown -> DoorUnknown;
     };
 
-    neuron MoveEvidence accumulator threshold 1.0;
+    neuron MoveEvidence leaky
+        threshold 1.0
+        leak 0.1
+        every 100ms;
 
     connect wafer_move:
         WaferDetected -> MoveEvidence
