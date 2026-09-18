@@ -6,7 +6,7 @@ Its execution model is built around **spikes, neurons, synapses, logical time, a
 
 ## Current implementation
 
-M1 through M6 now provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, deterministic external control boundaries, a deterministic authoring compiler, and deterministic time-decaying neural evidence:
+M1 through M7 now provide the deterministic reference runtime, temporal circuit semantics, state recovery/observability, deterministic external control boundaries, a deterministic authoring compiler, deterministic time-decaying neural evidence, and deterministic static topology verification:
 
 - Ganglion.Core: logical time, stable IDs, immutable network definitions, accumulator/timeout/latch/leaky-accumulator neuron kinds, spikes, neuron state, and semantic faults.
 - Ganglion.Runtime: deterministic priority scheduler, same-time batching, threshold integration, quantized lazy leak, positive-delay delivery, zero-delay microsteps, generic temporal wakeups, snapshot format v2, and propagation-cycle protection.
@@ -17,8 +17,8 @@ M1 through M6 now provide the deterministic reference runtime, temporal circuit 
 - Ganglion.Safety: deterministic fail-closed policy evaluation with explicit safety context and stable denial reasons.
 - Ganglion.Simulation: closed-loop virtual sensor -> runtime -> intent -> safety -> executor -> outcome -> runtime simulation.
 - Ganglion.Authoring: deterministic lexer/parser, source spans, syntax trees, and syntax diagnostics for Ganglion Authoring Language v1.
-- Ganglion.Compiler: deterministic symbol binding/lowering, stable IDs, source maps, canonical artifact schema v2, content-addressed NetworkVersion/ArtifactVersion values, and runtime-semantic target enforcement.
-- Ganglion.Runtime.Tests: M1-M6 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, and closed-loop determinism tests.
+- Ganglion.Compiler: deterministic symbol binding/lowering, stable IDs, source maps, canonical artifact schema v2, content-addressed NetworkVersion/ArtifactVersion values, runtime-semantic target enforcement, reachability analysis, conservative zero-delay SCC detection, action/resource topology reporting, and Advisory/Strict verification modes.
+- Ganglion.Runtime.Tests: M1-M7 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, topology-verification, and closed-loop determinism tests.
 
 Real hardware, UI, persistence, distributed execution, additional advanced neural profiles, and learning remain later milestones. M6 intentionally does not include online learning, STDP, stochastic firing, or live topology mutation.
 
@@ -30,4 +30,4 @@ Requires .NET 10 SDK.
 
 Start with `docs/SDD/README.md` for the system design map, then `docs/EXECUTION_SEMANTICS.md` for normative runtime behavior.
 
-M1-M6 are implemented and green. The current compatibility matrix is Runtime SemanticVersion `0.4`, snapshot format `2`, Compiler `1.1.0`, compiled artifact schema `2`, Authoring Language `1`, and Standard Library `1`. Ganglion Authoring Language v1 exposes pulse/Boolean inputs, accumulator and leaky-accumulator neurons, weighted/delayed connections, standard temporal circuits, qualified module references, and action bindings without hidden PLC-style temporal semantics. See `examples/TransferCell.ganglion`.
+M1-M7 are implemented and green. The current compatibility matrix is Runtime SemanticVersion `0.4`, snapshot format `2`, Compiler `1.2.0`, compiled artifact schema `2`, Authoring Language `1`, and Standard Library `1`. Ganglion Authoring Language v1 exposes pulse/Boolean inputs, accumulator and leaky-accumulator neurons, weighted/delayed connections, standard temporal circuits, qualified module references, and action bindings without hidden PLC-style temporal semantics. See `examples/TransferCell.ganglion`.

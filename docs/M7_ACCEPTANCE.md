@@ -1,6 +1,6 @@
 # M7 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/14_STATIC_VERIFICATION.md`
 
 ## M7-A — Reachability closure

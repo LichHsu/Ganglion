@@ -94,7 +94,7 @@ Exit: M6-A through M6-M, causal-expiry coverage, and M1-M5 regressions pass with
 - Functional-safety certification program.
 
 
-## M7 — Static verification and topology analysis — Design Ready
+## M7 — Static verification and topology analysis — Complete
 
 Detailed design: `docs/SDD/14_STATIC_VERIFICATION.md`  
 Acceptance gate: `docs/M7_ACCEPTANCE.md`
@@ -108,4 +108,4 @@ Acceptance gate: `docs/M7_ACCEPTANCE.md`
 - Hash-neutral machine-readable verification report.
 - No runtime SemanticVersion change.
 
-Exit: M7-A through M7-L pass with M1-M6 regressions green.
+Exit: M7-A through M7-L pass with M1-M6 regressions green, CompilerVersion 1.2.0, Runtime SemanticVersion 0.4, snapshot format 2, and artifact schema 2.

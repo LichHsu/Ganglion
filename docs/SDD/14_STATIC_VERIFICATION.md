@@ -1,6 +1,6 @@
 # Static Verification and Topology Analysis — M7
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M7 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **Acceptance gate:** `docs/M7_ACCEPTANCE.md`
 
