@@ -298,37 +298,44 @@ Acceptance gate: `docs/M18_ACCEPTANCE.md`
 
 Exit: M18-A through M18-T and M1-M17 regressions pass; a local process can run without verifier intervention, stop cleanly, and produce a frozen immutable execution log.
 
-## M19 — Pattern-driven static log conformance + local pilot — Planned
+## M19 — Independent analysis pattern + static log verification — Design Ready
 
-- Define Ganglion.LogSchema independently from Runtime/Control mutation semantics.
-- Define an Analysis Pattern source language and compiler producing canonical `.gngp` analysis artifacts.
-- Each `.gngp` binds explicitly to the intended NCS network/artifact identity while retaining its own PatternSchemaVersion / AnalysisProfileVersion / PatternArtifactVersion.
-- Patterns describe invariants and relationships, not an exact golden trace: forbidden behavior, requires/eventually, before/after, logical-time windows, cardinality/concurrency, lifecycle, correlation, and causality.
-- Keep generic Ganglion conformance rules separate from NCS-specific pattern rules.
-- Add an independent static Ganglion.LogVerifier that reads only frozen log + compatible `.gngp`/identity evidence after execution has ended.
-- The verifier must not inject inputs, control scheduling, mock dependencies, or otherwise participate in the execution it judges.
-- Run the same verifier model against Virtual Vendor logs and future real-vendor logs.
-- Final pilot acceptance is based on immutable produced evidence rather than a scenario-specific unit-test script.
+- NCS execution remains completely unaware of analysis patterns.
+- LocalHost runs only the validated `.gngc`/manifest/vendor configuration and emits the normal immutable M18 log.
+- Define Analysis Pattern Source v1 (`.gnga`) and compile it offline against one exact canonical target `.gngc`.
+- Produce a self-contained canonical `.gngp` that embeds the exact target `.gngc` bytes, target identity, normalized rules, and PatternArtifactVersion.
+- Define independent LogVerifier integrity, generic Ganglion conformance, and NCS-specific pattern-conformance phases.
+- LogVerifier consumes only frozen log + `.gngp`; it never starts or calls LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor code.
+- Support invariant/property rules rather than requiring one exact golden trace: Forbid, RequireCount, Before, EventuallyAfter, and MaxOpen.
+- Permit the same frozen log to be re-evaluated later with different compatible patterns targeting the same exact `.gngc`.
+- Final pilot acceptance starts the verifier only after the normal NCS run has produced frozen evidence.
 
-Conceptual final gate:
+Detailed design: `docs/SDD/26_INDEPENDENT_ANALYSIS_PATTERN_AND_STATIC_LOG_VERIFICATION.md`  
+Acceptance gate: `docs/M19_ACCEPTANCE.md`
+
+Conceptual model:
 
 ```text
-.gngc + .gngm + .gngp
-        |
-LocalHost + Vendor Adapter
-        |
-normal execution with no verifier intervention
-        |
-immutable execution log
-        |
-independent static verifier
-        |
-integrity + generic conformance + NCS-specific pattern conformance
-        |
-PASS / FAIL + deterministic violations
+              normal execution
+target.gngc ---------------------> NCS / LocalHost
+                                      |
+                                      v
+                               immutable log
+                                      |
+                                      +---------------------+
+                                                            |
+target.gngc + target.gnga ---> target.gngp                  |
+                                |                           |
+                                +------> LogVerifier <------+
+                                           |
+                         integrity + generic + pattern
+                                           |
+                                    PASS / FAIL
 ```
 
-Exit: independent offline verification can prove the frozen execution history satisfies both universal Ganglion invariants and the analysis-pattern contract for that NCS.
+The NCS/LocalHost side has no `.gngp` input or setting.
+
+Exit: M19-A through M19-T and full M1-M18 regressions pass; independent offline verification proves frozen evidence conforms without pattern/verifier participation in execution.
 
 ## Explicitly deferred beyond M19
 

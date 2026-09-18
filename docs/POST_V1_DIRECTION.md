@@ -18,21 +18,28 @@ It is not a Windows Service/systemd/container/remote-deployment milestone.
 
 ## M19
 
-Offline conformance over frozen evidence.
+Offline conformance over frozen evidence with strict execution/verifier separation.
 
-Each NCS may have a separately versioned analysis-pattern source/artifact. The compiled analysis artifact binds to the intended network/artifact identity and defines application-specific properties such as invariants, forbidden transitions, eventual outcomes, logical-time windows, lifecycle, cardinality/concurrency, correlation, and causality.
+The NCS never loads or knows about `.gngp`. It runs its ordinary `.gngc` and emits the ordinary M18 immutable log with no analysis-pattern configuration.
 
-The final verifier consumes:
+Separately, an analysis source is compiled against the target `.gngc`:
+
+```text
+target.gngc + target.gnga -> target.gngp
+```
+
+M19 v1 `.gngp` is self-contained: it embeds the exact canonical target `.gngc`, target identity, and normalized analysis rules.
+
+Only after execution does LogVerifier consume:
 
 ```text
 immutable execution log
-+ NCS/artifact identity
 + compiled analysis pattern (.gngp)
 ```
 
-and returns deterministic integrity, generic-conformance, and NCS-specific pattern-conformance findings.
+The embedded target `.gngc` gives the verifier original static configuration/topology context but is never executed or returned to the NCS.
 
-The verifier is never part of the execution under judgment.
+Integrity, generic Ganglion conformance, and NCS-specific pattern conformance remain separate result classes.
 
 ## Deferred
 

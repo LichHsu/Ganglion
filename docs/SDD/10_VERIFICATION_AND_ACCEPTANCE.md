@@ -182,3 +182,14 @@ M18:
 - identical operational history yields byte-identical log bytes;
 - logging has no semantic observer effect;
 - M1-M17 regression, CLI smoke, and release-baseline smoke preservation.
+
+
+M19:
+- all scenarios M19-A through M19-T in `docs/M19_ACCEPTANCE.md`;
+- runtime-side dependency audit proves NCS/LocalHost/Production remain completely `.gngp`-blind;
+- compiled `.gngp` self-contains exact canonical target `.gngc` and binds ArtifactFileDigest/ArtifactVersion/NetworkVersion;
+- verifier validates immutable-log integrity before generic or pattern conformance;
+- generic and NCS-specific findings remain separate;
+- verifier is offline/static and has no runtime/control/vendor execution dependencies;
+- same frozen log may be evaluated by different compatible patterns without rerun;
+- end-to-end pilot launches verifier only after normal NCS execution produces frozen log evidence.

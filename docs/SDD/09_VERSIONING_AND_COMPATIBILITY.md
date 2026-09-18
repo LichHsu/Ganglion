@@ -199,3 +199,19 @@ ExecutionLogSchemaVersion identifies the canonical immutable fact-record/hash-ch
 LocalHostContractVersion identifies the local caller-driven orchestration and logging behavior.
 
 Neither version is retroactively added to the frozen Ganglion v1.0.0 compatibility matrix.
+
+
+## M19 analysis-pattern and verifier contracts
+
+M19 introduces post-v1:
+
+```text
+AnalysisPatternSourceVersion = 1
+AnalysisPatternArtifactSchemaVersion = 1
+LogVerifierContractVersion = 1
+PatternArtifactVersion = sha256:<content hash>
+```
+
+A v1 `.gngp` embeds the exact canonical target `.gngc` and target deployment identity.
+
+These verifier-side versions do not alter Runtime, LocalHost, ExecutionLogSchema, Vendor Adapter, or the frozen Ganglion v1.0.0 compatibility matrix.

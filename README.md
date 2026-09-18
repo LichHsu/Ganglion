@@ -87,9 +87,9 @@ Post-v1 development is intentionally narrow:
 ```text
 M17  replaceable vendor adapter + built-in Virtual Vendor — complete
 M18  manually operated local executable + immutable execution log — complete
-M19  NCS-specific analysis patterns + independent static log verifier/pilot
+M19  verifier-side self-contained analysis patterns + independent static log verifier/pilot
 ```
 
 The next host is not a deployment/service platform. It is a local process that can be started and stopped manually. Service managers, remote deployment, HA, and UI remain deferred.
 
-Final pilot acceptance will use frozen execution evidence. A normal run produces an append-only/hash-chained immutable log without verifier intervention. A separate offline verifier then applies universal Ganglion conformance rules plus a compiled analysis-pattern artifact associated with that NCS. Analysis patterns constrain invariants, lifecycle, causality, logical-time relationships, concurrency, and forbidden behavior rather than prescribing one exact golden trace.
+Final pilot acceptance will use frozen execution evidence. A normal NCS run sees only its `.gngc`/normal local configuration and produces an append-only/hash-chained immutable log; it never loads `.gngp` or verifier settings. Separately, analysis source is compiled against the exact target `.gngc` into a self-contained `.gngp` that embeds those canonical target bytes as verifier-side static context. After the run, the independent LogVerifier consumes only `.gngp` + frozen log and applies integrity, universal Ganglion conformance, and NCS-specific property rules. Patterns constrain invariants, lifecycle, causality, logical-time relationships, concurrency, and forbidden behavior rather than prescribing one exact golden trace.

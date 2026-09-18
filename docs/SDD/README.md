@@ -34,6 +34,7 @@ This directory is the system-level design map. It does not duplicate the normati
 24. `23_PRODUCTION_HARDENING_AND_V1_RELEASE.md`
 25. `24_PLUGGABLE_VENDOR_AND_VIRTUAL_VENDOR.md`
 26. `25_LOCAL_EXECUTABLE_AND_IMMUTABLE_LOG.md`
+27. `26_INDEPENDENT_ANALYSIS_PATTERN_AND_STATIC_LOG_VERIFICATION.md`
 
 ## Canonical normative documents
 
@@ -47,4 +48,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 and M18 are as-built and validated by CI. M18 establishes Execution Log schema 1 and Local Host contract 1 while remaining pattern/verifier-blind. M19 remains the next design milestone.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 and M18 are as-built and validated by CI. M18 establishes Execution Log schema 1 and Local Host contract 1 while remaining pattern/verifier-blind. M19 now has a normative independent verifier-side analysis-pattern design and acceptance contract and is code-generation-ready.

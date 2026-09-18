@@ -41,6 +41,8 @@
 │  ├─ Ganglion.Vendors.Virtual/
 │  ├─ Ganglion.LogSchema/
 │  ├─ Ganglion.LocalHost/
+│  ├─ Ganglion.Analysis/
+│  ├─ Ganglion.LogVerifier/
 │  └─ Ganglion.Cli/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
@@ -71,7 +73,9 @@
 | src/Ganglion.Vendors.Abstractions | replaceable vendor adapter identity, connection/pull-ingress contract, M13 recoverable-dispatch composition | runtime/control/safety, plugin discovery, vendor SDK, service framework |
 | src/Ganglion.Vendors.Virtual | deterministic built-in Virtual Vendor signal state, frames, dispatch/outcome/reconciliation reference behavior and explicit fault injection | real hardware I/O, runtime/control/safety, background scheduling, vendor SDK |
 | src/Ganglion.LogSchema | immutable execution-log record schema, canonical encoding and hash-chain primitives | runtime/control/production mutation, verifier rules, NCS expected behavior |
-| src/Ganglion.LocalHost | manually operated local executable/session composition, Vendor+Production orchestration, projection of returned Control evidence, and immutable fact logging | control-semantic ownership/bypass, service/remote deployment, dynamic plugin discovery, M19 pattern/verifier rules |
+| src/Ganglion.LocalHost | manually operated local executable/session composition, Vendor+Production orchestration, projection of returned Control evidence, and immutable fact logging | control-semantic ownership/bypass, `.gngp`/analysis knowledge, service/remote deployment, dynamic plugin discovery |
+| src/Ganglion.Analysis | offline `.gnga` validation/compilation, exact target `.gngc` embedding/identity binding, canonical `.gngp` serialization and PatternArtifactVersion | runtime execution, log production, verifier result evaluation, vendor/control mutation |
+| src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |
