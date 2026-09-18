@@ -638,9 +638,7 @@ public static class StaticLogVerifier
                             "outcome-identity",
                             LogVerificationCodes.InvalidOutcomeEvidence,
                             record.Sequence,
-                            dispatch.Sequence == 0
-                                ? null
-                                : dispatch.Sequence,
+                            dispatch?.Sequence,
                             "InvalidOutcomeIdentity");
                         break;
                     }
