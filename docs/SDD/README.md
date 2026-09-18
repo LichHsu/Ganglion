@@ -28,6 +28,7 @@ This directory is the system-level design map. It does not duplicate the normati
 18. `17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md`
 19. `18_SAFETY_GATED_CONTROL_COMPOSITION.md`
 20. `19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`
+21. `20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`
 
 ## Canonical normative documents
 
@@ -41,4 +42,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M12 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M12 are as-built and validated by CI. M13 now has a normative execution-reconciliation/restart-recovery design and acceptance contract and is code-generation-ready.

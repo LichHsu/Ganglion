@@ -194,3 +194,20 @@ Acceptance gate: `docs/M12_ACCEPTANCE.md`
 - No persistence/reconciliation/cancellation/vendor driver yet.
 
 Exit: M12-A through M12-T, full regression suite, and M9 deployment smoke pass with Action Lifecycle contract 1 and no Runtime/Hosting/Control contract version changes.
+
+
+## M13 — Execution reconciliation and restart recovery — Design Ready
+
+Detailed design: `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`  
+Acceptance gate: `docs/M13_ACCEPTANCE.md`
+
+- Persist deterministic lifecycle recovery checkpoint bytes.
+- Restore runtime checkpoint + execution ledger + accepted outcome dedupe history.
+- Enter a hard Reconciling barrier before any new runtime execution/actuation.
+- Query known pending external executions explicitly and fail closed on missing/ambiguous evidence.
+- Allow recovered outcome feedback only through SemanticInput.
+- Use deterministic ActionIntentId as external idempotency key through DispatchOrRecover.
+- Adopt existing execution instead of redispatching across stale-checkpoint crash windows.
+- No background polling, vendor adapter, storage scheduling, retry, or cancellation.
+
+Exit: M13-A through M13-T and M1-M12 regressions pass.

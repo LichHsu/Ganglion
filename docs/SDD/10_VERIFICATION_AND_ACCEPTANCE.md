@@ -126,3 +126,12 @@ M12:
 - exact duplicate outcomes are idempotent and conflicting duplicates fail-stop;
 - pending external executions do not block runtime quiescence;
 - M1-M11 regression and deployment smoke preservation.
+
+
+M13:
+- all scenarios M13-A through M13-T in `docs/M13_ACCEPTANCE.md`;
+- checkpoint round-trip preserves runtime/ledger/deduplication state;
+- restored sessions block actuation until explicit reconciliation;
+- missing/ambiguous external execution evidence fails closed;
+- replayed ActionIntentId uses DispatchOrRecover and cannot duplicate physical command;
+- M1-M12 regression and deployment smoke preservation.

@@ -115,3 +115,19 @@ M12 introduces `ActionLifecycleContractVersion = "1"`.
 This version identifies the asynchronous dispatch/receipt/outcome-ingress contract and lifecycle-ledger state machine.
 
 It is independent of Runtime SemanticVersion, RuntimeSessionContractVersion, and the M11 synchronous ControlSessionContractVersion.
+
+
+## M13 recovery contract
+
+M13 introduces:
+
+```text
+RecoveryContractVersion = "1"
+RecoveryCheckpointFormatVersion = 1
+```
+
+RecoveryContractVersion identifies restart/reconciliation behavior.
+
+RecoveryCheckpointFormatVersion identifies deterministic persisted checkpoint JSON structure.
+
+Neither changes neural Runtime SemanticVersion nor the existing RuntimeSession, ControlSession, or ActionLifecycle contract versions.

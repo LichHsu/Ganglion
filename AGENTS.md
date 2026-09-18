@@ -66,4 +66,4 @@ For M11 maintenance, use `docs/SDD/18_SAFETY_GATED_CONTROL_COMPOSITION.md` and `
 
 For M12 maintenance, use `docs/SDD/19_ASYNCHRONOUS_ACTION_LIFECYCLE.md` and `docs/M12_ACCEPTANCE.md` as the owning contracts. Preserve the existing synchronous M11 path. The M12 lifecycle path must separate dispatch from later ActionOutcome evidence, enforce ledger identity/state transitions, deduplicate exact repeated outcomes, and must not add persistence, reconciliation, cancellation, vendor-driver, or background-polling behavior.
 
-No post-M12 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M13 code generation is authorized only against `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md` and `docs/M13_ACCEPTANCE.md`. Recovery must fail closed before new actuation, preserve accepted-outcome deduplication, and use deterministic ActionIntentId external idempotency through DispatchOrRecover. Do not claim restart safety for plain IActionDispatcher, and do not add background polling, vendor drivers, storage providers, retry, or cancellation.
