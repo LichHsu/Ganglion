@@ -279,9 +279,13 @@ Create a normal new M12 execution entry and remain Active.
 
 ### Existing
 
-Create/adopt the returned execution entry but immediately transition Active -> Reconciling.
+Create/adopt the returned execution entry and mark the current runtime intent batch as requiring reconciliation.
 
-No later runtime timestamp or dispatch may proceed until that adopted execution is reconciled.
+The already-produced batch completes deterministically so no intent from that runtime step is silently lost. All selected intents in that batch were already arbitrated together and independently safety-evaluated.
+
+After the current batch completes, transition Active -> Reconciling.
+
+No later runtime timestamp or later intent batch may proceed until every adopted/pending execution is reconciled.
 
 This handles the stale-checkpoint crash window:
 
