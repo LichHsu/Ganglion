@@ -395,7 +395,7 @@ public sealed class CliAcceptanceTests : IDisposable
 
         Assert.Equal(0, run.ExitCode);
         Assert.Contains(
-            "Ganglion CLI 1.0.0",
+            $"Ganglion CLI {GanglionCli.ToolVersion}",
             run.Stdout,
             StringComparison.Ordinal);
         Assert.Contains(

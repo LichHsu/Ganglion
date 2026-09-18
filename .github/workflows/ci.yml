@@ -21,3 +21,7 @@ jobs:
         run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- compile examples/TransferCell.ganglion --strict --output "$RUNNER_TEMP/TransferCell.gngc" --format json
       - name: CLI verify smoke
         run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- verify examples/TransferCell.ganglion --strict --format json
+      - name: CLI manifest smoke
+        run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- manifest "$RUNNER_TEMP/TransferCell.gngc" --output "$RUNNER_TEMP/TransferCell.gngm" --format json
+      - name: CLI deployment validate smoke
+        run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- validate "$RUNNER_TEMP/TransferCell.gngc" --manifest "$RUNNER_TEMP/TransferCell.gngm" --format json
