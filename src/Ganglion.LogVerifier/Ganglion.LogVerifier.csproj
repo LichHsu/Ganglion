@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Ganglion.Analysis/Ganglion.Analysis.csproj" />
+    <ProjectReference Include="../Ganglion.LogSchema/Ganglion.LogSchema.csproj" />
+    <ProjectReference Include="../Ganglion.Deployment/Ganglion.Deployment.csproj" />
+  </ItemGroup>
+</Project>

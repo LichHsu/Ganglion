@@ -90,6 +90,7 @@ Ganglion.Analysis
   -> Ganglion.Deployment
   -> Ganglion.Compiler
   -> Ganglion.Core
+  -> Ganglion.LogSchema
 
 Ganglion.LogVerifier
   -> Ganglion.LogSchema
