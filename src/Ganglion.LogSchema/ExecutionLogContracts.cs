@@ -52,11 +52,20 @@ public sealed class ExecutionLogRecord
             recordType;
         LogicalTimestampNanoseconds =
             logicalTimestampNanoseconds;
+        var normalized =
+            new SortedDictionary<string, string>(
+                StringComparer.Ordinal);
+
+        foreach (var pair in attributes)
+        {
+            normalized.Add(
+                pair.Key,
+                pair.Value);
+        }
+
         Attributes =
             new ReadOnlyDictionary<string, string>(
-                new SortedDictionary<string, string>(
-                    attributes,
-                    StringComparer.Ordinal));
+                normalized);
         PreviousRecordHash =
             previousRecordHash;
         RecordHash =

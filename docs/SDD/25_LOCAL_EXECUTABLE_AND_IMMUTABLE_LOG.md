@@ -48,6 +48,7 @@ Ganglion.LocalHost
   -> Ganglion.Adapters
   -> Ganglion.Safety
   -> Ganglion.Hardware
+  -> Ganglion.Control
   -> Ganglion.Production
   -> Ganglion.Vendors.Abstractions
   -> Ganglion.Vendors.Virtual
@@ -55,6 +56,8 @@ Ganglion.LocalHost
 ```
 
 Ganglion.LogSchema MUST NOT depend on Runtime, Control, Production, Virtual Vendor, or a verifier.
+
+Ganglion.LocalHost may reference Ganglion.Control only to project the immutable evidence types returned by Ganglion.Production; it does not own or bypass control semantics.
 
 Ganglion.LocalHost MUST NOT depend on Compiler, Authoring, Simulation, Release, a service framework, remote API, or future LogVerifier/PatternCompiler projects.
 

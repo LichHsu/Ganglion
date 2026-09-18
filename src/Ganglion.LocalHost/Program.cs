@@ -1,5 +1,7 @@
 using System.Globalization;
+using Ganglion.Adapters;
 using Ganglion.Core;
+using Ganglion.Hardware;
 using Ganglion.Production;
 using Ganglion.Vendors.Virtual;
 
@@ -169,13 +171,13 @@ public static class Program
 
                 var quality =
                     parts.Length == 5
-                        ? Enum.Parse<Adapters.ObservationQuality>(
+                        ? Enum.Parse<ObservationQuality>(
                             parts[4],
                             ignoreCase: true)
-                        : Adapters.ObservationQuality.Good;
+                        : ObservationQuality.Good;
 
                 vendor.SetBoolean(
-                    new Hardware.HardwareSignalId(
+                    new HardwareSignalId(
                         parts[1]),
                     bool.Parse(
                         parts[2]),
