@@ -48,7 +48,7 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-M1-M8 are complete.
+M1-M9 are complete.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
@@ -58,4 +58,6 @@ For M7 maintenance, use `docs/SDD/14_STATIC_VERIFICATION.md` and `docs/M7_ACCEPT
 
 For M8 maintenance, use `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md` as the owning contracts. The CLI remains a thin shell: do not duplicate compiler semantics, add remote deployment, or change Runtime SemanticVersion 0.4 / CompilerVersion 1.2.0.
 
-M9 code generation is authorized only against `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` and `docs/M9_ACCEPTANCE.md`. Keep artifact integrity/compatibility separate from runtime execution. Do not add remote deployment, signatures/key management, or change Runtime 0.4 / Compiler 1.2.0 / artifact schema 2.
+For M9 maintenance, use `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` and `docs/M9_ACCEPTANCE.md` as the owning contracts. Keep artifact integrity/compatibility separate from runtime execution. Do not add remote deployment, signatures/key management, or change Runtime 0.4 / Compiler 1.2.0 / artifact schema 2.
+
+No post-M9 milestone is authorized until its detailed SDD and acceptance contract are committed first.

@@ -127,7 +127,7 @@ Acceptance gate: `docs/M8_ACCEPTANCE.md`
 Exit: M8-A through M8-L and full CLI compile/verify smoke pass with CLI 1.0.0, Compiler 1.2.0, Runtime SemanticVersion 0.4, and artifact schema 2.
 
 
-## M9 — Deployment integrity and compatibility — Design Ready
+## M9 — Deployment integrity and compatibility — Complete
 
 Detailed design: `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md`  
 Acceptance gate: `docs/M9_ACCEPTANCE.md`
@@ -141,4 +141,4 @@ Acceptance gate: `docs/M9_ACCEPTANCE.md`
 - Add `inspect` / `manifest` / `validate` CLI commands.
 - No remote deployment or digital signing.
 
-Exit: M9-A through M9-M and deployment integrity CI smoke pass.
+Exit: M9-A through M9-M, full regression suite, manifest smoke, and artifact+manifest validation smoke pass with CLI 1.1.0 and Deployment Manifest schema 1.

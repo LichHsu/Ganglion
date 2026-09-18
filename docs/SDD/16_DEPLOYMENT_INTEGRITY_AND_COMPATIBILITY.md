@@ -1,6 +1,6 @@
 # Deployment Integrity and Compatibility — M9
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M9 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **CompilerVersion:** remains 1.2.0  
 **CompiledArtifactSchema:** remains 2  

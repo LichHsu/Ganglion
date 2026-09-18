@@ -1,6 +1,6 @@
 # M9 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md`
 
 ## M9-A — Canonical artifact validates
