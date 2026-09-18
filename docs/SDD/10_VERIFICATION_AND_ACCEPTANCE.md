@@ -73,3 +73,11 @@ M6:
 - leaky snapshot/replay continuity;
 - canonical compiler/hash sensitivity to leak parameters;
 - no observer effect and no wall-clock/floating-point semantic dependency.
+
+
+M7:
+- all scenarios M7-A through M7-L in `docs/M7_ACCEPTANCE.md`;
+- deterministic reachability and SCC normalization;
+- Advisory/Strict policy equivalence of report content;
+- verification hash-neutrality;
+- M1-M6 runtime regression preservation.

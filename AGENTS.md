@@ -54,4 +54,4 @@ For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COM
 
 For M6 maintenance, use `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_ACCEPTANCE.md` as the owning contracts. Do not reinterpret `LeakyAccumulator` as exponential floating-point LIF or expand it into online learning, STDP, stochastic firing, or live topology mutation.
 
-No post-M6 semantic milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M7 code generation is authorized only against `docs/SDD/14_STATIC_VERIFICATION.md` and `docs/M7_ACCEPTANCE.md`. M7 is compiler analysis only: do not change Runtime SemanticVersion 0.4, scheduler behavior, or the Safety Kernel boundary.

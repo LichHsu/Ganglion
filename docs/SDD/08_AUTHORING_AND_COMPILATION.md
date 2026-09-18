@@ -740,6 +740,9 @@ GNG3006 InvalidBooleanInputDefinition
 GNG4001 NetworkValidationFailed
 GNG4002 UnsupportedRuntimeSemanticVersion
 GNG4003 UnsupportedStandardLibraryVersion
+GNG5001 PotentialZeroDelayCycle
+GNG5002 UnreachableNeuron
+GNG5003 UnreachableActionSource
 ```
 
 Messages may improve between compiler versions; code meaning MUST remain stable within a major authoring-language version.
@@ -963,3 +966,12 @@ StandardLibraryVersion = "1"
 ```
 
 M6 adds the `leaky` neuron form without changing the authoring-language major version or standard-circuit library version. See `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` for its normative semantics.
+
+
+## 23. M7 verification boundary
+
+Post-M6 compiler topology verification is owned by `docs/SDD/14_STATIC_VERIFICATION.md`.
+
+GNG5xxx findings are derived structural verification diagnostics. They do not change neural execution semantics, safety authorization, NetworkVersion, or the compiled artifact schema.
+
+CompilerVersion 1.2.0 introduces this analysis layer.

@@ -22,6 +22,7 @@ This directory is the system-level design map. It does not duplicate the normati
 12. `11_PROJECT_STRUCTURE.md`
 13. `12_DEVELOPMENT_WORKFLOW.md`
 14. `13_ADVANCED_NEURAL_SEMANTICS.md`
+15. `14_STATIC_VERIFICATION.md`
 
 ## Canonical normative documents
 
@@ -35,4 +36,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M6 are as-built and validated by CI. Future semantic milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M6 are as-built and validated by CI. M7 now has a normative static-verification design and acceptance contract. Future semantic milestones still require their own detailed SDD and acceptance contract before code generation.

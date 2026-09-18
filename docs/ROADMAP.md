@@ -92,3 +92,20 @@ Exit: M6-A through M6-M, causal-expiry coverage, and M1-M5 regressions pass with
 - Real hardware vendor adapters.
 - Persistent configuration/database.
 - Functional-safety certification program.
+
+
+## M7 — Static verification and topology analysis — Design Ready
+
+Detailed design: `docs/SDD/14_STATIC_VERIFICATION.md`  
+Acceptance gate: `docs/M7_ACCEPTANCE.md`
+
+- Deterministic reachability from explicit external roots.
+- Unreachable-neuron and unreachable-action diagnostics.
+- Conservative zero-delay SCC detection.
+- Shared exclusive-resource contention groups.
+- Cross-module dependency graph.
+- Advisory and strict verification policies.
+- Hash-neutral machine-readable verification report.
+- No runtime SemanticVersion change.
+
+Exit: M7-A through M7-L pass with M1-M6 regressions green.
