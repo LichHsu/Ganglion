@@ -61,6 +61,7 @@ public sealed class NetworkDefinition
                     {
                         throw new ArgumentException($"Accumulator neuron '{neuron.Id}' cannot define a temporal duration.", nameof(neurons));
                     }
+                    EnsureNoLeakConfiguration(neuron, neurons);
                     break;
 
                 case NeuronKind.ResettableTimeout:
@@ -70,8 +71,9 @@ public sealed class NetworkDefinition
                     }
                     if (neuron.RefractoryDuration != NcsTime.Zero)
                     {
-                        throw new ArgumentException($"Resettable-timeout neuron '{neuron.Id}' does not support refractory duration in semantic version 0.2.", nameof(neurons));
+                        throw new ArgumentException($"Resettable-timeout neuron '{neuron.Id}' does not support refractory duration.", nameof(neurons));
                     }
+                    EnsureNoLeakConfiguration(neuron, neurons);
                     break;
 
                 case NeuronKind.SetResetLatch:
@@ -81,13 +83,41 @@ public sealed class NetworkDefinition
                     }
                     if (neuron.RefractoryDuration != NcsTime.Zero)
                     {
-                        throw new ArgumentException($"Set/reset latch neuron '{neuron.Id}' does not support refractory duration in semantic version 0.2.", nameof(neurons));
+                        throw new ArgumentException($"Set/reset latch neuron '{neuron.Id}' does not support refractory duration.", nameof(neurons));
+                    }
+                    EnsureNoLeakConfiguration(neuron, neurons);
+                    break;
+
+                case NeuronKind.LeakyAccumulator:
+                    if (neuron.TemporalDuration != NcsTime.Zero)
+                    {
+                        throw new ArgumentException($"Leaky accumulator neuron '{neuron.Id}' cannot define a temporal duration.", nameof(neurons));
+                    }
+                    if (neuron.LeakAmount <= 0m)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(neurons), $"Leaky accumulator neuron '{neuron.Id}' must have a positive leak amount.");
+                    }
+                    if (neuron.LeakInterval <= NcsTime.Zero)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(neurons), $"Leaky accumulator neuron '{neuron.Id}' must have a positive leak interval.");
                     }
                     break;
 
                 default:
                     throw new ArgumentOutOfRangeException(nameof(neurons), $"Neuron '{neuron.Id}' uses unknown kind '{neuron.Kind}'.");
             }
+        }
+    }
+
+    private static void EnsureNoLeakConfiguration(
+        NeuronDefinition neuron,
+        IReadOnlyList<NeuronDefinition> neurons)
+    {
+        if (neuron.LeakAmount != 0m || neuron.LeakInterval != NcsTime.Zero)
+        {
+            throw new ArgumentException(
+                $"Neuron '{neuron.Id}' of kind '{neuron.Kind}' cannot define leak parameters.",
+                nameof(neurons));
         }
     }
 

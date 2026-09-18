@@ -4,7 +4,8 @@ namespace Ganglion.Runtime;
 
 public sealed class ReferenceRuntime
 {
-    public const string SemanticVersion = "0.3";
+    public const string SemanticVersion = "0.4";
+    public const string SnapshotFormatVersion = "2";
 
     private readonly NetworkDefinition network;
     private readonly RuntimeConfiguration configuration;
@@ -167,7 +168,7 @@ public sealed class ReferenceRuntime
     {
         if (Fault is not null)
         {
-            throw new InvalidOperationException("Semantic version 0.3 does not create restart snapshots from a faulted runtime.");
+            throw new InvalidOperationException("Semantic version 0.4 does not create restart snapshots from a faulted runtime.");
         }
 
         var pendingEvents = scheduler.SnapshotOrdered()
@@ -200,6 +201,7 @@ public sealed class ReferenceRuntime
             .ToArray();
 
         return new RuntimeSnapshot(
+            SnapshotFormatVersion,
             SemanticVersion,
             network.Version,
             CurrentTime,
@@ -225,6 +227,12 @@ public sealed class ReferenceRuntime
     {
         ArgumentNullException.ThrowIfNull(network);
         ArgumentNullException.ThrowIfNull(snapshot);
+
+        if (!string.Equals(snapshot.FormatVersion, SnapshotFormatVersion, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Snapshot format version '{snapshot.FormatVersion}' does not match runtime format '{SnapshotFormatVersion}'.");
+        }
 
         if (!string.Equals(snapshot.SemanticVersion, SemanticVersion, StringComparison.Ordinal))
         {
@@ -479,6 +487,15 @@ public sealed class ReferenceRuntime
                     correlationSequence);
                 break;
 
+            case NeuronKind.LeakyAccumulator:
+                ProcessLeakyAccumulatorBatch(
+                    definition,
+                    previousState,
+                    inputSum,
+                    batchCauses,
+                    correlationSequence);
+                break;
+
             case NeuronKind.ResettableTimeout:
                 ProcessResettableTimeoutBatch(
                     definition,
@@ -543,7 +560,8 @@ public sealed class ReferenceRuntime
                 0m,
                 CurrentTime + definition.RefractoryDuration,
                 CurrentTime,
-                previousState.Generation);
+                previousState.Generation,
+                previousState.LeakAnchorAt);
 
             EmitSpike(definition.Id, firingCauses, correlationSequence);
             contributors.Clear();
@@ -554,6 +572,135 @@ public sealed class ReferenceRuntime
             {
                 Potential = potentialAfterIntegration,
                 LastEvaluatedAt = CurrentTime,
+            };
+        }
+
+        RecordEvaluation(new NeuronEvaluationRecord(
+            definition.Id,
+            CurrentTime,
+            CurrentMicrostep,
+            previousState.Potential,
+            inputSum,
+            potentialAfterIntegration,
+            fired,
+            refractory,
+            primaryCause,
+            correlationSequence,
+            definition.Kind));
+    }
+
+    private void ProcessLeakyAccumulatorBatch(
+        NeuronDefinition definition,
+        NeuronState previousState,
+        decimal inputSum,
+        ulong[] batchCauses,
+        ulong correlationSequence)
+    {
+        var elapsed = CurrentTime - previousState.LeakAnchorAt;
+        if (elapsed < NcsTime.Zero)
+        {
+            throw new InvalidOperationException(
+                $"Leaky neuron '{definition.Id}' has a leak anchor in the future.");
+        }
+
+        var leakQuanta =
+            elapsed.Nanoseconds / definition.LeakInterval.Nanoseconds;
+
+        var leakMagnitude = checked(
+            definition.LeakAmount * leakQuanta);
+
+        var potentialAfterLeak = previousState.Potential;
+
+        if (potentialAfterLeak > 0m)
+        {
+            potentialAfterLeak =
+                leakMagnitude >= potentialAfterLeak
+                    ? 0m
+                    : checked(potentialAfterLeak - leakMagnitude);
+        }
+        else if (potentialAfterLeak < 0m)
+        {
+            var magnitude = decimal.Negate(potentialAfterLeak);
+            potentialAfterLeak =
+                leakMagnitude >= magnitude
+                    ? 0m
+                    : checked(potentialAfterLeak + leakMagnitude);
+        }
+
+        var anchorAdvanceNanoseconds = checked(
+            leakQuanta * definition.LeakInterval.Nanoseconds);
+
+        var nextLeakAnchor =
+            previousState.LeakAnchorAt +
+            new NcsTime(anchorAdvanceNanoseconds);
+
+        var refractory =
+            CurrentTime < previousState.RefractoryUntil;
+
+        var contributors =
+            causalContributors[definition.Id];
+
+        if (previousState.Potential != 0m &&
+            potentialAfterLeak == 0m)
+        {
+            contributors.Clear();
+        }
+
+        var potentialAfterIntegration = potentialAfterLeak;
+        var fired = false;
+
+        if (!refractory)
+        {
+            potentialAfterIntegration =
+                checked(potentialAfterLeak + inputSum);
+
+            foreach (var cause in batchCauses)
+            {
+                contributors.Add(cause);
+            }
+
+            fired =
+                potentialAfterIntegration >= definition.Threshold;
+        }
+
+        ulong? primaryCause =
+            batchCauses.Length == 0 ? null : batchCauses[0];
+
+        if (fired)
+        {
+            if (definition.ResetPolicy != ResetPolicy.ResetToZero)
+            {
+                throw new NotSupportedException(
+                    $"Reset policy '{definition.ResetPolicy}' is not implemented by semantic version {SemanticVersion}.");
+            }
+
+            var firingCauses = contributors.ToArray();
+            primaryCause =
+                firingCauses.Length == 0
+                    ? primaryCause
+                    : firingCauses[0];
+
+            states[definition.Id] = new NeuronState(
+                0m,
+                CurrentTime + definition.RefractoryDuration,
+                CurrentTime,
+                previousState.Generation,
+                CurrentTime);
+
+            EmitSpike(
+                definition.Id,
+                firingCauses,
+                correlationSequence);
+
+            contributors.Clear();
+        }
+        else
+        {
+            states[definition.Id] = previousState with
+            {
+                Potential = potentialAfterIntegration,
+                LastEvaluatedAt = CurrentTime,
+                LeakAnchorAt = nextLeakAnchor,
             };
         }
 

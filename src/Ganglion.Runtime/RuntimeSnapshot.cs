@@ -24,6 +24,7 @@ public readonly record struct NeuronProvenanceSnapshot(
     ulong[] CauseSequences);
 
 public sealed record RuntimeSnapshot(
+    string FormatVersion,
     string SemanticVersion,
     NetworkVersion NetworkVersion,
     NcsTime CurrentTime,
