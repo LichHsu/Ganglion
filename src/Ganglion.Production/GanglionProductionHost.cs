@@ -462,7 +462,7 @@ public sealed class GanglionProductionHost
                 ProductionHostFaultKind.HardwareFault,
                 hardwareFault:
                     result.Fault ??
-                    hardwareGateway.Fault);
+                    hardwareGateway!.Fault);
 
             return result;
         }
