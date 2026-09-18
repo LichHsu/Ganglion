@@ -45,4 +45,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. Post-v1 work requires a new detailed SDD and acceptance contract before code generation.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. The focused post-v1 roadmap is M17 replaceable vendor integration + Virtual Vendor, M18 local executable + immutable execution log, and M19 NCS-specific compiled analysis patterns + independent static log conformance/pilot. Each milestone still requires its own detailed SDD and acceptance contract before code generation.

@@ -74,4 +74,8 @@ For M15 maintenance, use `docs/SDD/22_PRODUCTION_HOST_KERNEL.md` and `docs/M15_A
 
 For M16/v1 maintenance, use `docs/SDD/23_PRODUCTION_HARDENING_AND_V1_RELEASE.md` and `docs/M16_ACCEPTANCE.md` as the owning contracts. M16 is a hardening/release gate, not a feature-expansion milestone. Keep Runtime SemanticVersion 0.4; enforce production limits deterministically; preserve M13 idempotent crash recovery; do not add vendor drivers, distributed runtime, service frameworks, UI, learning, or certification claims.
 
+Post-v1 scope is intentionally focused: M17 replaceable vendor adapter + Virtual Vendor; M18 manually operated local executable + immutable execution log; M19 compiled NCS-specific analysis patterns + independent offline static log verification/pilot. Do not expand these milestones into service deployment, remote management, HA, UI, or dynamic plugin discovery.
+
+For M19, the verifier must be observationally independent: it reads frozen execution evidence after the run and must not inject inputs, control scheduling, mock the execution, or participate in the behavior it judges. Generic Ganglion conformance and NCS-specific analysis-pattern conformance are separate result classes. Analysis patterns constrain properties/relationships rather than encode one exact golden trace.
+
 No post-v1 milestone is authorized until its detailed SDD and acceptance contract are committed first.

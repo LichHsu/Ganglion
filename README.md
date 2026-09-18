@@ -74,3 +74,18 @@ Print the machine-readable Ganglion v1.0.0 compatibility matrix:
     dotnet run --project src/Ganglion.Release/Ganglion.Release.csproj
 
 The v1.0.0 baseline is a deterministic control-platform release contract. It does **not** claim hard real-time guarantees on a general-purpose OS, functional-safety certification, or bundled vendor PLC/robot/drive drivers.
+
+
+## Focused post-v1 direction
+
+Post-v1 development is intentionally narrow:
+
+```text
+M17  replaceable vendor adapter + built-in Virtual Vendor
+M18  manually operated local executable + immutable execution log
+M19  NCS-specific analysis patterns + independent static log verifier/pilot
+```
+
+The next host is not a deployment/service platform. It is a local process that can be started and stopped manually. Service managers, remote deployment, HA, and UI remain deferred.
+
+Final pilot acceptance will use frozen execution evidence. A normal run produces an append-only/hash-chained immutable log without verifier intervention. A separate offline verifier then applies universal Ganglion conformance rules plus a compiled analysis-pattern artifact associated with that NCS. Analysis patterns constrain invariants, lifecycle, causality, logical-time relationships, concurrency, and forbidden behavior rather than prescribing one exact golden trace.

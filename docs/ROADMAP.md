@@ -262,3 +262,74 @@ Acceptance gate: `docs/M16_ACCEPTANCE.md`
 - Preserve Runtime SemanticVersion 0.4 and M1-M15 behavior.
 
 Exit: M16-A through M16-T, full M1-M15 regression, CLI deployment smoke, and release-baseline smoke pass. Ganglion v1.0.0 baseline established.
+
+
+# Post-v1 focused roadmap
+
+The post-v1 direction deliberately stays local and compositional. Ganglion v1.0.0 remains frozen as the M1-M16 baseline.
+
+## M17 — Pluggable vendor adapter + Virtual Vendor — Planned
+
+- Define a vendor adapter contract that is injected above the vendor-neutral M14 boundary.
+- Keep Ganglion.Core/Runtime/Hardware/Production free of concrete vendor dependencies.
+- A vendor adapter supplies hardware bindings, explicit connect/disconnect/snapshot/incremental observation delivery, and M13-compatible recoverable action dispatch/reconciliation.
+- Provide Ganglion.Vendors.Virtual as a first-class reference implementation, not a scattered test mock.
+- Virtual Vendor supports explicit signal mutation, reconnect generations, sequenced frames, action dispatch, lifecycle outcomes, reconciliation, and deterministic fault injection.
+- Do not add dynamic plugin discovery, service frameworks, remote APIs, or deployment management.
+
+Exit: M17 design/acceptance pass with a replaceable IVendorAdapter contract and Virtual Vendor semantic-reference coverage.
+
+## M18 — Local executable host + immutable execution log — Planned
+
+- Add a small manually started/stopped local executable.
+- Load local artifact/manifest/config and one injected/configured vendor adapter.
+- Compose the existing Ganglion.Production kernel; do not introduce Windows Service/systemd/container orchestration yet.
+- Support normal manual shutdown such as Ctrl+C through existing graceful-stop semantics.
+- Emit an append-only immutable execution log representing execution facts only.
+- Log production must not alter runtime scheduling or control decisions.
+- Execution-log records use canonical encoding, monotonic record sequence, and a hash chain/root identity suitable for offline verification.
+- Do not add remote control, auto-update, daemon management, HA, or a management plane.
+
+Exit: a local process can run against Virtual Vendor without verifier intervention, stop cleanly, and produce a frozen immutable execution log.
+
+## M19 — Pattern-driven static log conformance + local pilot — Planned
+
+- Define Ganglion.LogSchema independently from Runtime/Control mutation semantics.
+- Define an Analysis Pattern source language and compiler producing canonical `.gngp` analysis artifacts.
+- Each `.gngp` binds explicitly to the intended NCS network/artifact identity while retaining its own PatternSchemaVersion / AnalysisProfileVersion / PatternArtifactVersion.
+- Patterns describe invariants and relationships, not an exact golden trace: forbidden behavior, requires/eventually, before/after, logical-time windows, cardinality/concurrency, lifecycle, correlation, and causality.
+- Keep generic Ganglion conformance rules separate from NCS-specific pattern rules.
+- Add an independent static Ganglion.LogVerifier that reads only frozen log + compatible `.gngp`/identity evidence after execution has ended.
+- The verifier must not inject inputs, control scheduling, mock dependencies, or otherwise participate in the execution it judges.
+- Run the same verifier model against Virtual Vendor logs and future real-vendor logs.
+- Final pilot acceptance is based on immutable produced evidence rather than a scenario-specific unit-test script.
+
+Conceptual final gate:
+
+```text
+.gngc + .gngm + .gngp
+        |
+LocalHost + Vendor Adapter
+        |
+normal execution with no verifier intervention
+        |
+immutable execution log
+        |
+independent static verifier
+        |
+integrity + generic conformance + NCS-specific pattern conformance
+        |
+PASS / FAIL + deterministic violations
+```
+
+Exit: independent offline verification can prove the frozen execution history satisfies both universal Ganglion invariants and the analysis-pattern contract for that NCS.
+
+## Explicitly deferred beyond M19
+
+- Windows Service / systemd wrappers.
+- Container orchestration and remote deployment.
+- Remote management/control APIs.
+- HA/failover and distributed runtime/remote synapses.
+- Graphical Studio/UI.
+- Automatic vendor discovery/loading frameworks.
+- Functional-safety certification.
