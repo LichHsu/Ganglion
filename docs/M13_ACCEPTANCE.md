@@ -1,6 +1,6 @@
 # M13 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`
 
 ## M13-A — Recovery checkpoint round trip

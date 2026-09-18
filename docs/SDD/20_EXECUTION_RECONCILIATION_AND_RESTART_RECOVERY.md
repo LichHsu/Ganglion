@@ -1,6 +1,6 @@
 # Execution Reconciliation and Restart Recovery — M13
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M13 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **ActionLifecycleContractVersion:** remains 1  
 **Acceptance gate:** `docs/M13_ACCEPTANCE.md`

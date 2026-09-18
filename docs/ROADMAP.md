@@ -196,7 +196,7 @@ Acceptance gate: `docs/M12_ACCEPTANCE.md`
 Exit: M12-A through M12-T, full regression suite, and M9 deployment smoke pass with Action Lifecycle contract 1 and no Runtime/Hosting/Control contract version changes.
 
 
-## M13 — Execution reconciliation and restart recovery — Design Ready
+## M13 — Execution reconciliation and restart recovery — Complete
 
 Detailed design: `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`  
 Acceptance gate: `docs/M13_ACCEPTANCE.md`
@@ -210,4 +210,4 @@ Acceptance gate: `docs/M13_ACCEPTANCE.md`
 - Adopt existing execution instead of redispatching across stale-checkpoint crash windows.
 - No background polling, vendor adapter, storage scheduling, retry, or cancellation.
 
-Exit: M13-A through M13-T and M1-M12 regressions pass.
+Exit: M13-A through M13-T, full regression suite, and deployment CLI smoke pass with Recovery contract 1 and Recovery Checkpoint format 1.

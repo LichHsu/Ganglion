@@ -63,7 +63,10 @@ Offline compiled-artifact integrity, compatibility, exact-byte identity, and det
 Validated in-process activation and caller-driven runtime-session orchestration. It accepts `SemanticInput`, delegates execution to the reference runtime, projects generated spikes to `ActionIntent` exactly once, and owns in-memory session checkpoint/restore. It deliberately stops before arbitration, safety authorization, and executor/hardware side effects.
 
 ### `Ganglion.Control`
-Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`, tracks pending executions, accepts later `ActionOutcome` evidence, validates lifecycle transitions/deduplication, and closes feedback through ordinary `SemanticInput`. It owns no vendor driver, background scheduler, retry loop, persistence, or restart reconciliation.
+Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`; M13 adds recovery checkpoints, explicit reconciliation, and replay-safe idempotent dispatch through `IRecoverableActionDispatcher`. It owns no vendor driver, background scheduler, retry loop, or storage provider.
+
+### `Ganglion.Recovery`
+Deterministic serialization for M13 lifecycle recovery checkpoints. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping.
 
 ## Dependency rules
 
@@ -81,6 +84,7 @@ Core
  |-- Deployment
  |-- Hosting
  |-- Control
+ |-- Recovery
 ```
 
 Higher modules may depend on Core. Core must not depend on them.
