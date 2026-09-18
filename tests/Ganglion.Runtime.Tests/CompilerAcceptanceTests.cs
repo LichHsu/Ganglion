@@ -1,0 +1,807 @@
+using System.Globalization;
+using Ganglion.Adapters;
+using Ganglion.Authoring;
+using Ganglion.Circuits;
+using Ganglion.Compiler;
+using Ganglion.Core;
+using Ganglion.Runtime;
+using Ganglion.Safety;
+using Ganglion.Simulation;
+
+namespace Ganglion.Runtime.Tests;
+
+public sealed class CompilerAcceptanceTests
+{
+    [Fact]
+    public void M5A_MinimalPulseGraphCompilesToStableExecutableIds()
+    {
+        var artifact = Compile(
+            new SourceText(
+                "demo.ganglion",
+                """
+                ganglion 1;
+                module Demo {
+                    input pulse A;
+                    input pulse B;
+                    neuron C accumulator threshold 1.0;
+                    connect A_C: A -> C weight 0.4 delay 0ms;
+                    connect B_C: B -> C weight 0.7 delay 0ms;
+                }
+                """));
+
+        Assert.Equal(
+            ["Demo::A", "Demo::B", "Demo::C"],
+            artifact.Network.Neurons
+                .Select(static neuron => neuron.Id.Value)
+                .ToArray());
+
+        Assert.Equal(
+            ["Demo::A_C", "Demo::B_C"],
+            artifact.Network.Synapses
+                .Select(static synapse => synapse.Id.Value)
+                .ToArray());
+
+        var runtime = new ReferenceRuntime(artifact.Network);
+        runtime.InjectExternalSpike(
+            new NeuronId("Demo::A"),
+            1m,
+            NcsTime.FromMilliseconds(10));
+        runtime.InjectExternalSpike(
+            new NeuronId("Demo::B"),
+            1m,
+            NcsTime.FromMilliseconds(15));
+        runtime.RunUntilIdle();
+
+        var spike = Assert.Single(
+            runtime.GeneratedSpikes,
+            static spike => spike.SourceId.Value == "Demo::C");
+
+        Assert.Equal(NcsTime.FromMilliseconds(15), spike.Timestamp);
+    }
+
+    [Fact]
+    public void M5B_RepeatedCompilationIsByteDeterministic()
+    {
+        var source = new SourceText(
+            "same.ganglion",
+            """
+            ganglion 1;
+            module Same {
+                input pulse A;
+                watchdog Lost from A timeout 1s;
+            }
+            """);
+
+        var first = Compile(source);
+        var second = Compile(source);
+
+        Assert.Equal(
+            CanonicalArtifactSerializer.Serialize(first),
+            CanonicalArtifactSerializer.Serialize(second));
+        Assert.Equal(
+            first.Network.Version,
+            second.Network.Version);
+        Assert.Equal(
+            first.ArtifactVersion,
+            second.ArtifactVersion);
+        Assert.Equal(
+            first.SymbolMap.Select(static item => item.GeneratedId),
+            second.SymbolMap.Select(static item => item.GeneratedId));
+    }
+
+    [Fact]
+    public void M5C_SourceUnitInputOrderDoesNotAffectArtifact()
+    {
+        var producer = new SourceText(
+            "producer.ganglion",
+            """
+            ganglion 1;
+            module Producer {
+                input pulse Input;
+            }
+            """);
+
+        var consumer = new SourceText(
+            "consumer.ganglion",
+            """
+            ganglion 1;
+            module Consumer {
+                neuron Target accumulator threshold 1.0;
+                connect cross: Producer::Input -> Target weight 1.0 delay 0ms;
+            }
+            """);
+
+        var forward = Compile(producer, consumer);
+        var reverse = Compile(consumer, producer);
+
+        Assert.Equal(
+            CanonicalArtifactSerializer.Serialize(forward),
+            CanonicalArtifactSerializer.Serialize(reverse));
+        Assert.Equal(forward.Network.Version, reverse.Network.Version);
+        Assert.Equal(forward.ArtifactVersion, reverse.ArtifactVersion);
+    }
+
+    [Fact]
+    public void M5D_CosmeticChangesDoNotAffectExecutableVersions()
+    {
+        var compact = Compile(new SourceText(
+            "one/original.ganglion",
+            """
+            ganglion 1;
+            module Demo {
+                input pulse A;
+                neuron B accumulator threshold 1.0;
+                connect edge: A -> B weight 1.0 delay 0ms;
+            }
+            """));
+
+        var decorated = Compile(new SourceText(
+            "moved/renamed.ganglion",
+            """
+            // formatting is intentionally different
+            ganglion 1;
+
+            module Demo
+            {
+                input pulse A; /* same input */
+
+                neuron B accumulator
+                    threshold 1.0;
+
+                connect edge:
+                    A -> B
+                    weight 1.0
+                    delay 0ms;
+            }
+            """));
+
+        Assert.Equal(compact.Network.Version, decorated.Network.Version);
+        Assert.Equal(compact.ArtifactVersion, decorated.ArtifactVersion);
+        Assert.Equal(
+            NetworkSignature(compact.Network),
+            NetworkSignature(decorated.Network));
+        Assert.NotEqual(
+            compact.SymbolMap.Select(static entry => entry.SourcePath),
+            decorated.SymbolMap.Select(static entry => entry.SourcePath));
+    }
+
+    [Fact]
+    public void M5E_BooleanInputProducesExplicitLevelBindingAndUnknownNeuron()
+    {
+        var artifact = Compile(new SourceText(
+            "bool.ganglion",
+            """
+            ganglion 1;
+            module IO {
+                input bool Door mode level {
+                    true -> DoorClosed;
+                    false -> DoorOpen;
+                    unknown -> DoorUnknown;
+                };
+            }
+            """));
+
+        var binding = Assert.Single(artifact.SensoryBindings);
+
+        Assert.Equal(
+            new SemanticInputBindingId("IO::Door"),
+            binding.Id);
+        Assert.Equal(
+            SensoryBindingMode.LevelWithReconciliation,
+            binding.Mode);
+        Assert.Equal(
+            new NeuronId("IO::DoorClosed"),
+            binding.TrueSourceNeuronId);
+        Assert.Equal(
+            new NeuronId("IO::DoorOpen"),
+            binding.FalseSourceNeuronId);
+        Assert.Equal(
+            new NeuronId("IO::DoorUnknown"),
+            binding.UnknownQualitySourceNeuronId);
+
+        Assert.Contains(
+            artifact.Network.Neurons,
+            static neuron => neuron.Id.Value == "IO::DoorUnknown");
+    }
+
+    [Fact]
+    public void M5F_StandardCircuitsLowerToExistingReferenceDefinitions()
+    {
+        var artifact = Compile(new SourceText(
+            "circuits.ganglion",
+            """
+            ganglion 1;
+            module Cell {
+                input pulse Start;
+                input pulse Reset;
+                timeout TimedOut from Start duration 500ms;
+                watchdog CommLost from Start timeout 1000ms;
+                debounce Settled from Start quiet 50ms;
+                latch HasPart set Start reset Reset;
+                sequence Transfer from Start delay 10ms steps Clamp, Vacuum, Move;
+            }
+            """));
+
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$timeout:TimedOut:input");
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$watchdog:CommLost:input");
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$debounce:Settled:input");
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$latch:HasPart:set");
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$latch:HasPart:reset");
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$sequence:Transfer:edge:0000");
+        Assert.Contains(
+            artifact.Network.Synapses,
+            static synapse =>
+                synapse.Id.Value ==
+                "Cell::$sequence:Transfer:edge:0002");
+
+        Assert.Equal(
+            NeuronKind.ResettableTimeout,
+            artifact.Network.Neurons.Single(
+                static neuron =>
+                    neuron.Id.Value == "Cell::TimedOut").Kind);
+        Assert.Equal(
+            NeuronKind.SetResetLatch,
+            artifact.Network.Neurons.Single(
+                static neuron =>
+                    neuron.Id.Value == "Cell::HasPart").Kind);
+    }
+
+    [Fact]
+    public void M5G_ActionDeclarationProducesBindingWithoutExecutingAnything()
+    {
+        var artifact = Compile(new SourceText(
+            "action.ganglion",
+            """
+            ganglion 1;
+            module Cell {
+                input pulse Move;
+                action MoveAxis
+                    from Move
+                    intent "MoveAxis"
+                    resource "Axis1"
+                    payload "Target=100"
+                    priority -2;
+            }
+            """));
+
+        var binding = Assert.Single(artifact.ActionBindings);
+
+        Assert.Equal(
+            new ActionBindingId("Cell::MoveAxis"),
+            binding.Id);
+        Assert.Equal(
+            new NeuronId("Cell::Move"),
+            binding.SourceNeuronId);
+        Assert.Equal("MoveAxis", binding.IntentType);
+        Assert.Equal(
+            new ResourceId("Axis1"),
+            binding.TargetResourceId);
+        Assert.Equal("Target=100", binding.Payload);
+        Assert.Equal(-2, binding.Priority);
+    }
+
+    [Fact]
+    public void M5H_InvalidProgramsReturnStableDiagnosticCodesAndNoArtifact()
+    {
+        AssertInvalid(
+            """
+            ganglion 2;
+            module X { }
+            """,
+            AuthoringDiagnosticCodes.UnsupportedLanguageVersion);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X { input pulse ; }
+            """,
+            AuthoringDiagnosticCodes.SyntaxError);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                input pulse A;
+            }
+            """,
+            CompilerDiagnosticCodes.DuplicateSymbol);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X {
+                neuron C accumulator threshold 1.0;
+                connect e: Missing -> C weight 1.0 delay 0ms;
+            }
+            """,
+            CompilerDiagnosticCodes.UnknownSymbol);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X {
+                neuron C accumulator threshold 0;
+            }
+            """,
+            CompilerDiagnosticCodes.InvalidThreshold);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                timeout T from A duration -1ms;
+            }
+            """,
+            CompilerDiagnosticCodes.InvalidDuration);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                sequence Empty from A delay 1ms steps;
+            }
+            """,
+            CompilerDiagnosticCodes.SequenceHasNoSteps);
+
+        AssertInvalid(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                action Bad from A intent "" resource "R" payload "P";
+            }
+            """,
+            CompilerDiagnosticCodes.InvalidActionDefinition);
+    }
+
+    [Fact]
+    public void M5I_NetworkAndArtifactVersionsHaveSeparateDomains()
+    {
+        var original = CompileText(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                neuron B accumulator threshold 1.0;
+                connect e: A -> B weight 0.5 delay 0ms;
+                action Act from B intent "Do" resource "R" payload "One";
+            }
+            """);
+
+        var weightChanged = CompileText(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                neuron B accumulator threshold 1.0;
+                connect e: A -> B weight 0.6 delay 0ms;
+                action Act from B intent "Do" resource "R" payload "One";
+            }
+            """);
+
+        var payloadChanged = CompileText(
+            """
+            ganglion 1;
+            module X {
+                input pulse A;
+                neuron B accumulator threshold 1.0;
+                connect e: A -> B weight 0.5 delay 0ms;
+                action Act from B intent "Do" resource "R" payload "Two";
+            }
+            """);
+
+        Assert.NotEqual(
+            original.Network.Version,
+            weightChanged.Network.Version);
+        Assert.NotEqual(
+            original.ArtifactVersion,
+            weightChanged.ArtifactVersion);
+
+        Assert.Equal(
+            original.Network.Version,
+            payloadChanged.Network.Version);
+        Assert.NotEqual(
+            original.ArtifactVersion,
+            payloadChanged.ArtifactVersion);
+    }
+
+    [Fact]
+    public void M5J_CanonicalSerializationRoundTripsByteIdentically()
+    {
+        var artifact = CompileText(
+            """
+            ganglion 1;
+            module X {
+                input bool Door mode edge {
+                    true -> Closed;
+                    false -> Open;
+                    unknown -> Unknown;
+                };
+                input pulse Start;
+                watchdog Lost from Start timeout 1s;
+                action Alarm from Lost intent "Alarm" resource "Alarm1" payload "CommLost";
+            }
+            """);
+
+        var json = CanonicalArtifactSerializer.Serialize(artifact);
+        var restored = CanonicalArtifactSerializer.Deserialize(json);
+        var jsonAgain = CanonicalArtifactSerializer.Serialize(restored);
+
+        Assert.Equal(json, jsonAgain);
+        Assert.Equal(
+            artifact.Network.Version,
+            restored.Network.Version);
+        Assert.Equal(
+            artifact.ArtifactVersion,
+            restored.ArtifactVersion);
+    }
+
+    [Fact]
+    public void M5K_AllCompilerGeneratedCircuitDefinitionsHaveSourceMapCoverage()
+    {
+        var artifact = CompileText(
+            """
+            ganglion 1;
+            module X {
+                input pulse Start;
+                input pulse Reset;
+                timeout T from Start duration 10ms;
+                watchdog W from Start timeout 20ms;
+                debounce D from Start quiet 2ms;
+                latch L set Start reset Reset;
+                sequence S from Start delay 1ms steps A, B;
+            }
+            """);
+
+        var generatedIds = artifact.Network.Neurons
+            .Select(static neuron => neuron.Id.Value)
+            .Concat(
+                artifact.Network.Synapses.Select(
+                    static synapse => synapse.Id.Value))
+            .Where(static id =>
+                id.Contains("::$", StringComparison.Ordinal) ||
+                id is "X::T" or "X::W" or "X::D" or "X::L" or "X::A" or "X::B")
+            .ToArray();
+
+        foreach (var generatedId in generatedIds)
+        {
+            Assert.Contains(
+                artifact.SymbolMap,
+                entry => entry.GeneratedId == generatedId);
+        }
+
+        var before = CanonicalArtifactSerializer.Serialize(artifact);
+        _ = artifact.SymbolMap.ToArray();
+        var after = CanonicalArtifactSerializer.Serialize(artifact);
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
+    public void M5L_CompiledGraphMatchesEquivalentHandBuiltClosedLoop()
+    {
+        var compiled = CompileText(
+            """
+            ganglion 1;
+            module Cell {
+                input pulse Excite;
+                input pulse Inhibit;
+                input pulse Completed;
+                neuron Gate accumulator threshold 1.0;
+                connect excite_gate: Excite -> Gate weight 1.2 delay 0ms;
+                connect inhibit_gate: Inhibit -> Gate weight -0.5 delay 0ms;
+                timeout TimedOut from Excite duration 100ms;
+                action Fire from Gate intent "Fire" resource "Tool" payload "Run";
+            }
+            """);
+
+        var handNetwork = new NetworkDefinition(
+            compiled.Network.Version,
+            [
+                new NeuronDefinition(new NeuronId("Cell::Excite"), 1m),
+                new NeuronDefinition(new NeuronId("Cell::Inhibit"), 1m),
+                new NeuronDefinition(new NeuronId("Cell::Completed"), 1m),
+                new NeuronDefinition(new NeuronId("Cell::Gate"), 1m),
+                NeuronDefinition.ResettableTimeout(
+                    new NeuronId("Cell::TimedOut"),
+                    NcsTime.FromMilliseconds(100)),
+            ],
+            [
+                new SynapseDefinition(
+                    new SynapseId("Cell::excite_gate"),
+                    new NeuronId("Cell::Excite"),
+                    new NeuronId("Cell::Gate"),
+                    1.2m,
+                    NcsTime.Zero),
+                new SynapseDefinition(
+                    new SynapseId("Cell::inhibit_gate"),
+                    new NeuronId("Cell::Inhibit"),
+                    new NeuronId("Cell::Gate"),
+                    -0.5m,
+                    NcsTime.Zero),
+                new SynapseDefinition(
+                    new SynapseId("Cell::$timeout:TimedOut:input"),
+                    new NeuronId("Cell::Excite"),
+                    new NeuronId("Cell::TimedOut"),
+                    1m,
+                    NcsTime.Zero),
+            ]);
+
+        var handBindings = new[]
+        {
+            new ActionBinding(
+                new ActionBindingId("Cell::Fire"),
+                new NeuronId("Cell::Gate"),
+                "Fire",
+                new ResourceId("Tool"),
+                "Run",
+                0),
+        };
+
+        Assert.Equal(
+            NetworkSignature(handNetwork),
+            NetworkSignature(compiled.Network));
+        Assert.Equal(
+            ActionSignature(handBindings),
+            ActionSignature(compiled.ActionBindings));
+
+        var compiledResult = RunClosedLoop(
+            compiled.Network,
+            compiled.ActionBindings);
+        var handResult = RunClosedLoop(
+            handNetwork,
+            handBindings);
+
+        Assert.Equal(
+            compiledResult,
+            handResult);
+    }
+
+    [Fact]
+    public void M5M_CompilationIsCultureIndependent()
+    {
+        const string text = """
+            ganglion 1;
+            module Culture {
+                input pulse A;
+                neuron B accumulator threshold 1.25;
+                connect e: A -> B weight 0.75 delay 10ms;
+            }
+            """;
+
+        var originalCulture = CultureInfo.CurrentCulture;
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
+            var french = CompileText(text);
+
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
+            var turkish = CompileText(text);
+
+            Assert.Equal(
+                CanonicalArtifactSerializer.Serialize(french),
+                CanonicalArtifactSerializer.Serialize(turkish));
+            Assert.Equal(
+                french.Network.Version,
+                turkish.Network.Version);
+            Assert.Equal(
+                french.ArtifactVersion,
+                turkish.ArtifactVersion);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
+    }
+
+    [Fact]
+    public void M5N_QualifiedCrossModuleReferenceIsOrderIndependent()
+    {
+        var producer = new SourceText(
+            "producer.ganglion",
+            """
+            ganglion 1;
+            module Producer {
+                input pulse Source;
+            }
+            """);
+
+        var consumer = new SourceText(
+            "consumer.ganglion",
+            """
+            ganglion 1;
+            module Consumer {
+                neuron Target accumulator threshold 1.0;
+                connect cross: Producer::Source -> Target weight 1.0 delay 0ms;
+            }
+            """);
+
+        var first = Compile(producer, consumer);
+        var second = Compile(consumer, producer);
+
+        Assert.Equal(
+            first.Network.Version,
+            second.Network.Version);
+
+        var invalid = GanglionCompiler.Compile(
+            new GanglionCompilation(
+                [
+                    producer,
+                    new SourceText(
+                        "bad.ganglion",
+                        """
+                        ganglion 1;
+                        module Bad {
+                            neuron Target accumulator threshold 1.0;
+                            connect cross: Source -> Target weight 1.0 delay 0ms;
+                        }
+                        """),
+                ]));
+
+        Assert.Null(invalid.Artifact);
+        Assert.Contains(
+            invalid.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.UnknownSymbol);
+    }
+
+    private static CompiledGanglionArtifact CompileText(
+        string text) =>
+        Compile(new SourceText("source.ganglion", text));
+
+    private static CompiledGanglionArtifact Compile(
+        params SourceText[] sources)
+    {
+        var result = GanglionCompiler.Compile(
+            new GanglionCompilation(sources));
+
+        Assert.True(
+            result.Success,
+            string.Join(
+                Environment.NewLine,
+                result.Diagnostics.Select(static diagnostic =>
+                    $"{diagnostic.Code}: {diagnostic.Message}")));
+
+        return Assert.IsType<CompiledGanglionArtifact>(
+            result.Artifact);
+    }
+
+    private static void AssertInvalid(
+        string source,
+        string expectedCode)
+    {
+        var first = GanglionCompiler.Compile(
+            new GanglionCompilation(
+                [new SourceText("invalid.ganglion", source)]));
+        var second = GanglionCompiler.Compile(
+            new GanglionCompilation(
+                [new SourceText("invalid.ganglion", source)]));
+
+        Assert.Null(first.Artifact);
+        Assert.Equal(
+            first.Diagnostics,
+            second.Diagnostics);
+        Assert.Contains(
+            first.Diagnostics,
+            diagnostic =>
+                diagnostic.Code == expectedCode);
+    }
+
+    private static string NetworkSignature(
+        NetworkDefinition network) =>
+        string.Join(
+            "|",
+            network.Neurons.Select(static neuron =>
+                $"N:{neuron.Id.Value}:{neuron.Kind}:{neuron.Threshold}:{neuron.RefractoryDuration.Nanoseconds}:{neuron.TemporalDuration.Nanoseconds}")
+            .Concat(
+                network.Synapses.Select(static synapse =>
+                    $"S:{synapse.Id.Value}:{synapse.SourceNeuronId.Value}:{synapse.TargetNeuronId.Value}:{synapse.Weight}:{synapse.Delay.Nanoseconds}:{synapse.Enabled}")));
+
+    private static string ActionSignature(
+        IEnumerable<ActionBinding> bindings) =>
+        string.Join(
+            "|",
+            bindings
+                .OrderBy(static binding => binding.Id.Value, StringComparer.Ordinal)
+                .Select(static binding =>
+                    $"{binding.Id.Value}:{binding.SourceNeuronId.Value}:{binding.IntentType}:{binding.TargetResourceId.Value}:{binding.Payload}:{binding.Priority}"));
+
+    private static ClosedLoopResult RunClosedLoop(
+        NetworkDefinition network,
+        IEnumerable<ActionBinding> bindings)
+    {
+        var executor =
+            new VirtualActionExecutor(new NcsTime(1));
+
+        var safety = new ReferenceSafetyKernel(
+            new SafetyPolicy(
+                new SafetyPolicyVersion("policy"),
+                ["Ready"]));
+
+        var loop = new ClosedLoopSimulation(
+            network,
+            bindings,
+            safety,
+            executor,
+            new OutcomeFeedbackAdapter(
+                new OutcomeFeedbackBinding(
+                    new SemanticInputBindingId("feedback"),
+                    CompletedSourceNeuronId:
+                        new NeuronId("Cell::Completed"))));
+
+        loop.Inject(new SemanticInput(
+            new SemanticInputBindingId("input"),
+            new NeuronId("Cell::Excite"),
+            NcsTime.Zero,
+            1m,
+            SemanticInputKind.Observation,
+            ObservationQuality.Good,
+            1,
+            42));
+
+        loop.RunUntilQuiescent(
+            new SafetyContextSnapshot(
+                "context",
+                NcsTime.Zero,
+                NcsTime.FromMilliseconds(200),
+                [new SafetyFact("Ready", true)]));
+
+        return new ClosedLoopResult(
+            string.Join(
+                "|",
+                loop.Runtime.GeneratedSpikes.Select(static spike =>
+                    $"{spike.SourceId.Value}:{spike.Timestamp.Nanoseconds}:{spike.Strength}:{spike.CorrelationSequence}")),
+            string.Join(
+                "|",
+                loop.Intents.Select(static intent =>
+                    $"{intent.Id.Value}:{intent.IntentType}:{intent.TargetResourceId.Value}:{intent.Payload}:{intent.CorrelationSequence}")),
+            string.Join(
+                "|",
+                loop.SafetyDecisions.Select(static decision =>
+                    $"{decision.Id.Value}:{decision.Allowed}:{decision.PolicyVersion.Value}:{decision.ContextVersion}")),
+            string.Join(
+                "|",
+                loop.Outcomes.Select(static outcome =>
+                    $"{outcome.Id.Value}:{outcome.Status}:{outcome.LogicalTimestamp.Nanoseconds}:{outcome.CorrelationSequence}")),
+            RuntimeSnapshotJson.Serialize(loop.Simulation.Snapshot()));
+    }
+
+    private sealed record ClosedLoopResult(
+        string Spikes,
+        string Intents,
+        string SafetyDecisions,
+        string Outcomes,
+        string Snapshot);
+}
