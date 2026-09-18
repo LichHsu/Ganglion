@@ -984,7 +984,7 @@ public sealed class ProductionHostTests
                 true -> SensorTrue;
                 false -> SensorFalse;
                 unknown -> SensorUnknown;
-            }
+            };
             input pulse Outcome;
             neuron Output accumulator threshold 1.0;
             connect sensor_output:
@@ -1008,7 +1008,7 @@ public sealed class ProductionHostTests
                 true -> SensorTrue;
                 false -> SensorFalse;
                 unknown -> SensorUnknown;
-            }
+            };
             input pulse Outcome;
             neuron A accumulator threshold 1.0;
             neuron B accumulator threshold 1.0;
