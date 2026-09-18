@@ -656,6 +656,45 @@ public sealed class CompilerAcceptanceTests
     }
 
     [Fact]
+    public void CompilerRejectsUnsupportedRuntimeOrStandardLibraryTarget()
+    {
+        const string source = """
+            ganglion 1;
+            module Versioned {
+                input pulse A;
+            }
+            """;
+
+        var runtimeMismatch = GanglionCompiler.Compile(
+            new GanglionCompilation(
+                [new SourceText("versioned.ganglion", source)],
+                new CompilerOptions(
+                    RuntimeSemanticVersion: "9.9",
+                    StandardLibraryVersion: GanglionCompiler.StandardLibraryVersion)));
+
+        Assert.Null(runtimeMismatch.Artifact);
+        Assert.Contains(
+            runtimeMismatch.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.UnsupportedRuntimeSemanticVersion);
+
+        var standardLibraryMismatch = GanglionCompiler.Compile(
+            new GanglionCompilation(
+                [new SourceText("versioned.ganglion", source)],
+                new CompilerOptions(
+                    RuntimeSemanticVersion: GanglionCompiler.SupportedRuntimeSemanticVersion,
+                    StandardLibraryVersion: "999")));
+
+        Assert.Null(standardLibraryMismatch.Artifact);
+        Assert.Contains(
+            standardLibraryMismatch.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.UnsupportedStandardLibraryVersion);
+    }
+
+    [Fact]
     public void M5N_QualifiedCrossModuleReferenceIsOrderIndependent()
     {
         var producer = new SourceText(

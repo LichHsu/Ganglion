@@ -16,11 +16,12 @@ public static class CompilerDiagnosticCodes
     public const string InvalidActionDefinition = "GNG3005";
     public const string InvalidBooleanInputDefinition = "GNG3006";
     public const string NetworkValidationFailed = "GNG4001";
+    public const string UnsupportedRuntimeSemanticVersion = "GNG4002";
+    public const string UnsupportedStandardLibraryVersion = "GNG4003";
 }
 
 public sealed record CompilerOptions(
     string RuntimeSemanticVersion = "0.3",
-    string CompilerVersion = "1.0.0",
     string StandardLibraryVersion = "1");
 
 public sealed class GanglionCompilation

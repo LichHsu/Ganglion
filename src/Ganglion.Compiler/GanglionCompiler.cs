@@ -9,12 +9,21 @@ namespace Ganglion.Compiler;
 public static class GanglionCompiler
 {
     public const string AuthoringLanguageVersion = "1";
+    public const string CompilerVersion = "1.0.0";
+    public const string StandardLibraryVersion = "1";
+    public const string SupportedRuntimeSemanticVersion = "0.3";
 
     public static CompilationResult Compile(GanglionCompilation compilation)
     {
         ArgumentNullException.ThrowIfNull(compilation);
 
         var diagnostics = new List<AuthoringDiagnostic>();
+
+        ValidateTargetVersions(compilation.Options, diagnostics);
+        if (HasErrors(diagnostics))
+        {
+            return Failure(diagnostics);
+        }
 
         if (compilation.Sources.Count == 0)
         {
@@ -114,7 +123,7 @@ public static class GanglionCompiler
 
         var artifactVersion = CanonicalHashing.ComputeArtifactVersion(
             AuthoringLanguageVersion,
-            compilation.Options.CompilerVersion,
+            CompilerVersion,
             compilation.Options.StandardLibraryVersion,
             compilation.Options.RuntimeSemanticVersion,
             network,
@@ -123,7 +132,7 @@ public static class GanglionCompiler
 
         var artifact = new CompiledGanglionArtifact(
             AuthoringLanguageVersion,
-            compilation.Options.CompilerVersion,
+            CompilerVersion,
             compilation.Options.StandardLibraryVersion,
             compilation.Options.RuntimeSemanticVersion,
             artifactVersion,
@@ -133,6 +142,37 @@ public static class GanglionCompiler
             orderedSymbolMap);
 
         return new CompilationResult(SortDiagnostics(diagnostics), artifact);
+    }
+
+    private static void ValidateTargetVersions(
+        CompilerOptions options,
+        ICollection<AuthoringDiagnostic> diagnostics)
+    {
+        if (!string.Equals(
+                options.RuntimeSemanticVersion,
+                SupportedRuntimeSemanticVersion,
+                StringComparison.Ordinal))
+        {
+            diagnostics.Add(new AuthoringDiagnostic(
+                CompilerDiagnosticCodes.UnsupportedRuntimeSemanticVersion,
+                DiagnosticSeverity.Error,
+                $"Unsupported runtime semantic version '{options.RuntimeSemanticVersion}'. Expected '{SupportedRuntimeSemanticVersion}'.",
+                string.Empty,
+                new SourceSpan(0, 0)));
+        }
+
+        if (!string.Equals(
+                options.StandardLibraryVersion,
+                StandardLibraryVersion,
+                StringComparison.Ordinal))
+        {
+            diagnostics.Add(new AuthoringDiagnostic(
+                CompilerDiagnosticCodes.UnsupportedStandardLibraryVersion,
+                DiagnosticSeverity.Error,
+                $"Unsupported standard-library version '{options.StandardLibraryVersion}'. Expected '{StandardLibraryVersion}'.",
+                string.Empty,
+                new SourceSpan(0, 0)));
+        }
     }
 
     private static Dictionary<string, ModuleContext> BuildModuleContexts(
