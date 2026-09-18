@@ -1,6 +1,6 @@
 # Build and Deployment Tooling — M8
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M8 Complete  
 **Runtime SemanticVersion:** remains 0.4  
 **CompilerVersion:** remains 1.2.0  
 **Acceptance gate:** `docs/M8_ACCEPTANCE.md`

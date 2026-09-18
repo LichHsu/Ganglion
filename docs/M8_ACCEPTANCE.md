@@ -1,6 +1,6 @@
 # M8 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md`
 
 ## M8-A — Compile one file

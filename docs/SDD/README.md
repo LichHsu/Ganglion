@@ -1,7 +1,7 @@
 # Ganglion System Design Description
 
 **Baseline:** SDD v1.0  
-**Status:** System baseline for M1-M7  
+**Status:** System baseline for M1-M8  
 **Audience:** maintainers, reviewers, and AI coding agents
 
 This directory is the system-level design map. It does not duplicate the normative execution and safety rules already defined elsewhere; it tells contributors where each rule lives, which document owns each concern, and which design boundaries future milestones must preserve.
@@ -37,4 +37,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M7 are as-built and validated by CI. M8 now has a normative build/deployment-tooling design and acceptance contract and is code-generation-ready.
+M1-M8 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.

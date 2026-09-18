@@ -48,7 +48,7 @@ Do not introduce UI, databases, distributed execution, ML training, GPU accelera
 
 Before generating code for a new milestone, read the milestone-owning SDD and its acceptance contract. If implementation needs an undefined semantic choice, update design/specification first rather than inventing behavior in code.
 
-M1-M7 are complete.
+M1-M8 are complete.
 
 For any M5 maintenance, the owning design remains `docs/SDD/08_AUTHORING_AND_COMPILATION.md` and `docs/M5_ACCEPTANCE.md`. M5 code must not introduce hidden temporal/PLC semantics. Every source construct must lower deterministically to existing Core/Circuits/Adapters contracts. Stable compiled IDs must not depend on file path, source span, unrelated declaration order, randomness, culture, timezone, or current time.
 
@@ -56,4 +56,6 @@ For M6 maintenance, use `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_
 
 For M7 maintenance, use `docs/SDD/14_STATIC_VERIFICATION.md` and `docs/M7_ACCEPTANCE.md` as the owning contracts. M7 remains compiler analysis only: do not change Runtime SemanticVersion 0.4, scheduler behavior, or the Safety Kernel boundary.
 
-M8 code generation is authorized only against `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md`. The CLI is a thin shell: do not duplicate compiler semantics, add remote deployment, or change Runtime SemanticVersion 0.4 / CompilerVersion 1.2.0.
+For M8 maintenance, use `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md` as the owning contracts. The CLI remains a thin shell: do not duplicate compiler semantics, add remote deployment, or change Runtime SemanticVersion 0.4 / CompilerVersion 1.2.0.
+
+No post-M8 milestone is authorized until its detailed SDD and acceptance contract are committed first.

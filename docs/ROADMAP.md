@@ -111,7 +111,7 @@ Acceptance gate: `docs/M7_ACCEPTANCE.md`
 Exit: M7-A through M7-L pass with M1-M6 regressions green, CompilerVersion 1.2.0, Runtime SemanticVersion 0.4, snapshot format 2, and artifact schema 2.
 
 
-## M8 — Build and deployment tooling — Design Ready
+## M8 — Build and deployment tooling — Complete
 
 Detailed design: `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md`  
 Acceptance gate: `docs/M8_ACCEPTANCE.md`
@@ -124,4 +124,4 @@ Acceptance gate: `docs/M8_ACCEPTANCE.md`
 - CI smoke validates the executable surface.
 - No remote deployment, runtime hosting, or semantic version change.
 
-Exit: M8-A through M8-L and full CLI smoke pass.
+Exit: M8-A through M8-L and full CLI compile/verify smoke pass with CLI 1.0.0, Compiler 1.2.0, Runtime SemanticVersion 0.4, and artifact schema 2.
