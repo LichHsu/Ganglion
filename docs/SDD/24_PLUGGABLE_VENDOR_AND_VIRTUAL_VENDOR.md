@@ -1,6 +1,6 @@
 # Pluggable Vendor Adapter and Virtual Vendor — M17
 
-**Status:** Normative design — code generation ready  
+**Status:** Implemented normative design — M17 Complete  
 **Ganglion v1.0.0 baseline:** unchanged  
 **VendorAdapterContractVersion:** 1  
 **Acceptance gate:** `docs/M17_ACCEPTANCE.md`

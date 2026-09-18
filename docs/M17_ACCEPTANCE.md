@@ -1,6 +1,6 @@
 # M17 Acceptance Contract
 
-**Status:** Design complete — implementation gate  
+**Status:** Complete — validated by CI  
 **Owner:** `docs/SDD/24_PLUGGABLE_VENDOR_AND_VIRTUAL_VENDOR.md`
 
 ## M17-A — Contract identity

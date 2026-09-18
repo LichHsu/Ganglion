@@ -46,4 +46,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 now has a normative replaceable-vendor/Virtual-Vendor design and acceptance contract and is code-generation-ready. M18/M19 remain planned and still require their own detailed SDD and acceptance contracts.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17 is as-built and validated by CI with Vendor Adapter contract 1. M18/M19 remain planned and require their own detailed SDD and acceptance contracts before code generation.

@@ -25,10 +25,12 @@ M1 through M16 provide the deterministic reference runtime, temporal circuit sem
 - Ganglion.Hardware: vendor-neutral connection-generation/snapshot/sequence ingress plus an in-memory reference recoverable dispatcher implementing M13 idempotency/reconciliation contracts without vendor SDK dependencies.
 - Ganglion.Production: validated artifact+manifest activation, explicit recovery orchestration, hardware ingress composition, atomic recovery-checkpoint persistence fences, passive health, graceful stop, and deterministic artifact/manifest/checkpoint/binding/run limits.
 - Ganglion.Release: top-level Ganglion v1.0.0 compatibility matrix and deterministic compact JSON release-baseline output sourced from subsystem-owned version constants.
+- Ganglion.Vendors.Abstractions: post-v1 `IVendorAdapter` contract composing M14 hardware ingress with M13 recoverable action dispatch through explicit dependency injection.
+- Ganglion.Vendors.Virtual: built-in deterministic vendor semantic reference with reconnect snapshots, caller-driven frames, fault injection, action dispatch, outcome evidence, and reconciliation.
 - Ganglion.Cli: deterministic `compile`, `verify`, `inspect`, `manifest`, `validate`, and `version` commands, strict UTF-8 input, canonical deployment outputs, JSON/text reporting, and stable exit codes.
 - Ganglion.Runtime.Tests: M1-M16 semantic, temporal, recovery, causality, external-boundary, safety, compiler, artifact, leaky-neural, topology-verification, deployment-integrity, hosting, control-composition, asynchronous-lifecycle, restart-reconciliation, CLI, and closed-loop determinism tests.
 
-Actual vendor hardware drivers, UI, distributed execution, additional advanced neural profiles, and learning remain outside the v1.0.0 baseline. M6 intentionally does not include online learning, STDP, stochastic firing, or live topology mutation.
+Actual vendor hardware drivers, UI, distributed execution, additional advanced neural profiles, and learning remain outside the v1.0.0 baseline. Post-v1 M17 now adds a replaceable vendor contract and built-in deterministic Virtual Vendor without changing the frozen v1 matrix. M6 intentionally does not include online learning, STDP, stochastic firing, or live topology mutation.
 
 ## Build and test
 
@@ -81,7 +83,7 @@ The v1.0.0 baseline is a deterministic control-platform release contract. It doe
 Post-v1 development is intentionally narrow:
 
 ```text
-M17  replaceable vendor adapter + built-in Virtual Vendor
+M17  replaceable vendor adapter + built-in Virtual Vendor — complete
 M18  manually operated local executable + immutable execution log
 M19  NCS-specific analysis patterns + independent static log verifier/pilot
 ```

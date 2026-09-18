@@ -6,7 +6,7 @@ Ganglion v1.0.0 is frozen at M1-M16. Post-v1 work is intentionally constrained t
 
 ## M17
 
-Pluggable vendor adapter contract plus a built-in deterministic Virtual Vendor reference implementation.
+Pluggable vendor adapter contract plus a built-in deterministic Virtual Vendor reference implementation. **M17 is complete and CI-validated.**
 
 Vendor replacement is dependency injection through an explicit contract, not reflection-based dynamic plugin discovery.
 

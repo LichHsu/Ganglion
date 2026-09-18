@@ -113,3 +113,10 @@ Caller-driven headless production host kernel. It activates validated artifact+m
 
 ### `Ganglion.Release`
 Top-level release metadata only. It exposes the Ganglion v1.0.0 compatibility matrix by reading subsystem-owned public version constants and emits deterministic compact JSON. No lower semantic/control layer depends on it.
+
+
+### `Ganglion.Vendors.Abstractions`
+Post-v1 replaceable vendor contract. `IVendorAdapter` supplies canonical M14 hardware bindings/snapshots/incremental frames and implements M13 recoverable dispatch/reconciliation. Adapter selection is explicit dependency injection, not reflection-based plugin discovery.
+
+### `Ganglion.Vendors.Virtual`
+Built-in deterministic reference implementation of `IVendorAdapter`. It owns explicit virtual signal state, reconnect snapshots, caller-driven frame delivery, raw fault injection, deterministic execution identity, outcome evidence, and reconciliation while performing no real hardware I/O.

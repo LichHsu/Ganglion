@@ -268,7 +268,7 @@ Exit: M16-A through M16-T, full M1-M15 regression, CLI deployment smoke, and rel
 
 The post-v1 direction deliberately stays local and compositional. Ganglion v1.0.0 remains frozen as the M1-M16 baseline.
 
-## M17 — Pluggable vendor adapter + Virtual Vendor — Design Ready
+## M17 — Pluggable vendor adapter + Virtual Vendor — Complete
 
 - Define a vendor adapter contract that is injected above the vendor-neutral M14 boundary.
 - Keep Ganglion.Core/Runtime/Hardware/Production free of concrete vendor dependencies.
@@ -280,7 +280,7 @@ The post-v1 direction deliberately stays local and compositional. Ganglion v1.0.
 Detailed design: `docs/SDD/24_PLUGGABLE_VENDOR_AND_VIRTUAL_VENDOR.md`  
 Acceptance gate: `docs/M17_ACCEPTANCE.md`
 
-Exit: M17-A through M17-T and full M1-M16 regressions pass with Vendor Adapter contract 1.
+Exit: M17-A through M17-T, full M1-M16 regressions, CLI deployment smoke, and release-baseline smoke pass with Vendor Adapter contract 1.
 
 ## M18 — Local executable host + immutable execution log — Planned
 
