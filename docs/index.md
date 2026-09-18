@@ -42,6 +42,7 @@ flowchart LR
 | 專案定位與快速開始 | [README](../README.md#繁體中文) |
 | 系統架構 | [ARCHITECTURE](ARCHITECTURE.md) |
 | 架構／流程／狀態圖 | [DIAGRAMS](DIAGRAMS.md) |
+| GitHub 文件／發布策略 | [DOCUMENTATION_STRATEGY](DOCUMENTATION_STRATEGY.md) |
 | 執行語意 | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
 | 安全邊界 | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
@@ -101,6 +102,7 @@ flowchart LR
 | Project overview and quick start | [README](../README.md#english) |
 | System architecture | [ARCHITECTURE](ARCHITECTURE.md) |
 | Architecture / flow / state diagrams | [DIAGRAMS](DIAGRAMS.md) |
+| GitHub documentation / publishing strategy | [DOCUMENTATION_STRATEGY](DOCUMENTATION_STRATEGY.md) |
 | Execution semantics | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
 | Safety boundary | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
