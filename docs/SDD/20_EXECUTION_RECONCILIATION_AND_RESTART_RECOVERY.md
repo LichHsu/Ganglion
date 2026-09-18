@@ -127,7 +127,9 @@ The runtime checkpoint already binds ArtifactFileDigest, ArtifactVersion, Networ
 
 ## 6. Checkpoint creation
 
-A fresh Active GanglionLifecycleControlSession may create a recovery checkpoint even while external executions are pending.
+An Active or Reconciling GanglionLifecycleControlSession may create a recovery checkpoint even while external executions are pending.
+
+M15 extends checkpoint creation to Reconciling so partial reconciliation progress can be durably committed without changing the checkpoint format.
 
 Checkpoint creation:
 
@@ -136,7 +138,7 @@ Checkpoint creation:
 - performs no dispatch;
 - does not imply external quiescence.
 
-A Faulted or Stopped lifecycle session cannot create a new recovery checkpoint.
+A Faulted or Stopped lifecycle session cannot create a new recovery checkpoint. Checkpoint creation while Reconciling has no observer effect and performs no external query.
 
 ## 7. Checkpoint persistence project
 

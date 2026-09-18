@@ -30,6 +30,7 @@ This directory is the system-level design map. It does not duplicate the normati
 20. `19_ASYNCHRONOUS_ACTION_LIFECYCLE.md`
 21. `20_EXECUTION_RECONCILIATION_AND_RESTART_RECOVERY.md`
 22. `21_HARDWARE_INTEGRATION_BOUNDARY.md`
+23. `22_PRODUCTION_HOST_KERNEL.md`
 
 ## Canonical normative documents
 
@@ -43,4 +44,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M14 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M14 are as-built and validated by CI. M15 now has a normative production-host-kernel design and acceptance contract and is code-generation-ready.

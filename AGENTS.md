@@ -70,4 +70,4 @@ For M13 maintenance, use `docs/SDD/20_EXECUTION_RECONCILIATION_AND_RESTART_RECOV
 
 For M14 maintenance, use `docs/SDD/21_HARDWARE_INTEGRATION_BOUNDARY.md` and `docs/M14_ACCEPTANCE.md` as the owning contracts. Hardware ingress must use explicit generation + authoritative snapshot + global sequence; never use wall-clock arrival order as freshness. Ganglion.Hardware must stay vendor-neutral and must not depend on Runtime, Hosting, Control, Safety, Simulation, network protocols, databases, or vendor SDKs.
 
-No post-M14 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M15 code generation is authorized only against `docs/SDD/22_PRODUCTION_HOST_KERNEL.md` and `docs/M15_ACCEPTANCE.md`. Production success must cross the checkpoint persistence fence; recovery remains explicit/caller-driven; invalid deployment or persistence faults fail-stop. Do not add vendor SDKs, background polling, remote APIs, hot reload, service frameworks, or compiler dependencies.

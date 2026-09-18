@@ -35,6 +35,7 @@
 │  ├─ Ganglion.Control/
 │  ├─ Ganglion.Recovery/
 │  ├─ Ganglion.Hardware/
+│  ├─ Ganglion.Production/
 │  └─ Ganglion.Cli/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
@@ -60,6 +61,7 @@
 | src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition, plus M13 recovery state/reconciliation barrier | vendor drivers, remote transport, storage implementation, UI |
 | src/Ganglion.Recovery | deterministic lifecycle recovery-checkpoint serialization/deserialization | safety evaluation, dispatch, hardware/network/storage provider, runtime stepping |
 | src/Ganglion.Hardware | vendor-neutral connection/snapshot/frame ingress protocol and reference recoverable action boundary | runtime/control/safety, vendor SDK, network protocol, persistence, background polling |
+| src/Ganglion.Production | headless production host kernel, deployment activation, recovery orchestration, checkpoint persistence fence, health and graceful stop | compiler/authoring/simulation, vendor SDK, service framework, remote API |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |

@@ -144,3 +144,16 @@ HardwareIntegrationContractVersion = "1"
 This version identifies the vendor-neutral connection-generation, snapshot, global-frame-sequence, sensory-ingress, and reference recoverable-dispatch behavior.
 
 It does not change Runtime SemanticVersion or recovery/control lifecycle versions.
+
+
+## M15 production host contract
+
+M15 introduces:
+
+```text
+ProductionHostContractVersion = "1"
+```
+
+This version identifies production activation, recovery orchestration, checkpoint-fence, health, and graceful-stop behavior.
+
+It does not change Runtime SemanticVersion or existing hosting/control/recovery/hardware contract versions.

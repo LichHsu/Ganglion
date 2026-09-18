@@ -144,3 +144,12 @@ M14:
 - reference recoverable hardware dispatcher satisfies M13 idempotent intent lookup;
 - Ganglion.Hardware remains independent of Runtime/Hosting/Control/Safety/Simulation;
 - M1-M13 regression and deployment smoke preservation.
+
+
+M15:
+- all scenarios M15-A through M15-T in `docs/M15_ACCEPTANCE.md`;
+- artifact+manifest validation precedes host side effects;
+- every successful mutating production operation crosses a checkpoint persistence fence;
+- restored sessions remain actuation-blocked until explicit reconciliation completes;
+- graceful stop preserves restart state without synthesizing physical actions;
+- M1-M14 regression and deployment smoke preservation.

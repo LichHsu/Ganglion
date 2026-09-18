@@ -228,3 +228,20 @@ Acceptance gate: `docs/M14_ACCEPTANCE.md`
 - No vendor SDK, network protocol, wall-clock loop, or hardware claim.
 
 Exit: M14-A through M14-T, full regression suite, and deployment CLI smoke pass with Hardware Integration contract 1.
+
+
+## M15 — Production host kernel — Design Ready
+
+Detailed design: `docs/SDD/22_PRODUCTION_HOST_KERNEL.md`  
+Acceptance gate: `docs/M15_ACCEPTANCE.md`
+
+- Validate and activate only artifact+manifest deployment pairs.
+- Compose M14 hardware ingress with M13 restart-safe lifecycle control.
+- Add deterministic host Created/Recovering/Ready/Faulted/Stopped state.
+- Add IRecoveryCheckpointStore plus same-directory atomic file implementation.
+- Persist checkpoint before successful caller-visible mutating operations return.
+- Permit recovery checkpoint creation while lifecycle is Reconciling.
+- Expose passive health/status and idempotent graceful stop.
+- Remain caller-driven: no background polling, timers, service framework, or vendor SDK.
+
+Exit: M15-A through M15-T and M1-M14 regressions pass.
