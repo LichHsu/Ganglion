@@ -537,7 +537,7 @@ public static class GanglionCompiler
 
         var outputId = NeuronIdFor(module.Name, name);
         var synapseId =
-            new SynapseId($"${module.Name}::$${operatorName}:${name}:input");
+            new SynapseId($"${module.Name}::${operatorName}:${name}:input");
 
         CircuitFragment fragment = operatorName switch
         {
