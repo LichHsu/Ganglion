@@ -58,4 +58,4 @@ For M7 maintenance, use `docs/SDD/14_STATIC_VERIFICATION.md` and `docs/M7_ACCEPT
 
 For M8 maintenance, use `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md` as the owning contracts. The CLI remains a thin shell: do not duplicate compiler semantics, add remote deployment, or change Runtime SemanticVersion 0.4 / CompilerVersion 1.2.0.
 
-No post-M8 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M9 code generation is authorized only against `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` and `docs/M9_ACCEPTANCE.md`. Keep artifact integrity/compatibility separate from runtime execution. Do not add remote deployment, signatures/key management, or change Runtime 0.4 / Compiler 1.2.0 / artifact schema 2.

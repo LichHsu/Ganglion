@@ -71,3 +71,18 @@ It also introduces/enforces:
 AuthoringLanguageVersion remains `1` and StandardLibraryVersion remains `1`.
 
 A semantic-version 0.3 snapshot is not silently migrated by the 0.4 runtime.
+
+
+## M9 deployment identity domains
+
+M9 introduces two deployment-layer identities without changing existing compiler/runtime versions:
+
+### ArtifactFileDigest
+SHA-256 of exact canonical `.gngc` bytes.
+
+### DeploymentManifestSchema
+Serialization schema for deterministic `.gngm` manifests. Initial version is `1`.
+
+ArtifactFileDigest is distinct from ArtifactVersion. The former identifies transported bytes; the latter identifies compiler-defined deployment-relevant semantic content.
+
+M9 compatibility requires supported RuntimeSemanticVersion, AuthoringLanguageVersion, StandardLibraryVersion, and compiled artifact schema. CompilerVersion is retained as provenance rather than an exact deployment compatibility gate.

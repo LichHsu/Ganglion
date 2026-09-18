@@ -89,3 +89,12 @@ M8:
 - failed compile does not overwrite deployment artifact;
 - full CI performs CLI compile/verify smoke after tests;
 - M1-M7 semantic regression preservation.
+
+
+M9:
+- all scenarios M9-A through M9-M in `docs/M9_ACCEPTANCE.md`;
+- canonical artifact byte verification;
+- exact-byte ArtifactFileDigest stability;
+- manifest round-trip and mismatch detection;
+- compatibility failures preserve inspectable artifact metadata;
+- M1-M8 regression and CLI smoke preservation.

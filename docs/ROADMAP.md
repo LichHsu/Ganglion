@@ -125,3 +125,20 @@ Acceptance gate: `docs/M8_ACCEPTANCE.md`
 - No remote deployment, runtime hosting, or semantic version change.
 
 Exit: M8-A through M8-L and full CLI compile/verify smoke pass with CLI 1.0.0, Compiler 1.2.0, Runtime SemanticVersion 0.4, and artifact schema 2.
+
+
+## M9 — Deployment integrity and compatibility — Design Ready
+
+Detailed design: `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md`  
+Acceptance gate: `docs/M9_ACCEPTANCE.md`
+
+- Independently validate canonical `.gngc` bytes.
+- Verify embedded NetworkVersion/ArtifactVersion integrity.
+- Enforce runtime/language/standard-library compatibility.
+- Compute exact-byte ArtifactFileDigest.
+- Generate deterministic `.gngm` deployment manifests.
+- Verify artifact/manifest identity and provenance.
+- Add `inspect` / `manifest` / `validate` CLI commands.
+- No remote deployment or digital signing.
+
+Exit: M9-A through M9-M and deployment integrity CI smoke pass.
