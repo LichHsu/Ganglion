@@ -109,3 +109,19 @@ Acceptance gate: `docs/M7_ACCEPTANCE.md`
 - No runtime SemanticVersion change.
 
 Exit: M7-A through M7-L pass with M1-M6 regressions green, CompilerVersion 1.2.0, Runtime SemanticVersion 0.4, snapshot format 2, and artifact schema 2.
+
+
+## M8 — Build and deployment tooling — Design Ready
+
+Detailed design: `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md`  
+Acceptance gate: `docs/M8_ACCEPTANCE.md`
+
+- `ganglion compile` produces canonical `.gngc` deployment artifacts.
+- `ganglion verify` exposes deterministic M7 verification in CI.
+- Advisory/Strict behavior maps directly to Compiler options.
+- Deterministic directory discovery and strict UTF-8 input.
+- Stable text/JSON reporting and process exit codes.
+- CI smoke validates the executable surface.
+- No remote deployment, runtime hosting, or semantic version change.
+
+Exit: M8-A through M8-L and full CLI smoke pass.

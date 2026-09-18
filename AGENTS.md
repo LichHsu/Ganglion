@@ -56,4 +56,4 @@ For M6 maintenance, use `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_
 
 For M7 maintenance, use `docs/SDD/14_STATIC_VERIFICATION.md` and `docs/M7_ACCEPTANCE.md` as the owning contracts. M7 remains compiler analysis only: do not change Runtime SemanticVersion 0.4, scheduler behavior, or the Safety Kernel boundary.
 
-No post-M7 milestone is authorized until its detailed SDD and acceptance contract are committed first.
+M8 code generation is authorized only against `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md`. The CLI is a thin shell: do not duplicate compiler semantics, add remote deployment, or change Runtime SemanticVersion 0.4 / CompilerVersion 1.2.0.

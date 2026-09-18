@@ -27,7 +27,10 @@
 │  ├─ Ganglion.Simulation/
 │  ├─ Ganglion.Observability/
 │  ├─ Ganglion.Adapters/
-│  └─ Ganglion.Safety/
+│  ├─ Ganglion.Safety/
+│  ├─ Ganglion.Authoring/
+│  ├─ Ganglion.Compiler/
+│  └─ Ganglion.Cli/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
 └─ examples/
@@ -46,6 +49,7 @@
 | src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
 | src/Ganglion.Authoring | source text, tokens, syntax trees, spans, parser diagnostics | runtime execution, hardware, safety decisions |
 | src/Ganglion.Compiler | symbol binding, validation, deterministic lowering, artifacts, source maps, canonical hashing | mutable runtime state, safety authorization, UI/hardware |
+| src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, build artifact writes | parsing/lowering semantics, runtime hosting, safety, hardware/network deployment |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |

@@ -23,6 +23,7 @@ This directory is the system-level design map. It does not duplicate the normati
 13. `12_DEVELOPMENT_WORKFLOW.md`
 14. `13_ADVANCED_NEURAL_SEMANTICS.md`
 15. `14_STATIC_VERIFICATION.md`
+16. `15_BUILD_AND_DEPLOYMENT_TOOLING.md`
 
 ## Canonical normative documents
 
@@ -36,4 +37,4 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M7 are as-built and validated by CI. Future milestones require their own detailed SDD and acceptance contract before code generation.
+M1-M7 are as-built and validated by CI. M8 now has a normative build/deployment-tooling design and acceptance contract and is code-generation-ready.

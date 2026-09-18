@@ -81,3 +81,11 @@ M7:
 - Advisory/Strict policy equivalence of report content;
 - verification hash-neutrality;
 - M1-M6 runtime regression preservation.
+
+
+M8:
+- all scenarios M8-A through M8-L in `docs/M8_ACCEPTANCE.md`;
+- deterministic CLI discovery and report serialization;
+- failed compile does not overwrite deployment artifact;
+- full CI performs CLI compile/verify smoke after tests;
+- M1-M7 semantic regression preservation.
