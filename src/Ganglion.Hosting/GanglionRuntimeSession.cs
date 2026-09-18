@@ -81,6 +81,11 @@ public sealed class GanglionRuntimeSession
         NeuronId neuronId) =>
         runtime.GetState(neuronId);
 
+    public bool TryGetNextScheduledTime(
+        out NcsTime timestamp) =>
+        runtime.TryGetNextScheduledTime(
+            out timestamp);
+
     public Spike Submit(
         SemanticInput input)
     {
