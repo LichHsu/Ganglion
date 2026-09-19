@@ -2,6 +2,34 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
+## Current planning status — M20+ and deployment work PAUSED
+
+**Status:** PAUSED until explicitly resumed.
+
+M0-M19 are complete. There is no active M20 specification or implementation milestone. M20 and any later feature milestones are intentionally paused while the existing software behavior, compatibility, determinism, recovery, and validation evidence are still being confirmed.
+
+Deployment- and hardware-dependent work is also paused because there is currently no target hardware/test environment available for authoritative validation. Until this hold is lifted, these items MUST NOT be treated as the default "next milestone" in planning or new development conversations.
+
+Paused scope includes:
+
+- real hardware vendor adapters and field/HIL validation;
+- Windows Service / systemd packaging;
+- container orchestration and remote deployment;
+- remote management/control APIs or management plane;
+- HA/failover, distributed runtime, and remote synapses;
+- automatic vendor discovery/loading frameworks;
+- deployment signing/key-management work tied to a future deployment design;
+- hardware- or deployment-dependent certification claims.
+
+Work that remains active during this hold is maintenance and pure-software validation of the existing M0-M19 architecture, including deterministic/generative testing, malformed/corruption testing, compatibility regression evidence, crash/recovery validation, performance characterization, static analysis, diagnostics, and behavior-preserving fixes.
+
+Resume M20+ or deployment/hardware work only when all of the following are true:
+
+1. the relevant software behavior and compatibility baseline is considered sufficiently validated;
+2. a concrete deployment or hardware target and test environment exists;
+3. the work has an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis.
+
+
 ## M0 — Specification freeze
 
 - Execution semantics v0.1 reviewed.
@@ -337,12 +365,15 @@ The NCS/LocalHost side has no `.gngp` input or setting.
 
 Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and release-baseline smoke pass; independent offline verification proves frozen evidence conforms without pattern/verifier participation in execution.
 
-## Explicitly deferred beyond M19
+## Paused beyond M19
+
+The following items are not active roadmap work. They remain paused under the M20+/deployment hold above and require an explicit resume decision plus a new specification cycle before implementation.
 
 - Windows Service / systemd wrappers.
 - Container orchestration and remote deployment.
 - Remote management/control APIs.
 - HA/failover and distributed runtime/remote synapses.
+- Real hardware vendor adapters and field/HIL validation.
 - Graphical Studio/UI.
 - Automatic vendor discovery/loading frameworks.
 - Functional-safety certification.
@@ -352,4 +383,4 @@ Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and re
 
 M0-M19 are the completed planned implementation lifecycle. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline; M17-M19 form the completed focused post-v1 sequence.
 
-After M19 the default repository state is maintenance mode, not an implicit next milestone. New feature work requires a new specification cycle with an owning SDD and acceptance contract committed before implementation. See `docs/PROJECT_LIFECYCLE.md` for the closure boundary and maintenance rules.
+After M19 the default repository state is maintenance mode, not an implicit next milestone. M20+ and deployment/hardware work are explicitly paused under the hold at the top of this roadmap. New feature work requires an explicit resume decision followed by a new specification cycle with an owning SDD and acceptance contract committed before implementation. See `docs/PROJECT_LIFECYCLE.md` for the closure boundary and maintenance rules.
