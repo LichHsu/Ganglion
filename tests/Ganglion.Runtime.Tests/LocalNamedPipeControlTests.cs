@@ -255,7 +255,7 @@ public sealed class LocalNamedPipeControlTests
         var client = new NamedPipeLocalControlClient(pipeName);
 
         Assert.True(
-            await SendAsync(
+            (await SendAsync(
                 server,
                 handler,
                 client,
@@ -264,15 +264,15 @@ public sealed class LocalNamedPipeControlTests
                     LocalControlCommands.Set,
                     ("signalId", "sensor"),
                     ("value", "true"),
-                    ("logicalTimestampNanoseconds", "1000000")))
+                    ("logicalTimestampNanoseconds", "1000000"))))
                 .Success);
 
         Assert.True(
-            await SendAsync(
+            (await SendAsync(
                 server,
                 handler,
                 client,
-                Request("run", LocalControlCommands.Run))
+                Request("run", LocalControlCommands.Run)))
                 .Success);
 
         Assert.Equal(0, fixture.Vendor.ExternalCreateCount);
