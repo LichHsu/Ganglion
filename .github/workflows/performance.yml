@@ -1,0 +1,60 @@
+name: Performance Characterization
+
+on:
+  pull_request:
+    paths:
+      - "tools/Ganglion.Performance/**"
+      - ".github/workflows/performance.yml"
+      - "docs/MAINTENANCE_VALIDATION.md"
+  workflow_dispatch:
+    inputs:
+      runtime_events:
+        description: ReferenceRuntime event count
+        required: true
+        default: "100000"
+      vendor_frames:
+        description: Virtual Vendor frame count
+        required: true
+        default: "100000"
+      checkpoint_iterations:
+        description: Recovery checkpoint serialization iterations
+        required: true
+        default: "10000"
+  schedule:
+    - cron: "17 3 * * 0"
+
+jobs:
+  characterize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Resolve scale
+        id: scale
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "runtime_events=10000" >> "$GITHUB_OUTPUT"
+            echo "vendor_frames=10000" >> "$GITHUB_OUTPUT"
+            echo "checkpoint_iterations=1000" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "runtime_events=${{ inputs.runtime_events }}" >> "$GITHUB_OUTPUT"
+            echo "vendor_frames=${{ inputs.vendor_frames }}" >> "$GITHUB_OUTPUT"
+            echo "checkpoint_iterations=${{ inputs.checkpoint_iterations }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "runtime_events=100000" >> "$GITHUB_OUTPUT"
+            echo "vendor_frames=100000" >> "$GITHUB_OUTPUT"
+            echo "checkpoint_iterations=10000" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore
+        run: dotnet restore tools/Ganglion.Performance/Ganglion.Performance.csproj
+      - name: Characterize
+        run: |
+          dotnet run             --project tools/Ganglion.Performance/Ganglion.Performance.csproj             --configuration Release             --no-restore             --             --runtime-events "${{ steps.scale.outputs.runtime_events }}"             --vendor-frames "${{ steps.scale.outputs.vendor_frames }}"             --checkpoint-iterations "${{ steps.scale.outputs.checkpoint_iterations }}"             --output artifacts/performance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ganglion-performance-${{ github.run_id }}
+          path: artifacts/performance.json
+          if-no-files-found: error

@@ -1,0 +1,754 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using Ganglion.Adapters;
+using Ganglion.Authoring;
+using Ganglion.Compiler;
+using Ganglion.Control;
+using Ganglion.Core;
+using Ganglion.Deployment;
+using Ganglion.Hardware;
+using Ganglion.Production;
+using Ganglion.Recovery;
+using Ganglion.Runtime;
+using Ganglion.Safety;
+using Ganglion.Vendors.Abstractions;
+using Ganglion.Vendors.Virtual;
+
+namespace Ganglion.Performance;
+
+public static class Program
+{
+    public static int Main(
+        string[] args)
+    {
+        try
+        {
+            var options =
+                PerformanceOptions.Parse(
+                    args);
+
+            WarmUp();
+
+            var measurements =
+                new[]
+                {
+                    MeasureRuntime(
+                        options.RuntimeEvents),
+                    MeasureVendorIngress(
+                        options.VendorFrames),
+                    MeasureCheckpointSerialization(
+                        options.CheckpointIterations),
+                };
+
+            var report =
+                new PerformanceReport(
+                    SchemaVersion: 1,
+                    GeneratedAtUtc:
+                        DateTimeOffset.UtcNow,
+                    GitSha:
+                        Environment.GetEnvironmentVariable(
+                            "GITHUB_SHA"),
+                    Framework:
+                        RuntimeInformation.FrameworkDescription,
+                    OperatingSystem:
+                        RuntimeInformation.OSDescription,
+                    ProcessArchitecture:
+                        RuntimeInformation.ProcessArchitecture
+                            .ToString(),
+                    ProcessorCount:
+                        Environment.ProcessorCount,
+                    ServerGc:
+                        System.Runtime.GCSettings.IsServerGC,
+                    Measurements:
+                        measurements);
+
+            var json =
+                JsonSerializer.Serialize(
+                    report,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy =
+                            JsonNamingPolicy.CamelCase,
+                        WriteIndented = true,
+                    });
+
+            if (options.OutputPath is not null)
+            {
+                var directory =
+                    Path.GetDirectoryName(
+                        options.OutputPath);
+
+                if (!string.IsNullOrEmpty(
+                        directory))
+                {
+                    Directory.CreateDirectory(
+                        directory);
+                }
+
+                File.WriteAllText(
+                    options.OutputPath,
+                    json + Environment.NewLine,
+                    new UTF8Encoding(
+                        encoderShouldEmitUTF8Identifier:
+                            false));
+            }
+
+            Console.WriteLine(
+                json);
+
+            return 0;
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine(
+                exception.Message);
+
+            return 1;
+        }
+    }
+
+    private static void WarmUp()
+    {
+        RunRuntime(
+            256);
+        RunVendorIngress(
+            256);
+
+        var checkpoint =
+            CreateSampleCheckpoint();
+
+        for (var index = 0;
+             index < 32;
+             index++)
+        {
+            _ =
+                ActionLifecycleRecoveryCheckpointJson
+                    .SerializeUtf8(
+                        checkpoint);
+        }
+    }
+
+    private static PerformanceMeasurement MeasureRuntime(
+        int events)
+    {
+        ForceCollection();
+
+        var allocatedBefore =
+            GC.GetAllocatedBytesForCurrentThread();
+
+        var stopwatch =
+            Stopwatch.StartNew();
+
+        var checksum =
+            RunRuntime(
+                events);
+
+        stopwatch.Stop();
+
+        return Measurement(
+            "reference-runtime-events",
+            events,
+            stopwatch.Elapsed,
+            GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore,
+            checksum);
+    }
+
+    private static long RunRuntime(
+        int events)
+    {
+        var input =
+            new NeuronId(
+                "PerfInput");
+
+        var sink =
+            new NeuronId(
+                "PerfSink");
+
+        var runtime =
+            new ReferenceRuntime(
+                new NetworkDefinition(
+                    new NetworkVersion(
+                        "performance"),
+                    [
+                        new NeuronDefinition(
+                            input,
+                            1m),
+                        new NeuronDefinition(
+                            sink,
+                            1_000_000_000m),
+                    ],
+                    [
+                        new SynapseDefinition(
+                            new SynapseId(
+                                "perf-input-sink"),
+                            input,
+                            sink,
+                            1m,
+                            NcsTime.Zero),
+                    ]));
+
+        for (var index = 0;
+             index < events;
+             index++)
+        {
+            runtime.InjectExternalSpike(
+                input,
+                1m,
+                NcsTime.FromMilliseconds(
+                    index + 1));
+        }
+
+        runtime.RunUntilIdle();
+
+        if (runtime.Fault is not null)
+        {
+            throw new InvalidOperationException(
+                $"ReferenceRuntime performance scenario faulted: {runtime.Fault.FaultType}.");
+        }
+
+        if (runtime.Evaluations.Count !=
+            events)
+        {
+            throw new InvalidOperationException(
+                $"ReferenceRuntime performance scenario expected {events} evaluations but observed {runtime.Evaluations.Count}.");
+        }
+
+        return checked(
+            runtime.Evaluations.Count +
+            runtime.GeneratedSpikes.Count);
+    }
+
+    private static PerformanceMeasurement MeasureVendorIngress(
+        int frames)
+    {
+        ForceCollection();
+
+        var allocatedBefore =
+            GC.GetAllocatedBytesForCurrentThread();
+
+        var stopwatch =
+            Stopwatch.StartNew();
+
+        var checksum =
+            RunVendorIngress(
+                frames);
+
+        stopwatch.Stop();
+
+        return Measurement(
+            "virtual-vendor-hardware-ingress",
+            frames,
+            stopwatch.Elapsed,
+            GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore,
+            checksum);
+    }
+
+    private static long RunVendorIngress(
+        int frames)
+    {
+        var binding =
+            HardwareBinding(
+                "PerfVendor");
+
+        var vendor =
+            new VirtualVendorAdapter(
+                [
+                    new VirtualBooleanSignalDefinition(
+                        binding,
+                        false,
+                        ObservationQuality.Good),
+                ]);
+
+        var gateway =
+            new HardwareSensoryGateway(
+                vendor.HardwareBindings);
+
+        var snapshot =
+            vendor.Connect(
+                new VendorConnectionRequest(
+                    1,
+                    NcsTime.Zero));
+
+        gateway.BeginConnection(
+            1);
+
+        var snapshotResult =
+            gateway.ApplySnapshot(
+                snapshot);
+
+        if (snapshotResult.Status !=
+            HardwareIngressStatus.Accepted)
+        {
+            throw new InvalidOperationException(
+                "Virtual Vendor performance snapshot was not accepted.");
+        }
+
+        long semanticInputCount =
+            snapshotResult.SemanticInputs.Count;
+
+        for (var index = 0;
+             index < frames;
+             index++)
+        {
+            vendor.SetBoolean(
+                new HardwareSignalId(
+                    "sensor"),
+                index % 2 == 0,
+                ObservationQuality.Good,
+                NcsTime.FromMilliseconds(
+                    index + 1),
+                checked((ulong)(index + 1)));
+
+            if (!vendor.TryReceiveIncremental(
+                    out var frame))
+            {
+                throw new InvalidOperationException(
+                    "Virtual Vendor performance scenario did not produce an incremental frame.");
+            }
+
+            var result =
+                gateway.AcceptIncremental(
+                    frame);
+
+            if (result.Status !=
+                HardwareIngressStatus.Accepted)
+            {
+                throw new InvalidOperationException(
+                    $"Hardware gateway performance scenario returned {result.Status}.");
+            }
+
+            semanticInputCount =
+                checked(
+                    semanticInputCount +
+                    result.SemanticInputs.Count);
+        }
+
+        return semanticInputCount;
+    }
+
+    private static PerformanceMeasurement
+        MeasureCheckpointSerialization(
+            int iterations)
+    {
+        var checkpoint =
+            CreateSampleCheckpoint();
+
+        ForceCollection();
+
+        var allocatedBefore =
+            GC.GetAllocatedBytesForCurrentThread();
+
+        var stopwatch =
+            Stopwatch.StartNew();
+
+        long totalBytes =
+            0;
+
+        for (var index = 0;
+             index < iterations;
+             index++)
+        {
+            var bytes =
+                ActionLifecycleRecoveryCheckpointJson
+                    .SerializeUtf8(
+                        checkpoint);
+
+            totalBytes =
+                checked(
+                    totalBytes +
+                    bytes.Length);
+        }
+
+        stopwatch.Stop();
+
+        return Measurement(
+            "recovery-checkpoint-serialize",
+            iterations,
+            stopwatch.Elapsed,
+            GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore,
+            totalBytes);
+    }
+
+    private static ActionLifecycleRecoveryCheckpoint
+        CreateSampleCheckpoint()
+    {
+        var module =
+            "PerfCheckpoint";
+
+        var deployment =
+            CompileDeployment(
+                SoakProgram(
+                    module));
+
+        var store =
+            new MemoryCheckpointStore();
+
+        var vendor =
+            new VirtualVendorAdapter(
+                [
+                    new VirtualBooleanSignalDefinition(
+                        HardwareBinding(
+                            module),
+                        false,
+                        ObservationQuality.Good),
+                ]);
+
+        var host =
+            new GanglionProductionHost(
+                new ProductionHostDefinition(
+                    deployment.ArtifactBytes,
+                    deployment.ManifestBytes,
+                    vendor.HardwareBindings,
+                    FeedbackBinding(
+                        module)),
+                SafetyKernel(),
+                vendor,
+                store);
+
+        var health =
+            host.Start();
+
+        if (health.State !=
+            ProductionHostState.Ready ||
+            store.Bytes is null)
+        {
+            throw new InvalidOperationException(
+                "Could not create sample recovery checkpoint.");
+        }
+
+        return
+            ActionLifecycleRecoveryCheckpointJson
+                .Deserialize(
+                    store.Bytes);
+    }
+
+    private static DeploymentBytes CompileDeployment(
+        string source)
+    {
+        var compile =
+            GanglionCompiler.Compile(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "performance.ganglion",
+                            source),
+                    ]));
+
+        if (!compile.Success ||
+            compile.Artifact is not
+                CompiledGanglionArtifact artifact)
+        {
+            throw new InvalidOperationException(
+                "Could not compile performance deployment.");
+        }
+
+        var artifactBytes =
+            Encoding.UTF8.GetBytes(
+                CanonicalArtifactSerializer.Serialize(
+                    artifact));
+
+        var inspection =
+            DeploymentArtifactInspector.Inspect(
+                artifactBytes);
+
+        if (!inspection.IsValid)
+        {
+            throw new InvalidOperationException(
+                "Performance deployment artifact was invalid.");
+        }
+
+        var manifestBytes =
+            Encoding.UTF8.GetBytes(
+                DeploymentManifestSerializer.Serialize(
+                    DeploymentArtifactInspector.CreateManifest(
+                        inspection)));
+
+        return new DeploymentBytes(
+            artifactBytes,
+            manifestBytes);
+    }
+
+    private static HardwareBooleanChannelBinding
+        HardwareBinding(
+            string module) =>
+        new(
+            new HardwareSignalId(
+                "sensor"),
+            new BooleanSensoryBinding(
+                new SemanticInputBindingId(
+                    $"{module}::sensor"),
+                SensoryBindingMode.LevelWithReconciliation,
+                new NeuronId(
+                    $"{module}::SensorTrue"),
+                new NeuronId(
+                    $"{module}::SensorFalse"),
+                new NeuronId(
+                    $"{module}::SensorUnknown")));
+
+    private static OutcomeFeedbackBinding FeedbackBinding(
+        string module) =>
+        new(
+            new SemanticInputBindingId(
+                $"{module}::OutcomeFeedback"),
+            AcceptedSourceNeuronId:
+                new NeuronId(
+                    $"{module}::Outcome"),
+            StartedSourceNeuronId:
+                new NeuronId(
+                    $"{module}::Outcome"),
+            CompletedSourceNeuronId:
+                new NeuronId(
+                    $"{module}::Outcome"),
+            FailedSourceNeuronId:
+                new NeuronId(
+                    $"{module}::Outcome"),
+            CancelledSourceNeuronId:
+                new NeuronId(
+                    $"{module}::Outcome"));
+
+    private static ReferenceSafetyKernel SafetyKernel() =>
+        new(
+            new SafetyPolicy(
+                new SafetyPolicyVersion(
+                    "performance-policy"),
+                ["Permit"]));
+
+    private static string SoakProgram(
+        string module) =>
+        $$"""
+        ganglion 1;
+        module {{module}} {
+            input bool Sensor mode level {
+                true -> SensorTrue;
+                false -> SensorFalse;
+                unknown -> SensorUnknown;
+            };
+            input pulse Outcome;
+            neuron Sink accumulator threshold 1000000.0;
+            connect sensor_true:
+                SensorTrue -> Sink
+                weight 1.0
+                delay 0ms;
+            connect sensor_false:
+                SensorFalse -> Sink
+                weight -1.0
+                delay 0ms;
+        }
+        """;
+
+    private static PerformanceMeasurement Measurement(
+        string name,
+        int operations,
+        TimeSpan elapsed,
+        long allocatedBytes,
+        long checksum)
+    {
+        var seconds =
+            Math.Max(
+                elapsed.TotalSeconds,
+                double.Epsilon);
+
+        return new PerformanceMeasurement(
+            name,
+            operations,
+            elapsed.TotalMilliseconds,
+            operations / seconds,
+            allocatedBytes,
+            (double)allocatedBytes /
+                operations,
+            checksum);
+    }
+
+    private static void ForceCollection()
+    {
+        GC.Collect(
+            GC.MaxGeneration,
+            GCCollectionMode.Forced,
+            blocking: true,
+            compacting: true);
+
+        GC.WaitForPendingFinalizers();
+
+        GC.Collect(
+            GC.MaxGeneration,
+            GCCollectionMode.Forced,
+            blocking: true,
+            compacting: true);
+    }
+
+    private sealed record DeploymentBytes(
+        byte[] ArtifactBytes,
+        byte[] ManifestBytes);
+
+    private sealed class MemoryCheckpointStore
+        : IRecoveryCheckpointStore
+    {
+        public byte[]? Bytes
+        {
+            get;
+            private set;
+        }
+
+        public byte[]? TryRead() =>
+            Bytes?.ToArray();
+
+        public void WriteAtomic(
+            ReadOnlySpan<byte> bytes)
+        {
+            Bytes =
+                bytes.ToArray();
+        }
+    }
+}
+
+public sealed record PerformanceMeasurement(
+    string Name,
+    int Operations,
+    double ElapsedMilliseconds,
+    double OperationsPerSecond,
+    long AllocatedBytes,
+    double AllocatedBytesPerOperation,
+    long Checksum);
+
+public sealed record PerformanceReport(
+    int SchemaVersion,
+    DateTimeOffset GeneratedAtUtc,
+    string? GitSha,
+    string Framework,
+    string OperatingSystem,
+    string ProcessArchitecture,
+    int ProcessorCount,
+    bool ServerGc,
+    IReadOnlyList<PerformanceMeasurement>
+        Measurements);
+
+public sealed record PerformanceOptions(
+    int RuntimeEvents,
+    int VendorFrames,
+    int CheckpointIterations,
+    string? OutputPath)
+{
+    public static PerformanceOptions Parse(
+        string[] args)
+    {
+        var runtimeEvents =
+            100_000;
+
+        var vendorFrames =
+            100_000;
+
+        var checkpointIterations =
+            10_000;
+
+        string? outputPath =
+            null;
+
+        for (var index = 0;
+             index < args.Length;
+             index++)
+        {
+            var option =
+                args[index];
+
+            switch (option)
+            {
+                case "--runtime-events":
+                    runtimeEvents =
+                        PositiveInt(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
+                case "--vendor-frames":
+                    vendorFrames =
+                        PositiveInt(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
+                case "--checkpoint-iterations":
+                    checkpointIterations =
+                        PositiveInt(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
+                case "--output":
+                    outputPath =
+                        RequiredValue(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
+                default:
+                    throw new ArgumentException(
+                        $"Unknown performance option '{option}'.");
+            }
+        }
+
+        return new PerformanceOptions(
+            runtimeEvents,
+            vendorFrames,
+            checkpointIterations,
+            outputPath);
+    }
+
+    private static int PositiveInt(
+        string[] args,
+        ref int index,
+        string option)
+    {
+        var value =
+            RequiredValue(
+                args,
+                ref index,
+                option);
+
+        if (!int.TryParse(
+                value,
+                out var parsed) ||
+            parsed <= 0)
+        {
+            throw new ArgumentException(
+                $"{option} must be a positive integer.");
+        }
+
+        return parsed;
+    }
+
+    private static string RequiredValue(
+        string[] args,
+        ref int index,
+        string option)
+    {
+        if (index + 1 >=
+            args.Length)
+        {
+            throw new ArgumentException(
+                $"{option} requires a value.");
+        }
+
+        index++;
+
+        var value =
+            args[index];
+
+        if (string.IsNullOrWhiteSpace(
+                value))
+        {
+            throw new ArgumentException(
+                $"{option} requires a non-empty value.");
+        }
+
+        return value;
+    }
+}
