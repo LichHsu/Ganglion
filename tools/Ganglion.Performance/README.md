@@ -1,0 +1,15 @@
+# Ganglion.Performance
+
+Operational performance characterization harness for the frozen Ganglion architecture.
+
+This tool is deliberately outside `Ganglion.slnx` and outside the normal CI regression path. It measures implementation characteristics only; results do not participate in semantic decisions and do not define compatibility or real-time guarantees.
+
+Current scenarios:
+
+- `reference-runtime-events`: deterministic ReferenceRuntime external-spike processing.
+- `virtual-vendor-hardware-ingress`: steady-state Virtual Vendor -> HardwareSensoryGateway incremental-frame processing.
+- `recovery-checkpoint-serialize`: serialization of a real production-host recovery checkpoint.
+
+Each result reports operation count, elapsed milliseconds, operations/second, thread allocation bytes, allocation bytes/operation, and a scenario checksum. The JSON report also captures runtime/OS/architecture metadata and the Git SHA when run in GitHub Actions.
+
+Use the dedicated `Performance Characterization` workflow for comparable CI-hosted runs. Pull requests touching the harness use a smaller smoke scale; the scheduled/manual runs use the larger characterization scale. There are intentionally no pass/fail performance thresholds yet.

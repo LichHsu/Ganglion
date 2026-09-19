@@ -28,3 +28,17 @@ The validation track MUST NOT:
 - turn Virtual Vendor diagnostics into production-side special cases.
 
 Larger performance runs and real vendor pilots remain separate follow-on work. Performance measurements are operational evidence and MUST NOT participate in semantic decisions.
+
+## Performance characterization
+
+Performance evidence is collected by the independent `tools/Ganglion.Performance` harness and `.github/workflows/performance.yml`.
+
+The initial baseline covers ReferenceRuntime event processing, Virtual Vendor -> HardwareSensoryGateway frame ingress, and recovery-checkpoint serialization. Reports contain throughput and allocation measurements plus environment metadata.
+
+Performance results are observational only:
+
+- they MUST NOT alter logical time, event ordering, retry, safety, recovery, or dispatch decisions;
+- no hard real-time claim is inferred from hosted-runner measurements;
+- no regression threshold is enforced until enough comparable historical samples exist;
+- larger characterization runs stay outside normal CI; only harness-changing pull requests execute the smaller performance smoke.
+
