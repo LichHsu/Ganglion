@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ganglionctl</AssemblyName>
+    <RootNamespace>Ganglion.ControlCli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Ganglion.LocalControl/Ganglion.LocalControl.csproj" />
+  </ItemGroup>
+</Project>
