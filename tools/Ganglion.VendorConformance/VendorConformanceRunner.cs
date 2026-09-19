@@ -249,10 +249,13 @@ public static class VendorConformanceRunner
                 7),
             42);
 
-        Require(
-            adapter.TryReceiveIncremental(
-                out var frame),
-            "Connected signal mutation must emit one incremental frame.");
+        if (!adapter.TryReceiveIncremental(
+                out var frame) ||
+            frame is null)
+        {
+            throw new InvalidOperationException(
+                "Connected signal mutation must emit one incremental frame.");
+        }
 
         Require(
             frame.ConnectionGeneration == 1 &&
@@ -374,10 +377,13 @@ public static class VendorConformanceRunner
                 1),
             61);
 
-        Require(
-            adapter.TryReceiveIncremental(
-                out var frame),
-            "Gateway conformance mutation did not emit a frame.");
+        if (!adapter.TryReceiveIncremental(
+                out var frame) ||
+            frame is null)
+        {
+            throw new InvalidOperationException(
+                "Gateway conformance mutation did not emit a frame.");
+        }
 
         var result =
             gateway.AcceptIncremental(
