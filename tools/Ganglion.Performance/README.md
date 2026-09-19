@@ -8,7 +8,9 @@ Current scenarios:
 
 - `reference-runtime-events`: deterministic ReferenceRuntime external-spike processing.
 - `virtual-vendor-hardware-ingress`: steady-state Virtual Vendor -> HardwareSensoryGateway incremental-frame processing.
+- `execution-log-canonical-append`: canonical hash-chained execution-log record creation/serialization into a counting sink.
 - `recovery-checkpoint-serialize`: serialization of a real production-host recovery checkpoint.
+- `static-log-verifier-records`: independent offline verification throughput over a generated valid frozen log and self-contained pattern.
 
 Each result reports operation count, elapsed milliseconds, operations/second, thread allocation bytes, allocation bytes/operation, and a scenario checksum. The JSON report also captures runtime/OS/architecture metadata and the Git SHA when run in GitHub Actions.
 
