@@ -70,3 +70,15 @@ For every generated case the suite requires:
 
 The generator uses an explicitly implemented stable pseudo-random sequence rather than System.Random so seed reproduction does not depend on runtime-specific Random implementation details. Generated topology is deliberately acyclic in this first campaign so expected semantic cycle faults are not mixed with determinism failures.
 
+## Serialized-artifact corruption validation
+
+A bounded corruption suite exercises the existing serialized trust boundaries without introducing a fuzzing framework or changing valid product formats.
+
+The campaign covers canonical compiled artifacts (`.gngc`), deployment manifests (`.gngm`), recovery checkpoints, immutable execution logs (`.gnglog`), and compiled analysis patterns (`.gngp`).
+
+Fixed mutations include truncation, trailing garbage/non-canonical line termination, invalid UTF-8, structural/version corruption, pattern-hash corruption, and retained-hash log record removal where applicable.
+
+The maintenance invariant is deterministic fail-closed behavior: the same corrupted bytes must repeatedly produce the same validation findings, verifier report, or exception type/message. Valid baseline bytes are first accepted before their corrupted variants are exercised.
+
+This campaign is intentionally bounded. It is not an unbounded fuzzer and does not define new accepted input syntax.
+
