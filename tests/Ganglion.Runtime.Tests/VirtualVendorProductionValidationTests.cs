@@ -8,6 +8,7 @@ using Ganglion.Deployment;
 using Ganglion.Hardware;
 using Ganglion.Production;
 using Ganglion.Safety;
+using Ganglion.Vendors.Abstractions;
 using Ganglion.Vendors.Virtual;
 
 namespace Ganglion.Runtime.Tests;
