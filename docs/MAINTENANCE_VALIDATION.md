@@ -82,3 +82,18 @@ The maintenance invariant is deterministic fail-closed behavior: the same corrup
 
 This campaign is intentionally bounded. It is not an unbounded fuzzer and does not define new accepted input syntax.
 
+## v1 compatibility golden signatures
+
+A compact golden-signature gate protects representative canonical bytes from the frozen M1-M16 Ganglion v1.0.0 baseline without storing a large binary fixture corpus.
+
+One fixed source file identity and DSL program exercises schema-2 compilation with sensory/action bindings and leaky-neuron semantics. The test records SHA-256 signatures for exactly four outputs:
+
+- canonical compiled artifact bytes (`.gngc`);
+- canonical deployment manifest bytes (`.gngm`);
+- the final serialized RuntimeSnapshot after fixed semantic inputs;
+- the serialized lifecycle recovery checkpoint wrapping that runtime checkpoint.
+
+A signature change is not automatically a defect, but it is never an incidental maintenance change: it requires explicit review against the frozen compatibility/versioning contracts before the expected signature is updated.
+
+Post-v1 M18/M19 execution-log and analysis-pattern formats are intentionally excluded from this v1 golden gate and remain covered by their own validation suites.
+
