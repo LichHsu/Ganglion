@@ -89,7 +89,7 @@ public sealed class LocalNamedPipeControlTests
     }
 
     [Fact]
-    public void M20G_MalformedFrameNeverInvokesHandler()
+    public async Task M20G_MalformedFrameNeverInvokesHandler()
     {
         var pipeName = TestPipeName();
         var server = new NamedPipeLocalControlServer(pipeName);
@@ -143,7 +143,7 @@ public sealed class LocalNamedPipeControlTests
         Assert.Equal(string.Empty, response.RequestId);
         Assert.Equal(0, invoked);
 
-        serverTask.GetAwaiter().GetResult();
+        await serverTask;
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public sealed class LocalNamedPipeControlTests
     }
 
     [Fact]
-    public void M20I_J_StatusUsesIndependentNamedPipeConnections()
+    public async Task M20I_J_StatusUsesIndependentNamedPipeConnections()
     {
         using var fixture = Fixture("M20Status", initialValue: false, allowed: true);
         fixture.Session.Start();
@@ -201,13 +201,13 @@ public sealed class LocalNamedPipeControlTests
         var server = new NamedPipeLocalControlServer(pipeName);
         var client = new NamedPipeLocalControlClient(pipeName);
 
-        var first = Send(
+        var first = await SendAsync(
             server,
             handler,
             client,
             Request("status-1", LocalControlCommands.Status));
 
-        var second = Send(
+        var second = await SendAsync(
             server,
             handler,
             client,
@@ -241,7 +241,7 @@ public sealed class LocalNamedPipeControlTests
     }
 
     [Fact]
-    public void M20M_SetAndRunRemainSafetyGated()
+    public async Task M20M_SetAndRunRemainSafetyGated()
     {
         using var fixture = Fixture("M20Safety", initialValue: false, allowed: false);
         fixture.Session.Start();
@@ -255,7 +255,7 @@ public sealed class LocalNamedPipeControlTests
         var client = new NamedPipeLocalControlClient(pipeName);
 
         Assert.True(
-            Send(
+            await SendAsync(
                 server,
                 handler,
                 client,
@@ -268,7 +268,7 @@ public sealed class LocalNamedPipeControlTests
                 .Success);
 
         Assert.True(
-            Send(
+            await SendAsync(
                 server,
                 handler,
                 client,
@@ -390,7 +390,7 @@ public sealed class LocalNamedPipeControlTests
     }
 
     [Fact]
-    public void M20P_Q_GanglionCtlControlsHostAndStopIsIdempotent()
+    public async Task M20P_Q_GanglionCtlControlsHostAndStopIsIdempotent()
     {
         using var fixture = Fixture("M20Ctl", initialValue: false, allowed: true);
         fixture.Session.Start();
@@ -412,7 +412,7 @@ public sealed class LocalNamedPipeControlTests
             stdout,
             stderr);
 
-        serverTask.GetAwaiter().GetResult();
+        await serverTask;
 
         Assert.Equal(0, exitCode);
         Assert.Equal(string.Empty, stderr.ToString());
@@ -495,7 +495,7 @@ public sealed class LocalNamedPipeControlTests
                 .Success);
     }
 
-    private static LocalControlResponse Send(
+    private static async Task<LocalControlResponse> SendAsync(
         NamedPipeLocalControlServer server,
         LocalControlCommandHandler handler,
         NamedPipeLocalControlClient client,
@@ -505,7 +505,7 @@ public sealed class LocalNamedPipeControlTests
             () => server.ServeOnce(handler.Handle));
 
         var response = client.Send(request);
-        var served = serverTask.GetAwaiter().GetResult();
+        var served = await serverTask;
 
         Assert.Equal(
             LocalControlJson.SerializeResponse(served),
