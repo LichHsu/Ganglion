@@ -11,5 +11,6 @@
     <ProjectReference Include="../Ganglion.Control/Ganglion.Control.csproj" />
     <ProjectReference Include="../Ganglion.Vendors.Virtual/Ganglion.Vendors.Virtual.csproj" />
     <ProjectReference Include="../Ganglion.LogSchema/Ganglion.LogSchema.csproj" />
+    <ProjectReference Include="../Ganglion.LocalControl/Ganglion.LocalControl.csproj" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Ganglion.Adapters;
 using Ganglion.Core;
 using Ganglion.Hardware;
+using Ganglion.LocalControl;
 using Ganglion.Safety;
 using Ganglion.Vendors.Virtual;
 
@@ -31,6 +32,9 @@ internal sealed class LocalHostFileConfiguration
 
     public int MaxTimestampStepsPerRun { get; set; } =
         4096;
+
+    public string ControlPipeName { get; set; } =
+        LocalControlContract.DefaultPipeName;
 
     public List<VirtualSignalConfiguration> Signals { get; set; } =
         [];
@@ -68,6 +72,13 @@ internal sealed class LocalHostFileConfiguration
         {
             throw new InvalidOperationException(
                 $"Unsupported local host configuration schema '{result.SchemaVersion}'.");
+        }
+
+        if (string.IsNullOrWhiteSpace(
+                result.ControlPipeName))
+        {
+            throw new InvalidOperationException(
+                "Local host controlPipeName must be non-empty.");
         }
 
         return result;
