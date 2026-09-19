@@ -364,6 +364,412 @@ public sealed class VirtualVendorProductionValidationTests
             right.Store.WriteCount);
     }
 
+    [Theory]
+    [InlineData(11)]
+    [InlineData(97)]
+    [InlineData(65537)]
+    public void BoundedDeterministicChaosIsReplayable(
+        int seed)
+    {
+        const int stepCount =
+            128;
+
+        var module =
+            $"ValidationChaos{seed}";
+
+        var deployment =
+            CompileDeployment(
+                SoakProgram(
+                    module));
+
+        var left =
+            Fixture(
+                module,
+                deployment,
+                initialValue: false);
+
+        var right =
+            Fixture(
+                module,
+                deployment,
+                initialValue: false);
+
+        var leftEvidence =
+            RunBoundedChaos(
+                left,
+                module,
+                seed,
+                stepCount);
+
+        var rightEvidence =
+            RunBoundedChaos(
+                right,
+                module,
+                seed,
+                stepCount);
+
+        Assert.Equal(
+            leftEvidence,
+            rightEvidence);
+
+        Assert.Equal(
+            0,
+            leftEvidence.ExternalCreateCount);
+        Assert.Equal(
+            ProductionHostState.Ready,
+            leftEvidence.FinalState);
+        Assert.NotNull(
+            left.Store.Bytes);
+        Assert.Equal(
+            left.Store.Bytes,
+            right.Store.Bytes);
+    }
+
+    private static ChaosEvidence RunBoundedChaos(
+        HostFixture fixture,
+        string module,
+        int seed,
+        int stepCount)
+    {
+        Assert.True(
+            stepCount >= 6);
+
+        var host =
+            fixture.Host;
+
+        Assert.Equal(
+            ProductionHostState.Ready,
+            host.Start().State);
+
+        var generation =
+            1UL;
+
+        var logicalMilliseconds =
+            0;
+
+        var currentValue =
+            false;
+
+        ConnectAndAdmitSnapshot(
+            host,
+            fixture.Vendor,
+            generation,
+            logicalMilliseconds);
+
+        Assert.Equal(
+            ControlSessionState.Active,
+            host.RunUntilQuiescent(
+                AllowedContext()).State);
+
+        HardwareBooleanIncrementalFrame?
+            lastAcceptedFrame =
+                null;
+
+        var acceptedCount =
+            0;
+
+        var duplicateCount =
+            0;
+
+        var staleCount =
+            0;
+
+        var reconnectCount =
+            0;
+
+        var restartCount =
+            0;
+
+        var state =
+            unchecked(
+                (ulong)(uint)seed) +
+            0x9E3779B97F4A7C15UL;
+
+        for (var index = 0;
+             index < stepCount;
+             index++)
+        {
+            var operation =
+                index < 6
+                    ? index
+                    : NextChaosValue(
+                        ref state,
+                        6);
+
+            switch (operation)
+            {
+                case 0:
+                case 1:
+                {
+                    logicalMilliseconds++;
+                    currentValue =
+                        !currentValue;
+
+                    fixture.Vendor.SetBoolean(
+                        new HardwareSignalId(
+                            "sensor"),
+                        currentValue,
+                        ObservationQuality.Good,
+                        NcsTime.FromMilliseconds(
+                            logicalMilliseconds),
+                        checked(
+                            (ulong)(30_000 +
+                                    index)));
+
+                    Assert.True(
+                        fixture.Vendor
+                            .TryReceiveIncremental(
+                                out var frame));
+
+                    Assert.Equal(
+                        HardwareIngressStatus.Accepted,
+                        host.AcceptHardwareIncremental(
+                            frame).Status);
+
+                    Assert.Equal(
+                        ControlSessionState.Active,
+                        host.RunUntilQuiescent(
+                            AllowedContext()).State);
+
+                    lastAcceptedFrame =
+                        frame;
+
+                    acceptedCount++;
+
+                    break;
+                }
+
+                case 2:
+                {
+                    if (lastAcceptedFrame is null)
+                    {
+                        index--;
+                        continue;
+                    }
+
+                    fixture.Vendor
+                        .QueueRawIncrementalForFaultInjection(
+                            lastAcceptedFrame);
+
+                    Assert.True(
+                        fixture.Vendor
+                            .TryReceiveIncremental(
+                                out var duplicate));
+
+                    Assert.Equal(
+                        HardwareIngressStatus
+                            .DuplicateIgnored,
+                        host.AcceptHardwareIncremental(
+                            duplicate).Status);
+
+                    duplicateCount++;
+
+                    break;
+                }
+
+                case 3:
+                {
+                    var staleGeneration =
+                        generation == 1
+                            ? 0UL
+                            : generation - 1;
+
+                    var stale =
+                        new HardwareBooleanIncrementalFrame(
+                            staleGeneration,
+                            ulong.MaxValue,
+                            NcsTime.FromMilliseconds(
+                                logicalMilliseconds),
+                            new HardwareSignalId(
+                                "sensor"),
+                            !currentValue,
+                            ObservationQuality.Unknown,
+                            checked(
+                                (ulong)(40_000 +
+                                        index)));
+
+                    fixture.Vendor
+                        .QueueRawIncrementalForFaultInjection(
+                            stale);
+
+                    Assert.True(
+                        fixture.Vendor
+                            .TryReceiveIncremental(
+                                out var received));
+
+                    Assert.Equal(
+                        HardwareIngressStatus
+                            .StaleIgnored,
+                        host.AcceptHardwareIncremental(
+                            received).Status);
+
+                    staleCount++;
+
+                    break;
+                }
+
+                case 4:
+                {
+                    host.DisconnectHardware();
+                    fixture.Vendor.Disconnect();
+
+                    logicalMilliseconds++;
+                    currentValue =
+                        !currentValue;
+
+                    fixture.Vendor.SetBoolean(
+                        new HardwareSignalId(
+                            "sensor"),
+                        currentValue,
+                        ObservationQuality.Good,
+                        NcsTime.FromMilliseconds(
+                            logicalMilliseconds),
+                        checked(
+                            (ulong)(50_000 +
+                                    index)));
+
+                    Assert.False(
+                        fixture.Vendor
+                            .TryReceiveIncremental(
+                                out _));
+
+                    generation++;
+
+                    ConnectAndAdmitSnapshot(
+                        host,
+                        fixture.Vendor,
+                        generation,
+                        logicalMilliseconds);
+
+                    Assert.Equal(
+                        ControlSessionState.Active,
+                        host.RunUntilQuiescent(
+                            AllowedContext()).State);
+
+                    lastAcceptedFrame =
+                        null;
+
+                    reconnectCount++;
+
+                    break;
+                }
+
+                case 5:
+                {
+                    host.DisconnectHardware();
+                    fixture.Vendor.Disconnect();
+
+                    host =
+                        NewHost(
+                            fixture.Deployment,
+                            fixture.Vendor,
+                            fixture.Store,
+                            module);
+
+                    Assert.Equal(
+                        ProductionHostState.Recovering,
+                        host.Start().State);
+
+                    Assert.Equal(
+                        ActionLifecycleReconciliationStatus
+                            .Completed,
+                        host.Reconcile().Status);
+
+                    Assert.Equal(
+                        ProductionHostState.Ready,
+                        host.State);
+
+                    generation++;
+                    logicalMilliseconds++;
+
+                    ConnectAndAdmitSnapshot(
+                        host,
+                        fixture.Vendor,
+                        generation,
+                        logicalMilliseconds);
+
+                    Assert.Equal(
+                        ControlSessionState.Active,
+                        host.RunUntilQuiescent(
+                            AllowedContext()).State);
+
+                    lastAcceptedFrame =
+                        null;
+
+                    restartCount++;
+
+                    break;
+                }
+
+                default:
+                    throw new InvalidOperationException(
+                        "Unsupported chaos operation.");
+            }
+
+            Assert.Equal(
+                ProductionHostState.Ready,
+                host.State);
+            Assert.Null(
+                host.Fault);
+            Assert.Equal(
+                0,
+                fixture.Vendor.ExternalCreateCount);
+        }
+
+        Assert.True(
+            acceptedCount > 0);
+        Assert.True(
+            duplicateCount > 0);
+        Assert.True(
+            staleCount > 0);
+        Assert.True(
+            reconnectCount > 0);
+        Assert.True(
+            restartCount > 0);
+
+        return new ChaosEvidence(
+            HealthSignature(
+                host.Health),
+            fixture.Store.WriteCount,
+            fixture.Vendor.ExternalCreateCount,
+            host.State,
+            generation,
+            logicalMilliseconds,
+            acceptedCount,
+            duplicateCount,
+            staleCount,
+            reconnectCount,
+            restartCount);
+    }
+
+    private static int NextChaosValue(
+        ref ulong state,
+        int exclusiveMaximum)
+    {
+        state +=
+            0x9E3779B97F4A7C15UL;
+
+        var value =
+            state;
+
+        value =
+            (value ^
+             (value >> 30)) *
+            0xBF58476D1CE4E5B9UL;
+
+        value =
+            (value ^
+             (value >> 27)) *
+            0x94D049BB133111EBUL;
+
+        value ^=
+            value >> 31;
+
+        return checked(
+            (int)(value %
+                  (uint)exclusiveMaximum));
+    }
+
     private static void RunExtendedSoak(
         HostFixture fixture,
         int frameCount,
@@ -485,21 +891,32 @@ public sealed class VirtualVendorProductionValidationTests
     private static void ConnectAndAdmitSnapshot(
         HostFixture fixture,
         ulong generation,
+        int logicalMilliseconds) =>
+        ConnectAndAdmitSnapshot(
+            fixture.Host,
+            fixture.Vendor,
+            generation,
+            logicalMilliseconds);
+
+    private static void ConnectAndAdmitSnapshot(
+        GanglionProductionHost host,
+        VirtualVendorAdapter vendor,
+        ulong generation,
         int logicalMilliseconds)
     {
         var snapshot =
-            fixture.Vendor.Connect(
+            vendor.Connect(
                 new VendorConnectionRequest(
                     generation,
                     NcsTime.FromMilliseconds(
                         logicalMilliseconds)));
 
-        fixture.Host.BeginHardwareConnection(
+        host.BeginHardwareConnection(
             generation);
 
         Assert.Equal(
             HardwareIngressStatus.Accepted,
-            fixture.Host.ApplyHardwareSnapshot(
+            host.ApplyHardwareSnapshot(
                 snapshot).Status);
     }
 
@@ -726,6 +1143,19 @@ public sealed class VirtualVendorProductionValidationTests
             health.CurrentLogicalTime?.Nanoseconds,
             health.PendingExecutionCount,
             health.Fault?.Kind);
+
+    private sealed record ChaosEvidence(
+        string HealthSignature,
+        int CheckpointWriteCount,
+        int ExternalCreateCount,
+        ProductionHostState FinalState,
+        ulong FinalGeneration,
+        int FinalLogicalMilliseconds,
+        int AcceptedCount,
+        int DuplicateCount,
+        int StaleCount,
+        int ReconnectCount,
+        int RestartCount);
 
     private sealed record DeploymentBytes(
         byte[] ArtifactBytes,

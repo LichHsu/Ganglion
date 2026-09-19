@@ -112,3 +112,13 @@ The invariants are that external execution creation never exceeds one for a dete
 
 The campaign reuses the existing ProductionHost test fixtures and reference recoverable dispatcher. It introduces no generic crash framework, scheduler, production hook, schema, or runtime behavior.
 
+## Bounded deterministic chaos validation
+
+The final planned pure-software validation campaign mixes existing Virtual Vendor and ProductionHost behaviors under fixed, replayable seeds.
+
+Each 128-step case includes guaranteed coverage of accepted incremental frames, exact duplicates, stale-generation frames, disconnect/reconnect with disconnected state mutation, and full ProductionHost restart/reconciliation. Remaining operations are selected by a small explicit stable pseudo-random sequence so the same seed remains reproducible across runtime versions.
+
+Two independent runs for each seed must produce identical final health evidence, checkpoint-write counts, operation counts, logical position, and byte-identical recovery checkpoints. The high-threshold validation network intentionally produces no external actions, so any non-zero external-create count is a regression.
+
+This closes the currently planned validation-expansion sequence. Future maintenance should add tests in response to concrete defects, specification changes, or demonstrated coverage gaps rather than introduce broader generative/chaos frameworks by default.
+
