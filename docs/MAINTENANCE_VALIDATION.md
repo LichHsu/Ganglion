@@ -55,3 +55,18 @@ This evidence does not add runtime inputs or observability callbacks. Comparison
 Reusable CI/simulator conformance for future real vendor packages is defined in `docs/VENDOR_ADAPTER_CONFORMANCE.md` and implemented by `VendorAdapterConformanceSuite` in the test project. The suite does not change `IVendorAdapter`; vendor-specific signal driving and side-effect observation are supplied only by a test harness.
 
 Passing the suite is not hardware certification. Real-device support still requires separate hardware-in-the-loop evidence for a named device/firmware/SDK/network configuration.
+
+## Deterministic generative runtime validation
+
+The runtime regression suite includes a seeded test-only generator for valid acyclic accumulator networks and external input sequences.
+
+Each seed is independently reproducible and varies network size, thresholds, refractory durations, positive/negative synapse weights, zero/positive delays, input strengths, timestamps, and source neurons.
+
+For every generated case the suite requires:
+
+- two complete runs from the same generated case to produce byte-identical serialized final RuntimeSnapshot evidence;
+- snapshot JSON round-trip plus ReferenceRuntime restore at a deterministic mid-run logical time to produce the same final RuntimeSnapshot bytes as uninterrupted execution;
+- both uninterrupted and restored execution to remain unfaulted.
+
+The generator uses an explicitly implemented stable pseudo-random sequence rather than System.Random so seed reproduction does not depend on runtime-specific Random implementation details. Generated topology is deliberately acyclic in this first campaign so expected semantic cycle faults are not mixed with determinism failures.
+
