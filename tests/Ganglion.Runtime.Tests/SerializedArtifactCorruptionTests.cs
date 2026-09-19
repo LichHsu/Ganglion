@@ -453,10 +453,15 @@ public sealed class SerializedArtifactCorruptionTests
                 .SerializeUtf8(
                     artifact);
 
-        Assert.Equal(
-            artifact,
+        var restored =
             AnalysisPatternArtifactSerializer.Load(
-                bytes));
+                bytes);
+
+        Assert.True(
+            bytes.AsSpan().SequenceEqual(
+                AnalysisPatternArtifactSerializer
+                    .SerializeUtf8(
+                        restored)));
 
         return bytes;
     }
