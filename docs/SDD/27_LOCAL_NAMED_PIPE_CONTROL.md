@@ -1,6 +1,6 @@
 # Local Named-Pipe Control Surface — M20
 
-**Status:** Normative design — implementation pending  
+**Status:** Implemented normative design — M20 Complete  
 **Ganglion v1.0.0 baseline:** unchanged  
 **LocalControlContractVersion:** 1  
 **Transport:** local named pipe only  
