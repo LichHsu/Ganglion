@@ -1,4 +1,5 @@
 using Ganglion.Analysis;
+using Ganglion.Core;
 using Ganglion.Deployment;
 using Ganglion.LogSchema;
 
