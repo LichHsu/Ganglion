@@ -1,0 +1,53 @@
+name: Cross-run Determinism
+
+on:
+  pull_request:
+    paths:
+      - "tools/Ganglion.Determinism/**"
+      - ".github/workflows/determinism.yml"
+      - "docs/MAINTENANCE_VALIDATION.md"
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: Incremental frames per run
+        required: true
+        default: "10000"
+      frames_per_generation:
+        description: Frames before reconnect generation rollover
+        required: true
+        default: "1000"
+  schedule:
+    - cron: "43 4 * * 3"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Resolve scale
+        id: scale
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "frames=256" >> "$GITHUB_OUTPUT"
+            echo "frames_per_generation=64" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "frames=${{ inputs.frames }}" >> "$GITHUB_OUTPUT"
+            echo "frames_per_generation=${{ inputs.frames_per_generation }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "frames=10000" >> "$GITHUB_OUTPUT"
+            echo "frames_per_generation=1000" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore
+        run: dotnet restore tools/Ganglion.Determinism/Ganglion.Determinism.csproj
+      - name: Validate identical runs
+        run: |
+          dotnet run             --project tools/Ganglion.Determinism/Ganglion.Determinism.csproj             --configuration Release             --no-restore             --             --frames "${{ steps.scale.outputs.frames }}"             --frames-per-generation "${{ steps.scale.outputs.frames_per_generation }}"             --output artifacts/determinism.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ganglion-determinism-${{ github.run_id }}
+          path: artifacts/determinism.json
+          if-no-files-found: error
