@@ -1,0 +1,30 @@
+# Maintenance Validation Track
+
+**Status:** Active maintenance validation  
+**Baseline:** M0-M19 complete; no implicit M20  
+**Product contracts:** unchanged
+
+This track strengthens evidence for the frozen Ganglion architecture without adding product features or changing runtime, vendor, recovery, deployment, log, or verifier contracts.
+
+## Current CI validation campaign
+
+The Virtual Vendor production validation suite exercises composition boundaries that are broader than the original milestone unit/acceptance cases:
+
+- raw Virtual Vendor sequence-gap injection reaches the production hardware boundary unchanged and faults before external dispatch;
+- exact duplicates and stale-generation frames retain their explicit ignore semantics, while conflicting duplicates fail closed;
+- a stale-checkpoint crash after Virtual Vendor external creation is recovered with `DispatchOrRecover` adoption and never creates the external action twice;
+- a 1,024-frame deterministic soak crosses four connection generations, including disconnected state mutation and authoritative reconnect snapshots;
+- two independent extended-soak runs must end with byte-identical recovery checkpoints, identical host health signatures, and identical checkpoint-write counts.
+
+These tests are maintenance evidence only. They do not define new semantic behavior.
+
+## Guardrails
+
+The validation track MUST NOT:
+
+- change Runtime SemanticVersion, snapshot/checkpoint/log/artifact schemas, or release compatibility;
+- add wall-clock scheduling, background loops, retries, or random identities to semantic execution;
+- weaken Safety, recovery, hardware-generation, or independent-verifier boundaries;
+- turn Virtual Vendor diagnostics into production-side special cases.
+
+Larger performance runs and real vendor pilots remain separate follow-on work. Performance measurements are operational evidence and MUST NOT participate in semantic decisions.
