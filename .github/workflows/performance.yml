@@ -35,12 +35,15 @@ on:
   schedule:
     - cron: "17 3 * * 0"
 
+permissions:
+  contents: read
+
 jobs:
   characterize:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Resolve scale
@@ -74,7 +77,7 @@ jobs:
       - name: Characterize
         run: |
           dotnet run             --project tools/Ganglion.Performance/Ganglion.Performance.csproj             --configuration Release             --no-restore             --             --runtime-events "${{ steps.scale.outputs.runtime_events }}"             --vendor-frames "${{ steps.scale.outputs.vendor_frames }}"             --log-records "${{ steps.scale.outputs.log_records }}"             --checkpoint-iterations "${{ steps.scale.outputs.checkpoint_iterations }}"             --verifier-records "${{ steps.scale.outputs.verifier_records }}"             --verifier-iterations "${{ steps.scale.outputs.verifier_iterations }}"             --output artifacts/performance.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ganglion-performance-${{ github.run_id }}
           path: artifacts/performance.json
