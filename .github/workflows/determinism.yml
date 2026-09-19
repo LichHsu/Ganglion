@@ -19,12 +19,15 @@ on:
   schedule:
     - cron: "43 4 * * 3"
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Resolve scale
@@ -46,7 +49,7 @@ jobs:
       - name: Validate identical runs
         run: |
           dotnet run             --project tools/Ganglion.Determinism/Ganglion.Determinism.csproj             --configuration Release             --no-restore             --             --frames "${{ steps.scale.outputs.frames }}"             --frames-per-generation "${{ steps.scale.outputs.frames_per_generation }}"             --output artifacts/determinism.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ganglion-determinism-${{ github.run_id }}
           path: artifacts/determinism.json
