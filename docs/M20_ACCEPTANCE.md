@@ -1,6 +1,6 @@
 # M20 Acceptance — Local Named-Pipe Control Surface
 
-**Status:** Pending implementation  
+**Status:** Complete  
 **Owning design:** `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md`
 
 M20 is accepted only when all items below pass.

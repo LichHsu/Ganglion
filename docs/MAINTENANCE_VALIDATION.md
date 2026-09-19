@@ -122,3 +122,21 @@ Two independent runs for each seed must produce identical final health evidence,
 
 This closes the currently planned validation-expansion sequence. Future maintenance should add tests in response to concrete defects, specification changes, or demonstrated coverage gaps rather than introduce broader generative/chaos frameworks by default.
 
+## Local named-pipe control validation
+
+M20 separates operator clients from LocalHost process ownership through a local-only named-pipe contract.
+
+Validation requires:
+
+- the BCL-only `Ganglion.LocalControl` assembly to remain independent of Ganglion execution assemblies;
+- the separate `ganglionctl` executable to depend on LocalControl but not LocalHost;
+- canonical request/response JSON to round-trip byte-identically;
+- malformed/unsupported requests to fail before invoking a Ganglion operation;
+- each named-pipe connection to carry exactly one request and one response;
+- set/run commands to continue through the existing Virtual Vendor -> Hardware -> Production -> Safety path;
+- connect/disconnect to preserve hardware generation semantics;
+- outcome/reconciliation to preserve existing execution identity and recovery behavior;
+- request IDs and transport metadata to remain absent from checkpoints and immutable execution-log facts.
+
+The control transport is operational only. It does not add logical time, scheduling, retry, remote access, or new action-dispatch semantics.
+

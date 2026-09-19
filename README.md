@@ -406,3 +406,23 @@ M1-M16 define Ganglion v1.0.0:
 - Production Host contract: `1`
 
 The v1.0.0 baseline does **not** claim hard real-time guarantees on a general-purpose operating system, functional-safety certification, or bundled PLC / robot / drive vendor drivers.
+
+## Local control process separation (M20)
+
+LocalHost owns the running NCS session and exposes a local named-pipe control endpoint. The build/deployment `ganglion` CLI remains separate and unchanged.
+
+Manual local control uses the thin `ganglionctl` client:
+
+```bash
+dotnet run --project src/Ganglion.LocalHost/Ganglion.LocalHost.csproj -- local-host.json
+
+dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- status
+dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- set sensor true 1000000
+dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- run
+dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- stop
+```
+
+Use `--pipe <name>` on `ganglionctl` when `controlPipeName` in the local-host configuration is not the default `ganglion-local`.
+
+A future UI can reference `Ganglion.LocalControl` directly and does not need to embed or invoke CLI parsing.
+

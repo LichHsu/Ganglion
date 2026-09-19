@@ -365,7 +365,7 @@ The NCS/LocalHost side has no `.gngp` input or setting.
 
 Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and release-baseline smoke pass; independent offline verification proves frozen evidence conforms without pattern/verifier participation in execution.
 
-## M20 — Local named-pipe control surface — Specification complete, implementation pending
+## M20 — Local named-pipe control surface — Complete
 
 - Separate LocalHost ownership from operator clients with a local named-pipe request/response boundary.
 - Add a BCL-only `Ganglion.LocalControl` contract/client library.
