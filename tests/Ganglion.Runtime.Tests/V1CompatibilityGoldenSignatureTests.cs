@@ -124,6 +124,16 @@ public sealed class V1CompatibilityGoldenSignatureTests
                 $"runtimeSnapshot={Digest(runtimeSnapshotBytes)}",
                 $"recoveryCheckpoint={Digest(recoveryCheckpointBytes)}");
 
+        if (string.Equals(
+                ExpectedSignatures.Trim(),
+                "BOOTSTRAP",
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Golden signatures:\n" +
+                actual);
+        }
+
         Assert.Equal(
             ExpectedSignatures.Trim(),
             actual);
