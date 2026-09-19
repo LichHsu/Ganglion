@@ -97,3 +97,18 @@ A signature change is not automatically a defect, but it is never an incidental 
 
 Post-v1 M18/M19 execution-log and analysis-pattern formats are intentionally excluded from this v1 golden gate and remain covered by their own validation suites.
 
+## Bounded crash/recovery campaign
+
+Production-host restart validation includes a bounded set of explicit crash windows rather than a general state-machine framework.
+
+The campaign exercises:
+
+- restart after an accepted hardware snapshot has persisted semantic input but before runtime execution;
+- checkpoint persistence failure after a terminal external outcome is already durable at the recoverable dispatcher;
+- repeated restart while an execution remains pending behind the reconciliation barrier;
+- restart after a Safety denial to prove recovery cannot replay the denied intent into an external dispatch.
+
+The invariants are that external execution creation never exceeds one for a deterministic intent, externally durable terminal evidence can close a stale checkpoint after restart, repeated pending reconciliation is byte-stable and side-effect free, and Safety-denied work remains non-dispatching across restart.
+
+The campaign reuses the existing ProductionHost test fixtures and reference recoverable dispatcher. It introduces no generic crash framework, scheduler, production hook, schema, or runtime behavior.
+

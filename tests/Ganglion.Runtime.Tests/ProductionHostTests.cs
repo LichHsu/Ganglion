@@ -747,6 +747,300 @@ public sealed class ProductionHostTests
         }
     }
 
+    [Fact]
+    public void CrashAfterHardwareAdmissionReplaysPendingInputExactlyOnce()
+    {
+        var module =
+            "CrashAfterAdmission";
+
+        var fixture =
+            Fixture(
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Ready,
+            fixture.Host.Start().State);
+
+        fixture.Host.BeginHardwareConnection(
+            1);
+
+        Assert.Equal(
+            HardwareIngressStatus.Accepted,
+            fixture.Host.ApplyHardwareSnapshot(
+                Snapshot(
+                    1,
+                    10,
+                    NcsTime.Zero,
+                    true)).Status);
+
+        Assert.Equal(
+            0,
+            fixture.Dispatcher.ExternalCreateCount);
+
+        var restarted =
+            NewHost(
+                fixture.Deployment,
+                fixture.Dispatcher,
+                fixture.Store,
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Start().State);
+
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Completed,
+            restarted.Reconcile().Status);
+
+        Assert.Equal(
+            ProductionHostState.Ready,
+            restarted.State);
+
+        var run =
+            restarted.RunUntilQuiescent(
+                AllowedContext());
+
+        Assert.Equal(
+            ControlSessionState.Active,
+            run.State);
+        Assert.Equal(
+            ProductionHostState.Ready,
+            restarted.State);
+        Assert.Equal(
+            1,
+            fixture.Dispatcher.ExternalCreateCount);
+
+        var secondRestart =
+            NewHost(
+                fixture.Deployment,
+                fixture.Dispatcher,
+                fixture.Store,
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            secondRestart.Start().State);
+
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Pending,
+            secondRestart.Reconcile().Status);
+        Assert.Equal(
+            1,
+            fixture.Dispatcher.ExternalCreateCount);
+    }
+
+    [Fact]
+    public void OutcomeCheckpointFenceFailureRecoversFromExternalTerminalEvidence()
+    {
+        var module =
+            "OutcomeFenceCrash";
+
+        var fixture =
+            PendingFixture(
+                module);
+
+        var receipt =
+            Assert.Single(
+                fixture.Dispatcher.Executions);
+
+        var completed =
+            Outcome(
+                receipt,
+                ActionOutcomeStatus.Completed,
+                NcsTime.FromMilliseconds(
+                    5));
+
+        Assert.Equal(
+            HardwareOutcomeRecordStatus.Accepted,
+            fixture.Dispatcher.RecordOutcome(
+                completed));
+
+        var durableBeforeOutcome =
+            fixture.Store.Bytes!.ToArray();
+
+        fixture.Store.FailWrites =
+            true;
+
+        Assert.Throws<InvalidOperationException>(
+            () => fixture.Host.SubmitOutcome(
+                completed));
+
+        Assert.Equal(
+            ProductionHostState.Faulted,
+            fixture.Host.State);
+        Assert.Equal(
+            ProductionHostFaultKind.CheckpointWriteFailure,
+            fixture.Host.Fault!.Kind);
+        Assert.Equal(
+            durableBeforeOutcome,
+            fixture.Store.Bytes);
+        Assert.Equal(
+            1,
+            fixture.Dispatcher.ExternalCreateCount);
+
+        fixture.Store.FailWrites =
+            false;
+
+        var restarted =
+            NewHost(
+                fixture.Deployment,
+                fixture.Dispatcher,
+                fixture.Store,
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Start().State);
+
+        var reconciliation =
+            restarted.Reconcile();
+
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Completed,
+            reconciliation.Status);
+        Assert.Equal(
+            ProductionHostState.Ready,
+            restarted.State);
+        Assert.Single(
+            reconciliation.AcceptedOutcomes);
+        Assert.Equal(
+            completed,
+            reconciliation.AcceptedOutcomes[0]);
+        Assert.Equal(
+            1,
+            fixture.Dispatcher.ExternalCreateCount);
+
+        var recovered =
+            ActionLifecycleRecoveryCheckpointJson.Deserialize(
+                fixture.Store.Bytes!);
+
+        Assert.True(
+            Assert.Single(
+                recovered.ExecutionLedger)
+                .Terminal);
+        Assert.Single(
+            recovered.AcceptedOutcomes);
+    }
+
+    [Fact]
+    public void RepeatedCrashDuringPendingReconciliationIsIdempotent()
+    {
+        var module =
+            "RepeatedRecoveryCrash";
+
+        var fixture =
+            PendingFixture(
+                module);
+
+        var firstRestart =
+            NewHost(
+                fixture.Deployment,
+                fixture.Dispatcher,
+                fixture.Store,
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            firstRestart.Start().State);
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Pending,
+            firstRestart.Reconcile().Status);
+
+        var firstRecoveryBytes =
+            fixture.Store.Bytes!.ToArray();
+
+        Assert.Equal(
+            1,
+            fixture.Dispatcher.ExternalCreateCount);
+
+        var secondRestart =
+            NewHost(
+                fixture.Deployment,
+                fixture.Dispatcher,
+                fixture.Store,
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            secondRestart.Start().State);
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Pending,
+            secondRestart.Reconcile().Status);
+
+        Assert.Equal(
+            firstRecoveryBytes,
+            fixture.Store.Bytes);
+        Assert.Equal(
+            1,
+            fixture.Dispatcher.ExternalCreateCount);
+        Assert.Equal(
+            1,
+            secondRestart.Health.PendingExecutionCount);
+    }
+
+    [Fact]
+    public void SafetyDenialRemainsNonDispatchingAcrossRestart()
+    {
+        var module =
+            "SafetyCrash";
+
+        var fixture =
+            Fixture(
+                module);
+
+        fixture.Host.Start();
+        fixture.Host.BeginHardwareConnection(
+            1);
+
+        Assert.Equal(
+            HardwareIngressStatus.Accepted,
+            fixture.Host.ApplyHardwareSnapshot(
+                Snapshot(
+                    1,
+                    10,
+                    NcsTime.Zero,
+                    true)).Status);
+
+        var run =
+            fixture.Host.RunUntilQuiescent(
+                DeniedContext());
+
+        Assert.Equal(
+            ControlSessionState.Active,
+            run.State);
+        Assert.Equal(
+            0,
+            fixture.Dispatcher.ExternalCreateCount);
+
+        var restarted =
+            NewHost(
+                fixture.Deployment,
+                fixture.Dispatcher,
+                fixture.Store,
+                module);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Start().State);
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Completed,
+            restarted.Reconcile().Status);
+        Assert.Equal(
+            ProductionHostState.Ready,
+            restarted.State);
+
+        var replay =
+            restarted.RunUntilQuiescent(
+                DeniedContext());
+
+        Assert.Equal(
+            ControlSessionState.Active,
+            replay.State);
+        Assert.Equal(
+            0,
+            fixture.Dispatcher.ExternalCreateCount);
+    }
+
     private static HostFixture PendingFixture(
         string module)
     {
@@ -868,6 +1162,17 @@ public sealed class ProductionHostTests
                 new SafetyFact(
                     "Permit",
                     true),
+            ]);
+
+    private static SafetyContextSnapshot DeniedContext() =>
+        new(
+            "production-denied-context",
+            NcsTime.Zero,
+            NcsTime.FromMilliseconds(1000),
+            [
+                new SafetyFact(
+                    "Permit",
+                    false),
             ]);
 
     private static HardwareBooleanSnapshotFrame Snapshot(
