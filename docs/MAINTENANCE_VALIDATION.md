@@ -42,3 +42,11 @@ Performance results are observational only:
 - no regression threshold is enforced until enough comparable historical samples exist;
 - larger characterization runs stay outside normal CI; only harness-changing pull requests execute the smaller performance smoke.
 
+## Cross-run determinism evidence
+
+The independent `tools/Ganglion.Determinism` harness executes two complete LocalHost + Virtual Vendor runs from the same canonical deployment and explicit input sequence.
+
+The runs MUST produce identical recovery-checkpoint digest/size, immutable execution-log digest/size/root hash, validated hash-chain record count, final host health signature, and external-create count. The dedicated workflow uses a 256-frame smoke only when this harness changes and a 10,000-frame multi-generation scheduled baseline; larger runs may be requested manually.
+
+This evidence does not add runtime inputs or observability callbacks. Comparison happens only after each normal run has produced its own checkpoint and immutable log.
+
