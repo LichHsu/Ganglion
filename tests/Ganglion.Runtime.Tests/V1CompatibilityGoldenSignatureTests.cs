@@ -17,7 +17,10 @@ public sealed class V1CompatibilityGoldenSignatureTests
 {
     private const string ExpectedSignatures =
         """
-        BOOTSTRAP
+        gngc=sha256:812520dccc907eb07eef0cf554f9a7464922d3cc484b95aca06680e0df222dd7
+        gngm=sha256:af46e192ab576d34743e93e9e066558ce45db56e534ab5bb48ce3f514956a6e7
+        runtimeSnapshot=sha256:f79318f7e40694744766ddd61bf020fce0ff89b86ca17084099d4f68aff326c6
+        recoveryCheckpoint=sha256:749ea63aa2b924f9fe4a39382a670d7983172c15a4532487c7c305563fd9195f
         """;
 
     [Fact]
@@ -123,16 +126,6 @@ public sealed class V1CompatibilityGoldenSignatureTests
                 $"gngm={Digest(manifestBytes)}",
                 $"runtimeSnapshot={Digest(runtimeSnapshotBytes)}",
                 $"recoveryCheckpoint={Digest(recoveryCheckpointBytes)}");
-
-        if (string.Equals(
-                ExpectedSignatures.Trim(),
-                "BOOTSTRAP",
-                StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException(
-                "Golden signatures:\n" +
-                actual);
-        }
 
         Assert.Equal(
             ExpectedSignatures.Trim(),
