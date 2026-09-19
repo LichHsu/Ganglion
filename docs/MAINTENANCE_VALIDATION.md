@@ -50,3 +50,8 @@ The runs MUST produce identical recovery-checkpoint digest/size, immutable execu
 
 This evidence does not add runtime inputs or observability callbacks. Comparison happens only after each normal run has produced its own checkpoint and immutable log.
 
+## Vendor adapter conformance
+
+Reusable CI/simulator conformance for future real vendor packages is defined in `docs/VENDOR_ADAPTER_CONFORMANCE.md` and implemented by `VendorAdapterConformanceSuite` in the test project. The suite does not change `IVendorAdapter`; vendor-specific signal driving and side-effect observation are supplied only by a test harness.
+
+Passing the suite is not hardware certification. Real-device support still requires separate hardware-in-the-loop evidence for a named device/firmware/SDK/network configuration.
