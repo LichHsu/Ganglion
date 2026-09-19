@@ -1,8 +1,8 @@
 # Project Lifecycle Closure
 
-**Status:** Complete through M19  
-**Lifecycle state:** Feature-complete / maintenance mode  
-**Baseline:** Ganglion v1.0.0 is frozen at M1-M16; post-v1 closure is M17-M19.
+**Status:** M0-M19 complete; focused M20 local-control extension opened  
+**Lifecycle state:** Maintenance by default, with explicit M20 named-pipe scope active  
+**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M19 remain the completed post-v1 closure sequence.
 
 Ganglion's planned implementation lifecycle is complete through M19. This document records the closure boundary so future maintenance does not silently become a new feature milestone.
 
@@ -53,9 +53,9 @@ After M19, ordinary work is limited to:
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit M20.
+There is no implicit next milestone. M20 exists only because the local named-pipe control surface was explicitly resumed and its owning SDD/acceptance contract were committed before implementation.
 
-Any new feature milestone must first commit:
+Any additional feature milestone or expansion beyond that M20 scope must first commit:
 
 1. a detailed owning SDD;
 2. an explicit acceptance contract;
