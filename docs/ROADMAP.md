@@ -2,11 +2,11 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M20+ and deployment work PAUSED
+## Current planning status — M20 local control explicitly resumed; broader deployment work PAUSED
 
-**Status:** PAUSED until explicitly resumed.
+**Status:** M20 local named-pipe control is the only explicitly resumed feature scope. All other M20+/deployment/hardware work remains PAUSED.
 
-M0-M19 are complete. There is no active M20 specification or implementation milestone. M20 and any later feature milestones are intentionally paused while the existing software behavior, compatibility, determinism, recovery, and validation evidence are still being confirmed.
+M0-M19 are complete. M20 is a focused local-process separation milestone: a local named-pipe control surface shared by a thin control CLI and a future UI. It does not resume remote management, service deployment, hardware integration, HA, or graphical UI implementation.
 
 Deployment- and hardware-dependent work is also paused because there is currently no target hardware/test environment available for authoritative validation. Until this hold is lifted, these items MUST NOT be treated as the default "next milestone" in planning or new development conversations.
 
@@ -365,9 +365,21 @@ The NCS/LocalHost side has no `.gngp` input or setting.
 
 Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and release-baseline smoke pass; independent offline verification proves frozen evidence conforms without pattern/verifier participation in execution.
 
-## Paused beyond M19
+## M20 — Local named-pipe control surface — Specification complete, implementation pending
 
-The following items are not active roadmap work. They remain paused under the M20+/deployment hold above and require an explicit resume decision plus a new specification cycle before implementation.
+- Separate LocalHost ownership from operator clients with a local named-pipe request/response boundary.
+- Add a BCL-only `Ganglion.LocalControl` contract/client library.
+- Add a thin `ganglionctl` executable that does not reference LocalHost internals.
+- Keep the existing build/deployment `ganglion` CLI and frozen v1.0.0 compatibility baseline unchanged.
+- Preserve caller-driven semantics, Safety, recovery, checkpoint fences, deterministic logical time, and immutable execution evidence.
+- Do not add GUI implementation, TCP/HTTP/gRPC, remote management, OS service wrappers, vendor discovery, or deployment orchestration.
+
+Detailed design: `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md`  
+Acceptance gate: `docs/M20_ACCEPTANCE.md`
+
+## Paused beyond the focused M20 scope
+
+The following items are not active roadmap work. They remain paused and require a separate explicit resume decision plus a new specification cycle before implementation.
 
 - Windows Service / systemd wrappers.
 - Container orchestration and remote deployment.
