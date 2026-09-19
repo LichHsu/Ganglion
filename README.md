@@ -46,14 +46,15 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成規劃中的 **M0–M19** 開發生命週期。
+Ganglion 已完成規劃中的 **M0–M20** 開發生命週期。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
 - **M18**：local executable + immutable execution log。
 - **M19**：self-contained analysis pattern + independent offline LogVerifier。
+- **M20**：LocalHost process separation + named-pipe local control + `ganglionctl`。
 
-目前 repository 進入 **feature-complete / maintenance mode**。沒有隱含的 M20；任何新的 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
+目前 repository 進入 **feature-complete / maintenance mode**。任何 M20 之後的新 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -238,14 +239,15 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed its planned **M0-M19** implementation lifecycle.
+Ganglion has completed its planned **M0-M20** implementation lifecycle.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
 - **M18**: local executable + immutable execution log.
 - **M19**: self-contained analysis pattern + independent offline LogVerifier.
+- **M20**: LocalHost process separation + named-pipe local control + `ganglionctl`.
 
-The repository is now in **feature-complete / maintenance mode**. There is no implicit M20. Any future feature milestone requires a new specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
+The repository is now in **feature-complete / maintenance mode**. Any feature milestone after M20 requires a new specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
