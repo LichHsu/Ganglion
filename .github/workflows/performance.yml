@@ -16,10 +16,22 @@ on:
         description: Virtual Vendor frame count
         required: true
         default: "100000"
+      log_records:
+        description: Canonical execution-log records
+        required: true
+        default: "100000"
       checkpoint_iterations:
         description: Recovery checkpoint serialization iterations
         required: true
         default: "10000"
+      verifier_records:
+        description: Records per offline verifier run
+        required: true
+        default: "2000"
+      verifier_iterations:
+        description: Offline verifier iterations
+        required: true
+        default: "50"
   schedule:
     - cron: "17 3 * * 0"
 
@@ -38,21 +50,30 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "runtime_events=10000" >> "$GITHUB_OUTPUT"
             echo "vendor_frames=10000" >> "$GITHUB_OUTPUT"
+            echo "log_records=1000" >> "$GITHUB_OUTPUT"
             echo "checkpoint_iterations=1000" >> "$GITHUB_OUTPUT"
+            echo "verifier_records=100" >> "$GITHUB_OUTPUT"
+            echo "verifier_iterations=2" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "runtime_events=${{ inputs.runtime_events }}" >> "$GITHUB_OUTPUT"
             echo "vendor_frames=${{ inputs.vendor_frames }}" >> "$GITHUB_OUTPUT"
+            echo "log_records=${{ inputs.log_records }}" >> "$GITHUB_OUTPUT"
             echo "checkpoint_iterations=${{ inputs.checkpoint_iterations }}" >> "$GITHUB_OUTPUT"
+            echo "verifier_records=${{ inputs.verifier_records }}" >> "$GITHUB_OUTPUT"
+            echo "verifier_iterations=${{ inputs.verifier_iterations }}" >> "$GITHUB_OUTPUT"
           else
             echo "runtime_events=100000" >> "$GITHUB_OUTPUT"
             echo "vendor_frames=100000" >> "$GITHUB_OUTPUT"
+            echo "log_records=100000" >> "$GITHUB_OUTPUT"
             echo "checkpoint_iterations=10000" >> "$GITHUB_OUTPUT"
+            echo "verifier_records=2000" >> "$GITHUB_OUTPUT"
+            echo "verifier_iterations=50" >> "$GITHUB_OUTPUT"
           fi
       - name: Restore
         run: dotnet restore tools/Ganglion.Performance/Ganglion.Performance.csproj
       - name: Characterize
         run: |
-          dotnet run             --project tools/Ganglion.Performance/Ganglion.Performance.csproj             --configuration Release             --no-restore             --             --runtime-events "${{ steps.scale.outputs.runtime_events }}"             --vendor-frames "${{ steps.scale.outputs.vendor_frames }}"             --checkpoint-iterations "${{ steps.scale.outputs.checkpoint_iterations }}"             --output artifacts/performance.json
+          dotnet run             --project tools/Ganglion.Performance/Ganglion.Performance.csproj             --configuration Release             --no-restore             --             --runtime-events "${{ steps.scale.outputs.runtime_events }}"             --vendor-frames "${{ steps.scale.outputs.vendor_frames }}"             --log-records "${{ steps.scale.outputs.log_records }}"             --checkpoint-iterations "${{ steps.scale.outputs.checkpoint_iterations }}"             --verifier-records "${{ steps.scale.outputs.verifier_records }}"             --verifier-iterations "${{ steps.scale.outputs.verifier_iterations }}"             --output artifacts/performance.json
       - uses: actions/upload-artifact@v4
         with:
           name: ganglion-performance-${{ github.run_id }}

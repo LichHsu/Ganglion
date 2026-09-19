@@ -3,12 +3,16 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Ganglion.Adapters;
+using Ganglion.Analysis;
 using Ganglion.Authoring;
 using Ganglion.Compiler;
 using Ganglion.Control;
 using Ganglion.Core;
 using Ganglion.Deployment;
 using Ganglion.Hardware;
+using Ganglion.LocalHost;
+using Ganglion.LogSchema;
+using Ganglion.LogVerifier;
 using Ganglion.Production;
 using Ganglion.Recovery;
 using Ganglion.Runtime;
@@ -38,8 +42,13 @@ public static class Program
                         options.RuntimeEvents),
                     MeasureVendorIngress(
                         options.VendorFrames),
+                    MeasureLogAppend(
+                        options.LogRecords),
                     MeasureCheckpointSerialization(
                         options.CheckpointIterations),
+                    MeasureLogVerifier(
+                        options.VerifierRecords,
+                        options.VerifierIterations),
                 };
 
             var report =
@@ -115,6 +124,23 @@ public static class Program
             256);
         RunVendorIngress(
             256);
+        RunLogAppend(
+            64);
+
+        var verifier =
+            CreateVerifierFixture(
+                16);
+
+        var verification =
+            StaticLogVerifier.Verify(
+                verifier.LogBytes,
+                verifier.PatternBytes);
+
+        if (!verification.IsValid)
+        {
+            throw new InvalidOperationException(
+                "LogVerifier warm-up fixture did not pass.");
+        }
 
         var checkpoint =
             CreateSampleCheckpoint();
@@ -330,6 +356,76 @@ public static class Program
         return semanticInputCount;
     }
 
+
+    private static PerformanceMeasurement MeasureLogAppend(
+        int records)
+    {
+        ForceCollection();
+
+        var allocatedBefore =
+            GC.GetAllocatedBytesForCurrentThread();
+
+        var stopwatch =
+            Stopwatch.StartNew();
+
+        var checksum =
+            RunLogAppend(
+                records);
+
+        stopwatch.Stop();
+
+        return Measurement(
+            "execution-log-canonical-append",
+            records,
+            stopwatch.Elapsed,
+            GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore,
+            checksum);
+    }
+
+    private static long RunLogAppend(
+        int records)
+    {
+        var sink =
+            new CountingLogSink();
+
+        using var writer =
+            new AppendOnlyExecutionLogWriter(
+                sink);
+
+        var attributes =
+            new[]
+            {
+                new KeyValuePair<string, string>(
+                    "digest",
+                    "sha256:" +
+                    new string(
+                        'a',
+                        64)),
+            };
+
+        for (var index = 0;
+             index < records;
+             index++)
+        {
+            writer.Append(
+                ExecutionLogRecordType.CheckpointCommitted,
+                index,
+                attributes);
+        }
+
+        if (writer.NextSequence !=
+            checked((ulong)records + 1))
+        {
+            throw new InvalidOperationException(
+                "Execution-log performance writer sequence was unexpected.");
+        }
+
+        return checked(
+            sink.BytesWritten +
+            (long)writer.NextSequence);
+    }
+
     private static PerformanceMeasurement
         MeasureCheckpointSerialization(
             int iterations)
@@ -425,6 +521,274 @@ public static class Program
             ActionLifecycleRecoveryCheckpointJson
                 .Deserialize(
                     store.Bytes);
+    }
+
+
+    private static PerformanceMeasurement MeasureLogVerifier(
+        int records,
+        int iterations)
+    {
+        var fixture =
+            CreateVerifierFixture(
+                records);
+
+        ForceCollection();
+
+        var allocatedBefore =
+            GC.GetAllocatedBytesForCurrentThread();
+
+        var stopwatch =
+            Stopwatch.StartNew();
+
+        long checksum =
+            0;
+
+        for (var index = 0;
+             index < iterations;
+             index++)
+        {
+            var result =
+                StaticLogVerifier.Verify(
+                    fixture.LogBytes,
+                    fixture.PatternBytes);
+
+            if (!result.IsValid)
+            {
+                throw new InvalidOperationException(
+                    "LogVerifier performance fixture did not pass.");
+            }
+
+            checksum =
+                checked(
+                    checksum +
+                    result.Findings.Count +
+                    1);
+        }
+
+        stopwatch.Stop();
+
+        var operations =
+            checked(
+                records *
+                iterations);
+
+        return Measurement(
+            "static-log-verifier-records",
+            operations,
+            stopwatch.Elapsed,
+            GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore,
+            checksum);
+    }
+
+    private static VerifierFixture CreateVerifierFixture(
+        int recordCount)
+    {
+        if (recordCount < 3)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(recordCount),
+                "Verifier record count must be at least 3.");
+        }
+
+        var target =
+            CompileVerifierTarget();
+
+        var patternSource =
+            JsonSerializer.SerializeToUtf8Bytes(
+                new
+                {
+                    sourceVersion = 1,
+                    profileId =
+                        "performance",
+                    rules =
+                        new object[]
+                        {
+                            new
+                            {
+                                id =
+                                    "no-faults",
+                                kind =
+                                    "Forbid",
+                                match =
+                                    new
+                                    {
+                                        recordType =
+                                            ExecutionLogRecordType
+                                                .FaultRaised
+                                                .ToString(),
+                                        attributes =
+                                            new Dictionary<string, string>(
+                                                StringComparer.Ordinal),
+                                    },
+                            },
+                        },
+                });
+
+        var patternCompile =
+            AnalysisPatternCompiler.Compile(
+                patternSource,
+                target.Bytes);
+
+        if (!patternCompile.Success ||
+            patternCompile.Artifact is not
+                AnalysisPatternArtifact pattern)
+        {
+            throw new InvalidOperationException(
+                "Could not compile performance analysis pattern.");
+        }
+
+        var patternBytes =
+            AnalysisPatternArtifactSerializer
+                .SerializeUtf8(
+                    pattern);
+
+        var logBytes =
+            BuildVerifierLog(
+                target,
+                recordCount);
+
+        var validation =
+            StaticLogVerifier.Verify(
+                logBytes,
+                patternBytes);
+
+        if (!validation.IsValid)
+        {
+            throw new InvalidOperationException(
+                "Generated LogVerifier performance fixture is invalid.");
+        }
+
+        return new VerifierFixture(
+            logBytes,
+            patternBytes);
+    }
+
+    private static VerifierTarget CompileVerifierTarget()
+    {
+        var result =
+            GanglionCompiler.Compile(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "performance-verifier.ganglion",
+                            SoakProgram(
+                                "PerfVerifier")),
+                    ]));
+
+        if (!result.Success ||
+            result.Artifact is not
+                CompiledGanglionArtifact artifact)
+        {
+            throw new InvalidOperationException(
+                "Could not compile LogVerifier performance target.");
+        }
+
+        var bytes =
+            Encoding.UTF8.GetBytes(
+                CanonicalArtifactSerializer.Serialize(
+                    artifact));
+
+        var inspection =
+            DeploymentArtifactInspector.Inspect(
+                bytes);
+
+        if (!inspection.IsValid)
+        {
+            throw new InvalidOperationException(
+                "LogVerifier performance target was invalid.");
+        }
+
+        return new VerifierTarget(
+            bytes,
+            artifact,
+            inspection.ArtifactFileDigest.Value);
+    }
+
+    private static byte[] BuildVerifierLog(
+        VerifierTarget target,
+        int recordCount)
+    {
+        var builder =
+            new StringBuilder();
+
+        var previous =
+            ExecutionLogSchema.ZeroHash;
+
+        ulong sequence =
+            1;
+
+        void Append(
+            ExecutionLogRecordType type,
+            long? logicalTimestamp,
+            params KeyValuePair<string, string>[] attributes)
+        {
+            var record =
+                ExecutionLogCanonical.Create(
+                    sequence,
+                    type,
+                    logicalTimestamp,
+                    attributes,
+                    previous);
+
+            builder.Append(
+                ExecutionLogCanonical.Serialize(
+                    record));
+            builder.Append(
+                '\n');
+
+            previous =
+                record.RecordHash;
+
+            sequence =
+                checked(
+                    sequence + 1);
+        }
+
+        Append(
+            ExecutionLogRecordType.SessionStarted,
+            null,
+            new KeyValuePair<string, string>(
+                "profile",
+                "performance"));
+
+        Append(
+            ExecutionLogRecordType.ArtifactActivated,
+            0,
+            new KeyValuePair<string, string>(
+                "artifactFileDigest",
+                target.Digest),
+            new KeyValuePair<string, string>(
+                "artifactVersion",
+                target.Artifact.ArtifactVersion.Value),
+            new KeyValuePair<string, string>(
+                "networkVersion",
+                target.Artifact.Network.Version.Value));
+
+        var checkpointCount =
+            recordCount - 3;
+
+        for (var index = 0;
+             index < checkpointCount;
+             index++)
+        {
+            Append(
+                ExecutionLogRecordType.CheckpointCommitted,
+                index + 1,
+                new KeyValuePair<string, string>(
+                    "digest",
+                    "sha256:" +
+                    new string(
+                        'b',
+                        64)));
+        }
+
+        Append(
+            ExecutionLogRecordType.SessionStopped,
+            checkpointCount);
+
+        return Encoding.UTF8.GetBytes(
+            builder.ToString());
     }
 
     private static DeploymentBytes CompileDeployment(
@@ -585,6 +949,38 @@ public static class Program
         byte[] ArtifactBytes,
         byte[] ManifestBytes);
 
+    private sealed record VerifierTarget(
+        byte[] Bytes,
+        CompiledGanglionArtifact Artifact,
+        string Digest);
+
+    private sealed record VerifierFixture(
+        byte[] LogBytes,
+        byte[] PatternBytes);
+
+    private sealed class CountingLogSink
+        : IExecutionLogSink
+    {
+        public long BytesWritten
+        {
+            get;
+            private set;
+        }
+
+        public void Append(
+            ReadOnlySpan<byte> bytes)
+        {
+            BytesWritten =
+                checked(
+                    BytesWritten +
+                    bytes.Length);
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
     private sealed class MemoryCheckpointStore
         : IRecoveryCheckpointStore
     {
@@ -630,7 +1026,10 @@ public sealed record PerformanceReport(
 public sealed record PerformanceOptions(
     int RuntimeEvents,
     int VendorFrames,
+    int LogRecords,
     int CheckpointIterations,
+    int VerifierRecords,
+    int VerifierIterations,
     string? OutputPath)
 {
     public static PerformanceOptions Parse(
@@ -642,8 +1041,17 @@ public sealed record PerformanceOptions(
         var vendorFrames =
             100_000;
 
+        var logRecords =
+            100_000;
+
         var checkpointIterations =
             10_000;
+
+        var verifierRecords =
+            2_000;
+
+        var verifierIterations =
+            50;
 
         string? outputPath =
             null;
@@ -673,8 +1081,32 @@ public sealed record PerformanceOptions(
                             option);
                     break;
 
+                case "--log-records":
+                    logRecords =
+                        PositiveInt(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
                 case "--checkpoint-iterations":
                     checkpointIterations =
+                        PositiveInt(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
+                case "--verifier-records":
+                    verifierRecords =
+                        PositiveInt(
+                            args,
+                            ref index,
+                            option);
+                    break;
+
+                case "--verifier-iterations":
+                    verifierIterations =
                         PositiveInt(
                             args,
                             ref index,
@@ -698,7 +1130,10 @@ public sealed record PerformanceOptions(
         return new PerformanceOptions(
             runtimeEvents,
             vendorFrames,
+            logRecords,
             checkpointIterations,
+            verifierRecords,
+            verifierIterations,
             outputPath);
     }
 

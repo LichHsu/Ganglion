@@ -33,7 +33,7 @@ Larger performance runs and real vendor pilots remain separate follow-on work. P
 
 Performance evidence is collected by the independent `tools/Ganglion.Performance` harness and `.github/workflows/performance.yml`.
 
-The initial baseline covers ReferenceRuntime event processing, Virtual Vendor -> HardwareSensoryGateway frame ingress, and recovery-checkpoint serialization. Reports contain throughput and allocation measurements plus environment metadata.
+The baseline covers ReferenceRuntime event processing, Virtual Vendor -> HardwareSensoryGateway frame ingress, canonical hash-chained execution-log append work, recovery-checkpoint serialization, and independent offline LogVerifier processing. Reports contain throughput and allocation measurements plus environment metadata.
 
 Performance results are observational only:
 

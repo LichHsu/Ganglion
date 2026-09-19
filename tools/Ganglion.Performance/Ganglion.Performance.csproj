@@ -15,5 +15,9 @@
     <ProjectReference Include="../../src/Ganglion.Recovery/Ganglion.Recovery.csproj" />
     <ProjectReference Include="../../src/Ganglion.Safety/Ganglion.Safety.csproj" />
     <ProjectReference Include="../../src/Ganglion.Production/Ganglion.Production.csproj" />
+    <ProjectReference Include="../../src/Ganglion.LogSchema/Ganglion.LogSchema.csproj" />
+    <ProjectReference Include="../../src/Ganglion.LocalHost/Ganglion.LocalHost.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Analysis/Ganglion.Analysis.csproj" />
+    <ProjectReference Include="../../src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj" />
   </ItemGroup>
 </Project>
