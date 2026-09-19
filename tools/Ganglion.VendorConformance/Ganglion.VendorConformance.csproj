@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Ganglion.Core/Ganglion.Core.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Adapters/Ganglion.Adapters.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Hardware/Ganglion.Hardware.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Vendors.Virtual/Ganglion.Vendors.Virtual.csproj" />
+  </ItemGroup>
+</Project>

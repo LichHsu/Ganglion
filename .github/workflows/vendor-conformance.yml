@@ -1,0 +1,27 @@
+name: Vendor Conformance
+
+on:
+  pull_request:
+    paths:
+      - "tools/Ganglion.VendorConformance/**"
+      - ".github/workflows/vendor-conformance.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore tools/Ganglion.VendorConformance/Ganglion.VendorConformance.csproj
+      - name: Validate Virtual Vendor reference
+        run: |
+          dotnet run             --project tools/Ganglion.VendorConformance/Ganglion.VendorConformance.csproj             --configuration Release             --no-restore             --             --output artifacts/vendor-conformance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ganglion-vendor-conformance-${{ github.run_id }}
+          path: artifacts/vendor-conformance.json
+          if-no-files-found: error
