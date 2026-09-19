@@ -102,8 +102,8 @@ public sealed class SerializedArtifactCorruptionTests
         var wrongVersion =
             Encoding.UTF8.GetBytes(
                 text.Replace(
-                    ""formatVersion":1",
-                    ""formatVersion":999",
+                    @"""formatVersion"":1",
+                    @"""formatVersion"":999",
                     StringComparison.Ordinal));
 
         Assert.NotEqual(
@@ -116,9 +116,9 @@ public sealed class SerializedArtifactCorruptionTests
                          bytes),
                      wrongVersion,
                      Encoding.UTF8.GetBytes(
-                         "{"formatVersion":1,"checkpoint":null}"),
+                         @"{""formatVersion"":1,""checkpoint"":null}"),
                      Encoding.UTF8.GetBytes(
-                         "{"formatVersion":1,"checkpoint":"),
+                         @"{""formatVersion"":1,""checkpoint"":"),
                  })
         {
             AssertDeterministicException(
@@ -145,7 +145,7 @@ public sealed class SerializedArtifactCorruptionTests
                 patternBytes);
 
         var hashMarker =
-            ""patternArtifactVersion":"sha256:";
+            @"""patternArtifactVersion"":""sha256:";
 
         var hashIndex =
             text.IndexOf(
