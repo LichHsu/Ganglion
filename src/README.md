@@ -1,16 +1,34 @@
 # Source Layout
 
-No implementation is committed yet. The first code generation should follow this planned decomposition:
+The implementation is organized by deterministic execution, safety, physical I/O, recovery, tooling, and offline verification boundaries.
 
 ```text
 src/
-├─ Ganglion.Core/           # Pure semantic contracts/value types
-├─ Ganglion.Runtime/        # Deterministic reference runtime
-├─ Ganglion.Simulation/     # Virtual time and scenario runner
-├─ Ganglion.Circuits/       # Reusable neural/temporal circuits
-├─ Ganglion.Adapters/       # Sensory and action boundary contracts
-├─ Ganglion.Safety/         # Deterministic intent authorization
-└─ Ganglion.Observability/  # Trace, snapshot, replay, explanation
+├─ Ganglion.Core/             # Pure semantic contracts and value types
+├─ Ganglion.Runtime/          # Deterministic reference runtime
+├─ Ganglion.Circuits/         # Reusable neural/temporal circuits
+├─ Ganglion.Simulation/       # Virtual time and deterministic simulation
+├─ Ganglion.Adapters/         # Semantic input/action boundary contracts
+├─ Ganglion.Safety/           # Deterministic ActionIntent authorization
+├─ Ganglion.Authoring/        # Ganglion DSL lexer/parser and diagnostics
+├─ Ganglion.Compiler/         # Canonical .gngc compilation and verification
+├─ Ganglion.Deployment/       # Artifact/manifest integrity and compatibility
+├─ Ganglion.Hosting/          # Validated runtime-session orchestration
+├─ Ganglion.Control/          # Safety-gated action orchestration
+├─ Ganglion.Recovery/         # Recovery checkpoint serialization
+├─ Ganglion.Hardware/         # Vendor-neutral physical integration boundary
+├─ Ganglion.Production/       # Headless production host kernel
+├─ Ganglion.Release/          # Compatibility/version metadata
+├─ Ganglion.Vendors.Virtual/  # Deterministic reference vendor adapter
+├─ Ganglion.LogSchema/        # Immutable execution-log schema
+├─ Ganglion.LocalControl/     # LocalHost control protocol/client contracts
+├─ Ganglion.ControlCli/       # ganglionctl local control CLI
+├─ Ganglion.LocalHost/        # Local executable NCS host
+├─ Ganglion.Analysis/         # Offline .gnga -> .gngp compiler
+├─ Ganglion.LogVerifier/      # Independent frozen-log verifier
+└─ Ganglion.Cli/              # Build/deployment CLI
 ```
 
-Create projects incrementally according to `docs/ROADMAP.md`. Do not scaffold all layers with speculative abstractions before M1 semantics are proven.
+The repository has completed the planned M0-M20 lifecycle and is in feature-complete / maintenance mode. New feature milestones require an owning SDD and acceptance contract before implementation.
+
+See `docs/ARCHITECTURE.md` for dependency rules and `docs/PROJECT_LIFECYCLE.md` for lifecycle policy.
