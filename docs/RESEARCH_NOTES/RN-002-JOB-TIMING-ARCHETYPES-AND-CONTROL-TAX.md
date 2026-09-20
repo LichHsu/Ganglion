@@ -660,7 +660,7 @@ Synthetic timing values must be labeled synthetic and must not be used as produc
 
 ---
 
-## 14. Selection Conclusion
+## 14. Timing-Archetype Selection Result
 
 RN-002 concludes that the minimum initial timing-archetype basis for RFC-011 should be:
 
@@ -692,23 +692,6 @@ resource/concurrency assumptions
 ~~~
 
 Only then should RFC-011 decide what measurement is needed.
-
----
-
-## 15. Reopening Conditions
-
-Reopen RN-002 if evidence shows that the three timing shapes fail to expose a decision-relevant class of equipment behavior.
-
-Valid examples:
-
-- a target workload has a fundamentally different critical-path structure;
-- continuous closed-loop/regulatory control becomes a direct Ganglion responsibility rather than an external controller boundary;
-- distributed multi-node timing becomes part of the target control architecture;
-- a target deployment shows that concurrency/resource effects cannot be treated as an overlay;
-- physical-effect/recovery research changes the meaning of Job completion or synchronous control work.
-
-Do not reopen merely to add another industry-specific example that maps cleanly onto J1/J2/J3.
-
 
 ---
 
@@ -929,7 +912,7 @@ The latter requires target-relevant evidence.
 
 ---
 
-## 19. Updated RN-002 Conclusion
+## 19. C1 Selection Result
 
 RN-002 now resolves two questions.
 
@@ -1265,3 +1248,475 @@ which evidence/recovery operations are synchronous before dispatch
 ~~~
 
 Once these exist, existing component benchmarks and RN-001 cost findings can be mapped onto equipment significance.
+
+
+---
+
+## 25. Optimization-Significance Sensitivity Model
+
+The current evidence gap does not prevent RFC-011 from bounding the value of a proposed optimization.
+
+The correct question is not:
+
+> How large is the microbenchmark speedup?
+
+It is:
+
+> What fraction of the equipment-critical path can that speedup actually change?
+
+### 25.1 Job-throughput sensitivity
+
+Let:
+
+~~~text
+T = current Job critical-path time
+
+G = Ganglion blocking time on that critical path
+
+C = G / T
+    = BlockingControlTax
+
+f = fraction of G attributable to the candidate cost center
+    0 <= f <= 1
+
+s = speedup of that cost center
+    s >= 1
+~~~
+
+After the optimization:
+
+~~~text
+G_new
+    = G × ((1 - f) + f / s)
+
+T_new
+    = T - f × G × (1 - 1/s)
+
+    = T × [1 - C × f × (1 - 1/s)]
+~~~
+
+Therefore the relative throughput improvement is bounded by:
+
+~~~text
+ThroughputGain(C, f, s)
+    = 1 / [1 - C × f × (1 - 1/s)] - 1
+~~~
+
+This is the Job-level equivalent of the general performance principle that accelerating only one fraction of a workload limits total-system improvement.
+
+### 25.2 Infinite-speed upper bound for one cost center
+
+Even if the selected cost center became free:
+
+~~~text
+s → ∞
+~~~
+
+the maximum relative throughput gain is:
+
+~~~text
+MaxGain(C, f)
+    = C × f / (1 - C × f)
+~~~
+
+This is useful before implementation because it can disqualify low-value optimization directions without knowing how to optimize them.
+
+Example interpretation:
+
+~~~text
+BlockingControlTax = 5%
+candidate cost center = 20% of Ganglion blocking time
+
+C × f = 1% of total Job critical path
+
+Even deleting that cost center completely
+cannot improve throughput by more than ~1.01%.
+~~~
+
+No acceptability judgment is implied by 1.01%; the point is only to quantify the maximum value at stake.
+
+### 25.3 Interpreting RN-001 / E12 correctly
+
+Corrected E12 showed that current Ganglion execution was roughly 75x–88x more expensive than the bare dependency-aware incremental lower bound in that hosted-runner experiment.
+
+That ratio is important for software cost attribution.
+
+It is **not** a machine-throughput multiplier.
+
+For sensitivity only, suppose:
+
+~~~text
+C = 1%
+f = 100% of Ganglion blocking time
+s = 80x
+~~~
+
+Then:
+
+~~~text
+ThroughputGain
+    ≈ 0.997%
+~~~
+
+Even an 80x reduction of the entire blocking Ganglion portion would produce only about 1% throughput improvement if Ganglion occupied 1% of the actual Job critical path.
+
+Conversely, if Ganglion occupied a large fraction of a short-cycle Job, the same software improvement could be operationally important.
+
+Therefore:
+
+> E12 establishes that software optimization headroom exists; C1 timing evidence determines whether that headroom has equipment value.
+
+The `C = 1%` example is synthetic sensitivity analysis only.
+
+---
+
+## 26. Reaction-Path Sensitivity Model
+
+Job throughput and reaction deadlines require different equations.
+
+For one deadline-bearing observation → dispatch edge, let:
+
+~~~text
+R = current measured reaction-path latency
+
+D = required physical reaction deadline
+
+G_edge = Ganglion-owned synchronous time on that reaction path
+
+f = candidate fraction of G_edge
+
+s = speedup of that candidate
+~~~
+
+The optimized reaction latency is:
+
+~~~text
+R_new
+    = R - f × G_edge × (1 - 1/s)
+~~~
+
+### 26.1 Maximum removable latency
+
+If the candidate cost center became free:
+
+~~~text
+MaxLatencyReduction
+    = f × G_edge
+~~~
+
+If:
+
+~~~text
+R - D > f × G_edge
+~~~
+
+then that cost center **cannot possibly repair the deadline miss**, even with infinite speedup.
+
+That is a strong research stopping rule.
+
+Do not optimize a component that mathematically cannot close the observed deadline deficit.
+
+### 26.2 Minimum candidate speedup required to meet a deadline
+
+Let:
+
+~~~text
+Deficit = R - D
+~~~
+
+For a missed deadline where `Deficit > 0`, a candidate can only solve the problem if:
+
+~~~text
+Deficit < f × G_edge
+~~~
+
+When that condition holds, the minimum theoretical speedup is:
+
+~~~text
+s_required
+    >= 1 / [1 - Deficit / (f × G_edge)]
+~~~
+
+This is again a feasibility bound, not an implementation target.
+
+Real optimization normally has secondary costs and therefore needs more margin than the idealized bound.
+
+### 26.3 No deadline, no deadline verdict
+
+If `D` is unknown, RFC-011 may measure `R` but cannot label it acceptable or unacceptable.
+
+The correct conclusion is:
+
+> reaction latency measured; deployment requirement missing.
+
+Do not invent `D` from a logical-time timeout, vendor example, or typical industry value.
+
+---
+
+## 27. Evidence Acquisition Ladder
+
+RN-002 now defines a strict evidence order.
+
+### L0 — Semantic skeleton
+
+Already available:
+
+~~~text
+C1 TransferCell
+~~~
+
+Purpose:
+
+- identify semantic boundaries;
+- identify candidate observation/action edges;
+- identify physical-effect stages.
+
+This level cannot support physical-timing conclusions.
+
+### L1 — Deployment / equipment requirement
+
+Need:
+
+- Job/cycle objective where applicable;
+- throughput/takt/UPH objective where applicable;
+- deadline-bearing observation → action requirements;
+- environment/deployment identity.
+
+Purpose:
+
+> define what "fast enough" means.
+
+Without L1, elapsed-time measurements are descriptive only.
+
+### L2 — Physical critical-path evidence
+
+Need:
+
+- operation dependencies;
+- resource constraints;
+- physical duration envelopes;
+- allowed overlap/concurrency;
+- Job start/completion boundary.
+
+Purpose:
+
+> derive `T_Job_CP` and identify whether software can affect it.
+
+### L3 — End-to-end control-path evidence
+
+Need measured/traceable:
+
+~~~text
+V_in
+→ SemanticInput
+→ Runtime
+→ ActionIntent
+→ Arbitration
+→ Safety
+→ recovery-safe dispatch
+→ V_out
+~~~
+
+Purpose:
+
+- derive `T_reaction`;
+- derive `T_G_blocking`;
+- calculate BlockingControlTax;
+- separate Ganglion cost from vendor/physical cost.
+
+### L4 — Cost attribution
+
+Only if L1–L3 show a decision-relevant problem, decompose Ganglion cost into categories such as:
+
+- scheduler / queue / event identity;
+- evidence / trace;
+- provenance;
+- allocation / GC;
+- checkpoint/recovery;
+- vendor-boundary processing;
+- other synchronous work.
+
+RN-001 / E11 / E12 become especially useful at this level.
+
+### L5 — Stability / capacity evidence
+
+Only when needed for the decision:
+
+- P95/P99/P99.9;
+- jitter;
+- soak;
+- sustained allocation/GC;
+- overload/backpressure;
+- dedicated-host replication;
+- deployment-profile comparison.
+
+This ordering is deliberate:
+
+~~~text
+requirement
+→ physical critical path
+→ end-to-end control cost
+→ only then hotspot attribution
+~~~
+
+not:
+
+~~~text
+hotspot
+→ optimize
+→ hope it matters to equipment
+~~~
+
+---
+
+## 28. Measurement Priority Rules
+
+The evidence ladder produces several research stopping rules.
+
+### Rule A — No requirement, no acceptability claim
+
+If L1 is missing:
+
+- measure only to characterize;
+- do not declare viable/non-viable;
+- do not invent a threshold.
+
+### Rule B — No critical-path membership, no throughput justification
+
+If a software cost does not delay the actual Job critical path:
+
+- it may still matter for CPU/memory/tail interference;
+- it does not directly justify cycle-time optimization.
+
+### Rule C — Insufficient maximum gain, stop that optimization branch
+
+If:
+
+~~~text
+MaxGain(C, f)
+~~~
+
+is too small to change the project decision under the actual requirement, defer that cost center.
+
+The phrase "too small" must be judged against the equipment requirement, not a universal percentage.
+
+### Rule D — Deadline deficit larger than removable candidate time, stop that candidate
+
+If:
+
+~~~text
+R - D > f × G_edge
+~~~
+
+the candidate cannot solve the deadline problem.
+
+Investigate another stage or architecture boundary instead.
+
+### Rule E — Only measure tails when tails can change the decision
+
+Do not run dedicated-host P99 campaigns merely because tail metrics are generally interesting.
+
+Activate them when:
+
+- a deadline has limited slack;
+- GC/interference is suspected;
+- sustained load changes the mean-path conclusion;
+- overload behavior is decision-bearing.
+
+---
+
+## 29. External Timing-Semantics Check
+
+Industrial timing terminology reinforces the separation adopted here.
+
+OPC UA Safety defines **safety function response time** as a worst-case elapsed path from safety-sensor actuation until the corresponding safe actuator state is achieved, including the presence of faults.
+
+Reference:
+
+- OPC Foundation — OPC UA Part 15: Safety, safety function response time
+- https://reference.opcfoundation.org/specs/OPC-10000-15/3.1.1.10
+
+This is not a Ganglion requirement and RN-002 makes no safety-certification claim.
+
+It is useful because it independently demonstrates that an important physical response requirement can be defined over an end-to-end sensor→actuator path rather than by average Job cycle time.
+
+Likewise, general system-performance analysis has long established that speeding one portion of a workload cannot produce arbitrary whole-system speedup.
+
+Reference:
+
+- NIST, Computer Performance Evaluation material discussing Amdahl's Law
+- https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nbsspecialpublication500-95.pdf
+
+RN-002 applies that principle specifically to equipment Job critical paths.
+
+---
+
+## 30. Final RN-002 Conclusion
+
+**Status: CONCLUDED — workload/timing research frame established; deployment viability remains unresolved.**
+
+RN-002 resolves the RFC-011 framing problem without inventing target-equipment data.
+
+### Established
+
+~~~text
+Timing coverage:
+    J1 Discrete / Short-Cycle
+    J2 Motion / Settling
+    J3 Process / Dwell
+    + concurrency/resource overlay
+
+First canonical skeleton:
+    C1 TransferCell
+
+Primary throughput metric:
+    BlockingControlTax
+        = T_G_blocking / T_Job_CP
+
+Independent deadline metric:
+    T_reaction
+        observation → required dispatch boundary
+
+Optimization significance:
+    bounded by critical-path share,
+    not by microbenchmark speedup alone
+~~~
+
+### Confirmed evidence gap
+
+The current repository does not contain accepted target-equipment numeric:
+
+- Job/cycle requirement;
+- takt/UPH requirement;
+- physical reaction deadline;
+- vendor latency/jitter profile;
+- physical operation duration envelope.
+
+Existing logical-time examples and Virtual Vendor behavior must not be substituted for those values.
+
+### Next RFC-011 decision input
+
+The highest-value new evidence is now:
+
+> L1 target requirement plus L2 C1 physical critical-path parameterization.
+
+Once L1/L2 exist, measure only the minimum L3 end-to-end control path required to calculate Job-level significance and reaction-path viability.
+
+Only a decision-relevant L3 result should activate L4/L5 hotspot, tail, GC, AOT, provenance, parallelism, or dedicated-host research.
+
+No Runtime optimization is authorized by RN-002.
+
+---
+
+## 31. Reopening Conditions
+
+Reopen RN-002 only if new evidence changes the workload/timing frame itself, for example:
+
+- a target workload has a fundamentally different timing structure not covered by J1/J2/J3;
+- continuous closed-loop/regulatory control becomes a direct Ganglion responsibility;
+- distributed control timing becomes part of the target architecture;
+- concurrency/resource effects cannot be represented as an overlay;
+- physical-effect/recovery research changes the meaning of Job completion or synchronous control work;
+- a real deployment demonstrates that the current control-tax/reaction-path decomposition omits a decision-critical timing category.
+
+Do not reopen RN-002 merely because a new Runtime hotspot, optimization technique, framework, or benchmark becomes available.
