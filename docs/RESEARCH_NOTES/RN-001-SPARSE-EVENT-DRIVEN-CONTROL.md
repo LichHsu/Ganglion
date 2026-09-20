@@ -1,0 +1,722 @@
+# RN-001 — Sparse Event-Driven Control Hypothesis
+
+**Status:** Researching  
+**Date:** 2026-09-20  
+**Primary RFC:** RFC-011 — Execution Performance and Physical Timing  
+**Related RFCs:** RFC-001, RFC-002, RFC-004  
+**Code baseline inspected:** `main@4c620a06dae50e59d34ebbe75c467c48c84ba522`  
+**Implementation commitment:** None
+
+---
+
+## 1. Research Question
+
+Does Ganglion's SNN/event-native execution model materially reduce repeated control computation by replacing broad sequence/scan checking with:
+
+~~~text
+sparse event propagation
++
+affected-subgraph execution
++
+same-time stimulus aggregation
++
+stateful integration
++
+threshold / inhibition
+~~~
+
+and, if so, under what workload conditions does that advantage hold?
+
+The first-principles analogy is:
+
+~~~text
+1 + 2 + ... + 100
+~~~
+
+can be computed by repeated addition, or by exploiting structure and doing far less work.
+
+For Ganglion, the corresponding question is not:
+
+> Is a neuron operation faster than an if statement?
+
+It is:
+
+> Can the control representation and execution model avoid computations that a broad cyclic/procedural evaluation would repeatedly perform?
+
+---
+
+## 2. Working Hypotheses
+
+### H1 — Sparse activation
+
+If only a small part of the equipment state changes, runtime work should scale primarily with the affected event/synapse subgraph rather than with total model size.
+
+Expected shape:
+
+~~~text
+large model
++
+small active region
+    ↓
+small amount of runtime work
+~~~
+
+### H2 — Same-time aggregation
+
+Multiple synaptic contributions reaching one target at the same logical timestamp and microstep should be integrated as one semantic neuron evaluation.
+
+Expected shape:
+
+~~~text
+K same-tag deliveries
+    ↓
+one target evaluation
+~~~
+
+rather than K intermediate threshold evaluations.
+
+### H3 — Event-driven advantage is conditional
+
+The sparse/event-driven model should be advantageous when activity is sparse enough that avoided work exceeds queue/bookkeeping cost.
+
+It may lose its advantage when:
+
+- activity becomes dense;
+- fanout is high;
+- event bursts are large;
+- zero-delay chains are deep;
+- event-queue operations dominate;
+- trace/provenance work dominates;
+- memory allocation/GC dominates.
+
+### H4 — SNN is not the sole source of the optimization
+
+Sparse event-driven execution is shared with discrete-event simulation, dataflow/reactive execution, IEC 61499, and incremental computation.
+
+The SNN-inspired contribution is better characterized as:
+
+~~~text
+temporal evidence integration
++
+threshold
++
+inhibition
++
+stateful accumulation
+~~~
+
+which gives Ganglion a natural way to express control conditions as incremental evidence rather than repeated procedural checking.
+
+---
+
+## 3. Current Ganglion Implementation Evidence
+
+### 3.1 Source-local sparse propagation already exists
+
+`ReferenceRuntime` builds `outgoing` only from enabled synapses, grouped by source neuron.
+
+`ScheduleOutgoing` immediately returns when a spike source has no outgoing synapses and otherwise schedules only that source's enabled outgoing edges.
+
+Therefore the runtime does **not** iterate every neuron or every synapse after each spike.
+
+Current implementation path:
+
+~~~text
+Spike(source)
+    ↓
+outgoing[source]
+    ↓
+only connected enabled synapses
+    ↓
+ScheduledEvent per affected edge
+~~~
+
+This is direct implementation evidence for dependency-local execution.
+
+Relevant files:
+
+- `src/Ganglion.Runtime/ReferenceRuntime.cs`
+- `src/Ganglion.Runtime/ReferenceRuntime.Propagation.cs`
+
+### 3.2 Same-target same-tag batching already exists
+
+`ProcessDeliveryBatch` groups `SynapticDelivery` events while all of the following match:
+
+~~~text
+Timestamp
+Microstep
+TargetId
+~~~
+
+The runtime then:
+
+1. dequeues each delivery;
+2. records each delivery trace;
+3. sums all contributions into `inputSum`;
+4. collects causes;
+5. invokes exactly one target-neuron batch processor.
+
+For an accumulator, the threshold decision is therefore performed once against:
+
+~~~text
+previous potential + sum(batch contributions)
+~~~
+
+not once after each contribution.
+
+Relevant files:
+
+- `src/Ganglion.Runtime/ReferenceRuntime.Execution.cs`
+- `src/Ganglion.Runtime/ReferenceRuntime.Neurons.cs`
+
+This supports the "batch stimulation + threshold evaluation" model discussed in research.
+
+### 3.3 Batching currently reduces evaluations, not delivery bookkeeping
+
+The present implementation still creates one `ScheduledEvent` for every propagated synapse delivery.
+
+Each delivery still incurs work for:
+
+- event construction;
+- priority-queue enqueue;
+- priority-queue dequeue;
+- processed-event accounting;
+- `SynapticDelivery` trace recording;
+- batch-list insertion.
+
+The batch is constructed with a new `List<ScheduledEvent>`.
+
+Additional per-batch/per-firing work includes operations such as:
+
+- `Distinct`;
+- `OrderBy`;
+- `ToArray`;
+- cause/contributor maintenance.
+
+Therefore:
+
+> Current same-time batching reduces neuron-evaluation churn, but does not yet collapse K same-target deliveries into one scheduler/evidence item.
+
+This distinction is important for the performance hypothesis.
+
+### 3.4 Diagnostic/evidence retention is part of the cost model
+
+The reference runtime retains collections including:
+
+- known spikes;
+- generated spikes;
+- spike causality;
+- neuron evaluations;
+- runtime trace;
+- per-neuron causal contributors.
+
+These features support deterministic diagnostics and snapshot/replay, but their sustained allocation/memory/copy cost must be included in performance research.
+
+The current hypothesis must therefore measure both:
+
+~~~text
+semantic computation cost
+and
+evidence/provenance cost
+~~~
+
+### 3.5 The existing performance harness does not test the hypothesis
+
+Current `reference-runtime-events` scenario uses:
+
+~~~text
+2 neurons
+1 enabled synapse
+1 external event per distinct timestamp
+very high sink threshold
+~~~
+
+For N external events it expects exactly N neuron evaluations.
+
+This is a useful per-event baseline but it does **not** exercise:
+
+- model-size independence;
+- sparse affected-subgraph scaling;
+- same-time fan-in batching;
+- dense activity;
+- high fanout;
+- deep zero-delay propagation;
+- causal/evidence-heavy firing;
+- tail latency;
+- long-run retention effects.
+
+Therefore no conclusion about "SNN/event execution is faster than scan/sequence control" can currently be drawn from the existing performance harness.
+
+Relevant files:
+
+- `tools/Ganglion.Performance/Program.cs`
+- `tools/Ganglion.Performance/README.md`
+
+---
+
+## 4. External Evidence
+
+### 4.1 Event-driven SNN simulation supports the sparse-work hypothesis
+
+Brette et al., *Simulation of networks of spiking neurons: A review of tools and strategies* (2007), describes event-driven algorithms as potentially faster because they avoid many small update steps for neurons that receive no event, while also noting that event-driven approaches are more complex and less universal.
+
+Source:
+
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC2638500/
+
+This supports H1 but explicitly warns against treating event-driven execution as universally faster.
+
+### 4.2 Dense activity can erase the advantage
+
+The SHIP simulation paper reports that event-driven approaches perform work only where events occur, but scale poorly for dense spiking because each event carries substantial localized update/event-list overhead. It summarizes event-driven algorithms as generally suitable for sparse spiking.
+
+Source:
+
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC10804805/
+
+A 2017 event/time-driven comparison similarly reports that event-driven performance falls as propagated spike count rises, while synchronous event-driven approaches help at higher simultaneous activity and time-driven approaches can win at high activity.
+
+Source:
+
+- https://www.frontiersin.org/journals/neuroinformatics/articles/10.3389/fninf.2017.00007/full
+
+This strongly supports H3.
+
+### 4.3 Reuse and pre-filtering matter in addition to event-driven execution
+
+EvtSNN explicitly states that event-driven simulation exploits sparse spikes/connections, but its prior event-driven implementation was still limited by expensive per-neuron/per-event updates. Its optimizations reuse intermediate results and pre-filter unnecessary calculations.
+
+Source:
+
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC9560128/
+
+This directly supports Ganglion's broader strategy:
+
+~~~text
+event-driven execution
++
+reduce event work
++
+reuse invariant/intermediate work
++
+skip unnecessary calculation
+~~~
+
+rather than assuming the event model alone is sufficient.
+
+### 4.4 Incremental computation is a general computer-science principle
+
+Self-adjusting computation maintains dependency information and re-executes only computation affected by a change. Experimental work also warns that change propagation is not always faster than recomputation; benefit depends on how much execution can actually be reused.
+
+Sources:
+
+- https://csd.cs.cmu.edu/academics/doctoral/degrees-conferred/umut-a-acar
+- https://www.cs.cmu.edu/~blelloch/papers/ABBHT09.pdf
+
+This is a close theoretical match for IDEA-052 Incremental Evaluation / Dependency Slicing.
+
+### 4.5 Industrial-control research already explored selective execution
+
+PLC research has proposed event-driven/event-sensitive execution where only program blocks whose triggering inputs changed are executed.
+
+Examples:
+
+- *Compact PLC with Event-Driven Program Tasks Execution* (2006)
+- *An Idea of Event-Driven Program Tasks Execution* (2009)
+
+Sources:
+
+- https://www.sciencedirect.com/science/article/pii/S147466701635251X
+- https://www.sciencedirect.com/science/article/abs/pii/S1474667016324375
+
+A later PLC architecture study combined "verify to execute" and memoization-like "search to execute" techniques; its simulated architectures reported substantial scan-time reductions for the tested workloads.
+
+Source:
+
+- https://www.sciencedirect.com/science/article/pii/S0141933119304193
+
+This is important prior art. Ganglion must not claim selective event-driven control evaluation as unique.
+
+### 4.6 IEC 61499 is event-triggered industrial-control prior art
+
+IEC 61499 function blocks separate event and data interfaces, and an input event triggers the function block's execution control.
+
+Source:
+
+- https://eclipse.dev/4diac/doc/intro/iec61499.html
+
+Again, the event-driven part is not Ganglion's unique differentiator.
+
+### 4.7 Ptolemy DE provides close same-time batching prior art
+
+Ptolemy's discrete-event director selects events at the earliest timestamp and groups simultaneous events with the same destination actor before firing that actor.
+
+Sources:
+
+- https://ptolemy.berkeley.edu/publications/papers/99/HMAD/html/de.html
+- https://ptolemy.berkeley.edu/ptolemyII/ptII11.0/ptII11.0.1/ptolemy/domains/de/doc/main.htm
+
+Ganglion's deterministic same-target batching is therefore conceptually aligned with mature discrete-event practice.
+
+---
+
+## 5. Current Synthesis
+
+### Finding F1 — Supported
+
+Ganglion already implements genuine event-local execution.
+
+Its runtime work is driven by scheduled events and enabled outgoing edges rather than by periodically walking the entire network.
+
+### Finding F2 — Supported
+
+Ganglion already implements genuine same-time fan-in aggregation before neuron evaluation.
+
+This is not merely documentation; it is present in `ProcessDeliveryBatch`.
+
+### Finding F3 — Important correction
+
+The performance mechanism is **event-driven incremental computation**, not SNN by itself.
+
+SNN-style primitives contribute a useful semantic representation:
+
+~~~text
+multiple events
+    ↓ weighted excitation / inhibition
+stateful accumulation
+    ↓
+threshold crossing
+    ↓
+new event
+~~~
+
+That representation may reduce procedural condition-checking structure, but it must be benchmarked against equivalent control models.
+
+### Finding F4 — Conditional
+
+Sparse/event-driven execution should have its strongest advantage when:
+
+~~~text
+active subgraph << total graph
+and/or
+same-tag fan-in is high enough to amortize one neuron evaluation
+~~~
+
+The advantage can disappear when event density or bookkeeping dominates.
+
+### Finding F5 — Existing benchmark gap
+
+The existing Ganglion performance harness cannot validate the hypothesis because its runtime scenario contains no sparse-vs-dense dimension and no same-time batching dimension.
+
+---
+
+## 6. Proposed Cost Model
+
+Do not use this as a normative complexity guarantee. It is a research model.
+
+Let:
+
+~~~text
+N = total model size
+A = active source events/spikes
+F = propagated active synapse deliveries
+B = unique (timestamp, microstep, target) delivery batches
+Q = event-queue pressure
+T = trace/provenance work
+~~~
+
+A scan-oriented model tends toward work coupled to repeatedly evaluated control structure.
+
+Ganglion's present event path is more closely coupled to:
+
+~~~text
+A
++
+F scheduler/delivery work
++
+B neuron evaluations
++
+T evidence work
+~~~
+
+The key expected property is:
+
+> Adding large amounts of disconnected or unchanged model state should have little effect on steady-state event-processing cost, except for memory/initialization/snapshot effects.
+
+Same-time batching reduces:
+
+~~~text
+F potential neuron evaluations
+~~~
+
+toward:
+
+~~~text
+B neuron evaluations
+~~~
+
+but **does not currently eliminate the F delivery queue/trace operations**.
+
+That is the most important implementation nuance discovered in this research pass.
+
+---
+
+## 7. Experiment Matrix Required
+
+### E1 — Model-size independence under sparse activity
+
+Create networks of increasing total size:
+
+~~~text
+100
+1,000
+10,000
+100,000 neurons
+~~~
+
+Keep the same small active subgraph and same input stream.
+
+Measure:
+
+- elapsed time;
+- allocation;
+- processed scheduled events;
+- evaluations;
+- queue depth;
+- trace/evidence growth.
+
+Expected result if H1 holds:
+
+> Event-processing cost changes far less than total model size.
+
+### E2 — Activity-density sweep
+
+Fix total topology size.
+
+Vary the fraction of the network activated per input.
+
+Example:
+
+~~~text
+0.1%
+1%
+10%
+50%
+100%
+~~~
+
+Find the break-even region where event-driven bookkeeping starts dominating.
+
+### E3 — Same-time fan-in batching
+
+Send K contributions to the same target:
+
+~~~text
+K = 1, 2, 4, 8, 16, 64, 256
+~~~
+
+Compare:
+
+A. all same timestamp/microstep;  
+B. different timestamps/microsteps.
+
+Measure both:
+
+- delivery count;
+- neuron evaluation count;
+- elapsed time/allocation.
+
+Expected semantic result:
+
+~~~text
+same tag:
+K deliveries
+1 target evaluation
+~~~
+
+### E4 — Batch locality control
+
+Compare K same-time deliveries:
+
+- all to one target;
+- evenly spread across K targets.
+
+This isolates the benefit of target batching from generic event density.
+
+### E5 — Fanout sweep
+
+Fix spike count and vary outgoing fanout.
+
+Measure how close cost tracks propagated active edges.
+
+### E6 — Dense burst worst case
+
+Exercise high same-time activity and large queue pressure to locate the region where sparse/event-driven design loses its advantage.
+
+### E7 — Evidence tax
+
+Quantify the cost attributable to:
+
+- trace;
+- evaluation records;
+- known-spike retention;
+- causality records;
+- immutable production logging.
+
+If runtime semantics do not currently permit disabling a feature, instrument a research-only harness rather than changing production semantics.
+
+### E8 — Fair scan/sequence baseline
+
+Build a deliberately simple equivalent control condition evaluator.
+
+Do **not** compare to an intentionally bad implementation.
+
+Compare at least:
+
+- full cyclic recomputation;
+- dependency-aware incremental recomputation;
+- Ganglion event/SNN representation.
+
+The purpose is to identify where the value comes from:
+
+~~~text
+event-driven execution?
+dependency tracking?
+batching?
+threshold representation?
+or merely implementation detail?
+~~~
+
+### E9 — Job-level significance
+
+Map measured differences back to realistic equipment Job timelines.
+
+If an optimization saves 200 microseconds inside a 6-second Job dominated by physical dwell, record it as a Runtime improvement but not a meaningful throughput improvement.
+
+---
+
+## 8. Potential Optimization Questions Exposed by the Research
+
+These are research questions, not implementation recommendations.
+
+### 8.1 Can delivery aggregation happen earlier?
+
+Current runtime creates K delivery events and aggregates after dequeue.
+
+Possible research direction:
+
+~~~text
+scheduler key:
+(timestamp, microstep, target)
+        ↓
+aggregate contribution/cause payload
+        ↓
+one queued batch item?
+~~~
+
+Potential benefit:
+
+- fewer queue operations;
+- fewer temporary values;
+- fewer batch-list operations.
+
+Risk:
+
+- current deterministic event sequence identities;
+- per-synapse trace evidence;
+- causal provenance;
+- snapshot format;
+- cycle/event-count semantics.
+
+Therefore this cannot be implemented as a "performance-only" refactor without an explicit semantic-equivalence analysis.
+
+### 8.2 Can provenance computation reuse batch structure?
+
+Current cause processing includes distinct/sort/array operations.
+
+Research whether canonical cause ordering can be maintained incrementally without changing observable evidence.
+
+### 8.3 Can long-running diagnostic retention be bounded?
+
+ReferenceRuntime accumulates diagnostic/evidence collections over its lifetime.
+
+Research whether:
+
+- production evidence can be streamed;
+- online runtime only needs bounded active provenance;
+- full history can be reconstructed from immutable log.
+
+This connects directly to RFC-001 Causal Execution Model.
+
+---
+
+## 9. What Ganglion Should Not Claim Yet
+
+Do not claim:
+
+> SNN is faster than PLC.
+
+Do not claim:
+
+> Event-driven execution has lower complexity in all workloads.
+
+Do not claim:
+
+> Same-time batching removes all per-event cost.
+
+Do not claim:
+
+> Ganglion scales only with active subgraph size.
+
+Those are empirical questions until the benchmark matrix is executed.
+
+A defensible current statement is:
+
+> Ganglion's reference runtime is architecturally event-driven: it propagates only from active sources through enabled outgoing edges and integrates same-target same-tag synaptic deliveries in one neuron evaluation. Established discrete-event, incremental-computation, PLC, and SNN literature supports the potential efficiency of this pattern for sparse activity, while also showing that dense activity and per-event bookkeeping can eliminate the advantage.
+
+---
+
+## 10. Revised Product/Technical Interpretation
+
+The most useful interpretation of Ganglion's SNN heritage is currently:
+
+> **SNN-inspired primitives provide a deterministic temporal evidence-integration model that naturally fits sparse event-driven incremental control.**
+
+Not:
+
+> **Ganglion is faster because it uses neural networks.**
+
+The deeper stack is:
+
+~~~text
+event sparsity
+    ↓
+local propagation
+    ↓
+same-time aggregation
+    ↓
+stateful temporal integration
+    ↓
+threshold / inhibition
+    ↓
+semantic control event
+~~~
+
+This is technically more precise and easier to validate.
+
+---
+
+## 11. Current Research Decision
+
+**Hypothesis status: CONDITIONALLY SUPPORTED.**
+
+Promote none of the performance optimization ideas to SDD yet.
+
+The next evidence-producing step should be to extend the existing performance characterization design with E1–E9, beginning with:
+
+1. model-size independence;
+2. activity-density sweep;
+3. same-time batching;
+4. evidence tax.
+
+These four experiments directly test the current core hypothesis without requiring a new product feature.

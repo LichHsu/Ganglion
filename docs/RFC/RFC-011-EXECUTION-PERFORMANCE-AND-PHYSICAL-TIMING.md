@@ -1,6 +1,6 @@
 # RFC-011 — Execution Performance and Physical Timing
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R11  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -399,3 +399,23 @@ The default strategic direction is to retain one primary C#/.NET implementation 
 ## 27. Decision
 
 Not decided.
+
+## Research Evidence
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-001-SPARSE-EVENT-DRIVEN-CONTROL.md`
+
+Current finding: the sparse/event-driven execution hypothesis is **conditionally supported**. Ganglion already performs source-local propagation and same-target same-tag delivery batching, but event-driven advantage depends on activity sparsity and can be eroded by per-event queue, tracing, causality, and allocation overhead. The present performance harness does not yet test the required sparse-vs-dense or batched-vs-unbatched workload matrix.
+
+The research also distinguishes:
+
+~~~text
+Event-driven incremental computation
+    = general execution principle
+
+SNN-style integration / threshold / inhibition
+    = one control representation that naturally exploits it
+~~~
+
+Ganglion should not claim that event-driven sparsity is unique to SNN.

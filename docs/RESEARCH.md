@@ -35,7 +35,7 @@ Implementation may begin only after an accepted direction is converted into an o
 | R8 | Product Engineering Model | RFC-008 | Proposed | No |
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
-| R11 | Execution Performance and Physical Timing | RFC-011 | Proposed | No |
+| R11 | Execution Performance and Physical Timing | RFC-011 | Researching | No |
 
 ## Research collection policy
 
