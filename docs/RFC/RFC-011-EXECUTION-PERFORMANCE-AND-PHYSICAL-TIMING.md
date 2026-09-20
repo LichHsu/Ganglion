@@ -532,6 +532,10 @@ BlockingControlTax
 
 A low BlockingControlTax must never be used to dismiss a deadline-bearing observation→action edge. Reaction-path latency and Job-level throughput significance remain separate research dimensions.
 
-The next RFC-011 uncertainty is therefore workload **parameterization**: bind one or more relevant archetypes to evidence-backed operation/dependency graphs, physical duration envelopes, control-decision locations, synchronous evidence requirements, resource assumptions, and any deadline-bearing edges.
+The existing evolution baseline already provides a first canonical semantic skeleton: **C1 TransferCell**. It combines a motion/settling path with vacuum-establishment semantics and crosses SemanticInput → Runtime → ActionIntent → Arbitration → Safety → dispatch → physical-effect evidence.
+
+However, the baseline's example timings (including the illustrative 1500 ms vacuum-response example) are semantic examples, not deployment timing evidence.
+
+The next RFC-011 uncertainty is therefore workload **parameterization**: populate C1 with evidence-backed physical duration envelopes, vendor-boundary latency, actual dependency/concurrency assumptions, required synchronous evidence, target Job boundaries, and deadline-bearing edges.
 
 Do not open deeper Runtime optimization research until that parameterization makes a cost category decision-bearing.
