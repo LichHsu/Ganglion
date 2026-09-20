@@ -1127,3 +1127,141 @@ Path A can support a future viability conclusion.
 Path B can only reduce uncertainty about what evidence is worth collecting.
 
 This distinction should remain explicit in every subsequent RFC-011 experiment.
+
+
+---
+
+## 22. Target-Requirement Audit
+
+A repository-wide search was performed for accepted numeric equipment requirements such as:
+
+~~~text
+UPH
+takt
+cycle-time requirement
+physical latency requirement
+jitter requirement
+physical deadline
+equipment throughput requirement
+~~~
+
+No accepted target-equipment numeric requirement was found.
+
+The repository contains temporal examples and logical-time contracts, but these are not equivalent to physical performance requirements.
+
+Consequences:
+
+- RFC-011 cannot yet declare an acceptable BlockingControlTax threshold;
+- RFC-011 cannot yet declare a universal P95/P99 target;
+- the existing example `within 1500ms` must remain an illustrative temporal contract;
+- no current repository number can support a claim that Ganglion is fast enough or too slow for a target machine.
+
+This is an evidence gap, not a Runtime defect.
+
+---
+
+## 23. Control-Tax Value Bound
+
+Even without choosing an acceptable threshold, BlockingControlTax gives a useful first-principles upper bound on optimization value.
+
+Let:
+
+~~~text
+G = current non-overlapped Ganglion blocking time on the Job critical path
+B = all other critical-path time after overlap accounting
+T = B + G
+
+C = BlockingControlTax = G / T
+~~~
+
+If every bit of `G` could hypothetically be reduced to zero while all other behavior stayed unchanged:
+
+~~~text
+current throughput    ∝ 1 / T
+best-case throughput  ∝ 1 / (T - G)
+                      = 1 / (T × (1 - C))
+~~~
+
+Therefore the **absolute best-case relative throughput improvement** from eliminating all blocking Ganglion time is:
+
+~~~text
+MaxThroughputGain
+    = C / (1 - C)
+~~~
+
+This is an upper bound, not a prediction.
+
+| Current BlockingControlTax | Maximum throughput gain if all blocking Ganglion cost vanished |
+| ---: | ---: |
+| 0.1% | ~0.10% |
+| 1% | ~1.01% |
+| 2% | ~2.04% |
+| 5% | ~5.26% |
+| 10% | ~11.11% |
+| 20% | 25% |
+
+The table does **not** define acceptable tax levels.
+
+Its purpose is to prevent optimization work from being justified by a large microbenchmark ratio when the corresponding Job-level value is mathematically bounded to be small.
+
+### Important qualification
+
+This bound applies to **throughput / cycle-time improvement** only.
+
+It says nothing about a deadline-bearing reaction edge.
+
+A Job with 1% BlockingControlTax can still be operationally invalid if one required observation→dispatch response misses its physical deadline.
+
+Therefore RFC-011 must retain two independent decision axes:
+
+~~~text
+Axis A — Job throughput significance
+    BlockingControlTax
+    maximum cycle / throughput value at stake
+
+Axis B — Reaction-path viability
+    T_reaction for each deadline-bearing edge
+    compared with an explicit target requirement
+~~~
+
+Neither axis may substitute for the other.
+
+---
+
+## 24. Current Research Boundary
+
+At this point RFC-011 has enough evidence to avoid two unproductive directions:
+
+### Do not do this
+
+~~~text
+existing logical-time demo value
+→ pretend it is physical timing
+→ calculate control tax
+~~~
+
+and:
+
+~~~text
+large Runtime microbenchmark ratio
+→ assume large machine-throughput value
+→ optimize hotspot
+~~~
+
+### Evidence-bearing next step
+
+The unresolved decision now has a precise input requirement:
+
+> Obtain target-relevant values for C1, or explicitly choose sensitivity-only parameter ranges while preserving the fact that they cannot establish deployment viability.
+
+Minimum target-relevant inputs are:
+
+~~~text
+T_Job_CP or enough operation durations/dependencies to derive it
+V_in / V_out measured or specified behavior
+deadline-bearing observation→action requirements
+actual resource/concurrency assumptions
+which evidence/recovery operations are synchronous before dispatch
+~~~
+
+Once these exist, existing component benchmarks and RN-001 cost findings can be mapped onto equipment significance.
