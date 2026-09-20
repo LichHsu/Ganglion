@@ -737,7 +737,49 @@ if all blocking Ganglion time vanished
 
 This is an optimization-value upper bound only. Reaction-path deadline viability remains a separate axis.
 
-The immediate RFC-011 evidence gap is therefore no longer workload invention. It is **C1 parameter evidence**:
+RN-003 has now tested whether generic public/vendor timing can fill the C1 evidence gap.
+
+Conclusion:
+
+> Public/vendor timing is useful for sensitivity framing, but cannot substitute for target-equipment timing evidence.
+
+Examples reviewed include SMC vacuum/pneumatic data and Beckhoff motion/settling documentation. These show material dependence on product family, stroke/path, load, pressure/flow, dynamics, machine properties, and tuning. Do not create an "industry typical TransferCell" and treat it as representative.
+
+RN-004 then reduces the target-data request further through conservative interval reasoning.
+
+For Job throughput:
+
+~~~text
+T_req
+B_min / B_max
+G_min / G_max
+~~~
+
+For each deadline-bearing reaction edge:
+
+~~~text
+D
+V_min / V_max
+G_edge_min / G_edge_max
+~~~
+
+Decision rules include:
+
+~~~text
+B_min > T_req
+    → Runtime optimization cannot solve the Job-cycle problem
+
+B_max + G_max <= T_req
+    → bounded cycle evidence does not justify deeper Runtime optimization
+
+V_min > D
+    → Runtime optimization cannot repair the reaction deadline
+
+interval crosses requirement
+    → refine only the uncertainty capable of changing the decision
+~~~
+
+The immediate RFC-011 evidence gap is therefore no longer workload invention. It is **target-specific C1 bounds / requirements**:
 
 - physical duration envelopes;
 - vendor ingress/egress latency;
@@ -780,6 +822,15 @@ fcec477a94204647ee29eaf93445be34e81d1e7a
 
 b625d2e9092a364bcb895f658d9a6a878280573b
     bound control-tax optimization value
+
+7cec50b471a96406fb352605d88db4c91a525bda
+    conclude Job timing sensitivity model
+
+80497f962ae73f4567109fbc9aa2b843701a3577
+    qualify C1 timing evidence sources
+
+c285c08b5c44e9093726b80f43e8b7899ad6cfee
+    define minimum-evidence timing decision model
 ~~~
 
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
