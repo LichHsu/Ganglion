@@ -50,6 +50,16 @@ internal static class ResearchPerformanceScenarios
                     targetDeliveries: 4_096));
         }
 
+        foreach (var batchSize in
+                 new[] { 1, 2, 4, 8, 16, 32, 64, 128, 256 })
+        {
+            measurements.Add(
+                MeasureBatchCrossover(
+                    topologyFanIn: 256,
+                    batchSize,
+                    targetDeliveries: 4_096));
+        }
+
         measurements.Add(
             MeasureRetentionProxy(
                 eventCount: 8_192,
@@ -439,6 +449,132 @@ internal static class ResearchPerformanceScenarios
                     1m,
                     NcsTime.FromMilliseconds(
                         timestamp));
+            }
+        }
+
+        return runtime;
+    }
+
+    private static PerformanceMeasurement
+        MeasureBatchCrossover(
+            int topologyFanIn,
+            int batchSize,
+            int targetDeliveries)
+    {
+        if (batchSize <= 0 ||
+            batchSize > topologyFanIn ||
+            targetDeliveries % batchSize != 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(batchSize));
+        }
+
+        var batchCount =
+            targetDeliveries /
+            batchSize;
+
+        return MeasureRuntime(
+            $"research-batch-crossover-{batchSize}",
+            targetDeliveries,
+            expectedEvaluations:
+                batchCount,
+            expectedGeneratedSpikes:
+                0,
+            createRuntime: () =>
+                CreateBatchCrossoverRuntime(
+                    topologyFanIn,
+                    batchSize,
+                    batchCount),
+            counters:
+                new Dictionary<string, long>
+                {
+                    ["topologyFanIn"] =
+                        topologyFanIn,
+                    ["batchSize"] =
+                        batchSize,
+                    ["batchCount"] =
+                        batchCount,
+                    ["expectedEvaluations"] =
+                        batchCount,
+                });
+    }
+
+    private static ReferenceRuntime
+        CreateBatchCrossoverRuntime(
+            int topologyFanIn,
+            int batchSize,
+            int batchCount)
+    {
+        var sink =
+            new NeuronId(
+                "BatchCrossoverSink");
+
+        var neurons =
+            new List<NeuronDefinition>(
+                topologyFanIn + 1)
+            {
+                new(
+                    sink,
+                    1_000_000_000m),
+            };
+
+        var synapses =
+            new List<SynapseDefinition>(
+                topologyFanIn);
+
+        var sources =
+            new NeuronId[topologyFanIn];
+
+        for (var index = 0;
+             index < topologyFanIn;
+             index++)
+        {
+            var source =
+                new NeuronId(
+                    $"BatchCrossoverSource{index:D4}");
+
+            sources[index] =
+                source;
+
+            neurons.Add(
+                new NeuronDefinition(
+                    source,
+                    1m));
+
+            synapses.Add(
+                new SynapseDefinition(
+                    new SynapseId(
+                        $"batch-crossover-{index:D4}"),
+                    source,
+                    sink,
+                    1m,
+                    NcsTime.Zero));
+        }
+
+        var runtime =
+            new ReferenceRuntime(
+                new NetworkDefinition(
+                    new NetworkVersion(
+                        $"research-batch-crossover-{batchSize}"),
+                    neurons.ToArray(),
+                    synapses.ToArray()));
+
+        for (var batch = 0;
+             batch < batchCount;
+             batch++)
+        {
+            var timestamp =
+                NcsTime.FromMilliseconds(
+                    batch + 1);
+
+            for (var index = 0;
+                 index < batchSize;
+                 index++)
+            {
+                runtime.InjectExternalSpike(
+                    sources[index],
+                    1m,
+                    timestamp);
             }
         }
 
