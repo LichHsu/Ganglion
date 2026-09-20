@@ -718,6 +718,25 @@ WaferDetected / WaferStable
 
 The baseline's example `1500ms` vacuum timing remains illustrative semantic material, **not** target-equipment timing evidence.
 
+Repository-wide timing audit additionally confirmed:
+
+- `examples/TransferCell.ganglion` uses `10ms / 50ms / 1000ms` as logical-time semantics, not measured equipment timing;
+- Virtual Vendor intentionally has no wall-clock/hardware-latency model;
+- existing vendor conformance requires HIL/field evidence for real latency/jitter claims;
+- no accepted numeric UPH/takt/cycle/physical-latency/jitter/deadline target is currently recorded.
+
+RN-002 also establishes:
+
+~~~text
+C = BlockingControlTax
+
+maximum possible relative throughput gain
+if all blocking Ganglion time vanished
+    = C / (1 - C)
+~~~
+
+This is an optimization-value upper bound only. Reaction-path deadline viability remains a separate axis.
+
 The immediate RFC-011 evidence gap is therefore no longer workload invention. It is **C1 parameter evidence**:
 
 - physical duration envelopes;
@@ -755,6 +774,12 @@ f33f5688f5ca2849a9e02444610165bec2c9a1ac
 
 fcec477a94204647ee29eaf93445be34e81d1e7a
     audit TransferCell as canonical Job skeleton
+
+518c0d97ad98bc2398f40dd126932019d7afae62
+    audit existing timing evidence for RFC-011
+
+b625d2e9092a364bcb895f658d9a6a878280573b
+    bound control-tax optimization value
 ~~~
 
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
