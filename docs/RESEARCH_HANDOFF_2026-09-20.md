@@ -86,27 +86,40 @@ Current governance:
 
 > Ideas enter through the backlog. Directions change through RFC/ADR. Implementation enters through SDD + Acceptance.
 
+The broad post-M20 collection pass is complete. Active research is now **convergence-by-decision**.
+
+Post-M20 Research North Star:
+
+> Can Ganglion become a practical equipment-control platform whose differentiating guarantees are operationally affordable?
+
 Research lifecycle:
 
 ~~~text
-Collect
-→ Understand
-→ Map
-→ Compare
-→ Hypothesis
-→ Evidence
-→ Finding
-→ RFC conclusion
-→ only then SDD / Acceptance / implementation
+Exploration
+→ Decision framing
+→ Convergence
+→ Evidence / conclusion
+→ Dormant / monitor
+        ↓
+explicit evidence-bearing reopen trigger
+        └────────────→ Exploration
 ~~~
 
-Important user directive:
+Conclusions are evidence-bounded rather than permanent. A concluded, deferred, rejected, or dormant topic may be reopened when new evidence, requirements, architecture/runtime changes, operational failures, cross-RFC contradictions, or an inadequate framing can plausibly change the prior decision.
 
-> During research, do not prematurely discard useful concepts merely because they overlap. Collect broadly first, then converge using evidence.
+Curiosity alone is not a reopening trigger. A new technology, another paper, a visible hotspot, or a possible microbenchmark improvement does not justify renewed exploration unless it can change the research decision.
 
-The project has now moved from broad concept collection toward **Hypothesis Validation**.
+When reopening, record:
 
-Do not resume uncontrolled IDEA-number expansion unless a genuinely new concept is required by evidence.
+1. prior conclusion;
+2. explicit trigger;
+3. invalidated assumption/evidence boundary;
+4. new decision target;
+5. minimum additional evidence.
+
+The project has therefore moved from broad collection into **Convergence / Hypothesis Validation**.
+
+Do not resume uncontrolled IDEA-number expansion unless genuinely new evidence requires it.
 
 ---
 
@@ -116,7 +129,7 @@ Draft PR:
 
 - PR #25 — `docs: establish research governance and split evolution RFCs`
 - branch: `docs/research-framework`
-- current branch head after RN-001 conclusion: `c68f0539da02f15313c2370c746b61a07cd3e192`
+- convergence baseline before this handoff refresh: `f33f5688f5ca2849a9e02444610165bec2c9a1ac`
 - URL: https://github.com/LichHsu/Ganglion/pull/25
 
 Important docs:
@@ -607,34 +620,66 @@ North-star concept:
 
 ## 14. Immediate Next Sequence
 
-RN-001 is complete.
+RN-001 is complete and has explicit reopening conditions.
+
+RFC-011 remains **Researching**, but its research direction is now converged.
 
 Current project state:
 
 ~~~text
+Post-M20 research mode:
+    Convergence by decision
+
 RN-001 sparse event-driven hypothesis:
     concluded — conditionally supported
+    dormant unless an explicit reopen trigger appears
 
 RFC-011 execution performance / physical timing:
     Researching
+    direction converged
+    viability conclusion not yet decided
 
 Runtime optimization implementation:
     not authorized
 ~~~
 
-Next work must remain in project-definition / RFC research governance.
+RFC-011 decision target:
 
-Do not start Runtime optimization merely because E11/E12 exposed cost centers.
+> Given representative equipment workloads, determine whether Ganglion's synchronous control-path cost is small and predictable enough that machine-cycle / Job throughput is governed primarily by equipment/process constraints rather than by the control platform, while preserving deterministic semantics, Safety authority, required recovery/evidence guarantees, and C#/.NET maintainability.
 
-For any implementation proposal, preserve the lifecycle:
+The next research step is **not another Runtime hotspot benchmark**.
+
+First establish the minimum representative Job/control-tax research framing:
 
 ~~~text
-Research evidence
-→ RFC conclusion
-→ SDD + explicit Acceptance
-→ implementation
+1. identify a small set of representative equipment Job archetypes
+2. map each Job critical path
+3. separate physical dwell / resource contention / vendor boundaries
+4. mark the synchronous Ganglion control boundary
+5. identify which control/evidence work can overlap without weakening semantics
+6. only then define the next measurement needed to decide Job-level control tax
 ~~~
 
-Dedicated-host replication should be introduced when RFC-011 needs stable absolute timing, tail-latency, regression-gate, deployment-profile, or Job control-tax claims. It is not needed to re-open RN-001.
+A new performance experiment should be deferred unless it can state which RFC-011 decision it may change.
 
-C#/.NET remains the single implementation stack. Do not reopen Rust / second-language research without new evidence that changes the already-recorded maintainability decision.
+Contingent topics such as queue/provenance optimization, GC/AOT profiles, deterministic parallelism, exact tail-latency targets, dedicated-host crossover measurements, or Job scheduling remain available but inactive by default until representative Job evidence makes them decision-bearing.
+
+Research-governance/convergence commits in this pass:
+
+~~~text
+3570a655d17e11e041b4a66abb496dca6ecb0d2c
+    add reversible research convergence governance
+
+3af6f948fe6421162b1d51ee9fc7f4e287128d6a
+    define RN-001 reopening conditions
+
+ba70104b73f9eabb016af80e90c7a9ce2462e327
+    converge RFC-011 research decision
+
+f33f5688f5ca2849a9e02444610165bec2c9a1ac
+    define post-M20 research north star
+~~~
+
+This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
+
+C#/.NET remains the single implementation stack. Rust / second-language research remains closed unless a documented reopen trigger changes the existing maintainability decision.
