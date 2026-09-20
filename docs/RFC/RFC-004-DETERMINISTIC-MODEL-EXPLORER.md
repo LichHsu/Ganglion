@@ -1,0 +1,98 @@
+# RFC-004 — Deterministic Model Explorer
+
+**Status:** Proposed  
+**Research ID:** R4  
+**Date:** 2026-09-20  
+**Implementation commitment:** None  
+**Direction baseline:** docs/GANGLION_EVOLUTION_DIRECTION_BASELINE.md
+
+## 1. Problem
+
+Deterministic simulation reproduces known scenarios but does not systematically search bounded input orderings, timing combinations, or injected faults for counterexamples.
+
+## 2. Motivation
+
+Ganglion already has deterministic runtime semantics, logical time, snapshot/restore, Simulation, Virtual Vendor, and fault injection.
+
+Candidate workflow:
+
+~~~text
+Property
+  ↓
+Bounded Input / Fault Domain
+  ↓
+Deterministic Search
+  ↓
+Counterexample
+  ↓
+Replay Artifact
+  ↓
+Causal Explanation
+~~~
+
+## 3. Existing Ganglion Baseline
+
+ReferenceRuntime, logical time/microsteps, Simulation journal/replay, complete snapshots, Virtual Vendor, deterministic fault injection, and M19 verification.
+
+## 4. Prior Art to Compare
+
+UPPAAL, Kind 2/model checking, property-based testing, exhaustive state exploration, and partial-order reduction.
+
+The first Ganglion explorer should remain much smaller than a general model checker.
+
+## 5. Initial Candidate Scope
+
+Research bounded exploration using:
+
+~~~text
+snapshot state hashing
++
+bounded event generation
++
+deterministic search order
++
+explicit logical-time windows
++
+fault scenarios
+~~~
+
+Counterexamples should replay without rerunning the search.
+
+## 6. Key Research Questions
+
+- What is state identity for deduplication?
+- Do pending external executions participate in state identity?
+- How are large parameter spaces bounded?
+- How are timestamps generated without arbitrary explosion?
+- Can independent events be recognized as commuting?
+- How is Safety context varied?
+- How is minimal counterexample reduction defined deterministically?
+- Can the production Runtime remain unchanged?
+
+## 7. Determinism Requirement
+
+Same artifact, initial state, exploration domain, properties, explorer version, and configuration must produce the same normalized result and selected counterexample.
+
+## 8. Safety Boundary
+
+Explorer output has no physical authority. Real vendor dispatch must not occur during exploration.
+
+## 9. Non-goals
+
+Custom SMT solver, unbounded proof, distributed exploration, GPU acceleration, or HIL exploration.
+
+## 10. Cross-RFC Dependencies
+
+RFC-003 supplies properties, RFC-001 supplies explanations, and RFC-005 supplies physical-effect/fault models.
+
+## 11. Promotion Criteria
+
+Bounded domains, state identity, deterministic search order, resource limits, replayable counterexamples, and at least one useful ordering/timing bug discovery must be demonstrated.
+
+## 12. Current Recommendation
+
+Prototype bounded exploration before considering formal-tool replacement.
+
+## 13. Decision
+
+Not decided.

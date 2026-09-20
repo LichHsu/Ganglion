@@ -1,0 +1,111 @@
+# RFC-008 — Product Engineering Model
+
+**Status:** Proposed  
+**Research ID:** R8  
+**Date:** 2026-09-20  
+**Implementation commitment:** None  
+**Direction baseline:** docs/GANGLION_EVOLUTION_DIRECTION_BASELINE.md
+
+## 1. Problem
+
+A standalone equipment-control platform needs engineering and operations concepts beyond the deterministic runtime.
+
+Adding them carelessly could weaken Ganglion's identity or duplicate JohnnyArchive.
+
+## 2. Motivation
+
+Real equipment development requires:
+
+~~~text
+Recipe / product parameters
+Alarm definition/history
+Manual mechanism control
+Jog / Teach / Locations
+Speed profiles
+IO / Axis monitoring
+Operating modes
+Operator authorization context
+Commissioning
+~~~
+
+Ganglion should research how these map into deterministic, safety-gated, evidence-native semantics.
+
+## 3. JohnnyArchive as Product Inspiration
+
+Useful lessons include Equipment Design, CheckRule, recipe overlays, Alarm Define/History, Mechanism Control, Location/Speed management, TestPlan, runtime facades, and real HAL/vendor integration experience.
+
+This RFC does not propose copying JohnnyArchive implementation types.
+
+## 4. Candidate Product Concepts
+
+Parameter Set:
+
+~~~text
+Control Definition
+      +
+Typed / versioned Parameter Set
+      ↓
+Validated Activation
+~~~
+
+Alarm Projection:
+
+~~~text
+SemanticFault / SafetyDenied / RecoveryAmbiguous / EffectMismatch
+      ↓
+Alarm Policy
+      ↓
+Alarm Instance / History
+~~~
+
+Auditable Commissioning:
+
+~~~text
+Engineer command
+      ↓
+Manual ActionIntent
+      ↓
+mode / operator context
+      ↓
+Safety
+      ↓
+physical lifecycle
+      ↓
+evidence
+~~~
+
+## 5. Key Research Questions
+
+- Which parameters may change without a new control artifact?
+- How are parameter schemas and identities versioned?
+- How are operating modes represented without leaking UI state into Runtime?
+- How are operator identity/authorization recorded?
+- Which manual operations must use the normal ActionIntent path?
+- How are Teach operations evidenced?
+- What is an alarm versus a diagnostic finding?
+- How do verifier findings relate to operational alarms?
+- Which product state must remain outside the deterministic NCS?
+
+## 6. Must Preserve
+
+Manual UI cannot bypass Safety, recipe changes cannot silently mutate semantic topology, alarms/history cannot affect execution, HMI failure cannot redefine semantics, and convenience cannot bypass recovery/evidence rules.
+
+## 7. Non-goals
+
+Cloning JohnnyArchive WPF, choosing a database, full MES/SECS scope, full user-management design, or certification roles.
+
+## 8. Cross-RFC Dependencies
+
+Requires RFC-002 and RFC-005, consumes RFC-007, and feeds RFC-009.
+
+## 9. Promotion Criteria
+
+Parameter Set boundaries, manual authority path, alarm projection, runtime/product separation, and one complete commissioning/recipe/alarm scenario must be clear.
+
+## 10. Current Recommendation
+
+Use JohnnyArchive as requirement evidence, but redesign product functions around Ganglion invariants.
+
+## 11. Decision
+
+Not decided.

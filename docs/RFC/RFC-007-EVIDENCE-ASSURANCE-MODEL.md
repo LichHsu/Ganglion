@@ -1,0 +1,95 @@
+# RFC-007 — Evidence and Assurance Model
+
+**Status:** Proposed  
+**Research ID:** R7  
+**Date:** 2026-09-20  
+**Implementation commitment:** None  
+**Direction baseline:** docs/GANGLION_EVOLUTION_DIRECTION_BASELINE.md
+
+## 1. Problem
+
+Ganglion already produces canonical artifacts, manifests, checkpoints, immutable logs, and verifier reports, but has no single run-level evidence model that identifies all configuration and assurance context behind one physical execution.
+
+## 2. Motivation
+
+A production investigation should be able to answer:
+
+~~~text
+Which control artifact ran?
+Which equipment definition applied?
+Which parameter set was active?
+Which safety policy authorized actions?
+Which adapter guarantees applied?
+What physical effects were observed?
+Which verification contract was applied?
+What was the verifier result?
+~~~
+
+## 3. Existing Ganglion Baseline
+
+Existing identity-bearing material includes canonical .gngc, deployment .gngm, recovery checkpoints, immutable .gnglog, self-contained .gngp, content-addressed versions/digests, and hash-chained log records.
+
+## 4. Candidate Direction
+
+Research a run-level Evidence Bundle containing or binding:
+
+~~~text
+control artifact identity
+equipment-model identity
+parameter-set identity
+safety-policy identity
+vendor/adapter identity
+adapter assurance capabilities
+initial/recovery identity
+immutable execution evidence
+verification contract identity
+verifier report
+~~~
+
+The physical bundle/container format is secondary.
+
+## 5. Key Research Questions
+
+- Which identities are mandatory?
+- Which evidence is embedded versus referenced by digest?
+- Can all essential verification remain offline?
+- How is partial evidence represented?
+- What is the trust boundary of vendor evidence?
+- Does Safety policy need canonical identity?
+- Are Equipment Model and Parameter Set separately addressable?
+- How can redaction coexist with integrity claims?
+- What is the retention/export model?
+
+## 6. Assurance Levels
+
+Do not invent certification-like scores. Any future descriptive profile must be grounded in explicit technical capabilities from RFC-005.
+
+## 7. Cryptographic Direction
+
+Digital signatures, TPM/device identity, secure boot evidence, remote attestation, and certificate chains are later layers.
+
+A hash chain provides tamper evidence relative to its root; it does not establish who produced the record or whether a hardware observation was truthful.
+
+## 8. Must Preserve
+
+Exact identity, deterministic reports, verifier independence, no execution dependency on verifier artifacts, and clear separation between semantic fact and external attestation.
+
+## 9. Non-goals
+
+Immediate PKI, certification claims, blockchain, or cloud evidence services.
+
+## 10. Cross-RFC Dependencies
+
+Consumes RFC-001, RFC-002, RFC-003, and RFC-005. Feeds RFC-009 and future audit tooling.
+
+## 11. Promotion Criteria
+
+Mandatory evidence inventory, reference rules, offline verification, partial-evidence behavior, and cryptographic separation must be explicit.
+
+## 12. Current Recommendation
+
+Define semantic Evidence Bundle before cryptographic attestation.
+
+## 13. Decision
+
+Not decided.
