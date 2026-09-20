@@ -635,9 +635,9 @@ RN-001 sparse event-driven hypothesis:
     dormant unless an explicit reopen trigger appears
 
 RFC-011 execution performance / physical timing:
-    Researching
-    direction converged
-    viability conclusion not yet decided
+    Deferred — awaiting target/deployment evidence
+    research framing concluded
+    deployment viability conclusion deferred
 
 Runtime optimization implementation:
     not authorized
@@ -789,6 +789,20 @@ The immediate RFC-011 evidence gap is therefore no longer workload invention. It
 - deadline-bearing reaction edges;
 - target throughput/cycle context.
 
+Because the project does not yet have target hardware/deployment evidence and the end-to-end product path is still under development, RFC-011's next evidence phase is now formally **deferred**.
+
+Reopen triggers are explicit:
+
+- target equipment/deployment selected;
+- cycle/takt/throughput requirement available;
+- deadline-bearing observation → action requirement available;
+- end-to-end ingress → Runtime → ActionIntent → arbitration → Safety → dispatch path complete enough for elapsed measurement;
+- real/representative vendor timing becomes available;
+- HIL, commissioning, or production traces become available;
+- performance otherwise becomes a project decision blocker.
+
+On reopening, resume from RN-004's minimum-evidence bounds. Do not restart broad performance exploration.
+
 A new performance experiment should be deferred unless it can state which RFC-011 decision it may change.
 
 Contingent topics such as queue/provenance optimization, GC/AOT profiles, deterministic parallelism, exact tail-latency targets, dedicated-host crossover measurements, or Job scheduling remain available but inactive by default until representative Job evidence makes them decision-bearing.
@@ -831,6 +845,12 @@ b625d2e9092a364bcb895f658d9a6a878280573b
 
 c285c08b5c44e9093726b80f43e8b7899ad6cfee
     define minimum-evidence timing decision model
+
+e3244673e41de5c5a820c82627af46f1c91a103b
+    defer RFC-011 pending deployment evidence
+
+59710d6ab878321d483ea29a637b5706e0ccff48
+    mark performance research prerequisite-deferred
 ~~~
 
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
