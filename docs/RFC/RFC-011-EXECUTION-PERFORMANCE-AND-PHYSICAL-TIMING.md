@@ -538,4 +538,18 @@ However, the baseline's example timings (including the illustrative 1500 ms vacu
 
 The next RFC-011 uncertainty is therefore workload **parameterization**: populate C1 with evidence-backed physical duration envelopes, vendor-boundary latency, actual dependency/concurrency assumptions, required synchronous evidence, target Job boundaries, and deadline-bearing edges.
 
-Do not open deeper Runtime optimization research until that parameterization makes a cost category decision-bearing.
+Repository audit confirms that current TransferCell `10ms / 50ms / 1000ms` values are logical-time semantics, Virtual Vendor intentionally has no physical-time model, and current vendor conformance already requires HIL/field evidence for observed latency/jitter claims. No accepted numeric target for UPH/takt/cycle/physical latency/jitter/deadline was found in the repository.
+
+RN-002 therefore adds a mathematical value bound:
+
+~~~text
+C = BlockingControlTax
+
+Maximum possible relative throughput gain
+if all blocking Ganglion time vanished
+    = C / (1 - C)
+~~~
+
+This is a ceiling on cycle-time optimization value, not an acceptance threshold and not a deadline guarantee.
+
+Do not open deeper Runtime optimization research until target-relevant parameterization makes a cost category decision-bearing.
