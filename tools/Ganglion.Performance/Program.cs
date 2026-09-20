@@ -36,7 +36,7 @@ public static class Program
             WarmUp();
 
             var measurements =
-                new[]
+                new List<PerformanceMeasurement>
                 {
                     MeasureRuntime(
                         options.RuntimeEvents),
@@ -51,9 +51,15 @@ public static class Program
                         options.VerifierIterations),
                 };
 
+            if (options.Research)
+            {
+                measurements.AddRange(
+                    ResearchPerformanceScenarios.Measure());
+            }
+
             var report =
                 new PerformanceReport(
-                    SchemaVersion: 1,
+                    SchemaVersion: 2,
                     GeneratedAtUtc:
                         DateTimeOffset.UtcNow,
                     GitSha:
@@ -1009,7 +1015,8 @@ public sealed record PerformanceMeasurement(
     double OperationsPerSecond,
     long AllocatedBytes,
     double AllocatedBytesPerOperation,
-    long Checksum);
+    long Checksum,
+    IReadOnlyDictionary<string, long>? Counters = null);
 
 public sealed record PerformanceReport(
     int SchemaVersion,
@@ -1030,6 +1037,7 @@ public sealed record PerformanceOptions(
     int CheckpointIterations,
     int VerifierRecords,
     int VerifierIterations,
+    bool Research,
     string? OutputPath)
 {
     public static PerformanceOptions Parse(
@@ -1052,6 +1060,9 @@ public sealed record PerformanceOptions(
 
         var verifierIterations =
             50;
+
+        var research =
+            false;
 
         string? outputPath =
             null;
@@ -1113,6 +1124,11 @@ public sealed record PerformanceOptions(
                             option);
                     break;
 
+                case "--research":
+                    research =
+                        true;
+                    break;
+
                 case "--output":
                     outputPath =
                         RequiredValue(
@@ -1134,6 +1150,7 @@ public sealed record PerformanceOptions(
             checkpointIterations,
             verifierRecords,
             verifierIterations,
+            research,
             outputPath);
     }
 

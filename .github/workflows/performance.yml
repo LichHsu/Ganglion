@@ -76,7 +76,7 @@ jobs:
         run: dotnet restore tools/Ganglion.Performance/Ganglion.Performance.csproj
       - name: Characterize
         run: |
-          dotnet run             --project tools/Ganglion.Performance/Ganglion.Performance.csproj             --configuration Release             --no-restore             --             --runtime-events "${{ steps.scale.outputs.runtime_events }}"             --vendor-frames "${{ steps.scale.outputs.vendor_frames }}"             --log-records "${{ steps.scale.outputs.log_records }}"             --checkpoint-iterations "${{ steps.scale.outputs.checkpoint_iterations }}"             --verifier-records "${{ steps.scale.outputs.verifier_records }}"             --verifier-iterations "${{ steps.scale.outputs.verifier_iterations }}"             --output artifacts/performance.json
+          dotnet run             --project tools/Ganglion.Performance/Ganglion.Performance.csproj             --configuration Release             --no-restore             --             --runtime-events "${{ steps.scale.outputs.runtime_events }}"             --vendor-frames "${{ steps.scale.outputs.vendor_frames }}"             --log-records "${{ steps.scale.outputs.log_records }}"             --checkpoint-iterations "${{ steps.scale.outputs.checkpoint_iterations }}"             --verifier-records "${{ steps.scale.outputs.verifier_records }}"             --verifier-iterations "${{ steps.scale.outputs.verifier_iterations }}"             --research             --output artifacts/performance.json
       - uses: actions/upload-artifact@v7
         with:
           name: ganglion-performance-${{ github.run_id }}

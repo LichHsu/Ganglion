@@ -15,3 +15,20 @@ Current scenarios:
 Each result reports operation count, elapsed milliseconds, operations/second, thread allocation bytes, allocation bytes/operation, and a scenario checksum. The JSON report also captures runtime/OS/architecture metadata and the Git SHA when run in GitHub Actions.
 
 Use the dedicated `Performance Characterization` workflow for comparable CI-hosted runs. Pull requests touching the harness use a smaller smoke scale; the scheduled/manual runs use the larger characterization scale. There are intentionally no pass/fail performance thresholds yet.
+
+## Research scenarios
+
+Pass `--research` to run the RN-001 sparse event-driven control experiments in addition to the frozen baseline scenarios.
+
+The initial research matrix is deliberately observational and does not change Runtime semantics:
+
+- `research-model-size-*` — holds one small active path constant while increasing disconnected model size, testing whether steady-state event-processing cost is largely independent of untouched model state.
+- `research-density-*` — holds topology size constant and varies the number of active source/sink pairs in one logical timestamp.
+- `research-fanin-same-*` / `research-fanin-distinct-*` — compares same-target same-time fan-in with equivalent deliveries spread across distinct timestamps, exposing the evaluation reduction from same-time batching.
+- `research-retention-nonfiring` / `research-retention-firing` — a retention/evidence-path proxy comparing accumulation without output firing against firing/cause/spike-emission retention. It is not a pure trace-disable A/B test.
+
+Research measurements include scenario-specific counters such as model size, active source count, neuron evaluations, generated spikes, causal records, and trace records.
+
+The measurements intentionally exclude network construction and external-input admission from the timed region. They characterize queued Runtime execution/propagation cost. End-to-end input admission, Hosting, Safety, dispatch, and Job-level physical timing remain separate measurements.
+
+Do not infer that SNN is inherently faster than PLC or scan execution from these experiments. The research question is whether sparse activation, dependency-local propagation, and same-time batching reduce work under representative equipment workloads.
