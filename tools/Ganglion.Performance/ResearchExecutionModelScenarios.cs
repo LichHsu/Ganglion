@@ -665,11 +665,9 @@ internal static class ResearchExecutionModelScenarios
                             $"Ganglion execution comparison checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
                     }
 
-                    return checked(
+                    return
                         decimal.ToInt64(
-                            checksum) +
-                        runtime.Trace.Count +
-                        runtime.Evaluations.Count);
+                            checksum);
                 };
             },
             new Dictionary<string, long>
