@@ -28,6 +28,37 @@ Performance is therefore not merely implementation polish. It is a product const
 
 However, performance optimization must follow the actual equipment critical path. The unit of value is the Job/machine cycle, not the language microbenchmark. Physical stabilization and process time often dominate elapsed time, so Ganglion only needs to be fast enough that its software overhead remains predictably non-dominant.
 
+### Research decision target
+
+RFC-011 exists to answer one project-level question:
+
+> Given representative equipment workloads, can Ganglion keep its synchronous control-path cost small and predictable enough that machine-cycle / Job throughput is governed primarily by equipment and process constraints rather than by the control platform itself, while preserving deterministic semantics, Safety authority, required recovery/evidence guarantees, and the single-stack C#/.NET maintainability boundary?
+
+This is a **viability decision**, not an optimization contest.
+
+The research target is not to minimize every Runtime cost term. It is to determine whether current control-platform overhead is operationally material, and only then identify which uncertainty is worth deeper research.
+
+A useful RFC-011 conclusion must distinguish at least these outcomes:
+
+~~~text
+A. control tax is operationally non-material
+   → defer deeper Runtime performance research
+
+B. control tax is material and attributable
+   → continue only on the dominant decision-changing cost category
+
+C. average control tax is acceptable but tail / overload behavior is not
+   → continue only on timing-stability / capacity uncertainty
+
+D. equipment / process / resource constraints dominate
+   → Runtime micro-optimization is not the current performance priority
+
+E. representative workloads cannot meet required viability while preserving required semantics
+   → architecture-level concern; do not disguise it as a micro-optimization problem
+~~~
+
+No outcome in this section authorizes implementation.
+
 ## 3. Performance Is Multidimensional
 
 Research must keep throughput, latency, tail latency, jitter, CPU efficiency, memory footprint, allocation/GC behavior, startup time, recovery time, evidence overhead, and physical deadline assurance distinct.
@@ -324,26 +355,52 @@ A future release process should be able to reject a behavior-preserving change i
 
 Research benchmark baselines, dedicated hardware runners, noise/error bands, absolute versus relative gates, soak-test gates, and release performance reports.
 
-## 21. Key Research Questions
+## 21. Converged Research Questions
 
-- What representative machine workloads should define the first benchmark corpus?
-- Which runtime work can be eliminated through dependency slicing or compile-time specialization?
-- Which Job operations can safely overlap with physical dwell?
-- What explicit resource model is needed for intra/inter-Job scheduling?
-- How should optimized execution prove equivalence to reference semantics?
-- How should Job scheduling changes be validated when event order intentionally changes?
-- Which latency and throughput dimensions matter most for targeted equipment classes?
-- What is an acceptable Job-level control tax?
-- How much overhead do current logs/evidence impose?
-- Where are current Runtime hot spots?
-- Does GC materially affect tail latency at realistic allocation rates?
-- Does Native AOT improve the metrics Ganglion actually cares about?
-- At what scale does the single logical thread become limiting?
-- At what point does Ganglion become a measurable part of Job critical-path cycle time?
-- Which physical dwell periods dominate representative equipment Jobs?
-- How should maintainability cost constrain optimization choices?
-- Can activation validate capacity/profile compatibility?
-- What happens safely under overload?
+The active RFC-011 research scope is intentionally narrower than the complete performance backlog.
+
+### Primary question
+
+> For representative equipment Jobs, what fraction of the actual critical path is Ganglion synchronous control work, how predictable is that cost, and is it large enough to change machine throughput or timing viability?
+
+### Minimum research path
+
+Research should proceed in this order:
+
+1. **Representative Job model** — identify a small set of equipment Job archetypes that expose materially different timing shapes, including fast discrete control, motion/settling-dominated work, and process/dwell-dominated work where applicable.
+2. **Critical-path decomposition** — separate physical dwell, resource contention, vendor/hardware boundaries, Ganglion synchronous control work, and work that can overlap without weakening semantics.
+3. **End-to-end control accounting** — measure the path from external observation through semantic ingress, Runtime execution, ActionIntent, arbitration, Safety authorization, recovery-safe dispatch, and vendor egress.
+4. **Job-level control tax** — compare synchronous Ganglion critical-path cost with Job critical-path cycle time and throughput impact.
+5. **Decision-specific continuation** — only if control tax or timing stability is materially problematic, continue into the specific dominant uncertainty such as evidence cost, allocation/GC, overload behavior, queueing/provenance, runtime profile, or deterministic parallelism.
+
+This ordering prevents a visible microbenchmark hotspot from becoming a research priority before its equipment-level significance is established.
+
+### Decision-changing unknowns
+
+The current convergence needs to resolve only the following:
+
+- which representative Job shapes are sufficient to test equipment-control viability rather than synthetic Runtime speed;
+- which Ganglion work is necessarily synchronous before authorized dispatch and which work may occur outside the Job critical path;
+- how control tax should be interpreted when physical operations overlap or stations execute concurrently;
+- whether current platform tax materially affects machine cycle, takt, UPH, or required response timing;
+- whether tail latency, jitter, sustained allocation/GC, or overload behavior changes that conclusion under representative load;
+- whether the dominant performance limit is control computation, evidence/assurance work, vendor boundaries, physical dwell, or equipment/resource contention.
+
+### Contingent questions, not active by default
+
+The following remain valid backlog topics but do not independently justify new experiments until the minimum research path shows that they can change the RFC-011 decision:
+
+- Runtime hot-path micro-optimization;
+- JIT versus Native AOT comparison;
+- GC profile tuning;
+- data-layout redesign;
+- deterministic parallel Runtime execution;
+- exact performance regression thresholds;
+- exact P95/P99/P99.9 targets;
+- dedicated-host crossover measurements;
+- Job scheduling optimization.
+
+They may become active through the general reopening / continuation mechanism when evidence provides a decision-bearing trigger.
 
 ## 22. Must Preserve
 
@@ -390,15 +447,33 @@ Before any performance SDD:
 
 ## 26. Current Recommendation
 
-Treat execution performance as a foundational parallel research track.
+RFC-011 should now operate in **Convergence** mode.
 
-First measure the current C#/.NET reference implementation under production-like **Job-level** workloads. Optimize only where software is a material part of the machine critical path.
+Before adding another Runtime benchmark dimension, establish the minimum representative Job/control-tax research model:
 
-The default strategic direction is to retain one primary C#/.NET implementation stack. Architecture simplicity and maintainability should win over marginal language-level performance differences that do not change equipment throughput.
+~~~text
+representative Job archetype
+→ Job critical path
+→ physical dwell / overlap
+→ synchronous Ganglion control boundary
+→ end-to-end control accounting
+→ Job-level control tax
+→ decision on whether deeper performance research is justified
+~~~
+
+The next evidence should connect Runtime cost to equipment significance. A benchmark that cannot explain which RFC-011 decision it may change should be deferred.
+
+The default strategic direction remains one primary C#/.NET implementation stack. Architecture simplicity and maintainability should win over marginal language-level performance differences that do not change equipment throughput.
 
 ## 27. Decision
 
-Not decided.
+The **research direction is converged; the viability conclusion is not yet decided**.
+
+Current decision boundary:
+
+> Determine representative Job-level control tax and timing significance before opening deeper Runtime optimization research.
+
+RFC-011 therefore remains **Researching**. This convergence does not promote the RFC, create an SDD, define an implementation acceptance threshold, or authorize Runtime optimization.
 
 ## Research Evidence
 
@@ -406,7 +481,7 @@ Active evidence note:
 
 - `docs/RESEARCH_NOTES/RN-001-SPARSE-EVENT-DRIVEN-CONTROL.md`
 
-Current finding: the sparse/event-driven execution hypothesis is **conditionally supported with empirical confirmation**. Ganglion performs source-local propagation and same-target same-tag batching. Research benchmark PR #26 confirms that batching can eliminate most repeated target evaluations and substantially reduce allocation, while also showing a reproducible U-shaped allocation trade-off: beyond a moderate batch size, aggregation/bookkeeping cost rises even as evaluation count continues to fall. Hosted-runner wall-clock ratios remain too noisy for tight latency conclusions.
+RN-001 is **concluded — conditionally supported with empirical confirmation**. Ganglion performs source-local propagation and same-target same-tag batching. Research benchmark PR #26 confirms that batching can eliminate most repeated target evaluations and substantially reduce allocation, while also showing a reproducible U-shaped allocation trade-off: beyond a moderate batch size, aggregation/bookkeeping cost rises even as evaluation count continues to fall. Hosted-runner wall-clock ratios remain too noisy for tight latency conclusions.
 
 The research also distinguishes:
 
@@ -420,4 +495,6 @@ SNN-style integration / threshold / inhibition
 
 Ganglion should not claim that event-driven sparsity is unique to SNN.
 
-E11/E12 add a stronger empirical interpretation: Ganglion exhibits model-size-independent sparse execution on the tested workloads, but bare dependency-aware incremental computation is much cheaper. The optimization target is therefore the measurable platform tax added by deterministic scheduling, event identity, trace/evidence, provenance, and recovery-compatible state—not the incremental algorithm alone.
+E11/E12 add a stronger empirical interpretation: Ganglion exhibits model-size-independent sparse execution on the tested workloads, but bare dependency-aware incremental computation is much cheaper. This establishes a measurable platform tax added by deterministic scheduling, event identity, trace/evidence, provenance, and recovery-compatible state.
+
+That platform tax is **not automatically the next optimization target**. RFC-011 must first determine whether it is materially present on representative Job critical paths. Only a positive equipment-level significance result should reopen deeper cost-center research.
