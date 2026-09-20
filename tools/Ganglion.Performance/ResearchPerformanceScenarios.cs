@@ -74,6 +74,9 @@ internal static class ResearchPerformanceScenarios
                 "research-retention-firing",
                 expectedGeneratedSpikes: 8_192));
 
+        measurements.AddRange(
+            ResearchExecutionModelScenarios.Measure());
+
         return measurements;
     }
 
