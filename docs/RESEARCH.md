@@ -81,6 +81,31 @@ A concise closure statement should therefore be interpreted as:
 
 > Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
 
+## Post-M20 Research North Star
+
+The current research program is intended to answer one overarching question:
+
+> Can Ganglion become a practical equipment-control platform whose differentiating guarantees are operationally affordable?
+
+For current research, that means determining whether Ganglion can simultaneously sustain:
+
+- correct and deterministic control semantics;
+- explicit Safety authority;
+- recovery-safe physical-effect handling;
+- causal/evidence/verification guarantees where required;
+- sufficient Job-level latency and throughput;
+- maintainable single-stack C#/.NET engineering.
+
+This North Star is a **research decision target**, not a promise that every listed capability must be maximized independently.
+
+An active research question should be able to state:
+
+1. which North-Star uncertainty it addresses;
+2. what evidence could change the current conclusion;
+3. what result would be sufficient to stop or defer that line of research.
+
+If a question cannot identify a plausible decision-changing result, it should remain backlog context rather than active research.
+
 ## Research topics
 
 | ID | Topic | RFC | Status | Implementation commitment |
