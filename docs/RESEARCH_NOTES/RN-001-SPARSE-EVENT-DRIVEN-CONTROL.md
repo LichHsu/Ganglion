@@ -1835,3 +1835,80 @@ The goal is to determine how much of the remaining ReferenceRuntime gap is:
 
 Only after this decomposition should an optimization proposal be promoted.
 
+---
+
+## 19. E11 Cause-Normalization Isolation
+
+A synthetic isolation scenario measured the current conceptual cause-normalization shape:
+
+~~~text
+causes
+    ↓
+Distinct
+    ↓
+OrderBy
+    ↓
+ToArray
+~~~
+
+with a fixed batch size of 256 and varying unique-cause count.
+
+Measured run: `35502257853`.
+
+| Unique causes / 256 | Median elapsed for 524,288 inputs | Allocated bytes / input |
+| ---: | ---: | ---: |
+| 1 | 17.7749 ms | 24.63 |
+| 4 | 17.9889 ms | 26.09 |
+| 16 | 19.0409 ms | 28.19 |
+| 64 | 29.8282 ms | 37.66 |
+| 256 | 72.9067 ms | 52.91 |
+
+Interpretation:
+
+- cost is not determined only by batch size;
+- provenance cardinality matters materially;
+- moving from 1 to 256 unique causes increased isolated elapsed time by roughly 4.1x and allocation per input by roughly 2.1x;
+- this supports the E10 hypothesis that large fan-in can shift cost from threshold evaluation into canonical cause/provenance handling.
+
+This is an isolated LINQ-shaped proxy, not a direct measurement of the full Runtime method. Its purpose is to identify whether cause cardinality is large enough to justify deeper profiling. The answer is yes.
+
+---
+
+## 20. E12 Execution-Model Comparison — Method Correction
+
+The first E12 run compared:
+
+1. full cyclic recomputation;
+2. dependency-aware incremental recomputation;
+3. Ganglion event/SNN execution.
+
+All three produced the same semantic checksum.
+
+However, review of the benchmark implementation found a fairness defect:
+
+- the Ganglion timed region included network construction and input admission;
+- the synthetic baselines had substantially smaller/different setup work inside their timed region.
+
+Therefore the first E12 elapsed-time ratios are **not accepted as comparative evidence**.
+
+The useful qualitative observation remains that dependency-aware incremental computation can be extremely cheap when it maintains exactly the dependency/aggregate state required by the workload. This reinforces the research distinction:
+
+~~~text
+incremental computation advantage
+≠
+Ganglion-specific advantage
+~~~
+
+Ganglion adds deterministic scheduling, logical-time semantics, trace/evidence, causal provenance, snapshot/recovery state, and neural integration semantics. Those capabilities have real cost and must be measured separately from the fundamental benefit of incremental recomputation.
+
+A corrected harness was committed on the research benchmark branch:
+
+~~~text
+b00efee663906bf1f7ace3c9bc87ebc9fce48ea1
+perf: isolate execution-only model comparison
+~~~
+
+The corrected design excludes model/runtime construction and input preparation from all three timed execution regions and retains semantic checksum validation.
+
+No E12 comparative performance conclusion should be made until the corrected run is measured.
+
