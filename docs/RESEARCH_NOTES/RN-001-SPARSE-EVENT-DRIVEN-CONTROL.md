@@ -1,6 +1,6 @@
 # RN-001 — Sparse Event-Driven Control Hypothesis
 
-**Status:** Researching  
+**Status:** Concluded — conditionally supported  
 **Date:** 2026-09-20  
 **Primary RFC:** RFC-011 — Execution Performance and Physical Timing  
 **Related RFCs:** RFC-001, RFC-002, RFC-004  
@@ -706,1209 +706,311 @@ This is technically more precise and easier to validate.
 
 ---
 
-## 11. Current Research Decision
+## 11. Empirical Validation Summary
 
-**Hypothesis status: CONDITIONALLY SUPPORTED.**
+The hypothesis-validation pass is complete for the narrow RN-001 question.
 
-Promote none of the performance optimization ideas to SDD yet.
+Research implementation remained isolated to:
 
-The next evidence-producing step should be to extend the existing performance characterization design with E1–E9, beginning with:
+~~~text
+tools/Ganglion.Performance
+~~~
 
-1. model-size independence;
-2. activity-density sweep;
-3. same-time batching;
-4. evidence tax.
+No Runtime semantic change was required.
 
-These four experiments directly test the current core hypothesis without requiring a new product feature.
+Accepted evidence:
+
+| Experiment | Accepted finding |
+| --- | --- |
+| E1 — model size | With a fixed active path and 8,192 inputs, processing allocation remained 2,831.96 B/input from 100 through 100,000 neurons, while evaluation/trace counts stayed constant. This supports sparse/local execution. Hosted-runner timing does not establish strict latency independence. |
+| E2 — activity density | Increasing active sources per timestamp from 1 to 1,024 increased allocation from about 2,831.91 to 4,062.21 B/op (+43.4%). Event/burst/queue pressure is a real cost. |
+| E3 — same-time fan-in | 4,096 deliveries with fan-in 256 produced 4,096 target evaluations when distinct-time and 16 evaluations when same-time, a 99.6% reduction in target evaluations. Delivery-level bookkeeping remained. |
+| E4 — firing / causality-retention proxy | 8,192 inputs measured 2,831.96 B/input non-firing versus 3,844.73 B/input firing with spike/causality retention (+35.8%). This is not a pure evidence toggle, but it establishes that output/causality work is material. |
+| E10 — batch crossover | Fixed 4,096 deliveries and 256-source topology produced a reproducible U-shaped allocation curve with the minimum near batch size 4. Minimum neuron evaluation count is therefore not minimum execution cost. |
+| E11 — provenance isolation | At batch size 256, increasing unique causes from 1 to 256 increased isolated elapsed time about 4.1x and allocation/input about 2.1x. Canonical provenance normalization is a material cost source. |
+| E12 — corrected execution comparison | Full cyclic recomputation, dependency-aware incremental execution, and Ganglion event execution were measured with setup excluded and identical semantic checksum. Results are recorded below. |
+
+These findings support the following cost model:
+
+~~~text
+avoided recomputation
+    versus
+scheduler / event bookkeeping
++ trace / evidence work
++ causality / provenance work
++ allocation / GC pressure
+~~~
+
+The relevant optimization question is not how to minimize neuron evaluations in isolation. It is how to minimize Job-critical-path control tax while preserving Ganglion's required semantics.
 
 ---
 
-## 12. Empirical Validation Pass 1
+## 12. Corrected E12 — Execution-Only Model Comparison
 
-A research-only benchmark PR was created separately from this documentation PR:
+### Method
 
-- PR #26 — `perf: validate sparse event-driven control hypothesis`
-- benchmark branch: `research/sparse-event-benchmarks`
-- measured commit: `b10b21f17a4eb5e8cacfa8c45bc0a08dc13c178b`
-- Performance Characterization run: `35500082241`
+The first E12 comparison was invalidated because its timing boundaries were not equivalent.
 
-The benchmark changes only `tools/Ganglion.Performance` and the performance workflow. Runtime product semantics are unchanged.
+The corrected harness prepares all model/runtime state outside the measured region and measures only prepared-workload execution.
 
-### Environment
-
-The first comparable dataset was produced on:
-
-~~~text
-.NET 10.0.12
-Ubuntu 24.04.5 LTS
-x64
-2 logical processors
-Server GC = false
-GitHub-hosted runner
-~~~
-
-Each research scenario reports the median of three measured executions after constructing and queueing its inputs outside the timed region.
-
-These measurements are operational evidence only. Hosted-runner elapsed time remains noisy and is not a hard-real-time measurement.
-
-### E1 — Model-size independence
-
-The same active path and 8,192 input events were executed while total model size increased:
-
-| Total neurons | Median elapsed | Allocated bytes/op | Evaluations | Trace records |
-| ---: | ---: | ---: | ---: | ---: |
-| 100 | 116.8205 ms | 2831.96 | 8192 | 24576 |
-| 1,000 | 56.3151 ms | 2831.96 | 8192 | 24576 |
-| 10,000 | 44.5423 ms | 2831.96 | 8192 | 24576 |
-| 100,000 | 52.6859 ms | 2831.96 | 8192 | 24576 |
-
-Interpretation:
-
-- runtime allocation per processed input was byte-identical across all four model sizes;
-- semantic work counts were identical;
-- elapsed time did **not** grow with model size;
-- elapsed time is not monotonic and sample ranges remain wide enough that exact latency comparisons are not trustworthy.
-
-This is evidence against a whole-model scan cost in the measured execution path.
-
-It supports H1 qualitatively:
-
-> Large disconnected/unchanged model state does not create proportional steady-state event-processing work.
-
-It does **not** yet prove strict latency independence from total model size.
-
-### E2 — Same-time activity density
-
-A fixed topology of 1,024 independent source/sink pairs processed approximately 4,096 active deliveries while the number of active sources per logical timestamp increased.
-
-| Active sources / timestamp | Allocated bytes/op | Evaluations | Trace records |
-| ---: | ---: | ---: | ---: |
-| 1 | 2831.91 | 4096 | 12288 |
-| 16 | 3308.80 | 4096 | 12288 |
-| 128 | 3686.72 | 4096 | 12288 |
-| 512 | 3926.81 | 4096 | 12288 |
-| 1024 | 4062.21 | 4096 | 12288 |
-
-From the sparsest to densest case, measured thread allocation increased by approximately **43.4% per operation** even though evaluation count and trace count remained the same.
-
-Interpretation:
-
-- semantic work count alone does not describe runtime cost;
-- larger same-time bursts increase scheduler/queue/container pressure;
-- event-driven execution has a real density-dependent bookkeeping cost.
-
-Wall-clock elapsed medians were non-monotonic on the hosted runner, so this pass does not claim a reliable elapsed-time density curve.
-
-This strongly supports H3: event-driven advantage is conditional on event/burst density and implementation overhead.
-
-### E3 — Same-target fan-in batching
-
-All cases processed 4,096 synaptic deliveries. The only semantic difference was whether fan-in arrived in same-time batches or at distinct timestamps.
-
-| Fan-in | Same-time evals | Distinct-time evals | Allocation reduction | Same-time elapsed vs distinct |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 4096 | 4096 | 0.0% | -9.4% |
-| 8 | 512 | 4096 | 29.0% | -12.4% |
-| 64 | 64 | 4096 | 18.0% | +0.6% |
-| 256 | 16 | 4096 | 10.1% | +17.1% |
-
-Same-time batching also reduced trace records because one neuron-evaluation trace replaces many repeated evaluations:
-
-~~~text
-fan-in 8:
-    12,288 -> 8,704 trace records
-
-fan-in 64:
-    12,288 -> 8,256
-
-fan-in 256:
-    12,288 -> 8,208
-~~~
-
-Interpretation:
-
-- H2 is empirically confirmed at the semantic-work level;
-- batching can eliminate 87.5% to 99.6% of target evaluations in these workloads;
-- batching materially reduces allocation;
-- however, evaluation reduction does **not** translate monotonically into lower elapsed time;
-- at fan-in 256, the batched case used less allocation and only 16 target evaluations, yet was about 17% slower in median elapsed time than the 4,096-evaluation distinct-time case.
-
-This is the most important result from the first empirical pass.
-
-It suggests that at large bursts the current cost is shifting away from neuron evaluation and toward work such as:
-
-~~~text
-priority-queue pressure
-per-delivery enqueue/dequeue
-batch-list construction
-cause collection
-Distinct / ordering / array materialization
-trace/provenance bookkeeping
-~~~
-
-This is a stronger and more useful conclusion than merely saying "batching is faster."
-
-### E4 — Firing / causality-retention proxy
-
-Both cases processed 8,192 inputs and 8,192 neuron evaluations.
-
-Non-firing case:
-
-~~~text
-generated spikes     0
-causality records    0
-trace records        24,576
-allocation/op        2,831.96 bytes
-~~~
-
-Firing case:
-
-~~~text
-generated spikes     8,192
-causality records    8,192
-trace records        32,768
-allocation/op        3,844.73 bytes
-~~~
-
-The firing path increased allocation by approximately **35.8% per input**.
-
-Wall-clock medians were too close/noisy to claim a reliable elapsed-time difference.
-
-This is not a pure "evidence on/off" A/B test because firing also performs real semantic spike-emission work. It is evidence that causality/output retention has a significant allocation footprint that must be included in the control-performance budget.
-
----
-
-## 13. Empirical Finding Update
-
-After the first measured pass:
-
-### H1 — Sparse activation
-
-**Supported structurally and partially supported empirically.**
-
-No proportional model-size cost appeared in processing allocation/work counts from 100 to 100,000 neurons with the active path held constant.
-
-### H2 — Same-time aggregation
-
-**Confirmed.**
-
-Same-target same-tag deliveries collapse to one target evaluation per batch and materially reduce trace/allocation work.
-
-### H3 — Event-driven advantage is conditional
-
-**Confirmed as a serious engineering constraint.**
-
-Dense/synchronous bursts increase allocation pressure, and large fan-in batching can become slower in wall-clock time despite dramatically fewer semantic evaluations.
-
-### H4 — SNN is not the sole source
-
-**Unchanged / supported by prior art.**
-
-The data validates Ganglion's event-driven/batching behavior, not a claim that SNN is inherently faster than other control representations.
-
----
-
-## 14. Next Empirical Questions
-
-The next experiment should focus on the newly exposed crossover rather than adding unrelated benchmarks.
-
-### E10 — Batch-size / queue-pressure crossover
-
-Hold total deliveries, topology, and target constant.
-
-Sweep batch size:
-
-~~~text
-1
-2
-4
-8
-16
-32
-64
-128
-256
-~~~
-
-Measure:
-
-- evaluations;
-- trace records;
-- allocation;
-- elapsed time;
-- batch count.
-
-Goal:
-
-> Identify the point where reduced target evaluation stops compensating for burst queue/batch bookkeeping.
-
-### E11 — Cause/provenance aggregation cost
-
-Compare equivalent fan-in with controlled cause-set sizes to isolate:
-
-- `Distinct`;
-- ordering;
-- `ToArray`;
-- contributor maintenance.
-
-No product semantic change is implied.
-
-### E12 — Fair execution-model baseline
-
-Compare equivalent control logic implemented as:
+Compared models:
 
 1. full cyclic recomputation;
 2. dependency-aware incremental recomputation;
 3. Ganglion event/SNN execution.
 
-This is required before making any comparative performance claim about the execution model.
-
-### E13 — Repeated/dedicated-host validation
-
-Repeat the benchmark matrix on a stable dedicated host or across multiple comparable runs.
-
-Hosted-runner timing is sufficient to discover qualitative effects, but not to establish tight latency ratios or regression thresholds.
-
----
-
-## 15. Revised Research Decision
-
-**Hypothesis status remains: CONDITIONALLY SUPPORTED, with first empirical confirmation.**
-
-The strongest current evidence is:
-
-> Ganglion already avoids whole-model semantic reevaluation and same-time batching can remove nearly all repeated target evaluations for high fan-in.
-
-The strongest current warning is:
-
-> Reducing semantic evaluation count alone is insufficient; event queue, burst handling, cause aggregation, and evidence retention can become the dominant cost.
-
-Therefore the next performance work should target **work elimination below the neuron-evaluation layer**, not merely faster threshold evaluation.
-
----
-
-## 16. E10 Batch-Crossover Replication
-
-E10 was then implemented on the separate research benchmark branch.
-
-The experiment holds constant:
-
-~~~text
-topology fan-in = 256 sources
-total synaptic deliveries = 4,096
-same target
-same Runtime semantics
-~~~
-
-and varies only the number of same-time deliveries per target evaluation:
-
-~~~text
-batch size:
-1, 2, 4, 8, 16, 32, 64, 128, 256
-~~~
-
-Two independent GitHub-hosted processes were measured with the same benchmark code:
-
-- run `35500254651`, commit `63788b12e737de2f854840143752a9afb6e6f9f4`;
-- run `35500342067`, commit `c5719851007f1afe3974505e9b264e6b3b4e77e2`.
-
-The second commit changed only performance-harness documentation, so the benchmark implementation was equivalent for the two runs.
-
-### Allocation result — highly repeatable
-
-Both independent processes produced the exact same allocation-per-delivery curve:
-
-| Batch size | Target evaluations | Allocated bytes / delivery |
-| ---: | ---: | ---: |
-| 1 | 4096 | 2831.91 |
-| 2 | 2048 | 2218.94 |
-| 4 | 1024 | **1911.12** |
-| 8 | 512 | 2010.42 |
-| 16 | 256 | 2085.78 |
-| 32 | 128 | 2202.45 |
-| 64 | 64 | 2323.15 |
-| 128 | 32 | 2448.55 |
-| 256 | 16 | 2544.74 |
-
-This is a clear U-shaped allocation curve.
-
-Interpretation:
-
-1. moving from batch size 1 to 4 removes enough repeated neuron-evaluation/trace work to reduce allocation by about **32.5%**;
-2. after batch size 4, target evaluations continue falling, but allocation starts increasing;
-3. therefore large-batch aggregation introduces increasing per-delivery structure/cause/burst cost that eventually outweighs the additional evaluation savings.
-
-This is direct evidence that:
-
-> **Minimum semantic evaluation count is not the same as minimum execution cost.**
-
-### Elapsed-time result — useful qualitatively, not numerically stable
-
-The two hosted runs did not reproduce identical elapsed-time ratios.
-
-Run A:
-
-| Batch size | Median elapsed |
-| ---: | ---: |
-| 1 | 8.4804 ms |
-| 2 | 8.0123 ms |
-| 4 | 7.3448 ms |
-| 8 | 13.6268 ms |
-| 16 | 7.0888 ms |
-| 32 | 7.2006 ms |
-| 64 | 7.7129 ms |
-| 128 | 7.8522 ms |
-| 256 | 8.4903 ms |
-
-Run B:
-
-| Batch size | Median elapsed |
-| ---: | ---: |
-| 1 | 15.0939 ms |
-| 2 | 13.2412 ms |
-| 4 | 7.0537 ms |
-| 8 | 6.4826 ms |
-| 16 | 6.8412 ms |
-| 32 | 7.0249 ms |
-| 64 | 11.8297 ms |
-| 128 | 14.9872 ms |
-| 256 | 20.4752 ms |
-
-The first run's `batchSize=8` anomaly did not reproduce in the second process.
-
-Therefore:
-
-- single hosted-runner elapsed anomalies must not be treated as architecture facts;
-- moderate batch sizes around 4–32 were consistently among the better regions;
-- the largest possible batch was not consistently fastest;
-- a stable dedicated host is required before selecting a wall-clock optimum.
-
-### Stronger conclusion
-
-The allocation result is more trustworthy than current wall-clock ratios because it reproduced exactly across independent processes.
-
-The current implementation appears to contain two opposing cost curves:
-
-~~~text
-larger batch
-    ↓
-fewer neuron evaluations
-fewer evaluation traces
-    ↓
-lower repeated-evaluation cost
-
-but
-
-larger batch
-    ↓
-larger batch structures
-more cause aggregation per batch
-burstier queue behavior
-    ↓
-higher aggregation/bookkeeping cost
-~~~
-
-The observed optimum is therefore an implementation trade-off, not a semantic law.
-
----
-
-## 17. Updated Optimization Hypothesis
-
-The next optimization question should no longer be:
-
-> How can Ganglion evaluate thresholds faster?
-
-It should be:
-
-> **Can Ganglion preserve same-time semantic aggregation while eliminating more of the per-delivery queue, batch-materialization, and cause-processing work?**
-
-Candidate research areas include:
-
-- earlier aggregation keyed by `(timestamp, microstep, target)`;
-- allocation-free/reused batch buffers;
-- canonical cause accumulation without repeated `Distinct/OrderBy/ToArray`;
-- separating semantic delivery identity from scheduler-container representation;
-- streaming/retaining only evidence required by normative semantics.
-
-Any such optimization must preserve:
-
-- deterministic event identity where normative;
-- exact trace/evidence semantics;
-- snapshot/restore behavior;
-- cycle-limit semantics;
-- causal provenance;
-- reference-observable equivalence.
-
-No implementation change is authorized by this finding.
-
----
-
-## 18. Replicated Retention Observation
-
-The corrected 8,192-input retention proxy was also repeated in independent processes.
-
-Both runs produced identical allocation counts:
-
-~~~text
-non-firing:
-    2,831.96 bytes/input
-
-firing + emitted spike + causality:
-    3,844.73 bytes/input
-~~~
-
-This is approximately **35.8% more allocation per input**.
-
-Unlike the earlier noisy pass, both later processes also showed materially higher elapsed time for the firing path:
-
-~~~text
-run A:
-    31.639 ms -> 68.619 ms
-
-run B:
-    16.110 ms -> 37.375 ms
-~~~
-
-The absolute ratios are not suitable as product performance claims, but the direction is now repeatable.
-
-The result still must not be called a pure "evidence tax," because firing itself adds legitimate semantic work. It does establish that output/cause/evidence production is large enough to deserve explicit optimization and budgeting.
-
----
-
-## 19. E11 — Cause / Provenance Normalization Cost
-
-A microbenchmark isolated the exact normalization shape currently used by `ProcessDeliveryBatch`:
-
-~~~text
-causes
-    ↓
-Distinct
-    ↓
-OrderBy(sequence)
-    ↓
-ToArray
-~~~
-
-The batch size was fixed at 256, with 2,048 repetitions (524,288 cause elements total). Only the number of unique causes changed.
-
-| Unique causes in batch | Median elapsed | Allocated bytes / cause element |
-| ---: | ---: | ---: |
-| 1 | 10.7903 ms | 24.63 |
-| 4 | 11.4334 ms | 26.09 |
-| 16 | 12.7498 ms | 28.19 |
-| 64 | 19.9351 ms | 37.66 |
-| 256 | 34.9093 ms | 52.91 |
-
-From 1 unique cause to 256 unique causes:
-
-- elapsed time increased by about **3.2x**;
-- allocation per input element increased by about **2.1x**.
-
-This confirms that provenance **cardinality**, not merely delivery count, is a meaningful cost dimension.
-
-### Why the ordering step is not obviously removable
-
-The deterministic scheduler orders a same-time delivery key by:
-
-~~~text
-Timestamp
-Microstep
-Phase
-TargetId
-SourceId
-Sequence
-~~~
-
-For one target batch, `SourceId` is therefore ordered before event `Sequence`.
-
-That means the batch is deterministic, but spike cause sequences are not guaranteed to already be in ascending sequence order across different sources.
-
-Therefore the current canonical:
-
-~~~text
-Distinct().OrderBy(sequence).ToArray()
-~~~
-
-has a semantic purpose.
-
-It must not be deleted as a trivial micro-optimization unless another implementation can prove it produces exactly the same canonical cause array.
-
-### External prior art relevance
-
-Discrete-event simulation research treats event-list / priority-queue management as a potentially dominant runtime cost and shows that performance depends on the distribution of queued events, not only asymptotic complexity.
-
-Relevant examples:
-
-- Bahr & DeMara, *Smart priority queue algorithms for self-optimizing event storage*;
-- Leinweber et al., *Enabling Cross-Event Optimization in Discrete-Event Simulation Through Compile-Time Event Batching*.
-
-These reinforce the Ganglion finding that the next optimization layer is likely below neuron threshold evaluation, in scheduler/event-set/batch representation.
-
----
-
-## 20. E12 — Fair Execution-Model Comparison
-
-E12 compares three ways to maintain the same deterministic scalar control state under the same sequence of updates.
-
-The workload is intentionally simple so the source of work is visible.
-
-Each update changes one of N state elements by +1 or -1.
-
-All three implementations must produce the same accumulated semantic checksum.
-
-### Compared models
-
-#### A. Full cyclic recomputation
-
-After every change:
-
-~~~text
-update one state
-    ↓
-scan all N states
-    ↓
-recompute total
-~~~
-
-This represents broad scan/re-evaluation behavior.
-
-#### B. Dependency-aware incremental
-
-After every change:
-
-~~~text
-update one state
-    ↓
-total += delta
-~~~
-
-This is the minimal algorithmic baseline.
-
-It intentionally has no scheduler, trace, causality, logical-time engine, or recovery machinery.
-
-#### C. Ganglion event/SNN execution
-
-Each changed state is represented as one external spike/delta through a source-to-accumulator edge.
-
-Runtime processing includes:
-
-~~~text
-deterministic scheduler
-event ordering
-synaptic delivery
-neuron evaluation
-trace records
-causal contributor maintenance
-logical-time semantics
-~~~
-
-Network construction and external-input queueing are excluded from the measured execution region for this comparison.
-
-### Workload
+Common workload:
 
 ~~~text
 updates = 32,768
-model sizes = 64, 1,024, 4,096
-same update stream
-same semantic checksum = 268,468,224
+model sizes = 64, 128, 256, 512, 1,024, 2,048, 4,096
+expected semantic checksum = 268,468,224
 ~~~
+
+Validation branch head:
+
+~~~text
+d2edb94ecd4b435e5a5deebd52088181fdd1ec2c
+~~~
+
+Validation workflows:
+
+~~~text
+CI:
+35506844957
+SUCCESS
+
+Performance Characterization:
+35506844974
+SUCCESS
+~~~
+
+The Performance Characterization workflow ran from the PR merge ref containing the validated branch head.
+
+### Semantic acceptance gate
+
+Every E12 result reported:
+
+~~~text
+checksum = 268,468,224
+expectedChecksum = 268,468,224
+setupExcluded = 1
+~~~
+
+for all three execution models and all seven model sizes.
+
+Therefore the corrected E12 dataset passes the semantic-checksum acceptance gate.
 
 ### Results
 
-| Model size | Full cyclic | Bare incremental | Ganglion |
+| Model size | Full cyclic | Dependency-aware incremental | Ganglion |
 | ---: | ---: | ---: | ---: |
-| 64 | 16.5901 ms | 1.0530 ms | 182.4847 ms |
-| 1,024 | 260.9445 ms | 1.0272 ms | 177.0856 ms |
-| 4,096 | 1,029.3123 ms | 0.9768 ms | 180.0460 ms |
+| 64 | 11.7434 ms | 0.9115 ms | 74.6352 ms |
+| 128 | 21.5475 ms | 0.9149 ms | 71.9978 ms |
+| 256 | 44.2258 ms | 0.8955 ms | 73.0122 ms |
+| 512 | 84.9083 ms | 0.9229 ms | 75.0903 ms |
+| 1,024 | 169.0884 ms | 0.8974 ms | 77.0174 ms |
+| 2,048 | 334.1669 ms | 0.8918 ms | 78.4678 ms |
+| 4,096 | 473.7068 ms | 0.7658 ms | 57.2844 ms |
 
-Ganglion's processing allocation was essentially constant across model size:
+Ganglion allocation was effectively identical for every model size:
 
 ~~~text
-64:     2832.002 B/update
-1024:   2831.999 B/update
-4096:   2832.036 B/update
+92,798,880 bytes / 32,768 updates
+≈ 2,831.997 B/update
 ~~~
 
-It also produced exactly:
+The dependency-aware and Ganglion models each performed 32,768 semantic recomputations.
+
+Full cyclic semantic recomputations grew with model size:
 
 ~~~text
-32,768 evaluations
-98,304 trace records
-0 output causality records
+64:       2,097,152
+128:      4,194,304
+256:      8,388,608
+512:     16,777,216
+1,024:   33,554,432
+2,048:   67,108,864
+4,096:  134,217,728
 ~~~
 
-at every tested model size.
+### E12-F1 — Avoided recomputation is real
 
-### Finding E12-F1 — Full cyclic cost tracks total model size
+The full cyclic baseline grows with total model size because every update rescans the complete state vector.
 
-The full cyclic implementation performed:
+Both dependency-aware incremental and Ganglion execution keep semantic recomputation count tied to changed work.
 
-~~~text
-64:
-    2,097,152 semantic recomputations
+This supports the core sparse/incremental scaling hypothesis.
 
-1,024:
-    33,554,432
+### E12-F2 — SNN is not the source of the fundamental scaling advantage
 
-4,096:
-    134,217,728
-~~~
+The dependency-aware incremental baseline exhibits the same model-size-independent recomputation shape while remaining much cheaper than the current ReferenceRuntime.
 
-Its measured elapsed time followed the expected growth closely.
+Across this run, Ganglion elapsed time was roughly 75x–88x the bare incremental baseline.
 
-This is the strongest empirical evidence so far for the original first-principles argument:
+Therefore the architectural value must not be described as:
 
-> Replacing broad repeated checking with dependency-local incremental work changes the scaling model more than making each check marginally faster.
+> SNN is faster than conventional code.
 
-### Finding E12-F2 — Dependency-aware incremental is the real algorithmic baseline
+The defensible interpretation remains:
 
-The bare incremental model remained approximately 1 ms across all tested model sizes.
+> SNN-inspired primitives provide a deterministic temporal evidence-integration model that naturally fits sparse event-driven incremental control.
 
-This matters because it prevents an incorrect conclusion:
+### E12-F3 — Ganglion currently pays a material platform tax
 
-> Ganglion is not fast merely because it is SNN-inspired.
-
-A conventional dependency-aware incremental algorithm can exploit the same fundamental “only update what changed” principle and, when stripped of platform semantics, is dramatically cheaper than Ganglion's current ReferenceRuntime.
-
-This is consistent with external self-adjusting/incremental-computation prior art.
-
-### Finding E12-F3 — Ganglion preserves sparse scaling but currently pays a large platform tax
-
-Ganglion remained approximately 177–182 ms across model sizes from 64 through 4,096 while full cyclic execution increased from about 17 ms to over 1 second.
-
-Therefore:
+The corrected comparison preserves the distinction between:
 
 ~~~text
-Ganglion execution work
-    ~ active events
-
-not
-
-Ganglion execution work
-    ~ total model size
-~~~
-
-for this workload.
-
-However, compared with the bare incremental lower bound, Ganglion is roughly two orders of magnitude more expensive.
-
-That overhead is not evidence that the architecture is wrong.
-
-It means the performance question is now correctly decomposed:
-
-~~~text
-Minimal incremental computation
-        +
-deterministic scheduling
-        +
-logical-time/event identity
-        +
-trace/evidence
-        +
-cause/provenance
-        +
-snapshot/recovery-compatible state
-        =
-Ganglion ReferenceRuntime cost
-~~~
-
-### Finding E12-F4 — There is a scan/incremental crossover
-
-At model size 64, full cyclic recomputation was much faster than Ganglion.
-
-At model size 1,024, Ganglion was already faster than full cyclic.
-
-At model size 4,096:
-
-~~~text
-full cyclic ≈ 1029 ms
-Ganglion    ≈ 180 ms
-~~~
-
-or roughly a **5.7x** elapsed-time advantage for Ganglion in this synthetic scan comparison.
-
-This does not mean a PLC implementation with 4,096 states would necessarily be 5.7x slower.
-
-The full-cyclic implementation is a controlled algorithmic baseline, not a vendor PLC benchmark.
-
-The important result is the existence of a crossover between:
-
-~~~text
-small model:
-    simple scan can be cheaper
-
-large sparse model:
-    avoiding whole-model recomputation dominates
-~~~
-
-### Finding E12-F5 — Ganglion's current differentiator is not raw incremental speed
-
-The stronger interpretation is:
-
-> **Ganglion is a deterministic, evidence-bearing incremental control engine.**
-
-The research objective should be to reduce the distance between:
-
-~~~text
-bare incremental lower bound
+minimal incremental semantic work
 and
-Ganglion ReferenceRuntime
+Ganglion deterministic / evidence-bearing execution
 ~~~
 
-without giving up the semantics that justify the platform.
+The measured gap is consistent with the other experiments:
+
+- E2 shows event/burst/queue pressure increases cost;
+- E3 shows batching removes target evaluations but not delivery-level work;
+- E4 shows output/causality retention is material;
+- E10 shows aggressive batching can increase total execution cost even when evaluation count falls;
+- E11 shows cause-cardinality / provenance normalization is material.
+
+The remaining platform tax should therefore be treated as a composition of scheduler/event, evidence, provenance, state-management, and allocation costs rather than as one "SNN cost".
+
+### E12-F4 — Hosted-runner timing is not a product crossover threshold
+
+For model sizes 64 through 2,048, Ganglion measured approximately 72–78 ms in this process while full cyclic time increased with model size.
+
+The 4,096 Ganglion case dropped to 57.2844 ms, and the 4,096 full-cyclic sample range was also substantially wider than smaller cases.
+
+This is consistent with process-order, Tiered JIT, Dynamic PGO, cache, and hosted-runner effects.
+
+A scan/event crossover exists in this synthetic workload, but its exact model-size threshold is not accepted as a stable product claim.
+
+The accepted evidence is the scaling shape and work/allocation counts, not a precise crossover number.
 
 ---
 
-## 21. Performance Tax Decomposition
+## 13. Cost Interpretation
 
-E12 changes the next research question.
+The current evidence supports four distinct conclusions.
 
-Do not optimize “SNN” as one black box.
+### 13.1 Recomputation avoided
 
-Decompose the current cost into:
+Ganglion does not repeatedly evaluate the whole model for sparse activity.
+
+Work follows active events and affected edges rather than total disconnected model size.
+
+### 13.2 Scheduler / event overhead is material
+
+Sparse execution is not free.
+
+Each propagated delivery still carries queue/event/trace bookkeeping, and E2/E10 show that burst shape and batching shape materially affect cost.
+
+### 13.3 Trace / evidence overhead is material
+
+The E4 proxy shows materially higher allocation when firing and causality-producing work is present.
+
+This does not justify removing evidence.
+
+It establishes that assurance features require an explicit performance budget and that work not required on the Job critical path should eventually be identified separately from synchronous semantic work.
+
+### 13.4 Causality / provenance overhead is material
+
+E11 isolates a strong relationship between distinct-cause cardinality and normalization cost.
+
+The current conceptual:
 
 ~~~text
-Incremental semantic work
-Scheduler tax
-Event-representation tax
-Batching tax
-Cause/provenance tax
-Trace/evidence tax
-Snapshot/recovery compatibility tax
-Allocation / GC tax
+Distinct
+    ↓
+OrderBy
+    ↓
+ToArray
 ~~~
 
-The target is not to reach the bare 1 ms synthetic baseline.
+path is therefore a justified future optimization target, but no implementation change is authorized by RN-001.
 
-The target is to determine which costs are:
-
-1. semantically necessary;
-2. implementation artifacts;
-3. movable off the Job critical path;
-4. reducible by compile-time/precomputed structure;
-5. retainable offline rather than indefinitely online.
+Any replacement must preserve deterministic canonical provenance output.
 
 ---
 
-## 22. Next Experiments After E11/E12
+## 14. RN-001 Conclusion
 
-### E11B — Cause-normalization decomposition
+**Hypothesis result: CONDITIONALLY SUPPORTED.**
 
-For a fixed 256-cause batch, separately measure:
+RN-001 is complete as a hypothesis-validation note.
 
-- `Distinct`;
-- canonical ordering;
-- materialization;
-- contributor insertion.
-
-Goal:
-
-> Identify whether uniqueness filtering, sorting, array materialization, or contributor-set maintenance dominates high-cardinality cause cost.
-
-### E12B — Scan/event crossover map
-
-Add intermediate model sizes:
+The evidence supports:
 
 ~~~text
-64
-128
-256
-512
-1024
-2048
-4096
+event sparsity
+    ↓
+local propagation
+    ↓
+same-time aggregation
+    ↓
+temporal accumulation
+    ↓
+threshold / inhibition
+    ↓
+semantic event
 ~~~
 
-while holding the update stream fixed.
+as a valid execution model for avoiding repeated broad recomputation under sparse activity.
 
-Goal:
+The evidence also establishes important limits:
 
-> Locate the broad crossover region without overfitting to one hosted-runner timing.
+- event-driven incremental computation is not unique to SNN;
+- dense/bursty activity increases event/bookkeeping cost;
+- same-time batching does not eliminate delivery-level cost;
+- minimum evaluation count does not imply minimum total execution cost;
+- evidence and provenance are material parts of the current performance budget;
+- bare dependency-aware incremental computation is substantially cheaper than the current ReferenceRuntime;
+- hosted CI runners are insufficient for stable absolute latency/crossover claims.
 
-### E12C — Platform-tax ladder
+No Runtime optimization implementation is authorized by this conclusion.
 
-Construct increasingly capable incremental baselines:
+The next lifecycle step remains:
 
 ~~~text
-bare incremental
+Research evidence
     ↓
-+ deterministic record
+RFC conclusion
     ↓
-+ queue ordering
+SDD + explicit acceptance contract
     ↓
-+ trace
-    ↓
-+ cause/provenance
-    ↓
-ReferenceRuntime
+implementation
 ~~~
-
-Goal:
-
-> Attribute Ganglion's ~180 ms execution cost to concrete guarantees instead of treating it as one opaque overhead number.
-
-### E14 — Job-level significance
-
-Only after the platform-tax decomposition should the measured Runtime cost be placed into representative equipment Job timelines.
-
-A 100–200 ms synthetic batch-processing measurement cannot be interpreted as machine-cycle overhead until the workload shape, arrival timing, station concurrency, and physical dwell are realistic.
 
 ---
 
-## 23. E11B — Cause-Normalization Stage Decomposition
+## 15. Dedicated-Host Replication Decision
 
-The 256-unique-cause normalization path was decomposed into individual operations after warm-up.
+Dedicated-host replication is **not required to close RN-001**.
 
-Batch size remained 256 with 2,048 repetitions.
+RN-001 asks whether sparse event-driven incremental control avoids broad repeated computation and what cost terms limit that advantage. The combination of implementation inspection, repeatable work/allocation counts, batching behavior, density behavior, provenance isolation, and corrected semantic-equivalent E12 comparison is sufficient to answer that question conditionally.
 
-| Stage | Median elapsed | Allocated bytes / cause element |
-| --- | ---: | ---: |
-| `ToArray` materialization only | 0.6702 ms | 8.09 |
-| `Distinct().ToArray()` | 9.5509 ms | 31.81 |
-| `OrderBy().ToArray()` | 35.7312 ms | 29.19 |
-| `Distinct().OrderBy().ToArray()` | 86.1431 ms | 52.91 |
+Dedicated-host replication **is required before stronger physical-timing claims**, including:
 
-Interpretation:
+- publishing stable absolute latency numbers;
+- declaring a model-size crossover threshold;
+- defining P95/P99/P99.9 control-path targets;
+- establishing performance regression gates;
+- comparing JIT / Native AOT / GC profiles;
+- asserting a deployment-specific Job control-tax budget;
+- making any hard physical deadline claim.
 
-- plain array materialization is a minor part of the cost;
-- uniqueness filtering is meaningful;
-- canonical ordering is the dominant isolated CPU component;
-- combining distinct + order has additional iterator/structure cost beyond either stage alone.
-
-This does **not** mean ordering can be removed.
-
-The Runtime scheduler's deterministic key is:
-
-~~~text
-Timestamp
-Microstep
-Phase
-TargetId
-SourceId
-EventSequence
-~~~
-
-For a same-target batch, delivery order is therefore deterministic but ordered by `SourceId` before event sequence. That does not guarantee ascending cause-spike sequence across different sources.
-
-Canonical cause ordering remains semantically meaningful.
-
----
-
-## 24. E11C — Equivalent Canonicalization Alternatives
-
-Four algorithms were compared while requiring exactly the same output contract:
-
-~~~text
-unique causes
-+
-ascending ulong order
-~~~
-
-The input batch size was fixed at 256.
-
-### 64 unique causes
-
-| Algorithm | Median elapsed | Allocated bytes / input element |
-| --- | ---: | ---: |
-| current LINQ `Distinct + OrderBy` | 29.8597 ms | 37.66 |
-| copy + `Array.Sort` + in-place dedupe | 35.6742 ms | **10.19** |
-| `HashSet` + array sort | **15.4879 ms** | 31.31 |
-| `SortedSet` | 23.4336 ms | 23.34 |
-
-### 256 unique causes
-
-| Algorithm | Median elapsed | Allocated bytes / input element |
-| --- | ---: | ---: |
-| current LINQ `Distinct + OrderBy` | 48.0920 ms | 52.91 |
-| copy + `Array.Sort` + in-place dedupe | **8.5584 ms** | **16.19** |
-| `HashSet` + array sort | 13.1912 ms | 31.44 |
-| `SortedSet` | 21.9159 ms | 65.47 |
-
-All candidate algorithms were verified to return the exact same sorted unique sequence set before timing.
-
-### Interpretation
-
-There is clear optimization headroom in canonical cause normalization without changing the output contract.
-
-However the preferred algorithm depends on cause distribution:
-
-- dense-unique input strongly favors array sort + in-place dedupe in this experiment;
-- duplicate-heavy input favored `HashSet + sort` for CPU;
-- `Array.Sort + dedupe` consistently reduced allocation;
-- `SortedSet` is not uniformly attractive and becomes allocation-heavy at high cardinality.
-
-Therefore no single replacement should be selected from this microbenchmark alone.
-
-The next design question is whether the Runtime can know or exploit expected cause cardinality without adding unacceptable complexity. KISS still applies.
-
----
-
-## 25. E12B — Expanded Scan / Incremental Crossover
-
-The equivalent execution-model workload was expanded to seven model sizes with 32,768 updates.
-
-| Model size | Full cyclic | Bare incremental | Ganglion |
-| ---: | ---: | ---: | ---: |
-| 64 | 16.5160 ms | 1.0524 ms | 154.3914 ms |
-| 128 | 32.1348 ms | 1.1059 ms | 161.8163 ms |
-| 256 | 64.4939 ms | 1.0920 ms | 164.4001 ms |
-| 512 | 128.0955 ms | 1.0955 ms | 158.0294 ms |
-| 1,024 | 255.2586 ms | 1.0813 ms | 160.7411 ms |
-| 2,048 | 509.0135 ms | 1.0708 ms | 87.6290 ms |
-| 4,096 | 667.7990 ms | 0.7473 ms | 86.6304 ms |
-
-The semantic checksum was identical for all models and all three implementations.
-
-### Stable findings
-
-The stable structural conclusion remains:
-
-~~~text
-full cyclic
-    cost grows with total model size
-
-bare incremental
-    cost follows changed work
-
-Ganglion
-    work counts and allocation follow changed events,
-    not total model size
-~~~
-
-Ganglion allocation remained approximately 2,832 bytes/update for every tested model size.
-
-A broad crossover exists: full cyclic remains cheaper than Ganglion at 512 states in this synthetic workload, while at 1,024 states the full scan is already slower.
-
-### Timing caveat — Tiered JIT / Dynamic PGO
-
-The abrupt Ganglion elapsed-time reduction at 2,048/4,096 models and the change in bare-incremental timing indicate an important methodology effect.
-
-The scenarios execute sequentially inside one .NET process. Later cases may benefit from:
-
-- Tiered JIT;
-- Dynamic PGO;
-- hotter code/data paths;
-- runner state.
+Those are RFC-011 concerns and remain open.
 
 Therefore:
 
-> **Do not treat 512–1,024 as a precise product crossover threshold, and do not interpret the 2,048/4,096 timing drop as a model-size speedup.**
-
-The data supports the scaling class, not a precise crossover point.
-
-A dedicated-host and isolated-process campaign is required before publishing timing thresholds.
-
----
-
-## 26. E12C — Warmed Platform-Tax Ladder
-
-A synthetic lower-bound ladder was added to decompose costs above bare incremental computation.
-
-All stages process the same 32,768-update workload at model size 1,024 and reproduce the same semantic checksum.
-
-Each stage now performs two unmeasured warm-up runs before three measured samples.
-
-### Results
-
-| Stage | Median elapsed | Allocated bytes / update |
-| --- | ---: | ---: |
-| bare dependency-aware incremental | ~1.08 ms | ~0 |
-| deterministic priority-queue/event stage | 21.7652 ms | ~0 |
-| + trace/evaluation records | 26.9373 ms | 1359.99 |
-| + cause normalization / contributor tracking | 46.9671 ms | 1895.99 |
-| ReferenceRuntime | 160.7411 ms | 2832.13 |
-
-The scheduler-only timing still had one hosted-runner outlier, but its median/min region was stable enough to establish scale. The later two warmed stages had much tighter sample ranges.
-
-### What this does establish
-
-Compared with the synthetic scheduler stage:
-
-- records add about 5 ms of median CPU time in this workload;
-- records add about **1.36 KB/update** allocation;
-- synthetic cause/provenance handling adds about another 20 ms;
-- cause/provenance handling adds about **536 B/update** beyond records.
-
-Relative to ReferenceRuntime allocation:
-
 ~~~text
-records:
-    ~1,360 B/update
+RN-001:
+    Concluded — conditionally supported
 
-additional synthetic cause handling:
-    ~536 B/update
+RFC-011:
+    Researching
 
-remaining ReferenceRuntime gap:
-    ~936 B/update
+Runtime optimization implementation:
+    Not authorized
 ~~~
-
-This is not exact ownership accounting, because the synthetic stages are intentionally simplified.
-
-But it proves that a large fraction of the current allocation cost is attributable to evidence/provenance structures rather than arithmetic.
-
-### What remains unexplained
-
-Even after queue + records + synthetic cause handling:
-
-~~~text
-synthetic stage ≈ 47 ms
-ReferenceRuntime ≈ 161 ms
-~~~
-
-Roughly 114 ms remains in Runtime-specific work in this comparison.
-
-Likely contributors visible in the current implementation include:
-
-- source-to-outgoing dictionary lookup;
-- per-synapse scheduling;
-- `ProcessDeliveryBatch` transient `List<ScheduledEvent>`;
-- per-delivery trace;
-- input-sum pass;
-- batch cause projection/canonicalization;
-- correlation `Min`;
-- neuron definition/state dictionary lookups;
-- immutable state replacement;
-- contributor-set maintenance;
-- processed-event/fault-limit accounting.
-
-These must be measured rather than assumed.
-
----
-
-## 27. Updated Research Interpretation
-
-The empirical story is now clearer:
-
-~~~text
-1. Avoiding whole-model scan is real and important.
-2. SNN is not the exclusive source of that advantage.
-3. Bare dependency-aware incremental computation is extremely cheap.
-4. Ganglion buys additional deterministic/evidence/recovery semantics.
-5. The current cost of those guarantees is material.
-6. Much of the next optimization opportunity sits below threshold arithmetic.
-~~~
-
-The product/performance thesis should therefore be:
-
-> **Ganglion should preserve deterministic, evidence-bearing incremental control while systematically reducing the platform tax that separates it from minimal incremental computation.**
-
-Not:
-
-> SNN is inherently faster.
-
-And not:
-
-> Remove assurance features to win a microbenchmark.
-
----
-
-## 28. Next Focus — Runtime-Shaped Delivery Batch Tax
-
-The next measurement should isolate the current single-delivery hot path inside `ProcessDeliveryBatch`.
-
-Specifically:
-
-~~~text
-new List<ScheduledEvent>
-dequeue / count
-delivery trace
-batch.Add
-inputSum loop
-Select cause
-Distinct
-OrderBy
-ToArray
-Min correlation
-definition/state lookup
-contributor insertion
-state update
-evaluation trace
-~~~
-
-The goal is to determine how much of the remaining ReferenceRuntime gap is:
-
-1. transient batch allocation;
-2. LINQ/canonicalization;
-3. state/dictionary work;
-4. event queue work;
-5. evidence recording.
-
-Only after this decomposition should an optimization proposal be promoted.
-
----
-
-## 19. E11 Cause-Normalization Isolation
-
-A synthetic isolation scenario measured the current conceptual cause-normalization shape:
-
-~~~text
-causes
-    ↓
-Distinct
-    ↓
-OrderBy
-    ↓
-ToArray
-~~~
-
-with a fixed batch size of 256 and varying unique-cause count.
-
-Measured run: `35502257853`.
-
-| Unique causes / 256 | Median elapsed for 524,288 inputs | Allocated bytes / input |
-| ---: | ---: | ---: |
-| 1 | 17.7749 ms | 24.63 |
-| 4 | 17.9889 ms | 26.09 |
-| 16 | 19.0409 ms | 28.19 |
-| 64 | 29.8282 ms | 37.66 |
-| 256 | 72.9067 ms | 52.91 |
-
-Interpretation:
-
-- cost is not determined only by batch size;
-- provenance cardinality matters materially;
-- moving from 1 to 256 unique causes increased isolated elapsed time by roughly 4.1x and allocation per input by roughly 2.1x;
-- this supports the E10 hypothesis that large fan-in can shift cost from threshold evaluation into canonical cause/provenance handling.
-
-This is an isolated LINQ-shaped proxy, not a direct measurement of the full Runtime method. Its purpose is to identify whether cause cardinality is large enough to justify deeper profiling. The answer is yes.
-
----
-
-## 20. E12 Execution-Model Comparison — Method Correction
-
-The first E12 run compared:
-
-1. full cyclic recomputation;
-2. dependency-aware incremental recomputation;
-3. Ganglion event/SNN execution.
-
-All three produced the same semantic checksum.
-
-However, review of the benchmark implementation found a fairness defect:
-
-- the Ganglion timed region included network construction and input admission;
-- the synthetic baselines had substantially smaller/different setup work inside their timed region.
-
-Therefore the first E12 elapsed-time ratios are **not accepted as comparative evidence**.
-
-The useful qualitative observation remains that dependency-aware incremental computation can be extremely cheap when it maintains exactly the dependency/aggregate state required by the workload. This reinforces the research distinction:
-
-~~~text
-incremental computation advantage
-≠
-Ganglion-specific advantage
-~~~
-
-Ganglion adds deterministic scheduling, logical-time semantics, trace/evidence, causal provenance, snapshot/recovery state, and neural integration semantics. Those capabilities have real cost and must be measured separately from the fundamental benefit of incremental recomputation.
-
-A corrected harness was committed on the research benchmark branch:
-
-~~~text
-b00efee663906bf1f7ace3c9bc87ebc9fce48ea1
-perf: isolate execution-only model comparison
-~~~
-
-The corrected design excludes model/runtime construction and input preparation from all three timed execution regions and retains semantic checksum validation.
-
-No E12 comparative performance conclusion should be made until the corrected run is measured.
-
