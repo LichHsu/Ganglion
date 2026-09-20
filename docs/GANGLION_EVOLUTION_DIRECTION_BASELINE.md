@@ -997,6 +997,7 @@ Replay timeline:
 
 ```text
 [ ◀ ] [ Play ] [ ▶ ]
+
 Logical Time = 18.500s
 ```
 
@@ -1996,6 +1997,7 @@ It is to prevent Ganglion from claiming existing concepts as unique and to focus
 # 37. Cold-Start Context
 
 When a future discussion starts without prior conversational context, use the following summary.
+
 ```text
 Ganglion is currently a completed deterministic control architecture through M20,
 with M1-M16 frozen as v1.0.0 and M17-M20 adding vendor abstraction,
