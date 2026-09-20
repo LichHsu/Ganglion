@@ -720,3 +720,268 @@ The next evidence-producing step should be to extend the existing performance ch
 4. evidence tax.
 
 These four experiments directly test the current core hypothesis without requiring a new product feature.
+
+---
+
+## 12. Empirical Validation Pass 1
+
+A research-only benchmark PR was created separately from this documentation PR:
+
+- PR #26 — `perf: validate sparse event-driven control hypothesis`
+- benchmark branch: `research/sparse-event-benchmarks`
+- measured commit: `b10b21f17a4eb5e8cacfa8c45bc0a08dc13c178b`
+- Performance Characterization run: `35500082241`
+
+The benchmark changes only `tools/Ganglion.Performance` and the performance workflow. Runtime product semantics are unchanged.
+
+### Environment
+
+The first comparable dataset was produced on:
+
+~~~text
+.NET 10.0.12
+Ubuntu 24.04.5 LTS
+x64
+2 logical processors
+Server GC = false
+GitHub-hosted runner
+~~~
+
+Each research scenario reports the median of three measured executions after constructing and queueing its inputs outside the timed region.
+
+These measurements are operational evidence only. Hosted-runner elapsed time remains noisy and is not a hard-real-time measurement.
+
+### E1 — Model-size independence
+
+The same active path and 8,192 input events were executed while total model size increased:
+
+| Total neurons | Median elapsed | Allocated bytes/op | Evaluations | Trace records |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 116.8205 ms | 2831.96 | 8192 | 24576 |
+| 1,000 | 56.3151 ms | 2831.96 | 8192 | 24576 |
+| 10,000 | 44.5423 ms | 2831.96 | 8192 | 24576 |
+| 100,000 | 52.6859 ms | 2831.96 | 8192 | 24576 |
+
+Interpretation:
+
+- runtime allocation per processed input was byte-identical across all four model sizes;
+- semantic work counts were identical;
+- elapsed time did **not** grow with model size;
+- elapsed time is not monotonic and sample ranges remain wide enough that exact latency comparisons are not trustworthy.
+
+This is evidence against a whole-model scan cost in the measured execution path.
+
+It supports H1 qualitatively:
+
+> Large disconnected/unchanged model state does not create proportional steady-state event-processing work.
+
+It does **not** yet prove strict latency independence from total model size.
+
+### E2 — Same-time activity density
+
+A fixed topology of 1,024 independent source/sink pairs processed approximately 4,096 active deliveries while the number of active sources per logical timestamp increased.
+
+| Active sources / timestamp | Allocated bytes/op | Evaluations | Trace records |
+| ---: | ---: | ---: | ---: |
+| 1 | 2831.91 | 4096 | 12288 |
+| 16 | 3308.80 | 4096 | 12288 |
+| 128 | 3686.72 | 4096 | 12288 |
+| 512 | 3926.81 | 4096 | 12288 |
+| 1024 | 4062.21 | 4096 | 12288 |
+
+From the sparsest to densest case, measured thread allocation increased by approximately **43.4% per operation** even though evaluation count and trace count remained the same.
+
+Interpretation:
+
+- semantic work count alone does not describe runtime cost;
+- larger same-time bursts increase scheduler/queue/container pressure;
+- event-driven execution has a real density-dependent bookkeeping cost.
+
+Wall-clock elapsed medians were non-monotonic on the hosted runner, so this pass does not claim a reliable elapsed-time density curve.
+
+This strongly supports H3: event-driven advantage is conditional on event/burst density and implementation overhead.
+
+### E3 — Same-target fan-in batching
+
+All cases processed 4,096 synaptic deliveries. The only semantic difference was whether fan-in arrived in same-time batches or at distinct timestamps.
+
+| Fan-in | Same-time evals | Distinct-time evals | Allocation reduction | Same-time elapsed vs distinct |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 4096 | 4096 | 0.0% | -9.4% |
+| 8 | 512 | 4096 | 29.0% | -12.4% |
+| 64 | 64 | 4096 | 18.0% | +0.6% |
+| 256 | 16 | 4096 | 10.1% | +17.1% |
+
+Same-time batching also reduced trace records because one neuron-evaluation trace replaces many repeated evaluations:
+
+~~~text
+fan-in 8:
+    12,288 -> 8,704 trace records
+
+fan-in 64:
+    12,288 -> 8,256
+
+fan-in 256:
+    12,288 -> 8,208
+~~~
+
+Interpretation:
+
+- H2 is empirically confirmed at the semantic-work level;
+- batching can eliminate 87.5% to 99.6% of target evaluations in these workloads;
+- batching materially reduces allocation;
+- however, evaluation reduction does **not** translate monotonically into lower elapsed time;
+- at fan-in 256, the batched case used less allocation and only 16 target evaluations, yet was about 17% slower in median elapsed time than the 4,096-evaluation distinct-time case.
+
+This is the most important result from the first empirical pass.
+
+It suggests that at large bursts the current cost is shifting away from neuron evaluation and toward work such as:
+
+~~~text
+priority-queue pressure
+per-delivery enqueue/dequeue
+batch-list construction
+cause collection
+Distinct / ordering / array materialization
+trace/provenance bookkeeping
+~~~
+
+This is a stronger and more useful conclusion than merely saying "batching is faster."
+
+### E4 — Firing / causality-retention proxy
+
+Both cases processed 8,192 inputs and 8,192 neuron evaluations.
+
+Non-firing case:
+
+~~~text
+generated spikes     0
+causality records    0
+trace records        24,576
+allocation/op        2,831.96 bytes
+~~~
+
+Firing case:
+
+~~~text
+generated spikes     8,192
+causality records    8,192
+trace records        32,768
+allocation/op        3,844.73 bytes
+~~~
+
+The firing path increased allocation by approximately **35.8% per input**.
+
+Wall-clock medians were too close/noisy to claim a reliable elapsed-time difference.
+
+This is not a pure "evidence on/off" A/B test because firing also performs real semantic spike-emission work. It is evidence that causality/output retention has a significant allocation footprint that must be included in the control-performance budget.
+
+---
+
+## 13. Empirical Finding Update
+
+After the first measured pass:
+
+### H1 — Sparse activation
+
+**Supported structurally and partially supported empirically.**
+
+No proportional model-size cost appeared in processing allocation/work counts from 100 to 100,000 neurons with the active path held constant.
+
+### H2 — Same-time aggregation
+
+**Confirmed.**
+
+Same-target same-tag deliveries collapse to one target evaluation per batch and materially reduce trace/allocation work.
+
+### H3 — Event-driven advantage is conditional
+
+**Confirmed as a serious engineering constraint.**
+
+Dense/synchronous bursts increase allocation pressure, and large fan-in batching can become slower in wall-clock time despite dramatically fewer semantic evaluations.
+
+### H4 — SNN is not the sole source
+
+**Unchanged / supported by prior art.**
+
+The data validates Ganglion's event-driven/batching behavior, not a claim that SNN is inherently faster than other control representations.
+
+---
+
+## 14. Next Empirical Questions
+
+The next experiment should focus on the newly exposed crossover rather than adding unrelated benchmarks.
+
+### E10 — Batch-size / queue-pressure crossover
+
+Hold total deliveries, topology, and target constant.
+
+Sweep batch size:
+
+~~~text
+1
+2
+4
+8
+16
+32
+64
+128
+256
+~~~
+
+Measure:
+
+- evaluations;
+- trace records;
+- allocation;
+- elapsed time;
+- batch count.
+
+Goal:
+
+> Identify the point where reduced target evaluation stops compensating for burst queue/batch bookkeeping.
+
+### E11 — Cause/provenance aggregation cost
+
+Compare equivalent fan-in with controlled cause-set sizes to isolate:
+
+- `Distinct`;
+- ordering;
+- `ToArray`;
+- contributor maintenance.
+
+No product semantic change is implied.
+
+### E12 — Fair execution-model baseline
+
+Compare equivalent control logic implemented as:
+
+1. full cyclic recomputation;
+2. dependency-aware incremental recomputation;
+3. Ganglion event/SNN execution.
+
+This is required before making any comparative performance claim about the execution model.
+
+### E13 — Repeated/dedicated-host validation
+
+Repeat the benchmark matrix on a stable dedicated host or across multiple comparable runs.
+
+Hosted-runner timing is sufficient to discover qualitative effects, but not to establish tight latency ratios or regression thresholds.
+
+---
+
+## 15. Revised Research Decision
+
+**Hypothesis status remains: CONDITIONALLY SUPPORTED, with first empirical confirmation.**
+
+The strongest current evidence is:
+
+> Ganglion already avoids whole-model semantic reevaluation and same-time batching can remove nearly all repeated target evaluations for high fan-in.
+
+The strongest current warning is:
+
+> Reducing semantic evaluation count alone is insufficient; event queue, burst handling, cause aggregation, and evidence retention can become the dominant cost.
+
+Therefore the next performance work should target **work elimination below the neuron-evaluation layer**, not merely faster threshold evaluation.
+
