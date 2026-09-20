@@ -10,11 +10,11 @@
 ## Status vocabulary
 
 - **Inbox** — captured but not triaged.
-- **Triaged** — catalogued and mapped well enough for research; no disposition is implied.
-- **Hold** — potentially useful, but current conditions do not justify research.
+- **Triaged** — catalogued and mapped; available for research but not active by default.
+- **Hold** — potentially useful, but current conditions do not justify research; a revisit trigger should be recorded.
 - **Promoted** — moved into an RFC.
 - **Merged** — absorbed into another idea/RFC.
-- **Rejected** — intentionally not pursued; retained as architecture memory.
+- **Rejected** — intentionally not pursued under the current evidence boundary; retained as architecture memory and reopenable only through an explicit trigger.
 
 ## Entry template
 
@@ -52,15 +52,37 @@ Leave empty while Inbox.
 Required when Status = Hold.
 ```
 
-## Collection-mode rule
+## Backlog preservation and activation rule
 
-During the current research phase, useful ideas should be retained even when they overlap existing RFCs.
+The broad post-M20 collection pass is complete.
 
-Overlap is evidence of a cross-cutting concept, not a reason for early deletion.
+Useful ideas remain in the backlog even when they overlap existing RFCs. The backlog preserves optionality and architecture memory; it does **not** make every recorded idea an active research task.
 
-Do not mark an idea Merged, Rejected, Deferred, or Promoted until a later research review has enough evidence to justify that disposition.
+Current default:
 
-The ten initial research directions are already represented by RFC-001 through RFC-010 and therefore are not duplicated below as ideas.
+~~~text
+backlog item
+    ↓
+inactive / preserved
+    ↓
+activate only when tied to an explicit decision target
+    or an evidence-bearing reopen trigger
+~~~
+
+Overlap is evidence of a cross-cutting concept, not a reason for deletion.
+
+Do not create new IDEA entries merely because another interesting research question exists. Add a new idea only when evidence exposes a genuinely distinct concept that is not already represented.
+
+A Triaged idea becomes active research only when the owning RFC or research note can state:
+
+1. the decision it may change;
+2. the uncertainty being tested;
+3. the minimum evidence needed;
+4. the stopping or deferral condition.
+
+Hold or Rejected items may be revisited, but reactivation must document the trigger that changed the prior evidence boundary. Reopening extends the history rather than erasing the previous disposition.
+
+The initial research directions are already represented by RFC-001 through RFC-011 and therefore are not duplicated merely to keep collection active.
 
 ## Backlog
 
