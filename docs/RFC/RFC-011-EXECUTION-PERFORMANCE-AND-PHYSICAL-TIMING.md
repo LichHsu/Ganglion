@@ -1,6 +1,6 @@
 # RFC-011 — Execution Performance and Physical Timing
 
-**Status:** Researching  
+**Status:** Deferred — awaiting target/deployment evidence  
 **Research ID:** R11  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -447,33 +447,66 @@ Before any performance SDD:
 
 ## 26. Current Recommendation
 
-RFC-011 should now operate in **Convergence** mode.
+The RFC-011 research framing has converged far enough that the next phase should be **deferred until prerequisite evidence exists**.
 
-Before adding another Runtime benchmark dimension, establish the minimum representative Job/control-tax research model:
+Completed research has established:
 
 ~~~text
-representative Job archetype
-→ Job critical path
-→ physical dwell / overlap
-→ synchronous Ganglion control boundary
-→ end-to-end control accounting
-→ Job-level control tax
-→ decision on whether deeper performance research is justified
+timing archetypes
+→ C1 TransferCell semantic skeleton
+→ blocking control-tax / reaction-path model
+→ evidence qualification
+→ minimum-evidence interval decision model
 ~~~
 
-The next evidence should connect Runtime cost to equipment significance. A benchmark that cannot explain which RFC-011 decision it may change should be deferred.
+The unresolved step requires target-specific information that the current project state does not yet possess:
+
+~~~text
+target equipment / deployment requirement
++
+physical/vendor timing bounds
++
+sufficiently complete end-to-end control path
+~~~
+
+Do not replace those missing inputs with invented "industry typical" values or additional generic Runtime benchmarks.
 
 The default strategic direction remains one primary C#/.NET implementation stack. Architecture simplicity and maintainability should win over marginal language-level performance differences that do not change equipment throughput.
 
 ## 27. Decision
 
-The **research direction is converged; the viability conclusion is not yet decided**.
+The **research framing is concluded; the deployment viability conclusion is deferred**.
 
-Current decision boundary:
+Current state:
 
-> Determine representative Job-level control tax and timing significance before opening deeper Runtime optimization research.
+~~~text
+RFC-011:
+    Deferred — awaiting target/deployment evidence
 
-RFC-011 therefore remains **Researching**. This convergence does not promote the RFC, create an SDD, define an implementation acceptance threshold, or authorize Runtime optimization.
+Runtime optimization research:
+    inactive by default
+
+Runtime optimization implementation:
+    not authorized
+~~~
+
+This is a prerequisite deferral, not a negative performance conclusion.
+
+### Reopen triggers
+
+Resume RFC-011 evidence collection when one or more of the following become true:
+
+- a target equipment class or concrete deployment is selected;
+- an equipment cycle / takt / throughput requirement exists;
+- a deadline-bearing observation → action requirement exists;
+- the project has a sufficiently complete end-to-end path from ingress through Runtime / ActionIntent / arbitration / Safety / dispatch to make elapsed measurement meaningful;
+- a real or representative vendor adapter provides timing evidence;
+- HIL, commissioning, or production traces become available;
+- new evidence otherwise makes Job-level performance a project decision blocker.
+
+On reopening, start with RN-004's minimum-evidence bounds. Do not restart broad performance exploration.
+
+This deferral does not promote the RFC, create an SDD, define an implementation acceptance threshold, or authorize Runtime optimization.
 
 ## Research Evidence
 
