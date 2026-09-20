@@ -21,6 +21,66 @@ An RFC may end as:
 
 Implementation may begin only after an accepted direction is converted into an owning SDD plus an explicit acceptance contract under the existing project lifecycle rules.
 
+### Research modes
+
+Research is intentionally cyclic rather than permanently exploratory.
+
+~~~text
+Exploration
+    ↓
+Decision framing
+    ↓
+Convergence
+    ↓
+Evidence / conclusion
+    ↓
+Dormant / monitor
+    ↓
+explicit reopen trigger
+    └──────────────→ Exploration
+~~~
+
+- **Exploration** collects potentially useful concepts and prior art before the decision boundary is clear.
+- **Convergence** starts from an explicit decision target, identifies only the uncertainties that can change that decision, and gathers the minimum evidence needed to resolve them.
+- **Dormant / monitor** means the current evidence is sufficient for the present decision. It does not mean the conclusion is immutable.
+
+After the broad post-M20 collection pass, active research defaults to **Convergence** unless an explicit reopen trigger justifies renewed exploration.
+
+### Reversible convergence / reopening mechanism
+
+A concluded, deferred, rejected, or otherwise dormant research topic may be reopened. Reopening requires an explicit trigger that can plausibly change the prior conclusion.
+
+Valid triggers include:
+
+- new empirical evidence that contradicts or materially weakens the prior conclusion;
+- a new equipment, product, deployment, timing, safety, or assurance requirement that invalidates an assumption;
+- a material architecture, runtime, toolchain, or hardware change that changes the evidence boundary;
+- an operational failure or representative workload that exposes behavior the prior research did not cover;
+- a contradiction between research conclusions that blocks a project-level decision;
+- evidence that the existing framing cannot answer the decision it was intended to support.
+
+The following are not sufficient reopening triggers by themselves:
+
+- more papers or technologies exist;
+- a technique is interesting or fashionable;
+- a microbenchmark might be improved;
+- an implementation hotspot is visible without Job-level significance;
+- a desire to optimize without evidence that the optimization can change the research decision.
+
+When reopening a topic, record:
+
+1. the prior conclusion;
+2. the explicit reopen trigger;
+3. which prior assumption or evidence boundary changed;
+4. the new decision target;
+5. the minimum additional evidence required.
+
+Prior evidence and conclusions remain part of the record. Reopening extends the evidence chain; it does not erase history.
+
+A concise closure statement should therefore be interpreted as:
+
+> Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
+
 ## Research topics
 
 | ID | Topic | RFC | Status | Implementation commitment |
@@ -39,18 +99,29 @@ Implementation may begin only after an accepted direction is converted into an o
 
 ## Research collection policy
 
-Ganglion is currently in **collection and research mode** for post-M20 evolution.
+The broad post-M20 collection pass is complete. The backlog remains the preservation layer for useful concepts, but active work is now **convergence-by-decision** rather than collection-by-default.
 
-At this stage:
+Accordingly:
 
-- potentially useful concepts should be recorded before they are narrowed;
-- overlap with an existing RFC is not a reason to discard an idea;
-- cross-domain concepts may influence more than one RFC;
+- existing Triaged ideas remain available for future research;
+- overlap with an existing RFC is not a reason to delete an idea;
+- cross-domain concepts may still influence more than one RFC;
 - a Triaged idea is not yet Merged, Rejected, Accepted, or Promoted;
-- an idea becomes a standalone RFC only when independent scope justifies it;
-- absence from the initial RFC split does not imply rejection.
+- absence from the initial RFC split does not imply rejection;
+- new IDEA expansion should occur only when evidence exposes a genuinely distinct concept or an explicit reopen trigger requires renewed exploration.
 
-The purpose of the backlog is to preserve potentially valuable concepts until deeper research gives enough evidence to merge, split, defer, reject, or promote them.
+The purpose of the backlog is to preserve optionality without forcing every recorded idea into active research.
+
+Active RFC work should start from:
+
+~~~text
+Decision target
+→ decision-changing uncertainty
+→ minimum evidence
+→ conclusion
+~~~
+
+rather than from the existence of additional interesting questions.
 
 ## Cross-domain research inventory
 
