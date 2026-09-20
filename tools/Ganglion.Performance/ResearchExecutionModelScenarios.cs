@@ -440,90 +440,60 @@ internal static class ResearchExecutionModelScenarios
 
     private static PerformanceMeasurement
         MeasureFullCyclic(
-            UpdateWorkload workload)
-    {
-        var elapsedSamples =
-            new double[SampleCount];
-
-        var allocationSamples =
-            new long[SampleCount];
-
-        long checksum =
-            0;
-
-        for (var sample = 0;
-             sample < SampleCount;
-             sample++)
-        {
-            var state =
-                new decimal[
-                    workload.ModelSize];
-
-            ForceCollection();
-
-            var allocatedBefore =
-                GC.GetAllocatedBytesForCurrentThread();
-
-            var stopwatch =
-                Stopwatch.StartNew();
-
-            decimal semanticChecksum =
-                0m;
-
-            foreach (var update in
-                     workload.Updates)
-            {
-                state[update.Index] =
-                    checked(
-                        state[update.Index] +
-                        update.Delta);
-
-                decimal total =
-                    0m;
-
-                for (var index = 0;
-                     index < state.Length;
-                     index++)
-                {
-                    total =
-                        checked(
-                            total +
-                            state[index]);
-                }
-
-                semanticChecksum =
-                    checked(
-                        semanticChecksum +
-                        total);
-            }
-
-            stopwatch.Stop();
-
-            if (semanticChecksum !=
-                workload.ExpectedChecksum)
-            {
-                throw new InvalidOperationException(
-                    $"Full cyclic checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
-            }
-
-            elapsedSamples[sample] =
-                stopwatch.Elapsed.TotalMilliseconds;
-
-            allocationSamples[sample] =
-                GC.GetAllocatedBytesForCurrentThread() -
-                allocatedBefore;
-
-            checksum =
-                decimal.ToInt64(
-                    semanticChecksum);
-        }
-
-        return BuildMeasurement(
+            UpdateWorkload workload) =>
+        MeasurePrepared(
             $"research-execution-full-cyclic-{workload.ModelSize}",
             workload.Updates.Length,
-            elapsedSamples,
-            allocationSamples,
-            checksum,
+            prepare: () =>
+            {
+                var state =
+                    new decimal[
+                        workload.ModelSize];
+
+                return () =>
+                {
+                    decimal checksum =
+                        0m;
+
+                    foreach (var update in
+                             workload.Updates)
+                    {
+                        state[update.Index] =
+                            checked(
+                                state[update.Index] +
+                                update.Delta);
+
+                        decimal total =
+                            0m;
+
+                        for (var index = 0;
+                             index < state.Length;
+                             index++)
+                        {
+                            total =
+                                checked(
+                                    total +
+                                    state[index]);
+                        }
+
+                        checksum =
+                            checked(
+                                checksum +
+                                total);
+                    }
+
+                    if (checksum !=
+                        workload.ExpectedChecksum)
+                    {
+                        throw new InvalidOperationException(
+                            $"Full cyclic checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
+                    }
+
+                    return
+                        decimal.ToInt64(
+                            checksum);
+                };
+            },
             new Dictionary<string, long>
             {
                 ["modelSize"] =
@@ -540,89 +510,58 @@ internal static class ResearchExecutionModelScenarios
                 ["setupExcluded"] =
                     1,
             });
-    }
 
     private static PerformanceMeasurement
         MeasureDependencyIncremental(
-            UpdateWorkload workload)
-    {
-        var elapsedSamples =
-            new double[SampleCount];
-
-        var allocationSamples =
-            new long[SampleCount];
-
-        long checksum =
-            0;
-
-        for (var sample = 0;
-             sample < SampleCount;
-             sample++)
-        {
-            var state =
-                new decimal[
-                    workload.ModelSize];
-
-            ForceCollection();
-
-            var allocatedBefore =
-                GC.GetAllocatedBytesForCurrentThread();
-
-            var stopwatch =
-                Stopwatch.StartNew();
-
-            decimal total =
-                0m;
-
-            decimal semanticChecksum =
-                0m;
-
-            foreach (var update in
-                     workload.Updates)
-            {
-                state[update.Index] =
-                    checked(
-                        state[update.Index] +
-                        update.Delta);
-
-                total =
-                    checked(
-                        total +
-                        update.Delta);
-
-                semanticChecksum =
-                    checked(
-                        semanticChecksum +
-                        total);
-            }
-
-            stopwatch.Stop();
-
-            if (semanticChecksum !=
-                workload.ExpectedChecksum)
-            {
-                throw new InvalidOperationException(
-                    $"Dependency-incremental checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
-            }
-
-            elapsedSamples[sample] =
-                stopwatch.Elapsed.TotalMilliseconds;
-
-            allocationSamples[sample] =
-                GC.GetAllocatedBytesForCurrentThread() -
-                allocatedBefore;
-
-            checksum =
-                decimal.ToInt64(
-                    semanticChecksum);
-        }
-
-        return BuildMeasurement(
+            UpdateWorkload workload) =>
+        MeasurePrepared(
             $"research-execution-dependency-incremental-{workload.ModelSize}",
             workload.Updates.Length,
-            elapsedSamples,
-            allocationSamples,
-            checksum,
+            prepare: () =>
+            {
+                var state =
+                    new decimal[
+                        workload.ModelSize];
+
+                decimal total =
+                    0m;
+
+                return () =>
+                {
+                    decimal checksum =
+                        0m;
+
+                    foreach (var update in
+                             workload.Updates)
+                    {
+                        state[update.Index] =
+                            checked(
+                                state[update.Index] +
+                                update.Delta);
+
+                        total =
+                            checked(
+                                total +
+                                update.Delta);
+
+                        checksum =
+                            checked(
+                                checksum +
+                                total);
+                    }
+
+                    if (checksum !=
+                        workload.ExpectedChecksum)
+                    {
+                        throw new InvalidOperationException(
+                            $"Dependency-incremental checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
+                    }
+
+                    return
+                        decimal.ToInt64(
+                            checksum);
+                };
+            },
             new Dictionary<string, long>
             {
                 ["modelSize"] =
@@ -636,100 +575,129 @@ internal static class ResearchExecutionModelScenarios
                         workload.ExpectedChecksum),
                 ["setupExcluded"] =
                     1,
-                ["minimalAlgorithmicBaseline"] =
-                    1,
             });
-    }
 
     private static PerformanceMeasurement
         MeasureGanglionIncremental(
-            UpdateWorkload workload)
-    {
-        var elapsedSamples =
-            new double[SampleCount];
-
-        var allocationSamples =
-            new long[SampleCount];
-
-        ReferenceRuntime? representative =
-            null;
-
-        long checksum =
-            0;
-
-        for (var sample = 0;
-             sample < SampleCount;
-             sample++)
-        {
-            var runtime =
-                CreateGanglionWorkloadRuntime(
-                    workload);
-
-            ForceCollection();
-
-            var allocatedBefore =
-                GC.GetAllocatedBytesForCurrentThread();
-
-            var stopwatch =
-                Stopwatch.StartNew();
-
-            runtime.RunUntilIdle();
-
-            stopwatch.Stop();
-
-            if (runtime.Fault is not null)
-            {
-                throw new InvalidOperationException(
-                    $"Ganglion execution comparison faulted: {runtime.Fault.FaultType}.");
-            }
-
-            if (runtime.Evaluations.Count !=
-                workload.Updates.Length)
-            {
-                throw new InvalidOperationException(
-                    $"Ganglion execution comparison expected {workload.Updates.Length} evaluations but observed {runtime.Evaluations.Count}.");
-            }
-
-            decimal semanticChecksum =
-                0m;
-
-            foreach (var evaluation in
-                     runtime.Evaluations)
-            {
-                semanticChecksum =
-                    checked(
-                        semanticChecksum +
-                        evaluation.PotentialAfterIntegration);
-            }
-
-            if (semanticChecksum !=
-                workload.ExpectedChecksum)
-            {
-                throw new InvalidOperationException(
-                    $"Ganglion execution comparison checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
-            }
-
-            elapsedSamples[sample] =
-                stopwatch.Elapsed.TotalMilliseconds;
-
-            allocationSamples[sample] =
-                GC.GetAllocatedBytesForCurrentThread() -
-                allocatedBefore;
-
-            checksum =
-                decimal.ToInt64(
-                    semanticChecksum);
-
-            representative =
-                runtime;
-        }
-
-        return BuildMeasurement(
+            UpdateWorkload workload) =>
+        MeasurePrepared(
             $"research-execution-ganglion-{workload.ModelSize}",
             workload.Updates.Length,
-            elapsedSamples,
-            allocationSamples,
-            checksum,
+            prepare: () =>
+            {
+                var sink =
+                    new NeuronId(
+                        "ExecutionComparisonSink");
+
+                var neurons =
+                    new List<NeuronDefinition>(
+                        workload.ModelSize +
+                        1)
+                    {
+                        new(
+                            sink,
+                            1_000_000_000m),
+                    };
+
+                var synapses =
+                    new List<SynapseDefinition>(
+                        workload.ModelSize);
+
+                var sources =
+                    new NeuronId[
+                        workload.ModelSize];
+
+                for (var index = 0;
+                     index < workload.ModelSize;
+                     index++)
+                {
+                    var source =
+                        new NeuronId(
+                            $"ExecutionComparisonSource{index:D5}");
+
+                    sources[index] =
+                        source;
+
+                    neurons.Add(
+                        new NeuronDefinition(
+                            source,
+                            1m));
+
+                    synapses.Add(
+                        new SynapseDefinition(
+                            new SynapseId(
+                                $"execution-comparison-{index:D5}"),
+                            source,
+                            sink,
+                            1m,
+                            NcsTime.Zero));
+                }
+
+                var runtime =
+                    new ReferenceRuntime(
+                        new NetworkDefinition(
+                            new NetworkVersion(
+                                $"research-execution-{workload.ModelSize}"),
+                            neurons.ToArray(),
+                            synapses.ToArray()));
+
+                for (var index = 0;
+                     index < workload.Updates.Length;
+                     index++)
+                {
+                    var update =
+                        workload.Updates[index];
+
+                    runtime.InjectExternalSpike(
+                        sources[update.Index],
+                        update.Delta,
+                        NcsTime.FromMilliseconds(
+                            index + 1));
+                }
+
+                return () =>
+                {
+                    runtime.RunUntilIdle();
+
+                    if (runtime.Fault is not null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Ganglion execution comparison faulted: {runtime.Fault.FaultType}.");
+                    }
+
+                    if (runtime.Evaluations.Count !=
+                        workload.Updates.Length)
+                    {
+                        throw new InvalidOperationException(
+                            $"Ganglion execution comparison expected {workload.Updates.Length} evaluations but observed {runtime.Evaluations.Count}.");
+                    }
+
+                    decimal checksum =
+                        0m;
+
+                    foreach (var evaluation in
+                             runtime.Evaluations)
+                    {
+                        checksum =
+                            checked(
+                                checksum +
+                                evaluation.PotentialAfterIntegration);
+                    }
+
+                    if (checksum !=
+                        workload.ExpectedChecksum)
+                    {
+                        throw new InvalidOperationException(
+                            $"Ganglion execution comparison checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
+                    }
+
+                    return checked(
+                        decimal.ToInt64(
+                            checksum) +
+                        runtime.Trace.Count +
+                        runtime.Evaluations.Count);
+                };
+            },
             new Dictionary<string, long>
             {
                 ["modelSize"] =
@@ -738,500 +706,14 @@ internal static class ResearchExecutionModelScenarios
                     workload.Updates.Length,
                 ["semanticRecomputations"] =
                     workload.Updates.Length,
+                ["includesRuntimeQueueAndEvidence"] =
+                    1,
                 ["expectedChecksum"] =
                     decimal.ToInt64(
                         workload.ExpectedChecksum),
                 ["setupExcluded"] =
                     1,
-                ["runtimeEvaluations"] =
-                    representative!.Evaluations.Count,
-                ["runtimeTraceRecords"] =
-                    representative.Trace.Count,
-                ["runtimeCausalityRecords"] =
-                    representative.SpikeCausality.Count,
             });
-    }
-
-    private static ReferenceRuntime
-        CreateGanglionWorkloadRuntime(
-            UpdateWorkload workload)
-    {
-        var sink =
-            new NeuronId(
-                "ExecutionComparisonSink");
-
-        var neurons =
-            new List<NeuronDefinition>(
-                workload.ModelSize +
-                1)
-            {
-                new(
-                    sink,
-                    1_000_000_000m),
-            };
-
-        var synapses =
-            new List<SynapseDefinition>(
-                workload.ModelSize);
-
-        var sources =
-            new NeuronId[
-                workload.ModelSize];
-
-        for (var index = 0;
-             index < workload.ModelSize;
-             index++)
-        {
-            var source =
-                new NeuronId(
-                    $"ExecutionComparisonSource{index:D5}");
-
-            sources[index] =
-                source;
-
-            neurons.Add(
-                new NeuronDefinition(
-                    source,
-                    1m));
-
-            synapses.Add(
-                new SynapseDefinition(
-                    new SynapseId(
-                        $"execution-comparison-{index:D5}"),
-                    source,
-                    sink,
-                    1m,
-                    NcsTime.Zero));
-        }
-
-        var runtime =
-            new ReferenceRuntime(
-                new NetworkDefinition(
-                    new NetworkVersion(
-                        $"research-execution-{workload.ModelSize}"),
-                    neurons.ToArray(),
-                    synapses.ToArray()));
-
-        for (var index = 0;
-             index < workload.Updates.Length;
-             index++)
-        {
-            var update =
-                workload.Updates[index];
-
-            runtime.InjectExternalSpike(
-                sources[update.Index],
-                update.Delta,
-                NcsTime.FromMilliseconds(
-                    index + 1));
-        }
-
-        return runtime;
-    }
-
-    private static PerformanceMeasurement
-        MeasurePlatformTax(
-            UpdateWorkload workload,
-            bool recordEvidence,
-            bool processCauses,
-            string stage)
-    {
-        for (var warmup = 0;
-             warmup < 2;
-             warmup++)
-        {
-            var warmFixture =
-                CreateSyntheticSchedulerFixture(
-                    workload);
-
-            var warmTrace =
-                recordEvidence
-                    ? new List<RuntimeTraceRecord>()
-                    : null;
-
-            var warmEvaluations =
-                recordEvidence
-                    ? new List<NeuronEvaluationRecord>()
-                    : null;
-
-            var warmContributors =
-                processCauses
-                    ? new SortedSet<ulong>()
-                    : null;
-
-            var warmResult =
-                ExecutePlatformTax(
-                    warmFixture,
-                    warmTrace,
-                    warmEvaluations,
-                    warmContributors,
-                    processCauses);
-
-            ValidatePlatformTaxResult(
-                stage,
-                workload,
-                warmResult);
-        }
-
-        var elapsedSamples =
-            new double[SampleCount];
-
-        var allocationSamples =
-            new long[SampleCount];
-
-        long checksum =
-            0;
-
-        PlatformTaxRunResult representative =
-            default;
-
-        for (var sample = 0;
-             sample < SampleCount;
-             sample++)
-        {
-            var fixture =
-                CreateSyntheticSchedulerFixture(
-                    workload);
-
-            var trace =
-                recordEvidence
-                    ? new List<RuntimeTraceRecord>()
-                    : null;
-
-            var evaluations =
-                recordEvidence
-                    ? new List<NeuronEvaluationRecord>()
-                    : null;
-
-            var contributors =
-                processCauses
-                    ? new SortedSet<ulong>()
-                    : null;
-
-            ForceCollection();
-
-            var allocatedBefore =
-                GC.GetAllocatedBytesForCurrentThread();
-
-            var stopwatch =
-                Stopwatch.StartNew();
-
-            var result =
-                ExecutePlatformTax(
-                    fixture,
-                    trace,
-                    evaluations,
-                    contributors,
-                    processCauses);
-
-            stopwatch.Stop();
-
-            ValidatePlatformTaxResult(
-                stage,
-                workload,
-                result);
-
-            elapsedSamples[sample] =
-                stopwatch.Elapsed.TotalMilliseconds;
-
-            allocationSamples[sample] =
-                GC.GetAllocatedBytesForCurrentThread() -
-                allocatedBefore;
-
-            checksum =
-                decimal.ToInt64(
-                    result.SemanticChecksum);
-
-            representative =
-                result;
-        }
-
-        return BuildMeasurement(
-            $"research-platform-tax-{stage}",
-            workload.Updates.Length,
-            elapsedSamples,
-            allocationSamples,
-            checksum,
-            new Dictionary<string, long>
-            {
-                ["modelSize"] =
-                    workload.ModelSize,
-                ["updates"] =
-                    workload.Updates.Length,
-                ["recordsEnabled"] =
-                    recordEvidence
-                        ? 1
-                        : 0,
-                ["causeProcessingEnabled"] =
-                    processCauses
-                        ? 1
-                        : 0,
-                ["traceRecords"] =
-                    representative.TraceCount,
-                ["evaluationRecords"] =
-                    representative.EvaluationCount,
-                ["contributors"] =
-                    representative.ContributorCount,
-                ["expectedChecksum"] =
-                    decimal.ToInt64(
-                        workload.ExpectedChecksum),
-                ["setupExcluded"] =
-                    1,
-                ["syntheticLowerBound"] =
-                    1,
-                ["warmupRuns"] =
-                    2,
-            });
-    }
-
-    private static PlatformTaxRunResult
-        ExecutePlatformTax(
-            SyntheticSchedulerFixture fixture,
-            List<RuntimeTraceRecord>? trace,
-            List<NeuronEvaluationRecord>? evaluations,
-            SortedSet<ulong>? contributors,
-            bool processCauses)
-    {
-        decimal total =
-            0m;
-
-        decimal semanticChecksum =
-            0m;
-
-        while (fixture.Queue.TryDequeue(
-                   out var item,
-                   out _))
-        {
-            if (item.Phase ==
-                RuntimePhase.ExternalInput)
-            {
-                if (trace is not null)
-                {
-                    trace.Add(
-                        new RuntimeTraceRecord(
-                            checked(
-                                (ulong)trace.Count +
-                                1),
-                            RuntimeTraceKind.ExternalInput,
-                            item.Timestamp,
-                            0,
-                            item.Sequence,
-                            item.SourceId,
-                            item.SourceId,
-                            item.Delta,
-                            null,
-                            item.Sequence,
-                            null,
-                            false,
-                            false,
-                            null));
-                }
-
-                var delivery =
-                    new SyntheticQueuedEvent(
-                        fixture.NextSequence++,
-                        item.Timestamp,
-                        1,
-                        RuntimePhase.SynapticDelivery,
-                        fixture.SinkId,
-                        item.SourceId,
-                        item.Delta,
-                        item.Sequence);
-
-                fixture.Queue.Enqueue(
-                    delivery,
-                    SyntheticSchedulerKey.From(
-                        delivery));
-
-                continue;
-            }
-
-            if (trace is not null)
-            {
-                trace.Add(
-                    new RuntimeTraceRecord(
-                        checked(
-                            (ulong)trace.Count +
-                            1),
-                        RuntimeTraceKind.SynapticDelivery,
-                        item.Timestamp,
-                        item.Microstep,
-                        item.Sequence,
-                        item.SourceId,
-                        item.TargetId,
-                        item.Delta,
-                        item.CauseSequence,
-                        item.CauseSequence,
-                        new SynapseId(
-                            "platform-tax"),
-                        false,
-                        false,
-                        null));
-            }
-
-            ulong primaryCause =
-                item.CauseSequence;
-
-            if (processCauses)
-            {
-                var batch =
-                    new List<ulong>
-                    {
-                        item.CauseSequence,
-                    };
-
-                var batchCauses =
-                    batch
-                        .Distinct()
-                        .OrderBy(
-                            static sequence =>
-                                sequence)
-                        .ToArray();
-
-                foreach (var cause in
-                         batchCauses)
-                {
-                    contributors!.Add(
-                        cause);
-                }
-
-                primaryCause =
-                    batchCauses[0];
-            }
-
-            var before =
-                total;
-
-            total =
-                checked(
-                    total +
-                    item.Delta);
-
-            semanticChecksum =
-                checked(
-                    semanticChecksum +
-                    total);
-
-            if (evaluations is not null)
-            {
-                evaluations.Add(
-                    new NeuronEvaluationRecord(
-                        fixture.SinkId,
-                        item.Timestamp,
-                        item.Microstep,
-                        before,
-                        item.Delta,
-                        total,
-                        false,
-                        false,
-                        primaryCause,
-                        item.CauseSequence,
-                        NeuronKind.Accumulator));
-
-                trace!.Add(
-                    new RuntimeTraceRecord(
-                        checked(
-                            (ulong)trace.Count +
-                            1),
-                        RuntimeTraceKind.NeuronEvaluation,
-                        item.Timestamp,
-                        item.Microstep,
-                        null,
-                        null,
-                        fixture.SinkId,
-                        item.Delta,
-                        primaryCause,
-                        item.CauseSequence,
-                        null,
-                        false,
-                        false,
-                        null));
-            }
-        }
-
-        return new PlatformTaxRunResult(
-            semanticChecksum,
-            trace?.Count ?? 0,
-            evaluations?.Count ?? 0,
-            contributors?.Count ?? 0);
-    }
-
-    private static void
-        ValidatePlatformTaxResult(
-            string stage,
-            UpdateWorkload workload,
-            PlatformTaxRunResult result)
-    {
-        if (result.SemanticChecksum !=
-            workload.ExpectedChecksum)
-        {
-            throw new InvalidOperationException(
-                $"Platform-tax stage '{stage}' checksum mismatch. Expected {workload.ExpectedChecksum}, observed {result.SemanticChecksum}.");
-        }
-    }
-
-    private static SyntheticSchedulerFixture
-        CreateSyntheticSchedulerFixture(
-            UpdateWorkload workload)
-    {
-        var sink =
-            new NeuronId(
-                "PlatformTaxSink");
-
-        var sources =
-            new NeuronId[
-                workload.ModelSize];
-
-        for (var index = 0;
-             index < sources.Length;
-             index++)
-        {
-            sources[index] =
-                new NeuronId(
-                    $"PlatformTaxSource{index:D5}");
-        }
-
-        var queue =
-            new PriorityQueue<
-                SyntheticQueuedEvent,
-                SyntheticSchedulerKey>();
-
-        ulong sequence =
-            1;
-
-        for (var index = 0;
-             index < workload.Updates.Length;
-             index++)
-        {
-            var update =
-                workload.Updates[index];
-
-            var source =
-                sources[update.Index];
-
-            var item =
-                new SyntheticQueuedEvent(
-                    sequence++,
-                    NcsTime.FromMilliseconds(
-                        index + 1),
-                    0,
-                    RuntimePhase.ExternalInput,
-                    source,
-                    source,
-                    update.Delta,
-                    0);
-
-            queue.Enqueue(
-                item,
-                SyntheticSchedulerKey.From(
-                    item));
-        }
-
-        return new SyntheticSchedulerFixture(
-            queue,
-            sink,
-            sequence);
-    }
 
     private static UpdateWorkload
         CreateUpdateWorkload(
@@ -1282,6 +764,108 @@ internal static class ResearchExecutionModelScenarios
             modelSize,
             updates,
             expectedChecksum);
+    }
+
+    private static PerformanceMeasurement
+        MeasurePrepared(
+            string name,
+            int operations,
+            Func<Func<long>> prepare,
+            IReadOnlyDictionary<string, long> counters)
+    {
+        var elapsedSamples =
+            new double[
+                SampleCount];
+
+        var allocationSamples =
+            new long[
+                SampleCount];
+
+        long checksum =
+            0;
+
+        for (var sample = 0;
+             sample < SampleCount;
+             sample++)
+        {
+            var run =
+                prepare();
+
+            ForceCollection();
+
+            var allocatedBefore =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            var stopwatch =
+                Stopwatch.StartNew();
+
+            var sampleChecksum =
+                run();
+
+            stopwatch.Stop();
+
+            allocationSamples[sample] =
+                GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore;
+
+            elapsedSamples[sample] =
+                stopwatch.Elapsed.TotalMilliseconds;
+
+            checksum =
+                sampleChecksum;
+        }
+
+        Array.Sort(
+            elapsedSamples);
+
+        Array.Sort(
+            allocationSamples);
+
+        var elapsedMilliseconds =
+            elapsedSamples[
+                elapsedSamples.Length /
+                2];
+
+        var allocatedBytes =
+            allocationSamples[
+                allocationSamples.Length /
+                2];
+
+        var resultCounters =
+            new Dictionary<string, long>(
+                counters,
+                StringComparer.Ordinal)
+            {
+                ["sampleCount"] =
+                    SampleCount,
+                ["minElapsedMicroseconds"] =
+                    checked(
+                        (long)Math.Round(
+                            elapsedSamples[0] *
+                            1000d)),
+                ["maxElapsedMicroseconds"] =
+                    checked(
+                        (long)Math.Round(
+                            elapsedSamples[^1] *
+                            1000d)),
+            };
+
+        var seconds =
+            Math.Max(
+                elapsedMilliseconds /
+                1000d,
+                double.Epsilon);
+
+        return new PerformanceMeasurement(
+            name,
+            operations,
+            elapsedMilliseconds,
+            operations / seconds,
+            allocatedBytes,
+            (double)allocatedBytes /
+                operations,
+            checksum,
+            resultCounters);
     }
 
     private static PerformanceMeasurement
