@@ -82,6 +82,16 @@ The purpose of the backlog is to preserve potentially valuable concepts until de
 | IDEA-025 | Provenance Algebra / Semiring Provenance | Can causal/provenance composition have algebraic semantics instead of ad-hoc graph rules? | RFC-001, RFC-006, RFC-007 |
 | IDEA-026 | WCET / Schedulability / Physical Timing Assurance | How should logical-time correctness be related to physical deadline guarantees? | RFC-005, RFC-010 |
 
+| IDEA-027 | Rust Ownership / Affine Resource Semantics | Can one-shot authority and exclusive mutable state become structural invariants? | RFC-001, RFC-005, RFC-008 |
+| IDEA-028 | Explicit Unsafe Boundary / Unsafe Budget | Can hardware/FFI/actuation escape hatches be isolated and auditable like Rust unsafe? | RFC-005, RFC-007, RFC-008, RFC-010 |
+| IDEA-029 | Send/Sync-Style Marker Capabilities | Can cross-thread/process/replay safety properties propagate compositionally through types? | RFC-001, RFC-005, RFC-007, RFC-008 |
+| IDEA-030 | Exhaustive Sum Types / Result-First Failure Modeling | Can evidence/fault/lifecycle states be made exhaustive instead of bool/null/exception-driven? | RFC-005, RFC-006, RFC-007 |
+| IDEA-031 | Minimal Runtime / no_std / Allocation Discipline | Can a smaller trusted execution core reduce timing and assurance complexity? | RFC-005, RFC-010 |
+| IDEA-032 | Explicit Panic / Fatal-Failure Policy | Can unrecoverable software failure behavior be an explicit deployment contract? | RFC-005, RFC-008, RFC-010 |
+| IDEA-033 | Unsafe Audit Tooling / Dynamic Soundness Checking | Can trusted-boundary violations receive dedicated analyzers and runtime verification tooling? | RFC-007, RFC-010 |
+| IDEA-034 | Safety-Critical Toolchain / Certified Subset Governance | What can Ganglion learn from qualified compiler/library subsets such as Ferrocene? | RFC-007, RFC-010 |
+| IDEA-035 | Rust as Optional Edge Implementation Target | Could hardware adapters or future real-time hosts use Rust without changing Ganglion semantics? | RFC-005, RFC-010 |
+
 These are collection targets, not a ranking.
 
 ## Status vocabulary

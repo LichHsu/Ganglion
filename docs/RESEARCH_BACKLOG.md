@@ -1008,3 +1008,362 @@ Worst-case execution-time analysis, schedulability analysis, real-time calculus.
 ### Disposition
 
 Retain as the bridge between logical determinism and future physical real-time assurance.
+
+---
+
+## IDEA-027 — Rust Ownership / Affine Resource Semantics
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Rust language safety-model research
+
+### Idea
+
+Study Rust-style ownership, borrowing, and affine “move rather than copy” semantics as inspiration for Ganglion resources whose authority or mutation rights should have one clear owner.
+
+### Why it may matter
+
+Ganglion already has concepts that should be difficult to duplicate or alias incorrectly: ActionIntent authority, execution ownership, mutable Runtime state, recovery reconciliation state, and one-shot dispatch permissions.
+
+A Rust-inspired model could ask whether some control resources should be consumed exactly once or borrowed read-only rather than represented as freely copyable references.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-008 Product Engineering Model
+
+### Unknowns
+
+- Which Ganglion concepts genuinely need affine/linear semantics?
+- Can C# APIs/analyzers approximate move-only authority without making the system awkward?
+- Should an authorization token be consumable exactly once?
+- Can snapshot/recovery safely serialize ownership state?
+- What is semantic ownership versus merely implementation ownership?
+
+### Reference hooks
+
+Rust ownership, borrowing, lifetimes, and affine resource discipline.
+
+### Disposition
+
+Retain as a structural-safety design source; no language migration implied.
+
+---
+
+## IDEA-028 — Rust-Style Explicit Unsafe Boundary / Unsafe Budget
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Rust safe/unsafe language boundary
+
+### Idea
+
+Treat hardware access, FFI, vendor SDKs, raw memory, nondeterministic OS integration, and direct physical actuation as explicit trusted/unsafe boundaries with documented preconditions and narrow wrappers.
+
+### Why it may matter
+
+Rust makes unverifiable low-level operations visible through an explicit unsafe boundary and encourages wrapping them behind safe abstractions. Ganglion could apply the same governance principle to operations that escape deterministic semantic guarantees.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-007 Evidence and Assurance Model
+- RFC-008 Product Engineering Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- What counts as “unsafe” in Ganglion: memory unsafety, semantic nondeterminism, physical authority, or all as separate categories?
+- Should the project track an unsafe/trusted-code inventory?
+- Can CI enforce dependency boundaries around trusted code?
+- How are unsafe assumptions surfaced in assurance cases?
+- Should vendor adapters expose safe wrappers over explicitly unsafe integration code?
+
+### Reference hooks
+
+Safe Rust / Unsafe Rust separation and safe abstraction over unsafe internals.
+
+### Disposition
+
+Retain as a trust-boundary and code-governance model.
+
+---
+
+## IDEA-029 — Send/Sync-Style Marker Capabilities
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Rust concurrency type-system research
+
+### Idea
+
+Study marker-capability concepts similar to Rust Send/Sync, where composition automatically preserves or rejects important safety properties.
+
+Possible Ganglion-oriented markers could describe properties such as safe cross-thread transfer, safe shared observation, replay-safe state, snapshot-safe state, canonical-serializable evidence, or process-boundary transportability.
+
+### Why it may matter
+
+Today many such rules live in documentation and tests. Marker capabilities could make architectural properties explicit and compositional.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-007 Evidence and Assurance Model
+- RFC-008 Product Engineering Model
+
+### Unknowns
+
+- Which properties are strong enough to deserve marker semantics?
+- Can C# interfaces/generic constraints/analyzers provide useful enforcement?
+- How are false/manual marker claims prevented?
+- Which markers are compile-time implementation concerns versus normative Ganglion semantics?
+
+### Reference hooks
+
+Rust Send/Sync auto traits and composition-based concurrency safety.
+
+### Disposition
+
+Retain as a type-level architecture enforcement technique.
+
+---
+
+## IDEA-030 — Exhaustive Sum Types / Result-First Failure Modeling
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Rust enum, Option, Result, and exhaustive-match design
+
+### Idea
+
+Prefer closed, explicit state/outcome models over bool/null/exception combinations for safety-relevant lifecycle and evidence results.
+
+Examples may include:
+
+~~~text
+ReconcileResult =
+    Confirmed
+  | Missing
+  | Ambiguous
+
+PhysicalEffect =
+    Observed
+  | NotObserved
+  | Contradictory
+  | Unknown
+~~~
+
+### Why it may matter
+
+Exhaustive state modeling makes newly added cases visible to callers instead of silently falling through default branches or exception paths.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-006 Engineering Diagnostics Model
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Which current result models are accidentally open-ended?
+- Can C# discriminated-union patterns/source generators/analyzers provide exhaustive handling?
+- When should exceptions remain infrastructure failures rather than semantic outcomes?
+- How are unknown, missing, ambiguous, and contradictory kept distinct?
+
+### Reference hooks
+
+Rust enums, Option/Result, exhaustive pattern matching.
+
+### Disposition
+
+Retain as a semantic/API safety discipline.
+
+---
+
+## IDEA-031 — Minimal Runtime / no_std / Allocation Discipline
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Embedded Rust no_std design
+
+### Idea
+
+Study the benefit of a deliberately small trusted execution profile with explicit dependencies, allocation policy, and no hidden platform services.
+
+### Why it may matter
+
+Ganglion already avoids semantic dependence on wall clock, background scheduling, random identity, and vendor SDKs in Core/Runtime. Rust no_std demonstrates the value of making platform dependencies explicit rather than ambient.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Should Ganglion define a “minimal semantic kernel profile” independent of implementation language?
+- Which allocations are acceptable in production deterministic paths?
+- Could bounded/preallocated structures improve future latency assurance?
+- Would a smaller deployment target materially reduce the trusted computing base?
+
+### Reference hooks
+
+Embedded Rust no_std/core-only environments and explicit allocator/platform integration.
+
+### Disposition
+
+Retain as trusted-kernel and deployment-profile research.
+
+---
+
+## IDEA-032 — Explicit Panic / Fatal-Failure Policy
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Rust/embedded panic-strategy research
+
+### Idea
+
+Treat unexpected software failure behavior as an explicit deployment/system policy rather than allowing arbitrary exception propagation or process behavior.
+
+Possible outcomes may include controlled stop, fail-closed host fault, process abort, watchdog handoff, or externally supervised restart.
+
+### Why it may matter
+
+Embedded Rust requires an explicit panic handler in no_std systems. Ganglion could similarly require production profiles to define what happens when an invariant violation escapes normal semantic fault handling.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-008 Product Engineering Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Which failures are semantic faults versus software invariant violations?
+- What physical safe state can be claimed after host abort?
+- How are crash/restart evidence and reconciliation linked to fatal failure?
+- Should different deployment profiles permit different failure strategies?
+
+### Reference hooks
+
+Rust panic=abort/unwind and embedded panic handlers.
+
+### Disposition
+
+Retain as production-failure-policy research.
+
+---
+
+## IDEA-033 — Unsafe Audit Tooling / Dynamic Soundness Checking
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Rust Miri and unsafe-audit practices
+
+### Idea
+
+Create dedicated verification/tooling for Ganglion’s trusted escape hatches rather than relying only on ordinary unit tests.
+
+Potential examples include analyzers for forbidden dependencies, direct hardware bypass, nondeterministic API usage, unversioned evidence types, or illegal authority construction.
+
+### Why it may matter
+
+Rust supplements static checking with tools such as Miri for behaviors the ordinary type checker cannot fully validate. Ganglion similarly has architecture contracts that deserve specialized machine checks.
+
+### Related direction
+
+- RFC-007 Evidence and Assurance Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Which architectural invariants can Roslyn analyzers enforce?
+- Which require runtime instrumentation or IL inspection?
+- Can CI produce a trusted-boundary audit report?
+- Should direct calls to wall-clock/randomness/thread APIs be automatically rejected in semantic assemblies?
+
+### Reference hooks
+
+Miri, compiler lints, unsafe-code audit tooling.
+
+### Disposition
+
+Retain as development-assurance tooling.
+
+---
+
+## IDEA-034 — Safety-Critical Toolchain / Certified Subset Governance
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Ferrocene and safety-qualified Rust ecosystem research
+
+### Idea
+
+Study how safety-critical Rust distributions define a certified subset, safety manual, requirements, tests, coding guidelines, and tool qualification boundaries.
+
+### Why it may matter
+
+Ganglion currently distinguishes architectural scope and frozen compatibility, but future high-assurance deployments may need explicit supported subsets rather than treating every library/API/configuration as equally assured.
+
+### Related direction
+
+- RFC-007 Evidence and Assurance Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Could Ganglion define an “assured profile” without claiming formal certification?
+- Which APIs/features would be inside or outside such a profile?
+- What toolchain/environment identity must be recorded?
+- How should unsupported features fail activation?
+- What documentation would be required to make assurance claims precise?
+
+### Reference hooks
+
+Ferrocene certified/qualified Rust subset, IEC 61508 and ISO 26262-oriented safety manuals and scope control.
+
+### Disposition
+
+Retain as governance/assurance research, not a current certification claim.
+
+---
+
+## IDEA-035 — Rust as Optional Edge Implementation Target
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Systems-language implementation research
+
+### Idea
+
+Evaluate whether selected future components—vendor adapters, embedded gateways, deterministic hardware ingress, or a hard-real-time deployment host—could have a Rust implementation while preserving Ganglion’s language-neutral semantic contracts.
+
+### Why it may matter
+
+Rust offers memory safety without garbage collection, low-level hardware access, no_std deployment, and high performance. These properties may matter more at hardware/real-time edges than in the current .NET semantic/reference implementation.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Which components would gain measurable value from Rust?
+- What FFI/IPC boundary preserves exact canonical semantics?
+- Can cross-language conformance be proven through black-box semantic tests?
+- Would dual implementations increase assurance or merely maintenance risk?
+- Is latency predictability actually required by a concrete deployment?
+
+### Reference hooks
+
+Rust systems programming, embedded Rust, no_std, safe concurrency.
+
+### Disposition
+
+Retain as a possible future implementation target. Do not treat “rewrite Ganglion in Rust” as a current direction.
+

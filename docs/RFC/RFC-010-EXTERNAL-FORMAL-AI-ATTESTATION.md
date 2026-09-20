@@ -124,3 +124,16 @@ Explicitly research:
 - IDEA-026 — WCET / schedulability / real-time assurance
 
 This RFC remains an umbrella until concrete use cases justify splitting these external-assurance tracks.
+
+## Rust-inspired research hooks
+
+Explicitly research:
+
+- IDEA-028 — trusted unsafe boundary as part of the assurance case
+- IDEA-031 — minimal runtime/no_std-style deployment profile
+- IDEA-032 — explicit fatal-failure strategy
+- IDEA-033 — specialized soundness/audit tooling
+- IDEA-034 — safety-critical compiler/library subset governance
+- IDEA-035 — optional Rust implementation targets and cross-language conformance
+
+A Rust target should only be considered when a concrete hardware, memory-safety, latency, or certification need justifies the extra implementation surface.

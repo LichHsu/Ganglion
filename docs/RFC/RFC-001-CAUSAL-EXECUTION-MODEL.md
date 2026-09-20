@@ -134,3 +134,12 @@ Controller Knowledge
 ~~~
 
 No relationship among these concepts is normative yet.
+
+## Rust-inspired research hooks
+
+Explicitly research:
+
+- IDEA-027 — ownership/affine semantics for mutable runtime and causal state
+- IDEA-029 — marker capabilities for safe transfer/share/replay
+
+These are enforcement inspirations, not changes to logical-time semantics.

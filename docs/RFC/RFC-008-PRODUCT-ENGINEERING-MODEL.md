@@ -121,3 +121,14 @@ Explicitly research:
 - IDEA-023 — Fault containment / common-cause independence
 
 Product usability must not silently weaken semantic or authority boundaries.
+
+## Rust-inspired research hooks
+
+Explicitly research:
+
+- IDEA-027 — single-owner/one-shot authority for manual commands
+- IDEA-028 — prevent engineering tooling from bypassing trusted actuation boundaries
+- IDEA-029 — marker/capability constraints for client operations
+- IDEA-032 — explicit product behavior after fatal host failure
+
+Manual and commissioning paths are strong candidates for authority-safe APIs.

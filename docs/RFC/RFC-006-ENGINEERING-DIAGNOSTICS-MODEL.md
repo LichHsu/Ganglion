@@ -100,3 +100,11 @@ Explicitly research:
 - IDEA-025 — Provenance algebra
 
 Diagnostics should keep fact, inference, hypothesis, counterfactual result, and mined pattern distinct.
+
+## Rust-inspired research hooks
+
+Explicitly research:
+
+- IDEA-030 — exhaustive distinctions among fact, unknown, ambiguous, contradictory, and diagnostic hypothesis states
+
+Diagnostics should avoid bool/null/exception shortcuts for semantically different outcomes.

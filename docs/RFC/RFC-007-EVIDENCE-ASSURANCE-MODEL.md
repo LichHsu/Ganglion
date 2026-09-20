@@ -110,3 +110,15 @@ Explicitly research:
 - IDEA-025 — Provenance algebra
 
 Evidence integrity, semantic correctness, authenticity, independence, and confidentiality are separate claims and must not be collapsed.
+
+## Rust-inspired research hooks
+
+Explicitly research:
+
+- IDEA-028 — trusted/unsafe boundary inventory
+- IDEA-029 — marker capabilities for evidence/replay safety
+- IDEA-030 — exhaustive evidence-state modeling
+- IDEA-033 — specialized audit/analyzer tooling
+- IDEA-034 — certified-subset / safety-manual governance
+
+The Rust lesson here is primarily that assurance scope should be explicit and mechanically constrained, not that Rust itself proves Ganglion correct.
