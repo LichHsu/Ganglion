@@ -985,3 +985,191 @@ The strongest current warning is:
 
 Therefore the next performance work should target **work elimination below the neuron-evaluation layer**, not merely faster threshold evaluation.
 
+---
+
+## 16. E10 Batch-Crossover Replication
+
+E10 was then implemented on the separate research benchmark branch.
+
+The experiment holds constant:
+
+~~~text
+topology fan-in = 256 sources
+total synaptic deliveries = 4,096
+same target
+same Runtime semantics
+~~~
+
+and varies only the number of same-time deliveries per target evaluation:
+
+~~~text
+batch size:
+1, 2, 4, 8, 16, 32, 64, 128, 256
+~~~
+
+Two independent GitHub-hosted processes were measured with the same benchmark code:
+
+- run `35500254651`, commit `63788b12e737de2f854840143752a9afb6e6f9f4`;
+- run `35500342067`, commit `c5719851007f1afe3974505e9b264e6b3b4e77e2`.
+
+The second commit changed only performance-harness documentation, so the benchmark implementation was equivalent for the two runs.
+
+### Allocation result — highly repeatable
+
+Both independent processes produced the exact same allocation-per-delivery curve:
+
+| Batch size | Target evaluations | Allocated bytes / delivery |
+| ---: | ---: | ---: |
+| 1 | 4096 | 2831.91 |
+| 2 | 2048 | 2218.94 |
+| 4 | 1024 | **1911.12** |
+| 8 | 512 | 2010.42 |
+| 16 | 256 | 2085.78 |
+| 32 | 128 | 2202.45 |
+| 64 | 64 | 2323.15 |
+| 128 | 32 | 2448.55 |
+| 256 | 16 | 2544.74 |
+
+This is a clear U-shaped allocation curve.
+
+Interpretation:
+
+1. moving from batch size 1 to 4 removes enough repeated neuron-evaluation/trace work to reduce allocation by about **32.5%**;
+2. after batch size 4, target evaluations continue falling, but allocation starts increasing;
+3. therefore large-batch aggregation introduces increasing per-delivery structure/cause/burst cost that eventually outweighs the additional evaluation savings.
+
+This is direct evidence that:
+
+> **Minimum semantic evaluation count is not the same as minimum execution cost.**
+
+### Elapsed-time result — useful qualitatively, not numerically stable
+
+The two hosted runs did not reproduce identical elapsed-time ratios.
+
+Run A:
+
+| Batch size | Median elapsed |
+| ---: | ---: |
+| 1 | 8.4804 ms |
+| 2 | 8.0123 ms |
+| 4 | 7.3448 ms |
+| 8 | 13.6268 ms |
+| 16 | 7.0888 ms |
+| 32 | 7.2006 ms |
+| 64 | 7.7129 ms |
+| 128 | 7.8522 ms |
+| 256 | 8.4903 ms |
+
+Run B:
+
+| Batch size | Median elapsed |
+| ---: | ---: |
+| 1 | 15.0939 ms |
+| 2 | 13.2412 ms |
+| 4 | 7.0537 ms |
+| 8 | 6.4826 ms |
+| 16 | 6.8412 ms |
+| 32 | 7.0249 ms |
+| 64 | 11.8297 ms |
+| 128 | 14.9872 ms |
+| 256 | 20.4752 ms |
+
+The first run's `batchSize=8` anomaly did not reproduce in the second process.
+
+Therefore:
+
+- single hosted-runner elapsed anomalies must not be treated as architecture facts;
+- moderate batch sizes around 4–32 were consistently among the better regions;
+- the largest possible batch was not consistently fastest;
+- a stable dedicated host is required before selecting a wall-clock optimum.
+
+### Stronger conclusion
+
+The allocation result is more trustworthy than current wall-clock ratios because it reproduced exactly across independent processes.
+
+The current implementation appears to contain two opposing cost curves:
+
+~~~text
+larger batch
+    ↓
+fewer neuron evaluations
+fewer evaluation traces
+    ↓
+lower repeated-evaluation cost
+
+but
+
+larger batch
+    ↓
+larger batch structures
+more cause aggregation per batch
+burstier queue behavior
+    ↓
+higher aggregation/bookkeeping cost
+~~~
+
+The observed optimum is therefore an implementation trade-off, not a semantic law.
+
+---
+
+## 17. Updated Optimization Hypothesis
+
+The next optimization question should no longer be:
+
+> How can Ganglion evaluate thresholds faster?
+
+It should be:
+
+> **Can Ganglion preserve same-time semantic aggregation while eliminating more of the per-delivery queue, batch-materialization, and cause-processing work?**
+
+Candidate research areas include:
+
+- earlier aggregation keyed by `(timestamp, microstep, target)`;
+- allocation-free/reused batch buffers;
+- canonical cause accumulation without repeated `Distinct/OrderBy/ToArray`;
+- separating semantic delivery identity from scheduler-container representation;
+- streaming/retaining only evidence required by normative semantics.
+
+Any such optimization must preserve:
+
+- deterministic event identity where normative;
+- exact trace/evidence semantics;
+- snapshot/restore behavior;
+- cycle-limit semantics;
+- causal provenance;
+- reference-observable equivalence.
+
+No implementation change is authorized by this finding.
+
+---
+
+## 18. Replicated Retention Observation
+
+The corrected 8,192-input retention proxy was also repeated in independent processes.
+
+Both runs produced identical allocation counts:
+
+~~~text
+non-firing:
+    2,831.96 bytes/input
+
+firing + emitted spike + causality:
+    3,844.73 bytes/input
+~~~
+
+This is approximately **35.8% more allocation per input**.
+
+Unlike the earlier noisy pass, both later processes also showed materially higher elapsed time for the firing path:
+
+~~~text
+run A:
+    31.639 ms -> 68.619 ms
+
+run B:
+    16.110 ms -> 37.375 ms
+~~~
+
+The absolute ratios are not suitable as product performance claims, but the direction is now repeatable.
+
+The result still must not be called a pure "evidence tax," because firing itself adds legitimate semantic work. It does establish that output/cause/evidence production is large enough to deserve explicit optimization and budgeting.
+

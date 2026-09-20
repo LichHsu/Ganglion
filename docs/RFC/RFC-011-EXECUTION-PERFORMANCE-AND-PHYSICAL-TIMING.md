@@ -406,7 +406,7 @@ Active evidence note:
 
 - `docs/RESEARCH_NOTES/RN-001-SPARSE-EVENT-DRIVEN-CONTROL.md`
 
-Current finding: the sparse/event-driven execution hypothesis is **conditionally supported**. Ganglion already performs source-local propagation and same-target same-tag delivery batching, but event-driven advantage depends on activity sparsity and can be eroded by per-event queue, tracing, causality, and allocation overhead. The present performance harness does not yet test the required sparse-vs-dense or batched-vs-unbatched workload matrix.
+Current finding: the sparse/event-driven execution hypothesis is **conditionally supported with empirical confirmation**. Ganglion performs source-local propagation and same-target same-tag batching. Research benchmark PR #26 confirms that batching can eliminate most repeated target evaluations and substantially reduce allocation, while also showing a reproducible U-shaped allocation trade-off: beyond a moderate batch size, aggregation/bookkeeping cost rises even as evaluation count continues to fall. Hosted-runner wall-clock ratios remain too noisy for tight latency conclusions.
 
 The research also distinguishes:
 
