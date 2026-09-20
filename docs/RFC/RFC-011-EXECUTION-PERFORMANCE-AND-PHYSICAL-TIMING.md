@@ -419,3 +419,5 @@ SNN-style integration / threshold / inhibition
 ~~~
 
 Ganglion should not claim that event-driven sparsity is unique to SNN.
+
+E11/E12 add a stronger empirical interpretation: Ganglion exhibits model-size-independent sparse execution on the tested workloads, but bare dependency-aware incremental computation is much cheaper. The optimization target is therefore the measurable platform tax added by deterministic scheduling, event identity, trace/evidence, provenance, and recovery-compatible state—not the incremental algorithm alone.
