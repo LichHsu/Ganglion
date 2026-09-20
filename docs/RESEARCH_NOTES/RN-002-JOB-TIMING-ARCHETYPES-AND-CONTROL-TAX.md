@@ -1,0 +1,710 @@
+# RN-002 — Job Timing Archetypes and Control-Tax Model
+
+**Status:** Concluded — minimal timing-archetype basis selected; deployment representativeness not yet established  
+**Research parent:** RFC-011 — Execution Performance and Physical Timing  
+**Date:** 2026-09-21  
+**Implementation commitment:** None
+
+---
+
+## 1. Research Decision
+
+RFC-011 has converged on a Job-level viability question:
+
+> Given representative equipment workloads, can Ganglion keep its synchronous control-path cost small and predictable enough that machine-cycle / Job throughput is governed primarily by equipment/process constraints rather than by the control platform itself?
+
+Before measuring that question, Ganglion needs a minimal workload model that prevents Runtime microbenchmarks from standing in for equipment behavior.
+
+RN-002 asks:
+
+> What is the smallest set of Job timing shapes needed to expose materially different relationships between software control work and physical equipment time, and how should control tax be accounted without hiding deadline-critical paths or double-counting overlapped work?
+
+This note selects the initial timing-archetype basis and defines the accounting model.
+
+It does **not** claim that the selected archetypes are already representative of any specific deployment.
+
+---
+
+## 2. Scope Boundary
+
+This note is research framing only.
+
+It does not:
+
+- define a normative `Job` schema;
+- change RFC-002 Equipment Semantic Model;
+- define a scheduler;
+- define an SDD or Acceptance threshold;
+- select production performance targets;
+- authorize Runtime optimization;
+- invent equipment timings;
+- claim hard real-time behavior;
+- treat a long machine cycle as evidence that every control deadline is easy to meet.
+
+The purpose is to constrain the next measurement question.
+
+---
+
+## 3. Constraints From Existing Ganglion Research
+
+The current RFC set imposes several constraints on any Job-level performance model.
+
+### RFC-002 — Equipment Semantic Model
+
+The future engineering model is expected to reason in concepts such as:
+
+~~~text
+Equipment
+Module
+Device
+Signal
+State
+Capability
+Operation
+Parameter
+~~~
+
+RFC-002 also identifies potential future Job-throughput concepts such as:
+
+~~~text
+Job
+Operation
+Resource
+Dependency
+Duration profile
+Concurrency compatibility
+~~~
+
+These remain research concepts, not normative schema.
+
+### RFC-003 — Control Contract Model
+
+Performance measurement must not collapse contract evaluation into Safety policy.
+
+A workload may exercise bounded control contracts and evidence production, but the model must preserve the distinction between:
+
+~~~text
+control semantics
+contract verification
+Safety authority
+~~~
+
+### RFC-005 — Physical Effect and Recovery Model
+
+Command completion and physical completion are distinct.
+
+The candidate lifecycle:
+
+~~~text
+IntentProduced
+Authorized
+DispatchRequested
+CommandAccepted
+PhysicalExecutionStarted
+EffectObserved
+OutcomeConfirmed
+~~~
+
+means that Job timing cannot stop at ActionIntent generation.
+
+A control benchmark that omits dispatch/effect/confirmation boundaries is insufficient for equipment-level interpretation.
+
+### RFC-008 — Product Engineering Model
+
+The engineering view should optimize the machine critical path rather than display isolated Runtime numbers.
+
+Therefore the workload model must distinguish:
+
+~~~text
+software control work
+physical motion/process time
+resource contention
+overlap
+critical path
+~~~
+
+---
+
+## 4. External Prior-Art Triangulation
+
+The timing-archetype split is intentionally based on broad industrial-control shapes rather than one vendor or one industry.
+
+### PackML / machine-state production flow
+
+OPC UA for PackML describes standardized machine/unit states, operational flow, machine speed, material interlocks, and coordination with upstream/downstream machines.
+
+This supports a workload class where repeated discrete state transitions and line-flow coordination are central.
+
+Reference:
+
+- OPC Foundation — OPC UA for PackML, Common Object Model
+- https://reference.opcfoundation.org/specs/OPC-30050/1
+
+### PLCopen Motion Control
+
+PLCopen Motion Control standardizes a motion state machine and function blocks for single-axis and multi-axis motion.
+
+This supports a workload class where software decisions trigger motion but completion depends on physical travel, drive behavior, and subsequent in-position/settling evidence.
+
+Reference:
+
+- PLCopen — Motion Control
+- https://www.plcopen.org/standards/motion-control/
+
+### ISA-88 batch/process control
+
+ISA-88 explicitly covers batch-control physical and functional models and the relationship among recipe management, scheduling, sequential control, regulatory control, and safety interlocks.
+
+This supports a workload class where process establishment and dwell can dominate elapsed time.
+
+Reference:
+
+- International Society of Automation — ISA88: Batch Control
+- https://www.isa.org/standards-and-publications/isa-standards/isa-standards-committees/isa88
+
+### Interpretation
+
+These sources do not define Ganglion's Job model.
+
+They provide independent evidence that three different timing shapes recur in industrial control:
+
+~~~text
+discrete transition dominated
+motion / settling dominated
+process / dwell dominated
+~~~
+
+The purpose of these classes is timing coverage, not standards compliance.
+
+---
+
+## 5. Why Timing Archetypes, Not Industry Archetypes
+
+Classifying workloads as:
+
+~~~text
+semiconductor
+packaging
+robotics
+pharmaceutical
+inspection
+~~~
+
+would bind the research too early to product categories while still failing to describe the actual critical path.
+
+Different machines in the same industry can have radically different timing structure.
+
+For RFC-011, the useful classification variable is:
+
+> What kind of elapsed work dominates the Job critical path, and where can Ganglion synchronous work block progress?
+
+Therefore RN-002 uses **timing archetypes**.
+
+A future deployment may combine several archetypes in one Job.
+
+---
+
+## 6. Minimal Timing-Archetype Set
+
+### J1 — Discrete / Short-Cycle Control
+
+Purpose:
+
+> Expose workloads where software control and I/O coordination can be a material fraction of the machine cycle.
+
+Abstract shape:
+
+~~~text
+External observation
+→ semantic condition
+→ control decision
+→ ActionIntent
+→ arbitration
+→ Safety authorization
+→ dispatch
+→ short physical transition
+→ confirmation
+→ next decision
+~~~
+
+Representative operation kinds may include:
+
+- detect;
+- clamp/unclamp;
+- index;
+- gate;
+- divert;
+- pick/place handshake;
+- short pneumatic action;
+- line-to-line coordination.
+
+Required Ganglion semantics exercised:
+
+- SemanticInput;
+- temporal/event logic;
+- ActionIntent;
+- arbitration;
+- Safety authority;
+- dispatch;
+- physical confirmation;
+- causal/evidence path.
+
+Primary RFC-011 stress:
+
+- end-to-end reaction latency;
+- repeated control-boundary cost;
+- burstiness;
+- software becoming a non-trivial part of a short cycle.
+
+This archetype is the strongest guard against the false conclusion:
+
+> Physical equipment is slow, therefore Runtime cost never matters.
+
+---
+
+### J2 — Motion / Settling Control
+
+Purpose:
+
+> Expose workloads where control decisions are important but physical travel, in-position confirmation, and settling may dominate elapsed time.
+
+Abstract shape:
+
+~~~text
+Part / station ready
+→ interlock decision
+→ motion intent
+→ Safety authorization
+→ dispatch
+→ physical motion
+→ in-position observation
+→ settle / stabilize
+→ completion decision
+~~~
+
+Representative operation kinds may include:
+
+- axis transfer;
+- robot move;
+- stage positioning;
+- alignment;
+- coordinated motion;
+- move-then-measure.
+
+Required semantics exercised:
+
+- resource ownership/exclusivity;
+- command versus physical-effect distinction;
+- asynchronous completion;
+- timeout/fault path;
+- physical confirmation;
+- recovery-relevant execution identity.
+
+Primary RFC-011 stress:
+
+- whether Ganglion overhead is hidden by motion or appears serially on the critical path;
+- whether frequent decision points fragment the motion sequence;
+- whether evidence/recovery work is synchronous or can overlap physical travel.
+
+This archetype prevents optimization from assuming that every control computation directly extends cycle time.
+
+---
+
+### J3 — Process / Dwell Control
+
+Purpose:
+
+> Expose workloads where establishment and process dwell dominate wall-clock time while control correctness and confirmation remain important.
+
+Abstract shape:
+
+~~~text
+Load / prepare
+→ authorize process action
+→ dispatch
+→ establish physical condition
+→ confirm condition
+→ process dwell
+→ completion observation
+→ release / unload decision
+~~~
+
+Representative operation kinds may include:
+
+- vacuum / pressure establishment;
+- heating / cooling;
+- mixing;
+- curing;
+- exposure/process dwell;
+- environmental stabilization.
+
+Required semantics exercised:
+
+- long-running action lifecycle;
+- timeout and abnormal completion;
+- effect observation;
+- recovery/reconciliation;
+- evidence retained across long physical intervals.
+
+Primary RFC-011 stress:
+
+- whether expensive control/evidence work is actually throughput-relevant;
+- whether non-critical work can overlap unavoidable physical dwell;
+- whether the system incorrectly equates low control-tax ratio with acceptable deadline behavior.
+
+This archetype is the strongest guard against over-optimizing software that cannot materially shorten the Job.
+
+---
+
+## 7. Cross-Cutting Modifier — Concurrency / Resource Contention
+
+Concurrency is **not** a fourth timing archetype.
+
+It is an overlay applied to J1/J2/J3 when needed.
+
+Examples:
+
+~~~text
+two stations execute independently
+one robot serves several chambers
+one axis/resource is shared across Jobs
+Job B prepares while Job A is in process dwell
+~~~
+
+The modifier exists because wall-clock elapsed time cannot be interpreted by summing every operation duration.
+
+For concurrent workloads, RFC-011 must reason over a dependency/resource graph and identify the actual critical path.
+
+Do not count CPU-idle time as proof that equipment operations may overlap.
+
+Safe overlap depends on:
+
+- operation dependencies;
+- resource compatibility;
+- Safety contracts;
+- physical state;
+- recovery semantics.
+
+Scheduling optimization remains outside RN-002.
+
+---
+
+## 8. Timing Partitions
+
+RN-002 separates elapsed work into five partitions.
+
+~~~text
+[V_in]
+vendor / hardware ingress
+        ↓
+[G_sync]
+Ganglion synchronous control path
+        ↓
+[V_out]
+vendor / hardware egress
+        ↓
+[P]
+physical action / establishment / dwell / settling
+        ↓
+[O]
+observation / completion evidence
+~~~
+
+Where useful, background/non-blocking work is tracked separately:
+
+~~~text
+[G_async]
+diagnostics
+buffered evidence
+offline analysis
+non-blocking persistence
+other work not required before critical-path progress
+~~~
+
+These labels are analytical categories, not proposed Runtime components.
+
+### G_sync
+
+Includes only Ganglion-owned work that must complete before the next critical-path physical action may proceed, for example:
+
+~~~text
+SemanticInput normalization
+Runtime scheduling / propagation
+ActionIntent production
+arbitration
+Safety authorization
+recovery-safe dispatch preparation
+required synchronous evidence
+~~~
+
+### G_async
+
+A task is not removed from the performance model merely because it is asynchronous.
+
+It is excluded from **blocking control tax**, but its:
+
+- CPU;
+- memory;
+- allocation;
+- I/O;
+- backpressure;
+- interference with G_sync
+
+must still be measured when RFC-011 reaches sustained-load/tail analysis.
+
+---
+
+## 9. Control-Tax Accounting
+
+A single ratio is insufficient.
+
+RN-002 defines three distinct research quantities.
+
+### 9.1 Reaction-path latency
+
+For a causal control edge:
+
+~~~text
+T_reaction
+    = trusted ingress observation
+      → required outbound dispatch boundary
+~~~
+
+This answers:
+
+> How long does Ganglion and its surrounding control path take to react to an observation?
+
+The exact start timestamp depends on what the deployment can measure reliably.
+
+A hardware-origin timestamp must not be treated as trustworthy merely because it exists.
+
+### 9.2 Blocking Ganglion control time
+
+~~~text
+T_G_blocking
+    = sum of G_sync intervals
+      that lie on the actual Job critical path
+      and cannot overlap required physical work
+~~~
+
+Do not include Ganglion work that runs entirely under physical dwell without delaying the next critical-path transition.
+
+### 9.3 Job critical-path time
+
+~~~text
+T_Job_CP
+    = elapsed duration of the Job dependency/resource critical path
+~~~
+
+For concurrent operations this is **not** the sum of all operation durations.
+
+### 9.4 Blocking control tax
+
+~~~text
+BlockingControlTax
+    = T_G_blocking / T_Job_CP
+~~~
+
+This is the primary bridge between software cost and machine-cycle significance.
+
+It is descriptive, not yet an acceptance threshold.
+
+---
+
+## 10. Deadline-Bearing Paths Must Remain Independent
+
+A low Job-level control tax does **not** prove acceptable control latency.
+
+Example shape:
+
+~~~text
+Job critical path = long process dwell
+critical reaction deadline = short interlock/control response
+~~~
+
+The long dwell can make:
+
+~~~text
+BlockingControlTax
+~~~
+
+appear tiny while a particular control response is still too slow.
+
+Therefore every future workload instance must separately identify any:
+
+~~~text
+deadline-bearing observation → action edge
+~~~
+
+and record:
+
+~~~text
+T_reaction
+required deadline, if one exists
+timing-assurance class of that deadline
+~~~
+
+RN-002 deliberately defines no universal deadline.
+
+Logical-time correctness, measured elapsed time, and proven physical deadline assurance remain separate.
+
+---
+
+## 11. Measurement Boundary Rules
+
+Future RFC-011 experiments using this model should obey these rules.
+
+### Rule 1 — Do not mix setup and execution
+
+Network/model construction, workload preparation, fixture creation, and warmup must not be included selectively for one execution model.
+
+This preserves the E12 methodology correction.
+
+### Rule 2 — Keep logical time separate from elapsed time
+
+Ganglion `Timestamp` / `Microstep` values are semantic ordering information.
+
+They are not elapsed-time measurements.
+
+### Rule 3 — Separate Ganglion cost from vendor cost
+
+Measure, where feasible:
+
+~~~text
+V_in
+G_sync
+V_out
+P / O
+~~~
+
+independently.
+
+A slow vendor SDK must not be reported as Runtime cost.
+
+A fast Runtime must not hide a slow end-to-end control path.
+
+### Rule 4 — Count synchronous assurance work
+
+If causal/evidence/recovery work is required before dispatch may legally proceed, it belongs in G_sync.
+
+Do not remove required semantics merely to produce a favorable benchmark.
+
+### Rule 5 — Track asynchronous assurance interference
+
+Buffered/background work belongs outside T_G_blocking only when it truly does not gate progress.
+
+Its resource interference must still be visible in sustained/tail experiments.
+
+### Rule 6 — Use critical-path accounting under concurrency
+
+Never sum parallel branches and call the result Job cycle time.
+
+### Rule 7 — No universal control-tax threshold yet
+
+The first measurement objective is to determine scale and dominance.
+
+A threshold requires a target equipment/deployment requirement and is outside this note.
+
+---
+
+## 12. Initial Coverage Matrix
+
+| Dimension | J1 Discrete | J2 Motion | J3 Process |
+| --- | --- | --- | --- |
+| Frequent decision boundaries | High | Medium | Low–Medium |
+| Physical motion contribution | Low–Medium | High | Variable |
+| Settling/stabilization | Low | High | Medium–High |
+| Long process dwell | Low | Low | High |
+| Async physical completion | Medium | High | High |
+| Recovery relevance | Medium | High | High |
+| Risk software dominates cycle | Highest | Medium | Lowest |
+| Risk control tax hides deadline issue | Medium | Medium | Highest |
+| Useful physical-work overlap | Low | Medium–High | High |
+
+These are qualitative research expectations, not measured results.
+
+---
+
+## 13. What Is Still Missing Before Calling a Workload Representative
+
+The three archetypes are sufficient as an **initial timing coverage basis**.
+
+They are not sufficient to claim production representativeness.
+
+At least one concrete workload instance per active archetype still needs evidence-backed parameters such as:
+
+- operation/dependency graph;
+- resource usage;
+- event arrival/burst shape;
+- number and location of control decisions;
+- physical duration distribution or envelope;
+- completion/confirmation behavior;
+- failure/timeout path;
+- required synchronous evidence;
+- any deadline-bearing edges;
+- concurrency assumptions;
+- deployment boundary.
+
+Acceptable evidence sources, strongest first:
+
+~~~text
+target-equipment production traces / requirements
+target-equipment commissioning data
+vendor/device timing specifications
+representative engineering measurements
+published domain evidence
+synthetic values used only for sensitivity exploration
+~~~
+
+Synthetic timing values must be labeled synthetic and must not be used as product viability evidence.
+
+---
+
+## 14. Selection Conclusion
+
+RN-002 concludes that the minimum initial timing-archetype basis for RFC-011 should be:
+
+~~~text
+J1 — Discrete / Short-Cycle Control
+J2 — Motion / Settling Control
+J3 — Process / Dwell Control
++
+Concurrency / Resource Contention as an overlay
+~~~
+
+This set is small enough to prevent research sprawl while exposing the three materially different ways software control cost can relate to equipment elapsed time.
+
+The key correction is:
+
+> These are timing-coverage archetypes, not yet representative deployment workloads.
+
+The next RFC-011 uncertainty is therefore **parameterization**, not Runtime optimization.
+
+Before adding another performance benchmark, obtain or construct an evidence-labeled concrete workload instance for the archetype(s) relevant to Ganglion's target equipment and identify:
+
+~~~text
+Job critical path
+physical dwell / motion
+G_sync boundaries
+deadline-bearing edges
+required synchronous evidence
+resource/concurrency assumptions
+~~~
+
+Only then should RFC-011 decide what measurement is needed.
+
+---
+
+## 15. Reopening Conditions
+
+Reopen RN-002 if evidence shows that the three timing shapes fail to expose a decision-relevant class of equipment behavior.
+
+Valid examples:
+
+- a target workload has a fundamentally different critical-path structure;
+- continuous closed-loop/regulatory control becomes a direct Ganglion responsibility rather than an external controller boundary;
+- distributed multi-node timing becomes part of the target control architecture;
+- a target deployment shows that concurrency/resource effects cannot be treated as an overlay;
+- physical-effect/recovery research changes the meaning of Job completion or synchronous control work.
+
+Do not reopen merely to add another industry-specific example that maps cleanly onto J1/J2/J3.
