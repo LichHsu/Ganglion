@@ -25,8 +25,43 @@ internal static class ResearchExecutionModelScenarios
                     iterations: 2_048));
         }
 
+        measurements.Add(
+            MeasureCauseStage(
+                "materialize",
+                static causes =>
+                    causes.ToArray()));
+
+        measurements.Add(
+            MeasureCauseStage(
+                "distinct",
+                static causes =>
+                    causes
+                        .Distinct()
+                        .ToArray()));
+
+        measurements.Add(
+            MeasureCauseStage(
+                "order",
+                static causes =>
+                    causes
+                        .OrderBy(
+                            static sequence =>
+                                sequence)
+                        .ToArray()));
+
+        measurements.Add(
+            MeasureCauseStage(
+                "distinct-order",
+                static causes =>
+                    causes
+                        .Distinct()
+                        .OrderBy(
+                            static sequence =>
+                                sequence)
+                        .ToArray()));
+
         foreach (var modelSize in
-                 new[] { 64, 1_024, 4_096 })
+                 new[] { 64, 128, 256, 512, 1_024, 2_048, 4_096 })
         {
             var workload =
                 CreateUpdateWorkload(
@@ -117,6 +152,71 @@ internal static class ResearchExecutionModelScenarios
                     batchSize,
                 ["uniqueCauses"] =
                     uniqueCauses,
+                ["iterations"] =
+                    iterations,
+                ["microbenchmark"] =
+                    1,
+            });
+    }
+
+    private static PerformanceMeasurement
+        MeasureCauseStage(
+            string stage,
+            Func<ulong[], ulong[]> transform)
+    {
+        const int batchSize =
+            256;
+
+        const int iterations =
+            2_048;
+
+        var causes =
+            new ulong[batchSize];
+
+        for (var index = 0;
+             index < causes.Length;
+             index++)
+        {
+            causes[index] =
+                checked(
+                    (ulong)(
+                        causes.Length -
+                        index));
+        }
+
+        return MeasureSynthetic(
+            $"research-cause-stage-{stage}",
+            checked(
+                batchSize *
+                iterations),
+            () =>
+            {
+                long checksum = 0;
+
+                for (var iteration = 0;
+                     iteration < iterations;
+                     iteration++)
+                {
+                    var output =
+                        transform(
+                            causes);
+
+                    checksum =
+                        checked(
+                            checksum +
+                            output.Length +
+                            (long)output[0] +
+                            (long)output[^1]);
+                }
+
+                return checksum;
+            },
+            new Dictionary<string, long>
+            {
+                ["batchSize"] =
+                    batchSize,
+                ["uniqueCauses"] =
+                    batchSize,
                 ["iterations"] =
                     iterations,
                 ["microbenchmark"] =
