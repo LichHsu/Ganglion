@@ -85,3 +85,18 @@ Treat causal diagnostics as first-class product behavior, but define semantics b
 ## 12. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-002 — Diagnosability
+- IDEA-003 — Epistemic state
+- IDEA-005 — Actual causality
+- IDEA-013 — Process mining / conformance alignment
+- IDEA-015 — Model-based diagnosis / abduction
+- IDEA-017 — Observer-specific opacity
+- IDEA-024 — Event Calculus
+- IDEA-025 — Provenance algebra
+
+Diagnostics should keep fact, inference, hypothesis, counterfactual result, and mined pattern distinct.

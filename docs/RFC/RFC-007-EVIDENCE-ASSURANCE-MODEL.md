@@ -93,3 +93,20 @@ Define semantic Evidence Bundle before cryptographic attestation.
 ## 13. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-004 — STPA hazard/control-action traceability
+- IDEA-007 — Translation validation / proof-carrying artifact
+- IDEA-008 — Assurance cases
+- IDEA-009 — Multiple time semantics
+- IDEA-013 — Process-mining evidence use
+- IDEA-017 — Opacity / controlled information release
+- IDEA-019 — Fault-tree evidence linkage
+- IDEA-021 — MBSE / digital-thread traceability
+- IDEA-023 — Fault containment / independence assumptions
+- IDEA-025 — Provenance algebra
+
+Evidence integrity, semantic correctness, authenticity, independence, and confidentiality are separate claims and must not be collapsed.

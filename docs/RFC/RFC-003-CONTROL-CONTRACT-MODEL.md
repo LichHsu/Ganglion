@@ -102,3 +102,17 @@ Research an evolution from analysis pattern toward control contract while preser
 ## 13. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-001 — Supervisory Control Theory
+- IDEA-004 — STPA / Unsafe Control Actions
+- IDEA-006 — Assume–Guarantee contracts
+- IDEA-014 — Shield / supervisor synthesis
+- IDEA-018 — Signal Temporal Logic / robustness
+- IDEA-019 — Fault Tree Analysis
+- IDEA-024 — Event Calculus
+
+The RFC should compare these traditions before fixing a Ganglion contract vocabulary.

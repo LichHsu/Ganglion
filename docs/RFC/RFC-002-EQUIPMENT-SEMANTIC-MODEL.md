@@ -115,3 +115,15 @@ Research as a first-class product abstraction above the current runtime.
 ## 13. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-001 — Supervisory Control Theory / controllability
+- IDEA-006 — Assume–Guarantee contracts
+- IDEA-016 — Petri-net structural/resource analysis
+- IDEA-021 — MBSE / digital-thread traceability
+- IDEA-024 — Event Calculus / fluents and event effects
+
+These are candidate theoretical foundations for equipment composition and plant/control boundaries, not proposed execution-model replacements.

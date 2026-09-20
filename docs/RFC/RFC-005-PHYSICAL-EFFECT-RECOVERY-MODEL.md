@@ -100,3 +100,25 @@ Deepen M13 semantics instead of importing generic workflow retry semantics.
 ## 12. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-002 — Diagnosability / safe diagnosability
+- IDEA-003 — Epistemic state
+- IDEA-004 — STPA control-action timing/duration hazards
+- IDEA-009 — Physical/observation/logical time separation
+- IDEA-010 — Typestate lifecycle enforcement
+- IDEA-011 — Capability-based actuation authority
+- IDEA-012 — Hybrid systems / Control Barrier Functions
+- IDEA-014 — Runtime shields
+- IDEA-015 — Model-based diagnosis
+- IDEA-018 — Signal Temporal Logic / continuous evidence
+- IDEA-019 — Fault Tree Analysis
+- IDEA-020 — Runtime Assurance / Simplex
+- IDEA-022 — Graceful degradation / resilience
+- IDEA-023 — Fault containment / common-cause independence
+- IDEA-026 — WCET / schedulability / physical timing assurance
+
+This RFC is intentionally the main bridge from deterministic software semantics to uncertain, delayed, continuous, and failure-prone physical reality.

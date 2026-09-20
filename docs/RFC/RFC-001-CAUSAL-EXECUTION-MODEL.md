@@ -112,3 +112,25 @@ Research first. Do not add a public CausalGraph API before the semantic contract
 ## 12. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+The following backlog concepts are explicitly in scope for research and must not be discarded merely because they overlap this RFC:
+
+- IDEA-003 — Epistemic state / knowledge versus truth
+- IDEA-005 — Structural actual causality / counterfactual intervention
+- IDEA-009 — Multiple time semantics / late evidence
+- IDEA-024 — Event Calculus / action-and-change reasoning
+- IDEA-025 — Provenance algebra / semiring provenance
+
+A central research distinction is expected to be:
+
+~~~text
+Execution Provenance
+≠
+Actual Causality
+≠
+Controller Knowledge
+~~~
+
+No relationship among these concepts is normative yet.

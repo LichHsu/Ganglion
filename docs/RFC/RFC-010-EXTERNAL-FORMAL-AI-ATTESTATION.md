@@ -111,3 +111,16 @@ Hold at research level until core semantic work stabilizes.
 ## 12. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-007 — Translation validation / proof-carrying artifact
+- IDEA-012 — Hybrid systems / Control Barrier Functions
+- IDEA-018 — Signal Temporal Logic / quantitative robustness
+- IDEA-020 — Runtime Assurance / Simplex
+- IDEA-022 — Graceful degradation / resilience
+- IDEA-026 — WCET / schedulability / real-time assurance
+
+This RFC remains an umbrella until concrete use cases justify splitting these external-assurance tracks.

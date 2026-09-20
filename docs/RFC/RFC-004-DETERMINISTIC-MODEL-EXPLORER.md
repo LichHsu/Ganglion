@@ -96,3 +96,16 @@ Prototype bounded exploration before considering formal-tool replacement.
 ## 13. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-001 — Supervisor synthesis / controllability
+- IDEA-006 — Compositional assume–guarantee reasoning
+- IDEA-014 — Shield synthesis / reactive synthesis
+- IDEA-016 — Petri-net liveness/deadlock analysis
+- IDEA-018 — STL-style robustness/falsification concepts
+- IDEA-019 — Fault-tree cut-set guidance
+
+The explorer should reuse useful theory without becoming a general-purpose theorem prover.

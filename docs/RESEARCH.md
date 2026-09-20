@@ -36,6 +36,54 @@ Implementation may begin only after an accepted direction is converted into an o
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
 
+## Research collection policy
+
+Ganglion is currently in **collection and research mode** for post-M20 evolution.
+
+At this stage:
+
+- potentially useful concepts should be recorded before they are narrowed;
+- overlap with an existing RFC is not a reason to discard an idea;
+- cross-domain concepts may influence more than one RFC;
+- a Triaged idea is not yet Merged, Rejected, Accepted, or Promoted;
+- an idea becomes a standalone RFC only when independent scope justifies it;
+- absence from the initial RFC split does not imply rejection.
+
+The purpose of the backlog is to preserve potentially valuable concepts until deeper research gives enough evidence to merge, split, defer, reject, or promote them.
+
+## Cross-domain research inventory
+
+| Idea | Domain | Primary question for Ganglion | Related RFCs |
+| --- | --- | --- | --- |
+| IDEA-001 | Supervisory Control Theory | What can software actually control or prevent? | RFC-002, RFC-003, RFC-004 |
+| IDEA-002 | DES Diagnosability | Can a hidden fault be inferred in finite time, before danger? | RFC-005, RFC-006 |
+| IDEA-003 | Epistemic / Knowledge Semantics | What is physically true versus what the controller knows? | RFC-001, RFC-005, RFC-006 |
+| IDEA-004 | STPA / STAMP | In what ways can a control action become unsafe? | RFC-003, RFC-005, RFC-007 |
+| IDEA-005 | Structural Actual Causality | Which provenance contributors are actual causes under intervention? | RFC-001, RFC-006 |
+| IDEA-006 | Assume–Guarantee Contracts | Can equipment modules be verified compositionally? | RFC-002, RFC-003, RFC-004 |
+| IDEA-007 | Translation Validation / Proof-Carrying Artifacts | Can compiled artifacts carry independently checkable compilation evidence? | RFC-007, RFC-010 |
+| IDEA-008 | Assurance Cases | Can claims, arguments, assumptions, and evidence be generated as one assurance structure? | RFC-007 |
+| IDEA-009 | Multiple Time Semantics | When did something happen, when was it observed, and when did it enter logical semantics? | RFC-001, RFC-005, RFC-007 |
+| IDEA-010 | Typestate / Protocol Types | Can illegal lifecycle transitions become structurally unrepresentable? | RFC-005, RFC-008 |
+| IDEA-011 | Capability-Based Authority | Can physical actuation authority be represented as an explicit unforgeable capability? | RFC-005, RFC-008 |
+| IDEA-012 | Hybrid Systems / Control Barrier Functions | How should discrete Ganglion decisions contract with continuous physical controllers? | RFC-005, RFC-010 |
+| IDEA-013 | Process Mining / Conformance Alignment | Can production logs reveal unknown recurrent or deviant behavior? | RFC-006, RFC-007 |
+| IDEA-014 | Shield / Supervisor Synthesis | Can safety properties synthesize minimally invasive runtime enforcement? | RFC-003, RFC-004, RFC-005 |
+| IDEA-015 | Model-Based Diagnosis / Abduction | Can observations generate explicit competing fault explanations and discriminating measurements? | RFC-005, RFC-006 |
+| IDEA-016 | Petri-Net Liveness / Boundedness / Deadlock | Can structural concurrency/resource properties complement event-network analysis? | RFC-002, RFC-004 |
+| IDEA-017 | DES Opacity / Information Release | What may observers infer from exposed telemetry/evidence? | RFC-006, RFC-007, RFC-009 |
+| IDEA-018 | Signal Temporal Logic / Robustness | Can continuous-valued temporal requirements expose safety margin, not only pass/fail? | RFC-003, RFC-005, RFC-010 |
+| IDEA-019 | Fault Tree Analysis | Can hazards be related to minimal causal combinations and executable contracts? | RFC-003, RFC-005, RFC-007 |
+| IDEA-020 | Runtime Assurance / Simplex | How can untrusted/advanced controllers coexist with a trusted safety controller? | RFC-005, RFC-010 |
+| IDEA-021 | MBSE / Digital Thread Traceability | Can requirement → model → artifact → execution → evidence stay linked end to end? | RFC-002, RFC-003, RFC-007, RFC-009 |
+| IDEA-022 | Graceful Degradation / Resilience | Can degraded service modes remain explicit, bounded, and verifiable? | RFC-005, RFC-008, RFC-010 |
+| IDEA-023 | Fault Containment / Common-Cause Independence | Can failures be prevented from invalidating supposedly independent control/evidence paths? | RFC-005, RFC-007, RFC-008 |
+| IDEA-024 | Event Calculus / Action-and-Change Reasoning | Can event → fluent/state semantics clarify high-level equipment reasoning? | RFC-001, RFC-002, RFC-003, RFC-006 |
+| IDEA-025 | Provenance Algebra / Semiring Provenance | Can causal/provenance composition have algebraic semantics instead of ad-hoc graph rules? | RFC-001, RFC-006, RFC-007 |
+| IDEA-026 | WCET / Schedulability / Physical Timing Assurance | How should logical-time correctness be related to physical deadline guarantees? | RFC-005, RFC-010 |
+
+These are collection targets, not a ranking.
+
 ## Status vocabulary
 
 - **Proposed** — identified as a structured research topic but not yet investigated enough for a recommendation.

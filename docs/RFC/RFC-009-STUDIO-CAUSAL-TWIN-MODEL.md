@@ -100,3 +100,14 @@ Defer implementation. Research the interaction/data model after core semantic RF
 ## 12. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-009 — Multiple time semantics in timelines
+- IDEA-017 — Opacity / observer-specific information release
+- IDEA-021 — MBSE / digital-thread navigation
+- IDEA-022 — Visualization of degraded guarantees/modes
+
+The Causal Twin should explain not only state, but what is known, when it became known, and which information is intentionally not exposed to the current observer.

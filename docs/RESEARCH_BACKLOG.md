@@ -10,7 +10,7 @@
 ## Status vocabulary
 
 - **Inbox** — captured but not triaged.
-- **Triaged** — understood well enough to decide next handling.
+- **Triaged** — catalogued and mapped well enough for research; no disposition is implied.
 - **Hold** — potentially useful, but current conditions do not justify research.
 - **Promoted** — moved into an RFC.
 - **Merged** — absorbed into another idea/RFC.
@@ -52,8 +52,959 @@ Leave empty while Inbox.
 Required when Status = Hold.
 ```
 
+## Collection-mode rule
+
+During the current research phase, useful ideas should be retained even when they overlap existing RFCs.
+
+Overlap is evidence of a cross-cutting concept, not a reason for early deletion.
+
+Do not mark an idea Merged, Rejected, Deferred, or Promoted until a later research review has enough evidence to justify that disposition.
+
+The ten initial research directions are already represented by RFC-001 through RFC-010 and therefore are not duplicated below as ideas.
+
 ## Backlog
 
-No untriaged ideas are recorded yet.
+## IDEA-001 — Supervisory Control Theory / Controllability
 
-The ten initial research directions are already promoted as RFC-001 through RFC-010 and therefore do not need duplicate backlog entries.
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Cross-domain control-theory research
+
+### Idea
+
+Study Ramadge–Wonham style supervisory control concepts: controllable versus uncontrollable events, observable versus unobservable events, nonblocking behavior, maximally permissive supervisors, and modular/decentralized control.
+
+### Why it may matter
+
+Ganglion currently distinguishes inputs and ActionIntent, but does not yet explicitly ask whether a required safety property is software-controllable at all. A hazard may remain reachable through plant events that software cannot disable.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-003 Control Contract Model
+- RFC-004 Deterministic Model Explorer
+
+### Unknowns
+
+- How should controllable/uncontrollable classification bind to Equipment Model?
+- Can contracts be rejected as not software-controllable?
+- Can synthesis generate a supervisor without replacing the current Safety boundary?
+- How does partial observation interact with deterministic logical time?
+
+### Reference hooks
+
+Supervisory Control Theory for discrete-event systems; controllability, observability, nonblocking supervisors, modular decomposition.
+
+### Disposition
+
+Research within existing RFCs first. Do not merge or promote yet.
+
+---
+
+## IDEA-002 — DES Diagnosability and Safe Diagnosability
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Fault-diagnosis research
+
+### Idea
+
+Study diagnosability: whether hidden failure events can be uniquely inferred from finite observable behavior, and whether diagnosis can occur before an unsafe state is reached.
+
+### Why it may matter
+
+Ganglion can represent explicit fault events, but real equipment often has latent failures inferred only from later observations.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-006 Engineering Diagnostics Model
+
+### Unknowns
+
+- What counts as observable evidence?
+- How is finite diagnosis delay represented in logical time?
+- What makes a fault safely diagnosable?
+- Can Model Explorer prove non-diagnosability by constructing indistinguishable traces?
+
+### Reference hooks
+
+Discrete-event-system diagnosability and online diagnoser construction.
+
+### Disposition
+
+Retain as a cross-cutting diagnostic theory candidate.
+
+---
+
+## IDEA-003 — Epistemic State / Knowledge Versus Physical Truth
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Epistemic-logic and partial-observation research
+
+### Idea
+
+Explicitly distinguish physical truth from controller knowledge, including observed, inferred, unknown, stale, ambiguous, and contradictory evidence.
+
+### Why it may matter
+
+A safety decision should not silently treat “the door is closed” as equivalent to “the controller currently has sufficient evidence that the door is closed.”
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-006 Engineering Diagnostics Model
+
+### Unknowns
+
+- Is knowledge state normative runtime state or derived evidence?
+- How is staleness defined without wall-clock semantics leaking into Runtime?
+- Which facts may be inferred versus only directly observed?
+- How does unknown differ from ambiguous or contradictory?
+
+### Reference hooks
+
+Knowledge-based programs, epistemic reasoning, partial-observation control.
+
+### Disposition
+
+Research before inventing new state enums or DSL syntax.
+
+---
+
+## IDEA-004 — STPA / STAMP Unsafe Control Actions
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: System-theoretic safety engineering
+
+### Idea
+
+Use STPA-style Unsafe Control Action analysis around Ganglion control actions: unsafe provision, missing required action, unsafe timing/order, and unsafe duration/termination.
+
+### Why it may matter
+
+ActionIntent is already a natural unit for control-action analysis. Hazard analysis could produce machine-checkable contract candidates instead of remaining disconnected documents.
+
+### Related direction
+
+- RFC-003 Control Contract Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Can UCA analysis produce contract skeletons without pretending to automate hazard engineering?
+- How are context/process-model assumptions represented?
+- How do safety-analysis artifacts retain identity into execution evidence?
+
+### Reference hooks
+
+STPA/STAMP and Unsafe Control Action taxonomy.
+
+### Disposition
+
+Retain as a safety-analysis bridge.
+
+---
+
+## IDEA-005 — Structural Actual Causality / Counterfactual Intervention
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Structural causal-model research
+
+### Idea
+
+Separate deterministic execution provenance from stronger claims of actual causality. Use controlled counterfactual intervention/replay to ask whether an observed contributor was necessary or causal under a stated model.
+
+### Why it may matter
+
+“Participated in computation” is not the same claim as “caused the outcome.”
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-006 Engineering Diagnostics Model
+
+### Unknowns
+
+- What intervention semantics are valid for Ganglion?
+- Which background conditions are held fixed?
+- How are overdetermination and multiple sufficient causes explained?
+- Can causal answers be deterministic and model-explicit?
+
+### Reference hooks
+
+Halpern–Pearl actual causality and counterfactual reasoning.
+
+### Disposition
+
+Keep separate from ordinary provenance until semantics are understood.
+
+---
+
+## IDEA-006 — Assume–Guarantee Contracts / Compositional Refinement
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Contract-based CPS design
+
+### Idea
+
+Give modules/components explicit assumptions and guarantees, with composition and refinement rules.
+
+### Why it may matter
+
+Large equipment cannot scale indefinitely as one monolithic global model. Module contracts may allow local reasoning while preserving system-level guarantees.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-003 Control Contract Model
+- RFC-004 Deterministic Model Explorer
+
+### Unknowns
+
+- What is a Ganglion component boundary?
+- Which assumptions are environmental versus upstream software guarantees?
+- How is refinement checked across artifact versions?
+- Can contract composition avoid state explosion?
+
+### Reference hooks
+
+Assume–guarantee contracts and hierarchical/compositional cyber-physical design.
+
+### Disposition
+
+Retain as a scaling mechanism candidate.
+
+---
+
+## IDEA-007 — Translation Validation / Certifying Compiler / Proof-Carrying Artifact
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Compiler assurance and proof-carrying-code research
+
+### Idea
+
+Study independently checkable evidence that a particular compiled Ganglion artifact is a correct lowering of its source/model, rather than trusting compiler correctness alone.
+
+### Why it may matter
+
+Canonical bytes prove identity, not that compilation preserved intended semantics.
+
+### Related direction
+
+- RFC-007 Evidence and Assurance Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Which lowering invariants are cheap enough to validate independently?
+- Is the source required at deployment verification time?
+- What should a compilation certificate contain?
+- Can the checker remain substantially smaller than the compiler?
+
+### Reference hooks
+
+Translation validation, certifying compilers, proof-carrying code.
+
+### Disposition
+
+Retain as a major pre-execution assurance direction.
+
+---
+
+## IDEA-008 — Assurance Case / Claim–Argument–Evidence
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: High-assurance systems engineering
+
+### Idea
+
+Represent system assurance as explicit claims supported by arguments, assumptions, and machine-addressable evidence.
+
+### Why it may matter
+
+Ganglion already creates many evidence artifacts but does not yet express what higher-level claim each piece of evidence supports.
+
+### Related direction
+
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Which claims are generated automatically versus authored?
+- How are assumptions and external dependencies represented?
+- Can an assurance case be regenerated deterministically?
+- How are unsupported/partially supported claims reported?
+
+### Reference hooks
+
+NIST assurance-case definitions; Claim–Argument–Evidence and Goal Structuring approaches.
+
+### Disposition
+
+Retain as a way to structure evidence, not as a certification claim.
+
+---
+
+## IDEA-009 — Multiple Time Semantics / Late Evidence
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Stream processing and temporal-data research
+
+### Idea
+
+Distinguish physical occurrence time, observation/arrival time, and Ganglion logical time where necessary.
+
+### Why it may matter
+
+A physical event may have occurred before the controller learned about it. Accident analysis and safety reasoning need to separate “what was true” from “what was known at decision time.”
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Which time axes are normative?
+- How are uncertain device timestamps represented?
+- Can late evidence alter conclusions without rewriting historical runtime decisions?
+- How are clock-domain trust and synchronization recorded?
+
+### Reference hooks
+
+Event time versus processing time; temporal valid/system-time distinctions.
+
+### Disposition
+
+Research before adding timestamps to schemas.
+
+---
+
+## IDEA-010 — Typestate / Protocol-State Enforcement
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Programming-language protocol verification
+
+### Idea
+
+Explore whether action/recovery/client lifecycles can be represented through stateful protocols so illegal transitions become structurally difficult or statically detectable.
+
+### Why it may matter
+
+Ganglion has important lifecycle states that currently rely on runtime validation and tests.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-008 Product Engineering Model
+
+### Unknowns
+
+- Should this affect public C# API types or only analyzers/specification?
+- How does serialization/recovery interact with typed lifecycle state?
+- Can protocol checking remain ergonomic?
+
+### Reference hooks
+
+Typestate and API protocol compliance.
+
+### Disposition
+
+Retain as an implementation-assurance technique, not yet a semantic commitment.
+
+---
+
+## IDEA-011 — Capability-Based Actuation Authority
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Capability security / authority design
+
+### Idea
+
+Model authorization as possession of an explicit capability/token/reference created only by the trusted authorization boundary and consumed by dispatch.
+
+### Why it may matter
+
+“Runtime has no physical authority” could become an enforceable API/architecture property rather than only a layering rule.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-008 Product Engineering Model
+
+### Unknowns
+
+- Is a capability an in-memory type, durable identity, or both?
+- How does it survive asynchronous dispatch without enabling replay abuse?
+- How is capability expiry/revocation represented deterministically?
+
+### Reference hooks
+
+Object-capability security and authority-safe API design.
+
+### Disposition
+
+Research as a hardening mechanism for the ActionIntent/Safety boundary.
+
+---
+
+## IDEA-012 — Hybrid Systems / Control Barrier Functions / Hybrid Assurance Contracts
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Hybrid-system and safety-control research
+
+### Idea
+
+Define how Ganglion’s discrete decisions contract with continuous motion/process controllers and continuous safety envelopes.
+
+### Why it may matter
+
+Industrial physics is continuous even when control semantics are event-driven. Motion, pressure, temperature, force, and velocity safety cannot always be reduced to discrete booleans.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- What guarantees should a motion/servo controller expose?
+- How does Ganglion verify/record a continuous safety-envelope claim?
+- Can Control Barrier Function or hybrid-system results be treated as external assurance evidence?
+- Where does physical timing belong?
+
+### Reference hooks
+
+Hybrid systems, differential dynamic logic, Control Barrier Functions.
+
+### Disposition
+
+Retain as the bridge to continuous physical control; Ganglion should not become a continuous solver by default.
+
+---
+
+## IDEA-013 — Process Mining / Conformance Alignment
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Process-mining research
+
+### Idea
+
+Use production execution evidence to discover recurrent behavior, deviations, bottlenecks, and optimal alignments between observed traces and expected models.
+
+### Why it may matter
+
+Verifier rules only find violations we already know to ask about. Mining can surface behavior patterns that engineers did not anticipate.
+
+### Related direction
+
+- RFC-006 Engineering Diagnostics Model
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Which log abstraction is appropriate for mining?
+- How are mined patterns kept separate from normative truth?
+- Can alignments improve explanation of incomplete/abnormal traces?
+- How is discovery prevented from auto-modifying production control?
+
+### Reference hooks
+
+Process discovery, conformance checking, trace alignment.
+
+### Disposition
+
+Retain as an offline analysis direction only.
+
+---
+
+## IDEA-014 — Shield Synthesis / Runtime Enforcement / Supervisor Synthesis
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Reactive synthesis and runtime enforcement
+
+### Idea
+
+Investigate generating a minimally invasive runtime shield/supervisor from explicit safety properties.
+
+### Why it may matter
+
+Some safety rules may be mechanically synthesizable rather than hand-coded, while still keeping application control logic separate.
+
+### Related direction
+
+- RFC-003 Control Contract Model
+- RFC-004 Deterministic Model Explorer
+- RFC-005 Physical Effect and Recovery Model
+
+### Unknowns
+
+- Which Ganglion contracts are synthesizable?
+- How does a generated shield relate to the existing Safety Kernel?
+- How is minimum deviation defined for equipment actions?
+- What happens when no safe controllable action exists?
+
+### Reference hooks
+
+Shield synthesis and supervisory-control synthesis.
+
+### Disposition
+
+Retain as a synthesis branch; do not assume generated Safety policy is feasible yet.
+
+---
+
+## IDEA-015 — Model-Based Diagnosis / Abductive Root-Cause Reasoning
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: AI model-based diagnosis
+
+### Idea
+
+Use equipment structure/behavior models plus observations to derive competing minimal explanations for faults and suggest discriminating observations/tests.
+
+### Why it may matter
+
+WHY explains historical causality; diagnosis asks which hidden fault hypotheses best explain observed symptoms when the true cause is not directly known.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-006 Engineering Diagnostics Model
+
+### Unknowns
+
+- How are healthy/faulty component models represented?
+- Can diagnosis remain deterministic without probabilistic ranking?
+- How are multiple simultaneous faults represented?
+- Can the system distinguish fact, hypothesis, and excluded hypothesis?
+
+### Reference hooks
+
+General Diagnostic Engine, consistency-based and abductive diagnosis.
+
+### Disposition
+
+Retain as a diagnostic reasoning direction distinct from actual causality.
+
+---
+
+## IDEA-016 — Petri-Net Liveness, Boundedness, Deadlock, and Resource Invariants
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Discrete-event/concurrency modeling
+
+### Idea
+
+Study Petri-net structural properties and analysis techniques for concurrency, shared resources, boundedness, liveness, and deadlock.
+
+### Why it may matter
+
+Ganglion event networks may develop resource/concurrency problems that are easier to analyze using established structural invariants than brute-force event exploration.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-004 Deterministic Model Explorer
+
+### Unknowns
+
+- Is there a useful Ganglion subset that maps to Petri nets?
+- Can resource ownership/actions map to places/transitions without semantic loss?
+- Can structural checks complement current zero-delay SCC/resource analysis?
+- Which properties remain decidable/tractable?
+
+### Reference hooks
+
+Petri-net liveness, boundedness, deadlock prevention, manufacturing-system analysis.
+
+### Disposition
+
+Retain as an analysis representation candidate, not a replacement execution model.
+
+---
+
+## IDEA-017 — DES Opacity / Observer-Specific Information Release
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Discrete-event-system information-flow security
+
+### Idea
+
+Study whether external observers can infer protected machine state from allowed telemetry/evidence, and whether information release policies should be analyzable.
+
+### Why it may matter
+
+Ganglion intends rich causal evidence and read-only observers. More observability can conflict with confidentiality, process IP, or privacy.
+
+### Related direction
+
+- RFC-006 Engineering Diagnostics Model
+- RFC-007 Evidence and Assurance Model
+- RFC-009 Studio and Causal Twin Model
+
+### Unknowns
+
+- What constitutes a secret state/property?
+- Which observer models exist?
+- Can redacted evidence remain independently verifiable?
+- How do diagnostics and confidentiality trade off?
+
+### Reference hooks
+
+Opacity in partially observed discrete-event systems.
+
+### Disposition
+
+Retain as a security/evidence research direction.
+
+---
+
+## IDEA-018 — Signal Temporal Logic / Quantitative Robustness
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: CPS temporal specification research
+
+### Idea
+
+Study signal-oriented temporal properties and quantitative robustness margins for continuous or sampled physical signals.
+
+### Why it may matter
+
+A boolean result such as “temperature stayed below 80°C” loses information about whether the system remained 20°C below the limit or missed it by 0.01°C.
+
+### Related direction
+
+- RFC-003 Control Contract Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Should Ganglion contracts remain event/state-only or support signal traces?
+- How are sampling and interpolation assumptions represented?
+- Is robustness evidence deterministic under exact numeric semantics?
+- Can this stay verifier-side rather than complicating Runtime?
+
+### Reference hooks
+
+Signal Temporal Logic and robust monitoring of CPS.
+
+### Disposition
+
+Retain as a bridge from discrete contracts to continuous evidence.
+
+---
+
+## IDEA-019 — Fault Tree Analysis / Minimal Hazard Causes
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Traditional safety analysis
+
+### Idea
+
+Relate hazards/top events to combinations of faults/conditions and study whether minimal cut-set style reasoning can connect to contracts, causal graphs, and evidence.
+
+### Why it may matter
+
+FTA provides a familiar safety-engineering bridge and may complement STPA’s control-structure perspective.
+
+### Related direction
+
+- RFC-003 Control Contract Model
+- RFC-005 Physical Effect and Recovery Model
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Which parts of FTA can be generated or checked from Equipment/Contract models?
+- How are common-cause failures represented?
+- How are static hazard models connected to dynamic causal evidence?
+
+### Reference hooks
+
+Fault Tree Analysis and software/system safety analysis.
+
+### Disposition
+
+Retain alongside STPA; do not force one safety-analysis method.
+
+---
+
+## IDEA-020 — Runtime Assurance / Simplex Architecture
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Safety-critical autonomous-system architecture
+
+### Idea
+
+Study advanced/untrusted controller + trusted monitor/reversionary-controller patterns and their relationship to Ganglion Safety.
+
+### Why it may matter
+
+This may provide a disciplined path for AI/adaptive/complex controllers without granting them direct physical authority.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Is Ganglion the monitor, reversionary controller, or authority boundary?
+- What timing assumptions are required for intervention to remain safe?
+- How are control handover and recovery evidenced?
+- Can external AI proposals replay deterministically from recorded proposals?
+
+### Reference hooks
+
+Simplex and Runtime Assurance architectures.
+
+### Disposition
+
+Retain as a long-term integration pattern.
+
+---
+
+## IDEA-021 — MBSE / Digital Thread / Requirements-to-Evidence Traceability
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Systems engineering and lifecycle traceability
+
+### Idea
+
+Maintain explicit trace links from requirements and hazards through equipment/control models, contracts, compiled artifacts, deployment, execution evidence, and verifier results.
+
+### Why it may matter
+
+Ganglion’s evidence story becomes substantially stronger if one can navigate from a production event back to the requirement/design claim that justified it, and vice versa.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-003 Control Contract Model
+- RFC-007 Evidence and Assurance Model
+- RFC-009 Studio and Causal Twin Model
+
+### Unknowns
+
+- What objects receive durable traceability IDs?
+- How are trace links versioned across refinements?
+- Which links are normative versus documentation metadata?
+- Can stale links be detected automatically?
+
+### Reference hooks
+
+Model-Based Systems Engineering and digital-thread traceability.
+
+### Disposition
+
+Retain as lifecycle architecture, not merely UI metadata.
+
+---
+
+## IDEA-022 — Graceful Degradation / Resilience
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Resilience engineering
+
+### Idea
+
+Represent explicit degraded operating modes, retained capabilities, lost guarantees, and recovery conditions rather than treating every anomaly as full stop or generic fault.
+
+### Why it may matter
+
+Real equipment often must remain partially operational while certain devices/sensors are unavailable.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-008 Product Engineering Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Who decides degraded mode?
+- Which guarantees are weakened and how is that made explicit?
+- Can a contract state what remains safe/available?
+- How are transitions into/out of degraded mode evidenced?
+
+### Reference hooks
+
+Graceful degradation and resilience engineering.
+
+### Disposition
+
+Retain; no automatic recovery/degradation policy is implied.
+
+---
+
+## IDEA-023 — Fault Containment / Common-Cause Independence
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Fault-tolerant systems engineering
+
+### Idea
+
+Study fault-containment regions, independence assumptions, common-cause failures, and how failures propagate across runtime, safety, hardware, evidence, and observer boundaries.
+
+### Why it may matter
+
+Independent verification or redundant sensing only helps if supposedly independent paths do not share hidden common failure modes.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-007 Evidence and Assurance Model
+- RFC-008 Product Engineering Model
+
+### Unknowns
+
+- What are Ganglion’s fault-containment boundaries?
+- Which shared dependencies invalidate independence claims?
+- How are common-mode assumptions represented in assurance cases?
+- How should fault injection test containment?
+
+### Reference hooks
+
+Fault containment, common-cause failure, diverse redundancy.
+
+### Disposition
+
+Retain as an assurance-architecture direction.
+
+---
+
+## IDEA-024 — Event Calculus / Reasoning About Actions and Change
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Knowledge representation / temporal reasoning
+
+### Idea
+
+Study Event Calculus concepts—events, fluents, initiation, termination, persistence/inertia—as a possible reference model for high-level semantic state transitions.
+
+### Why it may matter
+
+Equipment semantics naturally contain statements such as “ClampClosed holds after CloseConfirmed until OpenConfirmed” and “CommunicationHealthy ceases to hold after watchdog expiry.”
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-002 Equipment Semantic Model
+- RFC-003 Control Contract Model
+- RFC-006 Engineering Diagnostics Model
+
+### Unknowns
+
+- Does Event Calculus clarify semantics or merely add another formalism?
+- How does its persistence model interact with explicit Ganglion Latch/state circuits?
+- Can it help source-level explanation or contract compilation?
+- Which subset remains deterministic and bounded?
+
+### Reference hooks
+
+Event Calculus and action/change reasoning.
+
+### Disposition
+
+Retain as a semantic reference model; do not adopt syntax yet.
+
+---
+
+## IDEA-025 — Provenance Algebra / Semiring Provenance
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Database provenance theory
+
+### Idea
+
+Study algebraic provenance models where derivations carry composable annotations representing how results depend on inputs.
+
+### Why it may matter
+
+A Causal Execution Graph can become ad hoc if every composition rule is hand-defined. Provenance algebra may provide rigorous semantics for alternative/multiple contributors.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-006 Engineering Diagnostics Model
+- RFC-007 Evidence and Assurance Model
+
+### Unknowns
+
+- Does semiring-style provenance fit temporal/stateful control transitions?
+- Can it represent conjunction, alternatives, inhibition, and absence?
+- How does provenance algebra relate to actual causality?
+- Can it reduce evidence size or enable symbolic explanations?
+
+### Reference hooks
+
+Why-provenance and provenance semirings.
+
+### Disposition
+
+Retain as a theoretical tool for provenance semantics, not yet an implementation plan.
+
+---
+
+## IDEA-026 — WCET / Schedulability / Physical Timing Assurance
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Hard real-time systems research
+
+### Idea
+
+Keep Ganglion logical-time correctness separate from physical timing guarantees, but research explicit contracts for WCET, scheduling, latency, jitter, and deadline feasibility where deployment environments provide such guarantees.
+
+### Why it may matter
+
+A semantically correct action at logical T+5 ms is not equivalent to a physical controller proving it can compute, authorize, communicate, and actuate within 5 ms.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-010 External Formal Methods, AI, and Attestation
+
+### Unknowns
+
+- Which timing guarantees belong to Runtime versus deployment/platform profile?
+- How are WCET/schedulability results bound to exact hardware/software identity?
+- Can timing assurance be external evidence in an Evidence Bundle?
+- What happens when a deployment target cannot satisfy a semantic deadline?
+
+### Reference hooks
+
+Worst-case execution-time analysis, schedulability analysis, real-time calculus.
+
+### Disposition
+
+Retain as the bridge between logical determinism and future physical real-time assurance.

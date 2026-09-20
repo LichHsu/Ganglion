@@ -109,3 +109,15 @@ Use JohnnyArchive as requirement evidence, but redesign product functions around
 ## 11. Decision
 
 Not decided.
+
+## Cross-domain research hooks
+
+Explicitly research:
+
+- IDEA-010 — Typestate/protocol-state enforcement
+- IDEA-011 — Capability-based authority for manual actions
+- IDEA-021 — MBSE / digital-thread traceability
+- IDEA-022 — Graceful degradation / degraded operating modes
+- IDEA-023 — Fault containment / common-cause independence
+
+Product usability must not silently weaken semantic or authority boundaries.
