@@ -6,6 +6,9 @@ namespace Ganglion.Performance;
 
 internal static class ResearchPerformanceScenarios
 {
+    private const int SampleCount =
+        3;
+
     public static IReadOnlyList<PerformanceMeasurement>
         Measure()
     {
@@ -51,13 +54,15 @@ internal static class ResearchPerformanceScenarios
             MeasureRetentionProxy(
                 eventCount: 8_192,
                 sinkThreshold: 1_000_000_000m,
-                "research-retention-nonfiring"));
+                "research-retention-nonfiring",
+                expectedGeneratedSpikes: 0));
 
         measurements.Add(
             MeasureRetentionProxy(
-                eventCount: 4_096,
+                eventCount: 8_192,
                 sinkThreshold: 1m,
-                "research-retention-firing"));
+                "research-retention-firing",
+                expectedGeneratedSpikes: 8_192));
 
         return measurements;
     }
@@ -73,6 +78,34 @@ internal static class ResearchPerformanceScenarios
                 nameof(modelSize));
         }
 
+        return MeasureRuntime(
+            $"research-model-size-{modelSize}",
+            eventCount,
+            expectedEvaluations:
+                eventCount,
+            expectedGeneratedSpikes:
+                0,
+            createRuntime: () =>
+                CreateModelSizeRuntime(
+                    modelSize,
+                    eventCount),
+            counters:
+                new Dictionary<string, long>
+                {
+                    ["modelSize"] =
+                        modelSize,
+                    ["activeSources"] =
+                        1,
+                    ["inputEvents"] =
+                        eventCount,
+                });
+    }
+
+    private static ReferenceRuntime
+        CreateModelSizeRuntime(
+            int modelSize,
+            int eventCount)
+    {
         var input =
             new NeuronId(
                 "ResearchInput");
@@ -130,22 +163,7 @@ internal static class ResearchPerformanceScenarios
                     index + 1));
         }
 
-        return MeasureRuntime(
-            $"research-model-size-{modelSize}",
-            eventCount,
-            runtime,
-            expectedEvaluations:
-                eventCount,
-            counters:
-                new Dictionary<string, long>
-                {
-                    ["modelSize"] =
-                        modelSize,
-                    ["activeSources"] =
-                        1,
-                    ["inputEvents"] =
-                        eventCount,
-                });
+        return runtime;
     }
 
     private static PerformanceMeasurement
@@ -161,6 +179,55 @@ internal static class ResearchPerformanceScenarios
                 nameof(activeCount));
         }
 
+        var rounds =
+            Math.Max(
+                1,
+                checked(
+                    (targetOperations +
+                     activeCount -
+                     1) /
+                    activeCount));
+
+        var operations =
+            checked(
+                rounds *
+                activeCount);
+
+        return MeasureRuntime(
+            $"research-density-{activeCount}-of-{pairCount}",
+            operations,
+            expectedEvaluations:
+                operations,
+            expectedGeneratedSpikes:
+                0,
+            createRuntime: () =>
+                CreateDensityRuntime(
+                    pairCount,
+                    activeCount,
+                    rounds),
+            counters:
+                new Dictionary<string, long>
+                {
+                    ["pairCount"] =
+                        pairCount,
+                    ["activeSourcesPerTimestamp"] =
+                        activeCount,
+                    ["rounds"] =
+                        rounds,
+                    ["activityPermille"] =
+                        checked(
+                            (long)activeCount *
+                            1000 /
+                            pairCount),
+                });
+    }
+
+    private static ReferenceRuntime
+        CreateDensityRuntime(
+            int pairCount,
+            int activeCount,
+            int rounds)
+    {
         var neurons =
             new List<NeuronDefinition>(
                 pairCount * 2);
@@ -215,20 +282,6 @@ internal static class ResearchPerformanceScenarios
                     neurons.ToArray(),
                     synapses.ToArray()));
 
-        var rounds =
-            Math.Max(
-                1,
-                checked(
-                    (targetOperations +
-                     activeCount -
-                     1) /
-                    activeCount));
-
-        var operations =
-            checked(
-                rounds *
-                activeCount);
-
         for (var round = 0;
              round < rounds;
              round++)
@@ -248,27 +301,7 @@ internal static class ResearchPerformanceScenarios
             }
         }
 
-        return MeasureRuntime(
-            $"research-density-{activeCount}-of-{pairCount}",
-            operations,
-            runtime,
-            expectedEvaluations:
-                operations,
-            counters:
-                new Dictionary<string, long>
-                {
-                    ["pairCount"] =
-                        pairCount,
-                    ["activeSourcesPerTimestamp"] =
-                        activeCount,
-                    ["rounds"] =
-                        rounds,
-                    ["activityPermille"] =
-                        checked(
-                            (long)activeCount *
-                            1000 /
-                            pairCount),
-                });
+        return runtime;
     }
 
     private static PerformanceMeasurement
@@ -276,6 +309,60 @@ internal static class ResearchPerformanceScenarios
             int fanIn,
             bool sameTimestamp,
             int targetDeliveries)
+    {
+        var rounds =
+            Math.Max(
+                1,
+                checked(
+                    (targetDeliveries +
+                     fanIn -
+                     1) /
+                    fanIn));
+
+        var deliveries =
+            checked(
+                rounds *
+                fanIn);
+
+        var expectedEvaluations =
+            sameTimestamp
+                ? rounds
+                : deliveries;
+
+        return MeasureRuntime(
+            sameTimestamp
+                ? $"research-fanin-same-{fanIn}"
+                : $"research-fanin-distinct-{fanIn}",
+            deliveries,
+            expectedEvaluations,
+            expectedGeneratedSpikes:
+                0,
+            createRuntime: () =>
+                CreateFanInRuntime(
+                    fanIn,
+                    sameTimestamp,
+                    rounds),
+            counters:
+                new Dictionary<string, long>
+                {
+                    ["fanIn"] =
+                        fanIn,
+                    ["rounds"] =
+                        rounds,
+                    ["sameTimestamp"] =
+                        sameTimestamp
+                            ? 1
+                            : 0,
+                    ["expectedEvaluations"] =
+                        expectedEvaluations,
+                });
+    }
+
+    private static ReferenceRuntime
+        CreateFanInRuntime(
+            int fanIn,
+            bool sameTimestamp,
+            int rounds)
     {
         var sink =
             new NeuronId(
@@ -331,20 +418,6 @@ internal static class ResearchPerformanceScenarios
                     neurons.ToArray(),
                     synapses.ToArray()));
 
-        var rounds =
-            Math.Max(
-                1,
-                checked(
-                    (targetDeliveries +
-                     fanIn -
-                     1) /
-                    fanIn));
-
-        var deliveries =
-            checked(
-                rounds *
-                fanIn);
-
         for (var round = 0;
              round < rounds;
              round++)
@@ -369,35 +442,39 @@ internal static class ResearchPerformanceScenarios
             }
         }
 
-        var expectedEvaluations =
-            sameTimestamp
-                ? rounds
-                : deliveries;
-
-        return MeasureRuntime(
-            sameTimestamp
-                ? $"research-fanin-same-{fanIn}"
-                : $"research-fanin-distinct-{fanIn}",
-            deliveries,
-            runtime,
-            expectedEvaluations,
-            new Dictionary<string, long>
-            {
-                ["fanIn"] =
-                    fanIn,
-                ["rounds"] =
-                    rounds,
-                ["sameTimestamp"] =
-                    sameTimestamp
-                        ? 1
-                        : 0,
-                ["expectedEvaluations"] =
-                    expectedEvaluations,
-            });
+        return runtime;
     }
 
     private static PerformanceMeasurement
         MeasureRetentionProxy(
+            int eventCount,
+            decimal sinkThreshold,
+            string name,
+            int expectedGeneratedSpikes)
+    {
+        return MeasureRuntime(
+            name,
+            eventCount,
+            expectedEvaluations:
+                eventCount,
+            expectedGeneratedSpikes,
+            createRuntime: () =>
+                CreateRetentionRuntime(
+                    eventCount,
+                    sinkThreshold,
+                    name),
+            counters:
+                new Dictionary<string, long>
+                {
+                    ["inputEvents"] =
+                        eventCount,
+                    ["sinkFiresExpected"] =
+                        expectedGeneratedSpikes,
+                });
+    }
+
+    private static ReferenceRuntime
+        CreateRetentionRuntime(
             int eventCount,
             decimal sinkThreshold,
             string name)
@@ -444,48 +521,127 @@ internal static class ResearchPerformanceScenarios
                     index + 1));
         }
 
-        return MeasureRuntime(
-            name,
-            eventCount,
-            runtime,
-            expectedEvaluations:
-                eventCount,
-            counters:
-                new Dictionary<string, long>
-                {
-                    ["inputEvents"] =
-                        eventCount,
-                    ["sinkFiresExpected"] =
-                        sinkThreshold <= 1m
-                            ? eventCount
-                            : 0,
-                });
+        return runtime;
     }
 
     private static PerformanceMeasurement
         MeasureRuntime(
             string name,
             int operations,
-            ReferenceRuntime runtime,
             int expectedEvaluations,
+            int expectedGeneratedSpikes,
+            Func<ReferenceRuntime> createRuntime,
             IReadOnlyDictionary<string, long> counters)
     {
-        ForceCollection();
+        var elapsedSamples =
+            new double[SampleCount];
 
-        var allocatedBefore =
-            GC.GetAllocatedBytesForCurrentThread();
+        var allocationSamples =
+            new long[SampleCount];
 
-        var stopwatch =
-            Stopwatch.StartNew();
+        ReferenceRuntime? representative =
+            null;
 
-        runtime.RunUntilIdle();
+        for (var sample = 0;
+             sample < SampleCount;
+             sample++)
+        {
+            var runtime =
+                createRuntime();
 
-        stopwatch.Stop();
+            ForceCollection();
+
+            var allocatedBefore =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            var stopwatch =
+                Stopwatch.StartNew();
+
+            runtime.RunUntilIdle();
+
+            stopwatch.Stop();
+
+            allocationSamples[sample] =
+                GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore;
+
+            elapsedSamples[sample] =
+                stopwatch.Elapsed.TotalMilliseconds;
+
+            Validate(
+                name,
+                runtime,
+                expectedEvaluations,
+                expectedGeneratedSpikes);
+
+            representative =
+                runtime;
+        }
+
+        Array.Sort(
+            elapsedSamples);
+
+        Array.Sort(
+            allocationSamples);
+
+        var elapsedMilliseconds =
+            elapsedSamples[
+                elapsedSamples.Length / 2];
 
         var allocatedBytes =
-            GC.GetAllocatedBytesForCurrentThread() -
-            allocatedBefore;
+            allocationSamples[
+                allocationSamples.Length / 2];
 
+        var resultCounters =
+            new Dictionary<string, long>(
+                counters,
+                StringComparer.Ordinal)
+            {
+                ["sampleCount"] =
+                    SampleCount,
+                ["minElapsedMicroseconds"] =
+                    checked(
+                        (long)Math.Round(
+                            elapsedSamples[0] *
+                            1000d)),
+                ["maxElapsedMicroseconds"] =
+                    checked(
+                        (long)Math.Round(
+                            elapsedSamples[^1] *
+                            1000d)),
+                ["evaluations"] =
+                    representative!.Evaluations.Count,
+                ["generatedSpikes"] =
+                    representative.GeneratedSpikes.Count,
+                ["spikeCausality"] =
+                    representative.SpikeCausality.Count,
+                ["traceRecords"] =
+                    representative.Trace.Count,
+            };
+
+        var checksum =
+            checked(
+                (long)representative.Evaluations.Count +
+                representative.GeneratedSpikes.Count +
+                representative.SpikeCausality.Count +
+                representative.Trace.Count);
+
+        return Measurement(
+            name,
+            operations,
+            TimeSpan.FromMilliseconds(
+                elapsedMilliseconds),
+            allocatedBytes,
+            checksum,
+            resultCounters);
+    }
+
+    private static void Validate(
+        string name,
+        ReferenceRuntime runtime,
+        int expectedEvaluations,
+        int expectedGeneratedSpikes)
+    {
         if (runtime.Fault is not null)
         {
             throw new InvalidOperationException(
@@ -499,35 +655,19 @@ internal static class ResearchPerformanceScenarios
                 $"{name} expected {expectedEvaluations} evaluations but observed {runtime.Evaluations.Count}.");
         }
 
-        var resultCounters =
-            new Dictionary<string, long>(
-                counters,
-                StringComparer.Ordinal)
-            {
-                ["evaluations"] =
-                    runtime.Evaluations.Count,
-                ["generatedSpikes"] =
-                    runtime.GeneratedSpikes.Count,
-                ["spikeCausality"] =
-                    runtime.SpikeCausality.Count,
-                ["traceRecords"] =
-                    runtime.Trace.Count,
-            };
+        if (runtime.GeneratedSpikes.Count !=
+            expectedGeneratedSpikes)
+        {
+            throw new InvalidOperationException(
+                $"{name} expected {expectedGeneratedSpikes} generated spikes but observed {runtime.GeneratedSpikes.Count}.");
+        }
 
-        var checksum =
-            checked(
-                (long)runtime.Evaluations.Count +
-                runtime.GeneratedSpikes.Count +
-                runtime.SpikeCausality.Count +
-                runtime.Trace.Count);
-
-        return Measurement(
-            name,
-            operations,
-            stopwatch.Elapsed,
-            allocatedBytes,
-            checksum,
-            resultCounters);
+        if (runtime.SpikeCausality.Count !=
+            expectedGeneratedSpikes)
+        {
+            throw new InvalidOperationException(
+                $"{name} expected {expectedGeneratedSpikes} spike causality records but observed {runtime.SpikeCausality.Count}.");
+        }
     }
 
     private static PerformanceMeasurement
