@@ -26,6 +26,8 @@ A system that is safer or more explainable but cannot meet the machine's require
 
 Performance is therefore not merely implementation polish. It is a product constraint.
 
+However, performance optimization must follow the actual equipment critical path. The unit of value is the Job/machine cycle, not the language microbenchmark. Physical stabilization and process time often dominate elapsed time, so Ganglion only needs to be fast enough that its software overhead remains predictably non-dominant.
+
 ## 3. Performance Is Multidimensional
 
 Research must keep throughput, latency, tail latency, jitter, CPU efficiency, memory footprint, allocation/GC behavior, startup time, recovery time, evidence overhead, and physical deadline assurance distinct.
@@ -58,15 +60,40 @@ Physical command
 
 Each stage should have measurable physical elapsed-time cost while preserving the distinction from logical time.
 
-## 5. Machine Throughput Connection
+## 5. Job-Level Machine Throughput Connection
 
-Ganglion performance should ultimately relate to equipment metrics such as cycle time, takt time, and units per hour.
+Ganglion performance should ultimately be evaluated at the equipment Job / operation / machine-cycle level.
 
-Research a control-tax concept: Ganglion control overhead as a fraction of total machine cycle time, while accounting for physical work that can overlap computation.
+A Job may contain:
+
+~~~text
+software decision
+motion
+settling
+vacuum / pressure establishment
+heating / cooling
+process dwell
+inspection / measurement
+software decision
+~~~
+
+The physical segments can dominate by orders of magnitude. Therefore Ganglion should optimize software only where software is a material part of the Job critical path.
+
+Research a control-tax concept:
+
+~~~text
+Ganglion critical-path control overhead
+----------------------------------------  × 100%
+Job critical-path cycle time
+~~~
+
+The model must account for computation that overlaps physical work.
+
+The target is not zero control tax. The target is a small, predictable tax that does not constrain required equipment throughput.
 
 ## 6. Benchmark Corpus
 
-A future versioned benchmark suite should include small sparse networks, medium production-like networks, large networks, high fanout, same-time bursts, deep zero-delay microstep chains, timer/watchdog-heavy workloads, ActionIntent/Safety bursts, hardware-frame ingress bursts, checkpoint/restore, reconciliation, causal/evidence-heavy execution, long steady-state soak, and overload/queue-pressure cases.
+A future versioned benchmark suite should include both runtime stress tests and complete Job-level scenarios: small sparse networks, medium production-like networks, large networks, high fanout, same-time bursts, deep zero-delay microstep chains, timer/watchdog-heavy workloads, ActionIntent/Safety bursts, hardware-frame ingress bursts, checkpoint/restore, reconciliation, causal/evidence-heavy execution, long steady-state soak, overload/queue-pressure cases, and representative Jobs containing realistic physical dwell/settling/cooling/heating/vacuum timings.
 
 ## 7. Metrics
 
@@ -105,13 +132,25 @@ Research workstation versus server GC, background GC, latency modes, carefully b
 
 Native AOT must not be assumed to solve steady-state control latency merely because it improves startup or memory.
 
-## 10. Rust / Native Edge Research
+## 10. Implementation-Language and Maintainability Policy
 
-Rust may be valuable for selected components when there is a measured reason: memory-safety needs, no-GC tail-latency requirements, embedded/no_std targets, hardware integration, harder real-time deployments, or FFI-boundary reduction.
+C#/.NET remains the primary implementation stack.
 
-Any alternative implementation must preserve Ganglion semantic contracts and pass black-box conformance against the deterministic reference implementation.
+Do not introduce Rust or another second language for theoretical or microbenchmark performance advantages.
 
-“Rust is faster” is not sufficient justification.
+The decision must be evaluated at the Job/machine-cycle level. If software execution is already a small fraction of a cycle dominated by motion, settling, cooling/heating, vacuum/pressure stabilization, or process dwell, a faster language does not materially improve throughput.
+
+A second language also creates persistent costs:
+
+- smaller or different engineering talent pool;
+- second build/toolchain lifecycle;
+- duplicated diagnostics and deployment practices;
+- FFI/IPC boundaries;
+- cross-language semantic conformance;
+- additional security/update surface;
+- more difficult long-term ownership.
+
+Performance work should first exhaust measured C#/.NET improvements that preserve maintainability.
 
 ## 11. Allocation and Memory Discipline
 
@@ -161,13 +200,15 @@ Research benchmark baselines, dedicated hardware runners, noise/error bands, abs
 
 - What representative machine workloads should define the first benchmark corpus?
 - Which latency and throughput dimensions matter most for targeted equipment classes?
-- What is an acceptable control tax?
+- What is an acceptable Job-level control tax?
 - How much overhead do current logs/evidence impose?
 - Where are current Runtime hot spots?
 - Does GC materially affect tail latency at realistic allocation rates?
 - Does Native AOT improve the metrics Ganglion actually cares about?
 - At what scale does the single logical thread become limiting?
-- When, if ever, is a Rust/native implementation justified?
+- At what point does Ganglion become a measurable part of Job critical-path cycle time?
+- Which physical dwell periods dominate representative equipment Jobs?
+- How should maintainability cost constrain optimization choices?
 - Can activation validate capacity/profile compatibility?
 - What happens safely under overload?
 
@@ -194,9 +235,9 @@ This RFC does not declare a universal latency target, claim hard real-time on ge
 - RFC-006 — diagnostics overhead;
 - RFC-007 — performance profile/evidence identity;
 - RFC-008 — machine cycle/throughput requirements;
-- RFC-010 — WCET, Rust/native deployment, runtime/toolchain assurance.
+- RFC-010 — WCET, runtime/toolchain assurance, and implementation-stack governance.
 
-Related backlog ideas: IDEA-026, IDEA-031, IDEA-035, IDEA-036 through IDEA-049.
+Related backlog ideas: IDEA-026, IDEA-031, IDEA-035 through IDEA-051.
 
 ## 21. Promotion Criteria
 
@@ -216,7 +257,9 @@ Before any performance SDD:
 
 Treat execution performance as a foundational parallel research track.
 
-First measure the current .NET reference implementation under production-like workloads. Optimize based on evidence. Consider alternative runtime/language targets only where measurements demonstrate a concrete gap.
+First measure the current C#/.NET reference implementation under production-like **Job-level** workloads. Optimize only where software is a material part of the machine critical path.
+
+The default strategic direction is to retain one primary C#/.NET implementation stack. Architecture simplicity and maintainability should win over marginal language-level performance differences that do not change equipment throughput.
 
 ## 23. Decision
 

@@ -122,7 +122,7 @@ Explicitly research:
 
 Product usability must not silently weaken semantic or authority boundaries.
 
-## Rust-inspired research hooks
+## Type-system and trusted-boundary research hooks
 
 Explicitly research:
 

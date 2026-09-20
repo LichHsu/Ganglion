@@ -123,16 +123,15 @@ Explicitly research:
 
 This RFC is intentionally the main bridge from deterministic software semantics to uncertain, delayed, continuous, and failure-prone physical reality.
 
-## Rust-inspired research hooks
+## Type-system and trusted-boundary research hooks
 
 Explicitly research:
 
 - IDEA-027 — move/consume semantics for one-shot physical authority
 - IDEA-028 — explicit unsafe boundary around hardware/FFI/actuation
-- IDEA-029 — marker capabilities for dispatch/recovery-safe values
+- IDEA-029 — transfer/sharing marker capabilities for dispatch/recovery-safe values
 - IDEA-030 — exhaustive outcome/state modeling
 - IDEA-031 — minimal runtime/allocation discipline
 - IDEA-032 — fatal-failure/panic policy
-- IDEA-035 — optional Rust implementation at hardware/real-time edges
 
-A particularly important experiment is whether an AuthorizedAction/ActuationCapability can be structurally single-consumption even when the reference implementation remains C#.
+A particularly important experiment is whether an AuthorizedAction/ActuationCapability can be structurally single-consumption within the C#/.NET implementation.

@@ -129,6 +129,14 @@ Efficient enough to meet machine throughput
 
 Performance is therefore a **core engineering property**, not a late optimization pass.
 
+For the target equipment domain, performance should be evaluated primarily at the **Job / machine-cycle level**. Physical actions frequently include motion, settling, pressure/vacuum establishment, heating/cooling, process dwell, and other unavoidable physical waiting periods. Microsecond-level software improvements have little product value when they do not materially improve Job throughput.
+
+The goal is therefore not "maximum software benchmark speed." The goal is:
+
+> **Keep Ganglion's control overhead predictably below the point where software becomes a meaningful machine-cycle bottleneck.**
+
+Maintainability is also a first-class system cost. A second implementation language, runtime, FFI boundary, or duplicated semantic implementation must justify its ongoing maintenance burden with a concrete equipment-level benefit.
+
 Ganglion should explicitly distinguish:
 
 ~~~text
@@ -1577,7 +1585,9 @@ The exact thresholds must be workload/profile-specific rather than universal.
 
 Performance work may change implementation strategy but must not silently change semantic results.
 
-Potential techniques include allocation reduction, data-layout improvements, bounded/preallocated buffers, specialized collections, batching, cache-friendly traversal, AOT, runtime/GC tuning, safe concurrency outside the semantic ordering boundary, and alternative implementation languages at hardware/real-time edges.
+Potential techniques include allocation reduction, data-layout improvements, bounded/preallocated buffers, specialized collections, batching, cache-friendly traversal, AOT, runtime/GC tuning, and safe concurrency outside the semantic ordering boundary.
+
+The default implementation strategy remains C#/.NET. Introducing a second implementation language solely for theoretical or microbenchmark performance gains is not a current direction because maintenance cost, ecosystem/tooling depth, and semantic duplication are part of the total system cost.
 
 Any parallel or optimized runtime must demonstrate observational equivalence with the deterministic reference semantics.
 
@@ -2047,8 +2057,10 @@ Unless deliberately superseded through a new semantics/versioning decision:
 14. Product convenience must not silently weaken determinism, safety, recovery, or evidence guarantees.
 15. Performance must be measured against explicit equipment workloads; average benchmark throughput alone is insufficient.
 16. Assurance/observability features must expose and budget their runtime overhead.
-17. Optimized or alternate implementations must preserve deterministic observable semantics.
-18. Logical-time correctness must never be presented as a physical deadline guarantee without deployment-specific timing evidence.
+17. Performance decisions must be evaluated against Job-level machine cycle impact, not isolated microbenchmarks.
+18. Maintainability and ecosystem/tooling cost are part of architecture cost; avoid second-language implementations without a concrete equipment-level need.
+19. Optimized implementations must preserve deterministic observable semantics.
+20. Logical-time correctness must never be presented as a physical deadline guarantee without deployment-specific timing evidence.
 
 ---
 
@@ -2092,7 +2104,7 @@ Avoid using "AI", "learning", or "neuromorphic" as shorthand for functionality G
 
 ## External / product-facing
 
-> **Ganglion is a high-performance deterministic equipment-control platform in which control decisions, safety authorization, physical effects, crash recovery, and execution evidence form one traceable causal lifecycle.**
+> **Ganglion is a deterministic equipment-control platform designed to meet explicit machine-workload performance envelopes while keeping control decisions, safety authorization, physical effects, crash recovery, and execution evidence in one traceable causal lifecycle.**
 
 ## Technical
 
@@ -2197,7 +2209,9 @@ The long-term working direction is:
 First-principles product constraint:
     Ganglion must meet explicit equipment-control performance envelopes.
     Throughput, latency, jitter, CPU/memory, and assurance overhead are core research concerns.
-    Safety/verifiability do not excuse missed machine throughput.
+    Evaluation is primarily Job/machine-cycle based; physical dwell often dominates software execution.
+    Safety/verifiability do not excuse missed machine throughput, but microbenchmark speed is not a goal by itself.
+    C#/.NET remains the implementation baseline; maintainability is part of system performance economics.
 
 The main differentiator is NOT simply:
     deterministic

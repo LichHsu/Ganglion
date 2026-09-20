@@ -125,15 +125,24 @@ Explicitly research:
 
 This RFC remains an umbrella until concrete use cases justify splitting these external-assurance tracks.
 
-## Rust-inspired research hooks
+## Type-system and trusted-boundary research hooks
 
 Explicitly research:
 
-- IDEA-028 — trusted unsafe boundary as part of the assurance case
-- IDEA-031 — minimal runtime/no_std-style deployment profile
+- IDEA-028 — explicit trusted boundary as part of the assurance case
+- IDEA-031 — minimal runtime/allocation-discipline profile
 - IDEA-032 — explicit fatal-failure strategy
-- IDEA-033 — specialized soundness/audit tooling
-- IDEA-034 — safety-critical compiler/library subset governance
-- IDEA-035 — optional Rust implementation targets and cross-language conformance
+- IDEA-033 — specialized trusted-boundary audit tooling
+- IDEA-034 — safety-critical toolchain/assured-subset governance
 
-A Rust target should only be considered when a concrete hardware, memory-safety, latency, or certification need justifies the extra implementation surface.
+A second implementation language is not a current direction; maintainability and machine-level value must dominate any future reconsideration.
+
+## Implementation-language policy
+
+C#/.NET remains Ganglion's implementation baseline.
+
+Research in this RFC may study external formal tools, qualified toolchains, embedded targets, and real-time assurance, but should not treat Rust or another second language as a default performance path.
+
+A second language introduces maintenance, tooling, FFI, duplicated-semantic, debugging, deployment, and staffing costs. Given Ganglion's target Job-oriented equipment workloads, these costs are not justified by microbenchmark speed differences that do not materially change machine cycle time.
+
+IDEA-035 records the rejected second-language/Rust implementation path as architecture memory.

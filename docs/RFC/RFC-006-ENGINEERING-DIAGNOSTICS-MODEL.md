@@ -101,7 +101,7 @@ Explicitly research:
 
 Diagnostics should keep fact, inference, hypothesis, counterfactual result, and mined pattern distinct.
 
-## Rust-inspired research hooks
+## Type-system and trusted-boundary research hooks
 
 Explicitly research:
 

@@ -1011,15 +1011,15 @@ Retain as the bridge between logical determinism and future physical real-time a
 
 ---
 
-## IDEA-027 — Rust Ownership / Affine Resource Semantics
+## IDEA-027 — Ownership / Affine Resource Semantics
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Rust language safety-model research
+Origin: Systems-language ownership and affine-type research
 
 ### Idea
 
-Study Rust-style ownership, borrowing, and affine “move rather than copy” semantics as inspiration for Ganglion resources whose authority or mutation rights should have one clear owner.
+Study ownership, borrowing, and affine “move rather than copy” semantics as inspiration for Ganglion resources whose authority or mutation rights should have one clear owner.
 
 ### Why it may matter
 
@@ -1043,7 +1043,7 @@ A Rust-inspired model could ask whether some control resources should be consume
 
 ### Reference hooks
 
-Rust ownership, borrowing, lifetimes, and affine resource discipline.
+Ownership, borrowing, linear/affine resource types, one-shot capability design.
 
 ### Disposition
 
@@ -1051,11 +1051,11 @@ Retain as a structural-safety design source; no language migration implied.
 
 ---
 
-## IDEA-028 — Rust-Style Explicit Unsafe Boundary / Unsafe Budget
+## IDEA-028 — Explicit Trusted Boundary / Unsafe Budget
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Rust safe/unsafe language boundary
+Origin: Trusted-computing-boundary and safe-wrapper design
 
 ### Idea
 
@@ -1063,7 +1063,7 @@ Treat hardware access, FFI, vendor SDKs, raw memory, nondeterministic OS integra
 
 ### Why it may matter
 
-Rust makes unverifiable low-level operations visible through an explicit unsafe boundary and encourages wrapping them behind safe abstractions. Ganglion could apply the same governance principle to operations that escape deterministic semantic guarantees.
+Low-level systems design often isolates unverifiable operations behind explicit trusted boundaries and safe wrappers. Ganglion can apply the same principle to operations that escape deterministic semantic guarantees.
 
 ### Related direction
 
@@ -1082,7 +1082,7 @@ Rust makes unverifiable low-level operations visible through an explicit unsafe 
 
 ### Reference hooks
 
-Safe Rust / Unsafe Rust separation and safe abstraction over unsafe internals.
+Trusted computing base minimization, safe wrappers around unsafe/foreign/hardware operations.
 
 ### Disposition
 
@@ -1090,15 +1090,15 @@ Retain as a trust-boundary and code-governance model.
 
 ---
 
-## IDEA-029 — Send/Sync-Style Marker Capabilities
+## IDEA-029 — Marker Capabilities for Transfer / Sharing
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Rust concurrency type-system research
+Origin: Type-level concurrency and capability research
 
 ### Idea
 
-Study marker-capability concepts similar to Rust Send/Sync, where composition automatically preserves or rejects important safety properties.
+Study marker-capability concepts where composition automatically preserves or rejects important transfer/sharing/replay properties.
 
 Possible Ganglion-oriented markers could describe properties such as safe cross-thread transfer, safe shared observation, replay-safe state, snapshot-safe state, canonical-serializable evidence, or process-boundary transportability.
 
@@ -1122,7 +1122,7 @@ Today many such rules live in documentation and tests. Marker capabilities could
 
 ### Reference hooks
 
-Rust Send/Sync auto traits and composition-based concurrency safety.
+Marker traits/capabilities, effect systems, compositional concurrency safety.
 
 ### Disposition
 
@@ -1134,7 +1134,7 @@ Retain as a type-level architecture enforcement technique.
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Rust enum, Option, Result, and exhaustive-match design
+Origin: Algebraic data types, Result/Option models, and exhaustive-match design
 
 ### Idea
 
@@ -1174,7 +1174,7 @@ Exhaustive state modeling makes newly added cases visible to callers instead of 
 
 ### Reference hooks
 
-Rust enums, Option/Result, exhaustive pattern matching.
+Algebraic data types, discriminated unions, Result/Option models, exhaustive pattern matching.
 
 ### Disposition
 
@@ -1182,11 +1182,11 @@ Retain as a semantic/API safety discipline.
 
 ---
 
-## IDEA-031 — Minimal Runtime / no_std / Allocation Discipline
+## IDEA-031 — Minimal Runtime / Allocation Discipline
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Embedded Rust no_std design
+Origin: Embedded/minimal-runtime systems design
 
 ### Idea
 
@@ -1194,7 +1194,7 @@ Study the benefit of a deliberately small trusted execution profile with explici
 
 ### Why it may matter
 
-Ganglion already avoids semantic dependence on wall clock, background scheduling, random identity, and vendor SDKs in Core/Runtime. Rust no_std demonstrates the value of making platform dependencies explicit rather than ambient.
+Ganglion already avoids semantic dependence on wall clock, background scheduling, random identity, and vendor SDKs in Core/Runtime. Embedded/minimal-runtime design demonstrates the value of making platform dependencies explicit rather than ambient.
 
 ### Related direction
 
@@ -1210,7 +1210,7 @@ Ganglion already avoids semantic dependence on wall clock, background scheduling
 
 ### Reference hooks
 
-Embedded Rust no_std/core-only environments and explicit allocator/platform integration.
+Minimal runtime profiles, explicit platform/allocator dependencies, bounded-memory embedded design.
 
 ### Disposition
 
@@ -1218,11 +1218,11 @@ Retain as trusted-kernel and deployment-profile research.
 
 ---
 
-## IDEA-032 — Explicit Panic / Fatal-Failure Policy
+## IDEA-032 — Explicit Fatal-Failure Policy
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Rust/embedded panic-strategy research
+Origin: Embedded/industrial fatal-failure strategy research
 
 ### Idea
 
@@ -1232,7 +1232,7 @@ Possible outcomes may include controlled stop, fail-closed host fault, process a
 
 ### Why it may matter
 
-Embedded Rust requires an explicit panic handler in no_std systems. Ganglion could similarly require production profiles to define what happens when an invariant violation escapes normal semantic fault handling.
+Embedded and safety-oriented systems require an explicit strategy for invariant violations that escape normal semantic fault handling. Ganglion should similarly define production failure behavior.
 
 ### Related direction
 
@@ -1249,7 +1249,7 @@ Embedded Rust requires an explicit panic handler in no_std systems. Ganglion cou
 
 ### Reference hooks
 
-Rust panic=abort/unwind and embedded panic handlers.
+Fail-stop/fail-safe behavior, process abort/restart strategy, watchdog-supervised recovery.
 
 ### Disposition
 
@@ -1257,11 +1257,11 @@ Retain as production-failure-policy research.
 
 ---
 
-## IDEA-033 — Unsafe Audit Tooling / Dynamic Soundness Checking
+## IDEA-033 — Trusted-Boundary Audit Tooling / Dynamic Soundness Checking
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Rust Miri and unsafe-audit practices
+Origin: Static/dynamic architecture verification and trusted-boundary auditing
 
 ### Idea
 
@@ -1271,7 +1271,7 @@ Potential examples include analyzers for forbidden dependencies, direct hardware
 
 ### Why it may matter
 
-Rust supplements static checking with tools such as Miri for behaviors the ordinary type checker cannot fully validate. Ganglion similarly has architecture contracts that deserve specialized machine checks.
+Ganglion has architecture contracts that deserve specialized machine checks beyond ordinary unit tests and code review.
 
 ### Related direction
 
@@ -1287,7 +1287,7 @@ Rust supplements static checking with tools such as Miri for behaviors the ordin
 
 ### Reference hooks
 
-Miri, compiler lints, unsafe-code audit tooling.
+Static analyzers, architecture tests, dynamic invariant checking, trusted-boundary audit tooling.
 
 ### Disposition
 
@@ -1295,15 +1295,15 @@ Retain as development-assurance tooling.
 
 ---
 
-## IDEA-034 — Safety-Critical Toolchain / Certified Subset Governance
+## IDEA-034 — Safety-Critical Toolchain / Assured Subset Governance
 
 Status: Triaged  
 Added: 2026-09-20  
-Origin: Ferrocene and safety-qualified Rust ecosystem research
+Origin: Safety-qualified toolchain and certified-subset governance research
 
 ### Idea
 
-Study how safety-critical Rust distributions define a certified subset, safety manual, requirements, tests, coding guidelines, and tool qualification boundaries.
+Study how safety-critical language/toolchain ecosystems define certified or assured subsets, safety manuals, requirements, tests, coding guidelines, and qualification boundaries.
 
 ### Why it may matter
 
@@ -1324,7 +1324,7 @@ Ganglion currently distinguishes architectural scope and frozen compatibility, b
 
 ### Reference hooks
 
-Ferrocene certified/qualified Rust subset, IEC 61508 and ISO 26262-oriented safety manuals and scope control.
+Qualified/certified compiler subsets, safety manuals, IEC 61508/ISO 26262 tool qualification and scope control.
 
 ### Disposition
 
@@ -1332,41 +1332,53 @@ Retain as governance/assurance research, not a current certification claim.
 
 ---
 
-## IDEA-035 — Rust as Optional Edge Implementation Target
+## IDEA-035 — Second-Language / Rust Implementation Path
 
-Status: Triaged  
+Status: Rejected  
 Added: 2026-09-20  
 Origin: Systems-language implementation research
 
 ### Idea
 
-Evaluate whether selected future components—vendor adapters, embedded gateways, deterministic hardware ingress, or a hard-real-time deployment host—could have a Rust implementation while preserving Ganglion’s language-neutral semantic contracts.
+Evaluate whether Ganglion should add a Rust/native implementation path for adapters, embedded gateways, or an alternative Runtime.
 
-### Why it may matter
+### Why it was considered
 
-Rust offers memory safety without garbage collection, low-level hardware access, no_std deployment, and high performance. These properties may matter more at hardware/real-time edges than in the current .NET semantic/reference implementation.
+A second systems language could theoretically offer memory-safety, no-GC deployment, and low-level hardware integration.
+
+### Decision
+
+Rejected as a current and planned direction.
+
+Ganglion's target equipment is operated at Job/machine-cycle granularity, where physical motion, settling, heating/cooling, pressure/vacuum establishment, and process dwell commonly dominate elapsed time. Marginal software-language benchmark gains are therefore unlikely to produce equipment-level throughput improvements large enough to justify a second language/runtime.
+
+C#/.NET also has a substantially stronger maintenance fit for the project: existing codebase, engineering knowledge, tooling, libraries, diagnostics, and long-term staffing all favor a single primary implementation stack.
+
+### Architecture rule
+
+Do not introduce Rust or another second implementation language merely for theoretical performance.
+
+Performance gaps should first be addressed through:
+
+- measurement on representative Job workloads;
+- hot-path optimization;
+- allocation/GC tuning;
+- data-layout improvements;
+- Native AOT where evidence supports it;
+- deployment/platform tuning.
+
+### Reconsideration
+
+Only reopen this decision if a concrete required deployment target cannot meet an explicit equipment-level performance or platform requirement with the C#/.NET implementation, and the expected machine-level benefit clearly outweighs long-term maintenance and semantic-conformance cost.
 
 ### Related direction
 
-- RFC-005 Physical Effect and Recovery Model
 - RFC-010 External Formal Methods, AI, and Attestation
-
-### Unknowns
-
-- Which components would gain measurable value from Rust?
-- What FFI/IPC boundary preserves exact canonical semantics?
-- Can cross-language conformance be proven through black-box semantic tests?
-- Would dual implementations increase assurance or merely maintenance risk?
-- Is latency predictability actually required by a concrete deployment?
-
-### Reference hooks
-
-Rust systems programming, embedded Rust, no_std, safe concurrency.
+- RFC-011 Execution Performance and Physical Timing
 
 ### Disposition
 
-Retain as a possible future implementation target. Do not treat “rewrite Ganglion in Rust” as a current direction.
-
+Rejected; retained as architecture memory.
 ---
 
 ## IDEA-036 — Performance Budget / Control SLO
@@ -1815,4 +1827,70 @@ A semantically valid control program may still be unsuitable for a particular co
 ### Disposition
 
 Retain as a future deployment-validation direction.
+
+---
+
+## IDEA-050 — Job-Level Throughput / Physical Dwell Model
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: First-principles industrial-equipment review
+
+### Idea
+
+Model performance at the Job / operation / machine-cycle level, explicitly separating software control overhead from physical motion, settling, cooling, heating, vacuum/pressure establishment, process dwell, and other physical waits.
+
+### Why it may matter
+
+A 2x faster software path may have negligible production value if the Job is dominated by seconds of unavoidable physical dwell. Performance optimization should target bottlenecks that materially affect UPH/takt/cycle time.
+
+### Related direction
+
+- RFC-008 Product Engineering Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- What constitutes a Job in the future Equipment Semantic Model?
+- Which physical waits overlap computation?
+- How should control tax be measured when stations run concurrently?
+- What threshold makes Ganglion overhead operationally meaningful?
+- Can simulation estimate Job-level throughput before deployment?
+
+### Disposition
+
+Retain as the primary performance/value model.
+
+---
+
+## IDEA-051 — Maintainability / Single-Language Cost Model
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Architecture maintenance review
+
+### Idea
+
+Treat implementation-stack maintainability as a first-class architecture cost: ecosystem depth, staffing, tooling, debugging, deployment, FFI, duplicated semantics, cross-language conformance, and long-term ownership.
+
+### Why it may matter
+
+A theoretically faster component can reduce total product quality if it introduces a second toolchain and a smaller maintenance talent/library ecosystem without meaningful machine-level benefit.
+
+### Related direction
+
+- RFC-008 Product Engineering Model
+- RFC-010 External Formal Methods, AI, and Attestation
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- How should maintenance cost enter architecture decisions without becoming subjective?
+- Which complexity metrics are useful?
+- When is a second implementation stack justified?
+- How should toolchain lifecycle/security support be evaluated?
+
+### Disposition
+
+Retain as an architecture decision criterion.
 
