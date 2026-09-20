@@ -856,3 +856,104 @@ e3244673e41de5c5a820c82627af46f1c91a103b
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
 
 C#/.NET remains the single implementation stack. Rust / second-language research remains closed unless a documented reopen trigger changes the existing maintainability decision.
+
+
+---
+
+## 15. RFC-001 Causal Execution Research Closure — 2026-09-21
+
+RFC-001 has completed its first converged research cycle.
+
+Current state:
+
+~~~text
+RFC-001 Causal Execution Model:
+    Accepted — base execution-provenance direction
+
+Implementation:
+    not authorized
+
+SDD / Acceptance:
+    not started in this research conversation
+~~~
+
+Evidence chain:
+
+~~~text
+RN-005
+    execution provenance / causal semantics boundary
+
+RN-006
+    query-semantic evidence parity
+
+RN-007
+    typed provenance vocabulary / identity scope
+
+RN-008
+    WHY(ActionIntent) completeness / evidence frontier
+
+RN-009
+    SemanticIngress provenance root
+
+RN-010
+    RFC-001 closure assessment
+~~~
+
+Accepted semantic boundary:
+
+~~~text
+Execution Provenance
+≠ Derived Explanation
+≠ Actual Causality
+≠ Controller Knowledge
+~~~
+
+Canonical first query:
+
+~~~text
+WHY(ActionIntent)
+Scope = S1 SemanticIngress
+~~~
+
+Minimum positive provenance:
+
+~~~text
+Ingress evidence/value
+    admitted-from
+Runtime RootSpike
+    retained-contributor-of
+Generated Spike(s)
+    projected-as
+ActionIntent
+~~~
+
+Key findings:
+
+- existing CauseSequence / SpikeCausalityRecord semantics are deterministic execution provenance, not actual-cause proof;
+- chronology and CorrelationSequence are not causal relations;
+- exact graph/storage parity is unnecessary; query-semantic parity plus explicit evidence frontier is required;
+- deterministic semantic identity is distinct from evidence-record identity and global run identity;
+- SemanticInput does not need a new occurrence-ID domain for base S1 semantics; root Spike.Sequence can identify the admitted Runtime occurrence;
+- immutable log schema v1 cannot currently guarantee Complete(S1) because full multi-input Runtime provenance and ingress→root-spike linkage are not directly recorded;
+- this evidence-format gap is a future versioned design input, not authorization for a schema patch.
+
+Explicitly deferred from RFC-001 base semantics:
+
+~~~text
+WHY-NOT / blocker semantics
+    → RFC-006
+
+physical-effect truth / evidence authority
+    → RFC-005
+
+Evidence Bundle / retention profile / offline realization
+    → RFC-007
+
+UI / Causal Twin
+    → RFC-009
+
+actual-cause / counterfactual responsibility
+    → dormant until explicit decision target
+~~~
+
+Next P0 research after RFC-001 is the WHY / WHY-NOT diagnostic layer represented by RFC-006, unless research governance chooses another decision-bearing dependency first.
