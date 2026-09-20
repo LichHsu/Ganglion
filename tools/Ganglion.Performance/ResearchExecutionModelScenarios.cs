@@ -836,6 +836,43 @@ internal static class ResearchExecutionModelScenarios
             bool processCauses,
             string stage)
     {
+        for (var warmup = 0;
+             warmup < 2;
+             warmup++)
+        {
+            var warmFixture =
+                CreateSyntheticSchedulerFixture(
+                    workload);
+
+            var warmTrace =
+                recordEvidence
+                    ? new List<RuntimeTraceRecord>()
+                    : null;
+
+            var warmEvaluations =
+                recordEvidence
+                    ? new List<NeuronEvaluationRecord>()
+                    : null;
+
+            var warmContributors =
+                processCauses
+                    ? new SortedSet<ulong>()
+                    : null;
+
+            var warmResult =
+                ExecutePlatformTax(
+                    warmFixture,
+                    warmTrace,
+                    warmEvaluations,
+                    warmContributors,
+                    processCauses);
+
+            ValidatePlatformTaxResult(
+                stage,
+                workload,
+                warmResult);
+        }
+
         var elapsedSamples =
             new double[SampleCount];
 
@@ -845,14 +882,8 @@ internal static class ResearchExecutionModelScenarios
         long checksum =
             0;
 
-        long representativeTraceCount =
-            0;
-
-        long representativeEvaluationCount =
-            0;
-
-        long representativeContributorCount =
-            0;
+        PlatformTaxRunResult representative =
+            default;
 
         for (var sample = 0;
              sample < SampleCount;
@@ -885,171 +916,20 @@ internal static class ResearchExecutionModelScenarios
             var stopwatch =
                 Stopwatch.StartNew();
 
-            decimal total =
-                0m;
-
-            decimal semanticChecksum =
-                0m;
-
-            while (fixture.Queue.TryDequeue(
-                       out var item,
-                       out _))
-            {
-                if (item.Phase ==
-                    RuntimePhase.ExternalInput)
-                {
-                    if (trace is not null)
-                    {
-                        trace.Add(
-                            new RuntimeTraceRecord(
-                                checked(
-                                    (ulong)trace.Count +
-                                    1),
-                                RuntimeTraceKind.ExternalInput,
-                                item.Timestamp,
-                                0,
-                                item.Sequence,
-                                item.SourceId,
-                                item.SourceId,
-                                item.Delta,
-                                null,
-                                item.Sequence,
-                                null,
-                                false,
-                                false,
-                                null));
-                    }
-
-                    var delivery =
-                        new SyntheticQueuedEvent(
-                            fixture.NextSequence++,
-                            item.Timestamp,
-                            1,
-                            RuntimePhase.SynapticDelivery,
-                            fixture.SinkId,
-                            item.SourceId,
-                            item.Delta,
-                            item.Sequence);
-
-                    fixture.Queue.Enqueue(
-                        delivery,
-                        SyntheticSchedulerKey.From(
-                            delivery));
-
-                    continue;
-                }
-
-                if (trace is not null)
-                {
-                    trace.Add(
-                        new RuntimeTraceRecord(
-                            checked(
-                                (ulong)trace.Count +
-                                1),
-                            RuntimeTraceKind.SynapticDelivery,
-                            item.Timestamp,
-                            item.Microstep,
-                            item.Sequence,
-                            item.SourceId,
-                            item.TargetId,
-                            item.Delta,
-                            item.CauseSequence,
-                            item.CauseSequence,
-                            new SynapseId(
-                                "platform-tax"),
-                            false,
-                            false,
-                            null));
-                }
-
-                ulong primaryCause =
-                    item.CauseSequence;
-
-                if (contributors is not null)
-                {
-                    var batch =
-                        new List<ulong>
-                        {
-                            item.CauseSequence,
-                        };
-
-                    var batchCauses =
-                        batch
-                            .Distinct()
-                            .OrderBy(
-                                static sequence =>
-                                    sequence)
-                            .ToArray();
-
-                    foreach (var cause in
-                             batchCauses)
-                    {
-                        contributors.Add(
-                            cause);
-                    }
-
-                    primaryCause =
-                        batchCauses[0];
-                }
-
-                var before =
-                    total;
-
-                total =
-                    checked(
-                        total +
-                        item.Delta);
-
-                semanticChecksum =
-                    checked(
-                        semanticChecksum +
-                        total);
-
-                if (evaluations is not null)
-                {
-                    evaluations.Add(
-                        new NeuronEvaluationRecord(
-                            fixture.SinkId,
-                            item.Timestamp,
-                            item.Microstep,
-                            before,
-                            item.Delta,
-                            total,
-                            false,
-                            false,
-                            primaryCause,
-                            item.CauseSequence,
-                            NeuronKind.Accumulator));
-
-                    trace!.Add(
-                        new RuntimeTraceRecord(
-                            checked(
-                                (ulong)trace.Count +
-                                1),
-                            RuntimeTraceKind.NeuronEvaluation,
-                            item.Timestamp,
-                            item.Microstep,
-                            null,
-                            null,
-                            fixture.SinkId,
-                            item.Delta,
-                            primaryCause,
-                            item.CauseSequence,
-                            null,
-                            false,
-                            false,
-                            null));
-                }
-            }
+            var result =
+                ExecutePlatformTax(
+                    fixture,
+                    trace,
+                    evaluations,
+                    contributors,
+                    processCauses);
 
             stopwatch.Stop();
 
-            if (semanticChecksum !=
-                workload.ExpectedChecksum)
-            {
-                throw new InvalidOperationException(
-                    $"Platform-tax stage '{stage}' checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
-            }
+            ValidatePlatformTaxResult(
+                stage,
+                workload,
+                result);
 
             elapsedSamples[sample] =
                 stopwatch.Elapsed.TotalMilliseconds;
@@ -1060,19 +940,10 @@ internal static class ResearchExecutionModelScenarios
 
             checksum =
                 decimal.ToInt64(
-                    semanticChecksum);
+                    result.SemanticChecksum);
 
-            representativeTraceCount =
-                trace?.Count ??
-                0;
-
-            representativeEvaluationCount =
-                evaluations?.Count ??
-                0;
-
-            representativeContributorCount =
-                contributors?.Count ??
-                0;
+            representative =
+                result;
         }
 
         return BuildMeasurement(
@@ -1096,11 +967,11 @@ internal static class ResearchExecutionModelScenarios
                         ? 1
                         : 0,
                 ["traceRecords"] =
-                    representativeTraceCount,
+                    representative.TraceCount,
                 ["evaluationRecords"] =
-                    representativeEvaluationCount,
+                    representative.EvaluationCount,
                 ["contributors"] =
-                    representativeContributorCount,
+                    representative.ContributorCount,
                 ["expectedChecksum"] =
                     decimal.ToInt64(
                         workload.ExpectedChecksum),
@@ -1108,7 +979,195 @@ internal static class ResearchExecutionModelScenarios
                     1,
                 ["syntheticLowerBound"] =
                     1,
+                ["warmupRuns"] =
+                    2,
             });
+    }
+
+    private static PlatformTaxRunResult
+        ExecutePlatformTax(
+            SyntheticSchedulerFixture fixture,
+            List<RuntimeTraceRecord>? trace,
+            List<NeuronEvaluationRecord>? evaluations,
+            SortedSet<ulong>? contributors,
+            bool processCauses)
+    {
+        decimal total =
+            0m;
+
+        decimal semanticChecksum =
+            0m;
+
+        while (fixture.Queue.TryDequeue(
+                   out var item,
+                   out _))
+        {
+            if (item.Phase ==
+                RuntimePhase.ExternalInput)
+            {
+                if (trace is not null)
+                {
+                    trace.Add(
+                        new RuntimeTraceRecord(
+                            checked(
+                                (ulong)trace.Count +
+                                1),
+                            RuntimeTraceKind.ExternalInput,
+                            item.Timestamp,
+                            0,
+                            item.Sequence,
+                            item.SourceId,
+                            item.SourceId,
+                            item.Delta,
+                            null,
+                            item.Sequence,
+                            null,
+                            false,
+                            false,
+                            null));
+                }
+
+                var delivery =
+                    new SyntheticQueuedEvent(
+                        fixture.NextSequence++,
+                        item.Timestamp,
+                        1,
+                        RuntimePhase.SynapticDelivery,
+                        fixture.SinkId,
+                        item.SourceId,
+                        item.Delta,
+                        item.Sequence);
+
+                fixture.Queue.Enqueue(
+                    delivery,
+                    SyntheticSchedulerKey.From(
+                        delivery));
+
+                continue;
+            }
+
+            if (trace is not null)
+            {
+                trace.Add(
+                    new RuntimeTraceRecord(
+                        checked(
+                            (ulong)trace.Count +
+                            1),
+                        RuntimeTraceKind.SynapticDelivery,
+                        item.Timestamp,
+                        item.Microstep,
+                        item.Sequence,
+                        item.SourceId,
+                        item.TargetId,
+                        item.Delta,
+                        item.CauseSequence,
+                        item.CauseSequence,
+                        new SynapseId(
+                            "platform-tax"),
+                        false,
+                        false,
+                        null));
+            }
+
+            ulong primaryCause =
+                item.CauseSequence;
+
+            if (processCauses)
+            {
+                var batch =
+                    new List<ulong>
+                    {
+                        item.CauseSequence,
+                    };
+
+                var batchCauses =
+                    batch
+                        .Distinct()
+                        .OrderBy(
+                            static sequence =>
+                                sequence)
+                        .ToArray();
+
+                foreach (var cause in
+                         batchCauses)
+                {
+                    contributors!.Add(
+                        cause);
+                }
+
+                primaryCause =
+                    batchCauses[0];
+            }
+
+            var before =
+                total;
+
+            total =
+                checked(
+                    total +
+                    item.Delta);
+
+            semanticChecksum =
+                checked(
+                    semanticChecksum +
+                    total);
+
+            if (evaluations is not null)
+            {
+                evaluations.Add(
+                    new NeuronEvaluationRecord(
+                        fixture.SinkId,
+                        item.Timestamp,
+                        item.Microstep,
+                        before,
+                        item.Delta,
+                        total,
+                        false,
+                        false,
+                        primaryCause,
+                        item.CauseSequence,
+                        NeuronKind.Accumulator));
+
+                trace!.Add(
+                    new RuntimeTraceRecord(
+                        checked(
+                            (ulong)trace.Count +
+                            1),
+                        RuntimeTraceKind.NeuronEvaluation,
+                        item.Timestamp,
+                        item.Microstep,
+                        null,
+                        null,
+                        fixture.SinkId,
+                        item.Delta,
+                        primaryCause,
+                        item.CauseSequence,
+                        null,
+                        false,
+                        false,
+                        null));
+            }
+        }
+
+        return new PlatformTaxRunResult(
+            semanticChecksum,
+            trace?.Count ?? 0,
+            evaluations?.Count ?? 0,
+            contributors?.Count ?? 0);
+    }
+
+    private static void
+        ValidatePlatformTaxResult(
+            string stage,
+            UpdateWorkload workload,
+            PlatformTaxRunResult result)
+    {
+        if (result.SemanticChecksum !=
+            workload.ExpectedChecksum)
+        {
+            throw new InvalidOperationException(
+                $"Platform-tax stage '{stage}' checksum mismatch. Expected {workload.ExpectedChecksum}, observed {result.SemanticChecksum}.");
+        }
     }
 
     private static SyntheticSchedulerFixture
@@ -1243,6 +1302,11 @@ internal static class ResearchExecutionModelScenarios
         long checksum =
             0;
 
+        _ =
+            run();
+
+        ForceCollection();
+
         for (var sample = 0;
              sample < SampleCount;
              sample++)
@@ -1355,6 +1419,12 @@ internal static class ResearchExecutionModelScenarios
             blocking: true,
             compacting: true);
     }
+
+    private readonly record struct PlatformTaxRunResult(
+        decimal SemanticChecksum,
+        long TraceCount,
+        long EvaluationCount,
+        long ContributorCount);
 
     private readonly record struct SyntheticQueuedEvent(
         ulong Sequence,
