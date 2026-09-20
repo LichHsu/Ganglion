@@ -129,7 +129,7 @@ Draft PR:
 
 - PR #25 — `docs: establish research governance and split evolution RFCs`
 - branch: `docs/research-framework`
-- convergence baseline before this handoff refresh: `f33f5688f5ca2849a9e02444610165bec2c9a1ac`
+- convergence baseline before this handoff refresh: `83b2537f0361dd932dcf8d501e2a01254208056b`
 - URL: https://github.com/LichHsu/Ganglion/pull/25
 
 Important docs:
@@ -678,6 +678,9 @@ ba70104b73f9eabb016af80e90c7a9ce2462e327
 
 f33f5688f5ca2849a9e02444610165bec2c9a1ac
     define post-M20 research north star
+
+83b2537f0361dd932dcf8d501e2a01254208056b
+    align backlog with convergence governance
 ~~~
 
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
