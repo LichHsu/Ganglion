@@ -692,6 +692,42 @@ target-equipment traces / requirements
 → synthetic sensitivity values only
 ~~~
 
+The existing baseline has now been audited and provides the first canonical semantic skeleton:
+
+~~~text
+C1 — TransferCell
+    primary timing shape: J2 Motion / Settling
+    includes: J3-style Vacuum Establishment segment
+~~~
+
+Known semantic path:
+
+~~~text
+WaferDetected / WaferStable
++ ClampClosed
++ VacuumEstablished
++ AxisReady
+→ TransferReady
+→ Move
+→ ActionIntent
+→ Arbitration
+→ Safety
+→ Dispatch / Execution
+→ AxisAtProcess
+~~~
+
+The baseline's example `1500ms` vacuum timing remains illustrative semantic material, **not** target-equipment timing evidence.
+
+The immediate RFC-011 evidence gap is therefore no longer workload invention. It is **C1 parameter evidence**:
+
+- physical duration envelopes;
+- vendor ingress/egress latency;
+- Job start/completion boundary;
+- actual dependency/concurrency assumptions;
+- required synchronous evidence;
+- deadline-bearing reaction edges;
+- target throughput/cycle context.
+
 A new performance experiment should be deferred unless it can state which RFC-011 decision it may change.
 
 Contingent topics such as queue/provenance optimization, GC/AOT profiles, deterministic parallelism, exact tail-latency targets, dedicated-host crossover measurements, or Job scheduling remain available but inactive by default until representative Job evidence makes them decision-bearing.
@@ -716,6 +752,9 @@ f33f5688f5ca2849a9e02444610165bec2c9a1ac
 
 37e886e8fed00f536f816c4527a11d2a5d33858b
     define Job timing archetypes and control tax
+
+fcec477a94204647ee29eaf93445be34e81d1e7a
+    audit TransferCell as canonical Job skeleton
 ~~~
 
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
