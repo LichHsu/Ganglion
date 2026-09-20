@@ -477,9 +477,10 @@ RFC-011 therefore remains **Researching**. This convergence does not promote the
 
 ## Research Evidence
 
-Active evidence note:
+Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-001-SPARSE-EVENT-DRIVEN-CONTROL.md`
+- `docs/RESEARCH_NOTES/RN-002-JOB-TIMING-ARCHETYPES-AND-CONTROL-TAX.md`
 
 RN-001 is **concluded — conditionally supported with empirical confirmation**. Ganglion performs source-local propagation and same-target same-tag batching. Research benchmark PR #26 confirms that batching can eliminate most repeated target evaluations and substantially reduce allocation, while also showing a reproducible U-shaped allocation trade-off: beyond a moderate batch size, aggregation/bookkeeping cost rises even as evaluation count continues to fall. Hosted-runner wall-clock ratios remain too noisy for tight latency conclusions.
 
@@ -498,3 +499,39 @@ Ganglion should not claim that event-driven sparsity is unique to SNN.
 E11/E12 add a stronger empirical interpretation: Ganglion exhibits model-size-independent sparse execution on the tested workloads, but bare dependency-aware incremental computation is much cheaper. This establishes a measurable platform tax added by deterministic scheduling, event identity, trace/evidence, provenance, and recovery-compatible state.
 
 That platform tax is **not automatically the next optimization target**. RFC-011 must first determine whether it is materially present on representative Job critical paths. Only a positive equipment-level significance result should reopen deeper cost-center research.
+
+### RN-002 — Job timing archetypes / control-tax accounting
+
+RN-002 concludes the initial workload-framing question with a deliberately small timing-coverage basis:
+
+~~~text
+J1 — Discrete / Short-Cycle Control
+J2 — Motion / Settling Control
+J3 — Process / Dwell Control
++
+Concurrency / Resource Contention as an overlay
+~~~
+
+These are **timing archetypes**, not yet representative deployment workloads.
+
+The note also separates:
+
+~~~text
+T_reaction
+    causal observation → required dispatch boundary
+
+T_G_blocking
+    Ganglion synchronous work that actually lies on the Job critical path
+
+T_Job_CP
+    Job dependency/resource critical-path elapsed time
+
+BlockingControlTax
+    T_G_blocking / T_Job_CP
+~~~
+
+A low BlockingControlTax must never be used to dismiss a deadline-bearing observation→action edge. Reaction-path latency and Job-level throughput significance remain separate research dimensions.
+
+The next RFC-011 uncertainty is therefore workload **parameterization**: bind one or more relevant archetypes to evidence-backed operation/dependency graphs, physical duration envelopes, control-decision locations, synchronous evidence requirements, resource assumptions, and any deadline-bearing edges.
+
+Do not open deeper Runtime optimization research until that parameterization makes a cost category decision-bearing.
