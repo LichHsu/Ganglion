@@ -481,6 +481,8 @@ Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-001-SPARSE-EVENT-DRIVEN-CONTROL.md`
 - `docs/RESEARCH_NOTES/RN-002-JOB-TIMING-ARCHETYPES-AND-CONTROL-TAX.md`
+- `docs/RESEARCH_NOTES/RN-003-C1-TIMING-EVIDENCE-QUALIFICATION.md`
+- `docs/RESEARCH_NOTES/RN-004-MINIMUM-EVIDENCE-INTERVAL-DECISION-MODEL.md`
 
 RN-001 is **concluded — conditionally supported with empirical confirmation**. Ganglion performs source-local propagation and same-target same-tag batching. Research benchmark PR #26 confirms that batching can eliminate most repeated target evaluations and substantially reduce allocation, while also showing a reproducible U-shaped allocation trade-off: beyond a moderate batch size, aggregation/bookkeeping cost rises even as evaluation count continues to fall. Hosted-runner wall-clock ratios remain too noisy for tight latency conclusions.
 
@@ -553,3 +555,83 @@ if all blocking Ganglion time vanished
 This is a ceiling on cycle-time optimization value, not an acceptance threshold and not a deadline guarantee.
 
 Do not open deeper Runtime optimization research until target-relevant parameterization makes a cost category decision-bearing.
+
+
+### RN-003 — C1 timing evidence qualification
+
+RN-003 tests whether public/vendor timing examples can substitute for target-equipment timing data.
+
+Conclusion:
+
+> They cannot support deployment-representative C1 viability claims.
+
+Public data remains useful for sensitivity framing only. Vendor evidence itself shows strong configuration dependence: vacuum response depends on product/configuration, pneumatic operation depends on stroke/load/pressure/flow, and axis motion/settling depends on path, dynamics, machine properties, load, and tuning.
+
+RFC-011 therefore must not invent an "industry typical TransferCell" by averaging unrelated catalog values.
+
+### RN-004 — minimum-evidence interval decision model
+
+RN-004 shows that RFC-011 does not need precise distributions for every timing term before deciding what to investigate.
+
+For Job throughput:
+
+~~~text
+T_req
+    target Job critical-path limit
+
+B ∈ [B_min, B_max]
+    non-Ganglion critical-path time
+
+G ∈ [G_min, G_max]
+    Ganglion blocking critical-path time
+~~~
+
+Key decision cases:
+
+~~~text
+B_min > T_req
+    → Runtime optimization cannot solve the cycle problem
+
+B_max + G_max <= T_req
+    → bounded Job-cycle evidence does not justify deeper Runtime optimization
+
+current interval crosses T_req
+    → refine only the uncertainty that can move the decision
+~~~
+
+For a deadline-bearing response edge:
+
+~~~text
+D
+    required deadline
+
+V ∈ [V_min, V_max]
+    non-Ganglion/vendor-boundary contribution
+
+G_edge ∈ [G_edge_min, G_edge_max]
+    Ganglion synchronous contribution
+~~~
+
+If:
+
+~~~text
+V_min > D
+~~~
+
+then Runtime optimization cannot repair that response path.
+
+The current RFC-011 evidence request is therefore minimal and target-specific:
+
+~~~text
+Job throughput:
+    T_req
+    B bounds
+    G bounds
+
+deadline-bearing edge:
+    D
+    V bounds
+    G_edge bounds
+~~~
+
+Only when those bounds leave Ganglion decision-relevant should RFC-011 activate hotspot attribution, tail/jitter, GC/AOT, parallelism, provenance, or dedicated-host research.
