@@ -26,6 +26,7 @@ The initial research matrix is deliberately observational and does not change Ru
 - `research-density-*` — holds topology size constant and varies the number of active source/sink pairs in one logical timestamp.
 - `research-fanin-same-*` / `research-fanin-distinct-*` — compares same-target same-time fan-in with equivalent deliveries spread across distinct timestamps, exposing the evaluation reduction from same-time batching.
 - `research-retention-nonfiring` / `research-retention-firing` — a retention/evidence-path proxy comparing accumulation without output firing against firing/cause/spike-emission retention. It is not a pure trace-disable A/B test.
+- `research-batch-crossover-*` — holds a 256-source topology and total delivery count constant while sweeping same-time batch size from 1 through 256, looking for the crossover between fewer neuron evaluations and greater burst/batch bookkeeping.
 
 Research measurements include scenario-specific counters such as model size, active source count, neuron evaluations, generated spikes, causal records, and trace records.
 
