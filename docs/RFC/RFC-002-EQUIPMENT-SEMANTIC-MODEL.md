@@ -127,3 +127,16 @@ Explicitly research:
 - IDEA-024 — Event Calculus / fluents and event effects
 
 These are candidate theoretical foundations for equipment composition and plant/control boundaries, not proposed execution-model replacements.
+
+## Job-throughput research hooks
+
+Explicitly research:
+
+- IDEA-053 — compile-time partial evaluation from immutable equipment/deployment facts
+- IDEA-054 — control-graph simplification
+- IDEA-055 — intra-Job critical-path optimization
+- IDEA-056 — inter-Job pipelining / physical-dwell hiding
+- IDEA-057 — resource-aware Job scheduling
+- IDEA-058 — design-time cycle estimation
+
+The Equipment Semantic Model may need Job, Operation, Resource, dependency, duration-profile, and concurrency-compatibility concepts, but these must not automatically create a second procedural execution engine.

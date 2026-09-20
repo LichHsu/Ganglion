@@ -109,3 +109,13 @@ Explicitly research:
 - IDEA-019 — Fault-tree cut-set guidance
 
 The explorer should reuse useful theory without becoming a general-purpose theorem prover.
+
+## Optimization research hooks
+
+Explicitly research:
+
+- IDEA-054 — graph-optimization equivalence checks
+- IDEA-058 — cycle/critical-path estimation under bounded scenarios
+- IDEA-059 — differential exploration between reference and optimized execution
+
+The Model Explorer may become a useful way to find counterexamples to claimed optimization equivalence.

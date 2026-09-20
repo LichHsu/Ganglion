@@ -109,6 +109,14 @@ The purpose of the backlog is to preserve potentially valuable concepts until de
 | IDEA-049 | Performance-Aware Contract / Capacity Validation | Can deployment reject artifacts whose estimated demand exceeds an approved platform profile? | RFC-003, RFC-007, RFC-011 |
 | IDEA-050 | Job-Level Throughput / Physical Dwell Model | How should control overhead be evaluated against real Job cycle time and unavoidable physical waits? | RFC-008, RFC-011 |
 | IDEA-051 | Maintainability / Single-Language Cost Model | How should ecosystem, staffing, tooling, FFI, and duplicated-runtime cost influence optimization decisions? | RFC-008, RFC-010, RFC-011 |
+| IDEA-052 | Incremental Evaluation / Dependency Slicing | Can one input change recompute only the semantic slice that can actually be affected? | RFC-001, RFC-011 |
+| IDEA-053 | Compile-Time Partial Evaluation / Constant Folding | Which immutable deployment facts can be resolved before Runtime? | RFC-002, RFC-011 |
+| IDEA-054 | Control-Graph Simplification / Dead-Path Elimination | Can redundant or unreachable control structure be removed with provable semantic equivalence? | RFC-002, RFC-004, RFC-011 |
+| IDEA-055 | Intra-Job Critical-Path Optimization | Can operations inside one Job be reordered/overlapped safely to shorten its critical path? | RFC-002, RFC-008, RFC-011 |
+| IDEA-056 | Inter-Job Pipelining / Physical-Dwell Hiding | Can independent Jobs use otherwise idle resources while another Job waits on physics? | RFC-002, RFC-008, RFC-011 |
+| IDEA-057 | Resource-Aware Job Scheduling / Station Utilization | Can semantic resource/constraint models improve station utilization without violating safety or causality? | RFC-002, RFC-003, RFC-008, RFC-011 |
+| IDEA-058 | Design-Time Cycle Estimation / Optimization Guidance | Can Ganglion estimate Job critical paths and show what is actually worth optimizing? | RFC-004, RFC-008, RFC-011 |
+| IDEA-059 | Optimization Equivalence / Reference Semantics | How do optimized execution plans prove observational equivalence to the reference semantics? | RFC-001, RFC-004, RFC-007, RFC-011 |
 
 These are collection targets, not a ranking.
 

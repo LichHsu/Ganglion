@@ -132,3 +132,16 @@ Explicitly research:
 - IDEA-032 — explicit product behavior after fatal host failure
 
 Manual and commissioning paths are strong candidates for authority-safe APIs.
+
+## Job-throughput research hooks
+
+Explicitly research:
+
+- IDEA-050 — Job-level throughput / physical dwell
+- IDEA-051 — maintainability / single-language cost
+- IDEA-055 — intra-Job critical-path optimization
+- IDEA-056 — inter-Job pipelining
+- IDEA-057 — resource-aware scheduling / utilization
+- IDEA-058 — cycle estimation / optimization guidance
+
+A future engineering surface should help engineers optimize the machine critical path, not merely display Runtime benchmark metrics.

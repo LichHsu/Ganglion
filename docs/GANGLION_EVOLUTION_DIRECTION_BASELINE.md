@@ -135,6 +135,33 @@ The goal is therefore not "maximum software benchmark speed." The goal is:
 
 > **Keep Ganglion's control overhead predictably below the point where software becomes a meaningful machine-cycle bottleneck.**
 
+When optimization is needed, prefer **semantic and structural reduction before instruction-level tuning**:
+
+~~~text
+Do less work
+Do only affected work
+Precompute invariant work
+Remove unreachable/redundant work
+Move work out of the critical path
+Overlap independent work with physical dwell
+~~~
+
+This follows the same principle as replacing repeated arithmetic with a mathematically equivalent closed-form solution: the largest gain often comes from changing the amount or placement of work, not from making each instruction marginally faster.
+
+Ganglion should distinguish two optimization domains:
+
+~~~text
+Execution Efficiency
+    same semantic result
+    less computation
+
+Equipment Throughput Optimization
+    explicit Job/resource scheduling
+    shorter machine critical path
+~~~
+
+The first must preserve reference semantics exactly. The second may intentionally change Job ordering or overlap and therefore requires an explicit scheduling/operation contract rather than being hidden inside Runtime optimization.
+
 Maintainability is also a first-class system cost. A second implementation language, runtime, FFI boundary, or duplicated semantic implementation must justify its ongoing maintenance burden with a concrete equipment-level benefit.
 
 Ganglion should explicitly distinguish:

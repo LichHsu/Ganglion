@@ -1894,3 +1894,271 @@ A theoretically faster component can reduce total product quality if it introduc
 
 Retain as an architecture decision criterion.
 
+---
+
+## IDEA-052 — Incremental Evaluation / Dependency Slicing
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Semantic/structural performance optimization
+
+### Idea
+
+When a semantic input changes, recompute only the states, conditions, circuits, and action eligibility that are transitively affected by that input rather than re-evaluating unrelated control structure.
+
+### Why it may matter
+
+The strongest speedup can come from avoiding work. Event-native control should naturally exploit dependency locality.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Is the current Runtime already effectively incremental, and at what granularity?
+- How is the affected slice precomputed?
+- How do inhibitory/temporal edges affect dependency closure?
+- Can causal provenance reuse the same dependency structure?
+- How are dynamic pending temporal events handled?
+
+### Disposition
+
+Retain as a primary execution-efficiency direction.
+
+---
+
+## IDEA-053 — Compile-Time Partial Evaluation / Constant Folding
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Compiler optimization and first-principles performance reasoning
+
+### Idea
+
+Resolve control expressions, bindings, parameters, or branches at compile/activation time when their inputs are immutable for the execution.
+
+### Why it may matter
+
+Repeatedly evaluating facts that cannot change wastes runtime budget. Precomputation can reduce control-path work without changing semantics.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which values are compile-time, deployment-time, activation-time, or runtime constants?
+- How does Parameter Set identity affect specialization?
+- When does specialization require a new artifact identity?
+- How is source-level explanation preserved after folding?
+
+### Disposition
+
+Retain as compiler/runtime-boundary research.
+
+---
+
+## IDEA-054 — Control-Graph Simplification / Dead-Path Elimination
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Compiler graph optimization
+
+### Idea
+
+Remove provably redundant, identity-only, unreachable, or deployment-impossible control paths before execution.
+
+### Why it may matter
+
+A smaller executable graph can reduce scheduling, memory, and evidence cost more effectively than micro-optimizing each node.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-004 Deterministic Model Explorer
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which graph rewrites are semantics-preserving?
+- Can the optimizer emit a transformation certificate or proof/equivalence evidence?
+- How are source maps retained?
+- Does canonical artifact identity represent optimized or source-normalized structure?
+
+### Disposition
+
+Retain as a semantics-preserving optimization research path.
+
+---
+
+## IDEA-055 — Intra-Job Critical-Path Optimization
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Equipment Job-cycle optimization
+
+### Idea
+
+Use operation dependencies, resource ownership, preconditions, and physical dwell to identify safe opportunities to prepare or overlap work inside one Job.
+
+### Why it may matter
+
+Shortening a physical Job critical path can have orders-of-magnitude more throughput impact than reducing Runtime instruction cost.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-008 Product Engineering Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- What is the canonical Job/Operation model?
+- Which operations may overlap?
+- What preconditions may be prepared early?
+- How are safety and recovery semantics preserved under overlap?
+- How is cycle improvement measured against the original plan?
+
+### Disposition
+
+Retain as an equipment-throughput optimization direction.
+
+---
+
+## IDEA-056 — Inter-Job Pipelining / Physical-Dwell Hiding
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Equipment pipeline scheduling
+
+### Idea
+
+While one Job is waiting for cooling, settling, vacuum, process dwell, or another physical delay, schedule independent work from another Job when resources and safety constraints allow it.
+
+### Why it may matter
+
+Physical wait time often dominates equipment cycle time. Hiding that wait with useful work can materially improve UPH.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-008 Product Engineering Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which resource reservations prevent overlap?
+- How are priority, starvation, and fairness handled?
+- How are failures in one Job isolated from another?
+- How does recovery reconstruct multiple overlapped Jobs?
+- When does overlap increase risk or variance rather than throughput?
+
+### Disposition
+
+Retain as a high-value Job-level throughput research direction.
+
+---
+
+## IDEA-057 — Resource-Aware Job Scheduling / Station Utilization
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Manufacturing scheduling and resource-constrained planning
+
+### Idea
+
+Represent shared resources and temporal constraints explicitly enough to choose safe Job ordering that improves utilization.
+
+### Why it may matter
+
+Equipment throughput may be limited by robot, chamber, axis, buffer, or station contention rather than Runtime speed.
+
+### Related direction
+
+- RFC-002 Equipment Semantic Model
+- RFC-003 Control Contract Model
+- RFC-008 Product Engineering Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Is scheduling part of Ganglion or an external planner proposing a schedule?
+- Which scheduling decisions are deterministic?
+- How are safety constraints incorporated?
+- Is optimality necessary, or is deterministic good-enough scheduling preferable?
+- How are recipe/product priorities represented?
+
+### Disposition
+
+Retain without turning Ganglion into a general APS/job-shop scheduler.
+
+---
+
+## IDEA-058 — Design-Time Cycle Estimation / Optimization Guidance
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Critical-path and equipment-performance analysis
+
+### Idea
+
+Combine Operation/Job dependencies with expected physical duration profiles to estimate a Job critical path and identify which contributors are worth optimizing.
+
+### Why it may matter
+
+Engineers should be able to see that, for example, Cooling=3.2s while Ganglion control overhead=12ms before spending effort on Runtime tuning.
+
+### Related direction
+
+- RFC-004 Deterministic Model Explorer
+- RFC-008 Product Engineering Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- How are typical versus worst-case physical durations represented?
+- How are overlapping operations modeled?
+- Can production evidence continuously refine estimates without silently changing normative semantics?
+- How should uncertainty be displayed?
+
+### Disposition
+
+Retain as engineering decision-support research.
+
+---
+
+## IDEA-059 — Optimization Equivalence / Reference Semantics
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Compiler/runtime optimization correctness
+
+### Idea
+
+Define how an optimized executable plan demonstrates that its observable semantic behavior is equivalent to the unoptimized deterministic reference semantics.
+
+### Why it may matter
+
+Semantic/structural optimization is only safe if it cannot silently change spikes, state, ActionIntent, faults, snapshots, or causal evidence where those are normative.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-004 Deterministic Model Explorer
+- RFC-007 Evidence and Assurance Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- What exact observations define equivalence?
+- Can differential replay prove equivalence over bounded scenarios?
+- Which compiler rewrites need independent translation validation?
+- Does Job scheduling optimization use a different equivalence criterion from execution optimization?
+
+### Disposition
+
+Retain as the safety gate for semantic optimization.
+
