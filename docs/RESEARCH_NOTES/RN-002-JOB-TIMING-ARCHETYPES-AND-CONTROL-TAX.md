@@ -708,3 +708,261 @@ Valid examples:
 - physical-effect/recovery research changes the meaning of Job completion or synchronous control work.
 
 Do not reopen merely to add another industry-specific example that maps cleanly onto J1/J2/J3.
+
+
+---
+
+## 16. Canonical Skeleton Audit — Existing TransferCell Example
+
+The existing evolution baseline already contains enough semantic structure to avoid inventing the first Job skeleton from scratch.
+
+### 16.1 Existing equipment concepts
+
+The baseline defines an illustrative `TransferCell / TransferStation` containing:
+
+~~~text
+TransferAxis
+    locations: Home / Load / Process
+
+Clamp
+Chuck / Vacuum
+WaferSensor
+~~~
+
+It also maps physical observations to semantic state, including:
+
+~~~text
+WaferSensor.ON
+    → WaferDetected
+
+Clamp.Closed
+    → ClampClosed
+
+TransferAxis.At(Process)
+    → AxisAtProcess
+~~~
+
+### 16.2 Existing causal-control chain
+
+The baseline already uses the following causal example:
+
+~~~text
+WaferDetected
+→ WaferStable
+→ TransferReady
+→ Move
+→ ActionIntent
+→ ArbitrationDecision
+→ SafetyDecision
+→ Execution
+→ AxisAtProcess
+~~~
+
+`TransferReady` is illustrated as depending on conditions including:
+
+~~~text
+WaferStable
+ClampClosed
+VacuumEstablished
+AxisReady
+~~~
+
+This makes the existing TransferCell a useful canonical skeleton because it crosses the boundaries RFC-011 needs to study:
+
+~~~text
+external observation
+→ semantic integration
+→ control decision
+→ ActionIntent
+→ arbitration
+→ Safety
+→ dispatch/execution
+→ physical-effect evidence
+~~~
+
+### 16.3 Timing values in the baseline are not performance evidence
+
+The baseline also contains illustrative examples such as:
+
+~~~text
+VacuumOn dispatched at T=1.200s
+no VacuumOK observed before T=2.700s
+VacuumEstablishTimeout
+~~~
+
+and a candidate contract form with a `within 1500ms` vacuum response.
+
+These values are useful for demonstrating temporal semantics.
+
+They must **not** be promoted into RFC-011 performance requirements or representative physical timing data.
+
+The baseline does not establish that:
+
+- 1500 ms is a real target-equipment vacuum requirement;
+- the timestamp origin is a trustworthy physical elapsed-time boundary;
+- clamp, vacuum, and axis preparation execute sequentially or concurrently;
+- motion duration or settling time is known;
+- the shown causal conditions are the complete Job dependency graph.
+
+Therefore RN-002 accepts the **structure** of the example while rejecting its illustrative numbers as deployment timing evidence.
+
+---
+
+## 17. C1 — TransferCell Canonical Job Skeleton
+
+RN-002 designates the existing TransferCell as:
+
+> **C1 — TransferCell canonical semantic skeleton**
+
+C1 is not yet a representative workload.
+
+It is primarily a J2 Motion/Settling archetype with a J3-style physical-establishment segment for vacuum.
+
+### Known structure
+
+~~~text
+Start / wafer observation
+        ↓
+WaferDetected / WaferStable
+        │
+        ├──── ClampClosed
+        ├──── VacuumEstablished
+        └──── AxisReady
+                 ↓
+           TransferReady
+                 ↓
+               Move
+                 ↓
+           ActionIntent
+                 ↓
+            Arbitration
+                 ↓
+              Safety
+                 ↓
+             Dispatch
+                 ↓
+          Physical motion
+                 ↓
+          AxisAtProcess
+~~~
+
+The fan-in above is semantic prerequisite structure only.
+
+It does not assert that Clamp, Vacuum, WaferStable, and AxisReady are physically initiated at the same time or can safely overlap.
+
+### What C1 can already test conceptually
+
+C1 is sufficient to identify the measurement boundaries that must exist:
+
+1. trustworthy observation / ingress boundary;
+2. semantic input acceptance;
+3. Runtime/decision interval;
+4. ActionIntent production;
+5. arbitration;
+6. Safety authorization;
+7. dispatch boundary;
+8. vendor acknowledgement if present;
+9. physical-effect observation;
+10. outcome confirmation if distinct.
+
+It is also sufficient to expose two important timing classes in one skeleton:
+
+~~~text
+vacuum establishment
+    physical-condition latency
+
+axis transfer
+    motion / settling latency
+~~~
+
+### What C1 cannot yet answer
+
+The current documentation does not provide evidence-backed values for:
+
+- real physical vacuum-establishment distribution/envelope;
+- clamp actuation time;
+- axis movement profile or duration;
+- settling requirement;
+- vendor ingress latency;
+- vendor dispatch latency;
+- sensor observation latency;
+- synchronous evidence/logging requirement before dispatch;
+- actual Job start/end definition;
+- resource contention;
+- concurrency compatibility;
+- target throughput / takt / UPH;
+- deadline-bearing reaction edges;
+- tail-latency requirement.
+
+Therefore no `BlockingControlTax` value can yet be computed honestly.
+
+---
+
+## 18. Parameter Evidence Matrix
+
+The first concrete RFC-011 workload should fill this matrix before performance measurement begins.
+
+| Parameter | Needed to answer | Preferred evidence | Synthetic allowed? |
+| --- | --- | --- | --- |
+| Job start / completion boundary | define T_Job_CP | target equipment requirement / operation definition | Only for sensitivity |
+| Operation dependency graph | identify critical path | target sequence / control design / trace | Only for sensitivity |
+| Resource ownership / conflicts | concurrency critical path | equipment/resource model | Only for sensitivity |
+| Physical duration envelope | separate P from G_sync | production trace / commissioning data / vendor spec | Yes, but not viability evidence |
+| Ingress/egress latency | isolate vendor boundary | measured adapter/device path | Yes, but not viability evidence |
+| Control-decision locations | count reaction paths | Ganglion semantic model / canonical trace | Yes for exploratory modeling |
+| Required synchronous evidence | define G_sync | architecture/evidence guarantee | No silent assumption |
+| Deadline-bearing edges | test response viability | equipment/safety/control requirement | No invented deadline |
+| Event/burst profile | sustained load / queue relevance | trace / workload requirement | Yes for sensitivity |
+| Failure/timeout path | recovery timing relevance | control/recovery requirement | Yes for exploratory coverage |
+
+### Evidence interpretation rule
+
+A synthetic parameter set may answer:
+
+> How sensitive would control tax be if the equipment had this timing shape?
+
+It may not answer:
+
+> Is Ganglion viable for the target equipment?
+
+The latter requires target-relevant evidence.
+
+---
+
+## 19. Updated RN-002 Conclusion
+
+RN-002 now resolves two questions.
+
+### Resolved — minimal timing coverage
+
+Use:
+
+~~~text
+J1 Discrete / Short-Cycle
+J2 Motion / Settling
+J3 Process / Dwell
++
+Concurrency / Resource Contention overlay
+~~~
+
+### Resolved — first canonical semantic skeleton
+
+Use the already documented TransferCell as:
+
+~~~text
+C1 TransferCell
+    = J2 primary
+    + J3 physical-establishment segment
+~~~
+
+Do not invent a new equipment example merely to begin RFC-011 measurement research.
+
+### Unresolved — deployment-relevant parameterization
+
+Current Ganglion documentation provides semantic examples, not enough physical timing evidence to claim representativeness.
+
+Therefore the next evidence-bearing question is:
+
+> What target-relevant evidence can populate C1's physical-duration, vendor-boundary, deadline, concurrency, and synchronous-evidence parameters?
+
+Until that evidence exists, deeper Runtime benchmark expansion remains deferred.
