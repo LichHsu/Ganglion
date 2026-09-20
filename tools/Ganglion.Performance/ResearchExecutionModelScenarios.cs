@@ -164,6 +164,13 @@ internal static class ResearchExecutionModelScenarios
                             total);
                 }
 
+                if (checksum !=
+                    workload.ExpectedChecksum)
+                {
+                    throw new InvalidOperationException(
+                        $"Full cyclic checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
+                }
+
                 return
                     decimal.ToInt64(
                         checksum);
@@ -178,6 +185,9 @@ internal static class ResearchExecutionModelScenarios
                     checked(
                         (long)workload.ModelSize *
                         workload.Updates.Length),
+                ["expectedChecksum"] =
+                    decimal.ToInt64(
+                        workload.ExpectedChecksum),
             });
 
     private static PerformanceMeasurement
@@ -217,6 +227,13 @@ internal static class ResearchExecutionModelScenarios
                             total);
                 }
 
+                if (checksum !=
+                    workload.ExpectedChecksum)
+                {
+                    throw new InvalidOperationException(
+                        $"Dependency-incremental checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
+                }
+
                 return
                     decimal.ToInt64(
                         checksum);
@@ -229,6 +246,9 @@ internal static class ResearchExecutionModelScenarios
                     workload.Updates.Length,
                 ["semanticRecomputations"] =
                     workload.Updates.Length,
+                ["expectedChecksum"] =
+                    decimal.ToInt64(
+                        workload.ExpectedChecksum),
             });
 
     private static PerformanceMeasurement
@@ -334,7 +354,7 @@ internal static class ResearchExecutionModelScenarios
                     checksum =
                         checked(
                             checksum +
-                            evaluation.PotentialAfter);
+                            evaluation.PotentialAfterIntegration);
                 }
 
                 if (checksum !=
@@ -360,6 +380,9 @@ internal static class ResearchExecutionModelScenarios
                     workload.Updates.Length,
                 ["includesRuntimeQueueAndEvidence"] =
                     1,
+                ["expectedChecksum"] =
+                    decimal.ToInt64(
+                        workload.ExpectedChecksum),
             });
     }
 
@@ -377,6 +400,9 @@ internal static class ResearchExecutionModelScenarios
                 modelSize];
 
         decimal expectedChecksum =
+            0m;
+
+        decimal expectedTotal =
             0m;
 
         for (var index = 0;
@@ -403,23 +429,15 @@ internal static class ResearchExecutionModelScenarios
                     state[stateIndex] +
                     delta);
 
-            decimal total =
-                0m;
-
-            for (var stateCursor = 0;
-                 stateCursor < state.Length;
-                 stateCursor++)
-            {
-                total =
-                    checked(
-                        total +
-                        state[stateCursor]);
-            }
+            expectedTotal =
+                checked(
+                    expectedTotal +
+                    delta);
 
             expectedChecksum =
                 checked(
                     expectedChecksum +
-                    total);
+                    expectedTotal);
         }
 
         return new UpdateWorkload(
