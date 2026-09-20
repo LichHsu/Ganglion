@@ -1367,3 +1367,452 @@ Rust systems programming, embedded Rust, no_std, safe concurrency.
 
 Retain as a possible future implementation target. Do not treat “rewrite Ganglion in Rust” as a current direction.
 
+---
+
+## IDEA-036 — Performance Budget / Control SLO
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: First-principles equipment-control viability review
+
+### Idea
+
+Define workload-specific performance envelopes for Ganglion instead of treating performance as a generic optimization target.
+
+### Why it may matter
+
+A safe and verifiable controller that causes the machine to miss production throughput is not operationally viable.
+
+### Related direction
+
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which metrics are normative product requirements versus benchmark diagnostics?
+- Should profiles use percentiles, maxima, sustained rates, or all of them?
+- How are hardware and runtime configuration bound to a performance claim?
+- How much margin is required for production variability?
+
+### Disposition
+
+Retain as a foundational product requirement.
+
+---
+
+## IDEA-037 — End-to-End Control Latency Decomposition
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Equipment control-path performance analysis
+
+### Idea
+
+Measure and budget the complete path from external observation through semantic computation, ActionIntent, Safety, dispatch, and vendor egress.
+
+### Why it may matter
+
+Runtime microbenchmarks can look excellent while the real control path is dominated by serialization, IPC, Safety, logging, or vendor boundaries.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which timestamps are trustworthy at each boundary?
+- How are logical time and physical elapsed time kept separate?
+- Which stages are under Ganglion control?
+
+### Disposition
+
+Retain as the primary latency-accounting model.
+
+---
+
+## IDEA-038 — Tail Latency / Jitter
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Low-latency systems engineering
+
+### Idea
+
+Treat P95/P99/P99.9 latency, jitter, and long-run pause behavior as first-class measurements rather than relying on averages.
+
+### Why it may matter
+
+Industrial control often tolerates a slower stable path better than rare large pauses. GC, allocation bursts, OS scheduling, logging, and contention can hide behind good average latency.
+
+### Related direction
+
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which percentile/window is meaningful per workload?
+- How long must soak tests run?
+- How are GC pauses and OS preemption attributed?
+- When does tail behavior invalidate a deployment profile?
+
+### Disposition
+
+Retain as a required benchmark dimension.
+
+---
+
+## IDEA-039 — Throughput / Machine Cycle Overhead
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Equipment throughput analysis
+
+### Idea
+
+Measure both raw semantic event capacity and the percentage of real machine cycle time consumed by Ganglion control overhead.
+
+### Why it may matter
+
+Equipment value is often measured in UPH, takt time, or cycle time. Runtime metrics must connect to those operational outcomes.
+
+### Related direction
+
+- RFC-008 Product Engineering Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- How should control overhead be separated from mechanical process time?
+- Which workloads are bursty versus sustained?
+- How are multi-module concurrent operations represented?
+- Can performance budgets be allocated per capability?
+
+### Disposition
+
+Retain as the bridge from runtime metrics to factory value.
+
+---
+
+## IDEA-040 — Overload / Backpressure / Admission Control
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Queueing and resilient systems engineering
+
+### Idea
+
+Define behavior when external inputs, telemetry, or control work exceed sustainable processing capacity.
+
+### Why it may matter
+
+Unbounded queue growth can turn temporary overload into stale decisions, memory exhaustion, or dangerously delayed actions.
+
+### Related direction
+
+- RFC-005 Physical Effect and Recovery Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which inputs may be coalesced, rejected, or faulted?
+- Which semantic inputs must never be dropped?
+- When should overload become an explicit fail-closed fault?
+- Can admission limits be tied to a deployment profile?
+
+### Disposition
+
+Retain as a correctness-under-load problem, not merely optimization.
+
+---
+
+## IDEA-041 — Allocation / GC / Memory Discipline
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Managed-runtime performance research
+
+### Idea
+
+Profile and constrain allocation behavior on critical control paths, including GC pause contribution and long-run memory behavior.
+
+### Why it may matter
+
+Managed memory is productive and safe, but collection behavior can affect tail latency. The question is whether .NET meets the target envelope, not whether GC is categorically good or bad.
+
+### Related direction
+
+- RFC-010 External Formal Methods, AI, and Attestation
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which paths need zero or near-zero steady-state allocation?
+- Are pools/preallocation worth their complexity?
+- Which GC mode fits each deployment profile?
+- When is NoGCRegion appropriate?
+- What memory headroom is required?
+
+### Disposition
+
+Retain as evidence-driven runtime tuning research.
+
+---
+
+## IDEA-042 — Representative Benchmark Corpus
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Performance engineering methodology
+
+### Idea
+
+Create canonical Ganglion workloads representing real semantic stress patterns rather than isolated microbenchmarks.
+
+### Why it may matter
+
+Optimization against unrealistic benchmarks can increase complexity without improving actual equipment workloads.
+
+### Related direction
+
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which network sizes, fanout, and timer densities represent actual machines?
+- Which pathological cases belong in the suite?
+- How are benchmark artifacts versioned?
+- Should benchmark results become release evidence?
+
+### Disposition
+
+Retain as the basis for future performance claims.
+
+---
+
+## IDEA-043 — Deployment Performance Profiles
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Performance qualification and reproducibility
+
+### Idea
+
+Bind performance claims to exact deployment characteristics such as CPU, OS, runtime version, GC mode, AOT/JIT mode, process topology, and evidence settings.
+
+### Why it may matter
+
+“Ganglion processes X events/sec” is meaningless without workload and environment identity.
+
+### Related direction
+
+- RFC-007 Evidence and Assurance Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- What environment identity is required?
+- Can one profile cover multiple hardware variants?
+- How are OS/runtime updates handled?
+- Should activation verify a minimum approved platform profile?
+
+### Disposition
+
+Retain as performance-assurance metadata.
+
+---
+
+## IDEA-044 — Observability / Evidence Performance Tax
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Evidence-native control performance review
+
+### Idea
+
+Measure runtime overhead from causal provenance, immutable logging, hash chaining, snapshots, diagnostics, and observer fanout.
+
+### Why it may matter
+
+Ganglion's differentiating assurance features must not invisibly consume the machine's control budget.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-006 Engineering Diagnostics Model
+- RFC-007 Evidence and Assurance Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which evidence must be synchronous before dispatch?
+- Which evidence can be buffered without weakening guarantees?
+- How is backpressure handled?
+- Can evidence detail levels exist without invalidating assurance claims?
+
+### Disposition
+
+Retain as a mandatory cost model for assurance features.
+
+---
+
+## IDEA-045 — Performance Regression Gates
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: CI/release performance engineering
+
+### Idea
+
+Add repeatable benchmark gates so behavior-preserving changes cannot silently make supported workloads operationally nonviable.
+
+### Why it may matter
+
+Semantic regression tests catch wrong outputs; they do not catch a 2x latency regression.
+
+### Related direction
+
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which metrics are stable enough for CI?
+- How are noisy shared runners avoided?
+- Which thresholds are absolute versus relative?
+- Should only dedicated hardware produce release performance evidence?
+
+### Disposition
+
+Retain as release-governance research.
+
+---
+
+## IDEA-046 — .NET JIT / AOT / GC Runtime Profiles
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Current .NET runtime performance capabilities
+
+### Idea
+
+Evaluate .NET deployment/runtime choices as explicit profiles rather than assuming one configuration is optimal: JIT versus Native AOT, workstation versus server GC, latency modes, and controlled no-GC windows where justified.
+
+### Why it may matter
+
+The current .NET platform already exposes meaningful throughput/latency tradeoffs. Measure these before considering a language rewrite.
+
+### Related direction
+
+- RFC-010 External Formal Methods, AI, and Attestation
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which mode gives the best sustained control-path behavior?
+- Does Native AOT improve relevant steady-state metrics or mainly startup/memory?
+- Which GC settings minimize tail latency under realistic allocation rates?
+- How do profile choices affect diagnostics and footprint?
+
+### Disposition
+
+Retain as a benchmark question, not a predetermined configuration.
+
+---
+
+## IDEA-047 — Cache / Data Layout / Hot-Path Architecture
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Systems-performance engineering
+
+### Idea
+
+Study scheduler queues, graph/state layouts, identity lookups, batching, and cache locality on the actual hot path.
+
+### Why it may matter
+
+Event-native execution can be efficient, but pointer-heavy/object-heavy layouts can erase that advantage at scale.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Which structures dominate CPU/cache misses?
+- Can contiguous/value-oriented layouts preserve snapshot semantics?
+- Where does batching help without changing same-time semantics?
+- Which optimizations preserve canonical identities?
+
+### Disposition
+
+Retain as post-measurement optimization research.
+
+---
+
+## IDEA-048 — Parallelism with Deterministic Equivalence
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Parallel discrete-event execution research
+
+### Idea
+
+Explore whether independent semantic work can run concurrently while preserving the exact observable behavior of the single-threaded deterministic reference engine.
+
+### Why it may matter
+
+A single logical thread gives clear semantics but may eventually limit throughput on large workloads.
+
+### Related direction
+
+- RFC-001 Causal Execution Model
+- RFC-004 Deterministic Model Explorer
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- How is independence proven?
+- Which phases can run concurrently?
+- Can merge/commit order stay identical?
+- Is complexity justified by measured workloads?
+- Does parallelism improve throughput while worsening jitter?
+
+### Disposition
+
+Retain as a conditional scalability path.
+
+---
+
+## IDEA-049 — Performance-Aware Contract / Capacity Validation
+
+Status: Triaged  
+Added: 2026-09-20  
+Origin: Deployment capacity planning
+
+### Idea
+
+Research whether an artifact plus workload assumptions can declare resource/performance demand that is checked against an approved deployment profile.
+
+### Why it may matter
+
+A semantically valid control program may still be unsuitable for a particular controller machine.
+
+### Related direction
+
+- RFC-003 Control Contract Model
+- RFC-007 Evidence and Assurance Model
+- RFC-011 Execution Performance and Physical Timing
+
+### Unknowns
+
+- Can demand be estimated statically or only benchmarked?
+- How conservative must capacity checks be?
+- How are burst rates and fanout represented?
+- Is rejection based on proven limits, empirical qualification, or both?
+
+### Disposition
+
+Retain as a future deployment-validation direction.
+

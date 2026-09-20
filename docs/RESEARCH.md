@@ -35,6 +35,7 @@ Implementation may begin only after an accepted direction is converted into an o
 | R8 | Product Engineering Model | RFC-008 | Proposed | No |
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
+| R11 | Execution Performance and Physical Timing | RFC-011 | Proposed | No |
 
 ## Research collection policy
 
@@ -91,6 +92,21 @@ The purpose of the backlog is to preserve potentially valuable concepts until de
 | IDEA-033 | Unsafe Audit Tooling / Dynamic Soundness Checking | Can trusted-boundary violations receive dedicated analyzers and runtime verification tooling? | RFC-007, RFC-010 |
 | IDEA-034 | Safety-Critical Toolchain / Certified Subset Governance | What can Ganglion learn from qualified compiler/library subsets such as Ferrocene? | RFC-007, RFC-010 |
 | IDEA-035 | Rust as Optional Edge Implementation Target | Could hardware adapters or future real-time hosts use Rust without changing Ganglion semantics? | RFC-005, RFC-010 |
+
+| IDEA-036 | Performance Budget / Control SLO | What explicit latency/throughput/resource envelope must each deployment satisfy? | RFC-011 |
+| IDEA-037 | End-to-End Control Latency Decomposition | Where is time spent from physical input to authorized dispatch? | RFC-005, RFC-011 |
+| IDEA-038 | Tail Latency / Jitter | How stable is control-path timing under realistic load and long runs? | RFC-011 |
+| IDEA-039 | Throughput / Machine Cycle Overhead | How much control work can Ganglion process without reducing equipment throughput? | RFC-008, RFC-011 |
+| IDEA-040 | Overload / Backpressure / Admission Control | What happens when inputs arrive faster than safe processing capacity? | RFC-005, RFC-011 |
+| IDEA-041 | Allocation / GC / Memory Discipline | How do managed allocations and GC affect tail latency and sustained throughput? | RFC-010, RFC-011 |
+| IDEA-042 | Representative Benchmark Corpus | Which canonical workloads prevent meaningless microbenchmark optimization? | RFC-011 |
+| IDEA-043 | Deployment Performance Profiles | How are performance claims bound to runtime/OS/hardware/configuration identity? | RFC-007, RFC-011 |
+| IDEA-044 | Observability / Evidence Performance Tax | What runtime cost do causal logs, evidence, and diagnostics impose? | RFC-001, RFC-006, RFC-007, RFC-011 |
+| IDEA-045 | Performance Regression Gates | How should CI reject changes that preserve semantics but materially reduce viable throughput/latency? | RFC-011 |
+| IDEA-046 | .NET JIT / AOT / GC Runtime Profiles | Which .NET execution modes best fit specific control workloads? | RFC-010, RFC-011 |
+| IDEA-047 | Cache / Data Layout / Hot-Path Architecture | Can event queues, state tables, and graph traversal be optimized without semantic drift? | RFC-001, RFC-011 |
+| IDEA-048 | Parallelism with Deterministic Equivalence | Can independent work execute concurrently while preserving the reference observable order? | RFC-001, RFC-004, RFC-011 |
+| IDEA-049 | Performance-Aware Contract / Capacity Validation | Can deployment reject artifacts whose estimated demand exceeds an approved platform profile? | RFC-003, RFC-007, RFC-011 |
 
 These are collection targets, not a ranking.
 
