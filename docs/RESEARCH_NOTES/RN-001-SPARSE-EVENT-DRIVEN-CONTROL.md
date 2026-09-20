@@ -1014,3 +1014,33 @@ RFC-011:
 Runtime optimization implementation:
     Not authorized
 ~~~
+
+
+---
+
+## 16. Reopening Conditions
+
+RN-001 is closed under the current evidence boundary, not permanently frozen.
+
+Current closure assumptions include:
+
+- the current ReferenceRuntime execution semantics;
+- the tested sparse/dense workload shapes and corrected E12 comparison model;
+- C#/.NET as the single implementation stack;
+- the distinction between general event-driven incremental computation and SNN-inspired temporal integration semantics.
+
+Reopen RN-001 only when an explicit trigger can change its hypothesis conclusion, for example:
+
+- ReferenceRuntime execution semantics materially change;
+- representative equipment workloads contradict the current sparsity/locality assumptions;
+- new empirical evidence shows broad recomputation or a materially different scaling shape;
+- a deployment requirement makes an assumption used by this note invalid;
+- new prior art or implementation evidence directly contradicts the current interpretation of where the scaling advantage comes from.
+
+Do **not** reopen RN-001 merely because a current cost center such as queueing, provenance normalization, tracing, allocation, or batching could be optimized. Those are separate questions unless new evidence shows that they invalidate the RN-001 hypothesis conclusion.
+
+Any reopening must record the trigger, the invalidated assumption, the new decision target, and the minimum evidence needed before new experiments begin.
+
+Until such a trigger exists:
+
+> RN-001 remains concluded — conditionally supported.
