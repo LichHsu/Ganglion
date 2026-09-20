@@ -13,12 +13,12 @@ internal static class ResearchPerformanceScenarios
             new List<PerformanceMeasurement>();
 
         foreach (var modelSize in
-                 new[] { 100, 1_000, 10_000 })
+                 new[] { 100, 1_000, 10_000, 100_000 })
         {
             measurements.Add(
                 MeasureModelSizeIndependence(
                     modelSize,
-                    eventCount: 2_048));
+                    eventCount: 8_192));
         }
 
         foreach (var activeCount in
@@ -27,7 +27,8 @@ internal static class ResearchPerformanceScenarios
             measurements.Add(
                 MeasureActivityDensity(
                     pairCount: 1_024,
-                    activeCount));
+                    activeCount,
+                    targetOperations: 4_096));
         }
 
         foreach (var fanIn in
@@ -36,17 +37,19 @@ internal static class ResearchPerformanceScenarios
             measurements.Add(
                 MeasureSameTargetFanIn(
                     fanIn,
-                    sameTimestamp: true));
+                    sameTimestamp: true,
+                    targetDeliveries: 4_096));
 
             measurements.Add(
                 MeasureSameTargetFanIn(
                     fanIn,
-                    sameTimestamp: false));
+                    sameTimestamp: false,
+                    targetDeliveries: 4_096));
         }
 
         measurements.Add(
             MeasureRetentionProxy(
-                eventCount: 4_096,
+                eventCount: 8_192,
                 sinkThreshold: 1_000_000_000m,
                 "research-retention-nonfiring"));
 
@@ -148,7 +151,8 @@ internal static class ResearchPerformanceScenarios
     private static PerformanceMeasurement
         MeasureActivityDensity(
             int pairCount,
-            int activeCount)
+            int activeCount,
+            int targetOperations)
     {
         if (activeCount <= 0 ||
             activeCount > pairCount)
@@ -211,30 +215,54 @@ internal static class ResearchPerformanceScenarios
                     neurons.ToArray(),
                     synapses.ToArray()));
 
-        for (var index = 0;
-             index < activeCount;
-             index++)
+        var rounds =
+            Math.Max(
+                1,
+                checked(
+                    (targetOperations +
+                     activeCount -
+                     1) /
+                    activeCount));
+
+        var operations =
+            checked(
+                rounds *
+                activeCount);
+
+        for (var round = 0;
+             round < rounds;
+             round++)
         {
-            runtime.InjectExternalSpike(
-                sources[index],
-                1m,
+            var timestamp =
                 NcsTime.FromMilliseconds(
-                    1));
+                    round + 1);
+
+            for (var index = 0;
+                 index < activeCount;
+                 index++)
+            {
+                runtime.InjectExternalSpike(
+                    sources[index],
+                    1m,
+                    timestamp);
+            }
         }
 
         return MeasureRuntime(
             $"research-density-{activeCount}-of-{pairCount}",
-            activeCount,
+            operations,
             runtime,
             expectedEvaluations:
-                activeCount,
+                operations,
             counters:
                 new Dictionary<string, long>
                 {
                     ["pairCount"] =
                         pairCount,
-                    ["activeSources"] =
+                    ["activeSourcesPerTimestamp"] =
                         activeCount,
+                    ["rounds"] =
+                        rounds,
                     ["activityPermille"] =
                         checked(
                             (long)activeCount *
@@ -246,7 +274,8 @@ internal static class ResearchPerformanceScenarios
     private static PerformanceMeasurement
         MeasureSameTargetFanIn(
             int fanIn,
-            bool sameTimestamp)
+            bool sameTimestamp,
+            int targetDeliveries)
     {
         var sink =
             new NeuronId(
@@ -302,35 +331,62 @@ internal static class ResearchPerformanceScenarios
                     neurons.ToArray(),
                     synapses.ToArray()));
 
-        for (var index = 0;
-             index < fanIn;
-             index++)
+        var rounds =
+            Math.Max(
+                1,
+                checked(
+                    (targetDeliveries +
+                     fanIn -
+                     1) /
+                    fanIn));
+
+        var deliveries =
+            checked(
+                rounds *
+                fanIn);
+
+        for (var round = 0;
+             round < rounds;
+             round++)
         {
-            runtime.InjectExternalSpike(
-                sources[index],
-                1m,
-                NcsTime.FromMilliseconds(
+            for (var index = 0;
+                 index < fanIn;
+                 index++)
+            {
+                var timestamp =
                     sameTimestamp
-                        ? 1
-                        : index + 1));
+                        ? round + 1
+                        : checked(
+                            round * fanIn +
+                            index +
+                            1);
+
+                runtime.InjectExternalSpike(
+                    sources[index],
+                    1m,
+                    NcsTime.FromMilliseconds(
+                        timestamp));
+            }
         }
 
         var expectedEvaluations =
             sameTimestamp
-                ? 1
-                : fanIn;
+                ? rounds
+                : deliveries;
 
         return MeasureRuntime(
             sameTimestamp
                 ? $"research-fanin-same-{fanIn}"
                 : $"research-fanin-distinct-{fanIn}",
-            fanIn,
+            deliveries,
             runtime,
             expectedEvaluations,
             new Dictionary<string, long>
             {
                 ["fanIn"] =
                     fanIn,
+                ["rounds"] =
+                    rounds,
                 ["sameTimestamp"] =
                     sameTimestamp
                         ? 1
