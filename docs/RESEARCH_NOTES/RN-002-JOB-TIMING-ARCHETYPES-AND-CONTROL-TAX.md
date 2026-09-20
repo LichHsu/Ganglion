@@ -966,3 +966,164 @@ Therefore the next evidence-bearing question is:
 > What target-relevant evidence can populate C1's physical-duration, vendor-boundary, deadline, concurrency, and synchronous-evidence parameters?
 
 Until that evidence exists, deeper Runtime benchmark expansion remains deferred.
+
+
+---
+
+## 20. Repository Timing-Evidence Audit
+
+After selecting C1, the repository was checked for existing timing evidence that might already populate its parameters.
+
+### 20.1 TransferCell source contains logical-time values
+
+The current `examples/TransferCell.ganglion` contains:
+
+~~~text
+watchdog CommunicationLost
+    timeout 1000ms
+
+debounce WaferStable
+    quiet 50ms
+
+sequence Transfer
+    from StartTransfer
+    delay 10ms
+    steps Clamp, Vacuum, Move
+~~~
+
+These values are part of Ganglion's deterministic temporal semantics.
+
+The authoring/compiler design lowers source durations into the runtime temporal model, including deterministic sequence circuit structure.
+
+They do **not** establish measured physical durations for:
+
+- clamp actuation;
+- vacuum establishment;
+- axis movement;
+- vendor I/O;
+- real equipment reaction.
+
+Therefore:
+
+> `10ms / 50ms / 1000ms` in the example must not be reused as C1 physical timing parameters.
+
+### 20.2 Virtual Vendor intentionally provides no physical-time model
+
+The M17 Virtual Vendor:
+
+- performs no actual hardware I/O;
+- creates no autonomous task/thread/timer;
+- never calls `Thread.Sleep` or `Task.Delay`;
+- does not use wall-clock time for semantic timestamps;
+- accepts logical `NcsTime` explicitly.
+
+This makes it a deterministic contract reference.
+
+It also means Virtual Vendor cannot provide target-representative:
+
+~~~text
+V_in latency
+V_out latency
+physical actuation duration
+network jitter
+device scan/update latency
+~~~
+
+Using its elapsed benchmark cost as a physical vendor model would be a category error.
+
+### 20.3 Existing performance harness measures components, not C1 end-to-end timing
+
+The current performance harness separately measures areas including:
+
+~~~text
+reference-runtime-events
+virtual-vendor-hardware-ingress
+execution-log-canonical-append
+recovery-checkpoint-serialize
+static-log-verifier-records
+~~~
+
+These are useful cost-characterization measurements.
+
+They do not currently constitute:
+
+~~~text
+trusted equipment observation
+→ vendor ingress
+→ SemanticInput
+→ Runtime
+→ ActionIntent
+→ Arbitration
+→ Safety
+→ recovery-safe dispatch
+→ vendor egress
+→ physical effect / confirmation
+~~~
+
+for C1.
+
+Therefore the existing harness can help attribute software cost later, but it cannot by itself establish Job-level BlockingControlTax.
+
+### 20.4 Existing vendor conformance policy already requires HIL for timing claims
+
+`docs/VENDOR_ADAPTER_CONFORMANCE.md` explicitly separates:
+
+~~~text
+contract / simulator evidence
+from
+hardware-in-the-loop / field evidence
+~~~
+
+and identifies real scan/update ordering plus observed latency/jitter as HIL evidence required before a real adapter is described as field-validated.
+
+This aligns directly with RN-002's parameter-evidence hierarchy.
+
+---
+
+## 21. Evidence-Gap Conclusion
+
+The repository audit changes the next-step question from:
+
+> Do we already have enough timing data hidden in existing examples/tests?
+
+to:
+
+> No. We have semantic structure and component-cost evidence, but not target-representative physical timing evidence.
+
+Current evidence classes are now explicit:
+
+| Evidence | Exists? | Appropriate use |
+| --- | --- | --- |
+| C1 semantic skeleton | Yes | define control/effect boundaries |
+| Logical-time temporal values | Yes | semantic correctness / temporal behavior |
+| Runtime/component elapsed benchmarks | Yes | software cost characterization |
+| Virtual Vendor contract behavior | Yes | deterministic integration/reference behavior |
+| Real vendor ingress/egress latency | No | required for deployment timing |
+| Real physical operation durations | No | required for T_Job_CP |
+| Real jitter/tail behavior | No | required for stable timing claims |
+| Target deadline requirements | Not established | required for deadline viability |
+| Target throughput/takt/UPH requirement | Not established | required for operational significance |
+
+### Consequence
+
+RFC-011 should **not** add another synthetic Runtime experiment merely to fill this gap.
+
+The minimum next evidence must come from one of two paths:
+
+~~~text
+A. Target-relevant evidence
+   equipment requirement / trace / commissioning data / vendor spec / HIL
+
+or
+
+B. Explicit sensitivity research
+   synthetic parameter ranges
+   used only to discover which measurements/thresholds would matter
+   not to claim target viability
+~~~
+
+Path A can support a future viability conclusion.
+
+Path B can only reduce uncertainty about what evidence is worth collecting.
+
+This distinction should remain explicit in every subsequent RFC-011 experiment.
