@@ -1,6 +1,6 @@
 # RFC-001 — Causal Execution Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R1  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -50,64 +50,74 @@ Research should compare program provenance/dynamic slicing, WHY/WHY-NOT debuggin
 
 The goal is to determine which causal relations are normative facts versus derived diagnostics.
 
-## 5. Proposed Research Model
+## 5. Accepted Research Model
 
-Study an explicit graph:
+RFC-001 converges on a typed **Execution Provenance** substrate rather than one undifferentiated generic-cause graph.
+
+Research layers:
 
 ~~~text
-CausalNode
-  identity
-  kind
-  logical position
-  source identity?
-  artifact identity
-
-CausalEdge
-  from
-  to
-  relation
+F0 — Execution Fact
+P1 — Direct Execution Provenance
+D2 — Derived Diagnostic Explanation
+C3 — Actual Causality / Counterfactual Analysis
+K  — Controller Knowledge / Epistemic Claim
 ~~~
 
-Candidate relations include:
+The base product graph uses F0/P1 facts and typed relations.
+
+For the first canonical positive query:
 
 ~~~text
-observed-as
-contributed-to
-triggered
-satisfied
-blocked
-produced
-selected-by
-authorized-by
-denied-by
+WHY(ActionIntent)
+Scope = S1 SemanticIngress
+~~~
+
+the minimum provenance shape is:
+
+~~~text
+Ingress evidence/value
+    admitted-from
+Runtime RootSpike
+    retained-contributor-of
+Generated Spike(s)
+    projected-as
+ActionIntent
+~~~
+
+Authority/lifecycle relations compose separately:
+
+~~~text
+arbitrated-as
+authorized-by / denied-by
 dispatched-as
-completed-by
-fed-back-as
-recovered-as
+reported-for
+encoded-as
 ~~~
 
-These names are research vocabulary only.
+The base layer must not use an unqualified generic `caused` relation.
 
-## 6. Key Research Questions
+Completeness is query- and scope-relative. Evidence gaps terminate at an explicit frontier rather than being guessed.
 
-RN-005 narrows the active questions.
+## 6. Research Conclusions
 
-### Active now
+RN-005 through RN-010 establish the following:
 
-- What is the minimum stable **typed execution-provenance** vocabulary?
-- Which relations are direct execution facts versus derived diagnostic relations?
-- Which evidence surfaces must support the same WHY(ActionIntent) result?
-- Is live/snapshot parity sufficient, or is frozen immutable-log parity a product requirement?
-- Which identities are semantic and which are observation/log identities?
-- How must evidence incompleteness / retention gaps appear in an explanation?
+- current `CauseSequence` / `SpikeCausalityRecord` semantics are execution provenance, not actual-cause proof;
+- chronology and `CorrelationSequence` do not create causal edges;
+- query-semantic parity is required; exact storage/graph parity is not;
+- semantic identity, evidence-record identity, correlation, and run/evidence scope are distinct;
+- a standalone SemanticInput occurrence ID is not required for base S1 semantics; the Runtime root Spike is the canonical admitted Runtime occurrence;
+- `WHY(ActionIntent)` targets S1 SemanticIngress completeness;
+- Runtime-only explanations may be complete at S0 while frozen evidence may be partial at S1;
+- missing retention/schema/trust/identity evidence must be exposed through an explicit frontier;
+- WHY-NOT, actual causality, controller knowledge, and physical-effect truth remain separate research layers.
 
-### Explicitly separate
+Known current evidence limitation:
 
-- What exactly does "blocked" mean for WHY-NOT?
-- What counterfactual/intervention semantics would be required for actual-cause claims?
-- What constitutes controller knowledge versus merely observed or physical truth?
+> ExecutionLogSchemaVersion 1 cannot by itself guarantee Complete(S1) WHY(ActionIntent), because full multi-input Runtime provenance and the SemanticInput-admission → root-Spike linkage are not directly represented.
 
-These are valid later research layers, but they must not redefine the base execution-provenance vocabulary by accident.
+This is a future versioned evidence/design input, not a reason to reopen the base causal semantics.
 
 ## 7. Must Preserve
 
@@ -134,9 +144,19 @@ Promote to SDD only when node/edge identity is deterministic, normative versus d
 
 ## 11. Current Recommendation
 
-Continue RFC-001 in **Convergence** mode.
+RFC-001 base research is complete.
 
-Use RN-005's separation as the current research baseline:
+Use the accepted Execution Provenance model as the semantic dependency for later diagnostics/evidence research.
+
+Do not expand RFC-001 into WHY-NOT, counterfactual actual causality, physical-effect truth, graph storage, UI, or query-language design without a separate decision target or explicit reopen trigger.
+
+Any future evidence realization that claims Complete(S1) offline WHY(ActionIntent) must preserve compatibility through an explicit versioned evidence contract. It must not silently reinterpret ExecutionLogSchemaVersion 1.
+
+## 12. Decision
+
+**Accepted — base execution-provenance direction.**
+
+Accepted research boundary:
 
 ~~~text
 Execution Provenance
@@ -145,25 +165,52 @@ Execution Provenance
 ≠ Controller Knowledge
 ~~~
 
-Treat chronology and correlation as supporting context, not causal proof.
+Canonical first query:
 
-Do not add a public CausalGraph API, graph database, WHY-NOT engine, or counterfactual engine before the evidence-parity requirement is decided.
+~~~text
+WHY(ActionIntent)
+Scope = S1 SemanticIngress
+~~~
 
-## 12. Decision
+Accepted behavior:
 
-Not decided.
+~~~text
+typed provenance relations
++ deterministic scoped identity
++ query-semantic parity
++ explicit evidence completeness/frontiers
+~~~
 
-Current boundary:
+Explicitly deferred:
 
-> Establish the minimum typed provenance semantics and decide the required evidence-surface parity before considering any representation/API design.
+- WHY-NOT / blocker semantics → RFC-006 research;
+- physical-effect truth/evidence authority → RFC-005 research;
+- Evidence Bundle / retention profile / offline evidence realization → RFC-007 research;
+- actual-cause / counterfactual responsibility → reopen only under an explicit decision target;
+- UI/Causal Twin representation → RFC-009.
 
-Active evidence note:
+Active evidence chain:
 
 - `docs/RESEARCH_NOTES/RN-005-EXECUTION-PROVENANCE-AND-CAUSAL-SEMANTICS.md`
+- `docs/RESEARCH_NOTES/RN-006-PROVENANCE-EVIDENCE-SURFACE-PARITY.md`
+- `docs/RESEARCH_NOTES/RN-007-TYPED-PROVENANCE-VOCABULARY-AND-IDENTITY-SCOPE.md`
+- `docs/RESEARCH_NOTES/RN-008-WHY-ACTIONINTENT-COMPLETENESS-AND-EVIDENCE-FRONTIER.md`
+- `docs/RESEARCH_NOTES/RN-009-SEMANTIC-INGRESS-PROVENANCE-ROOT.md`
+- `docs/RESEARCH_NOTES/RN-010-RFC-001-RESEARCH-CLOSURE-ASSESSMENT.md`
 
-RN-005 concludes that existing `CauseSequence` / `SpikeCausalityRecord` semantics are deterministic execution provenance, not proof of actual causality. It also identifies concrete frozen-log gaps: full multi-input spike contributors are not recorded, SemanticInput does not directly bind to the allocated external spike sequence, and outcome feedback is not uniquely linked by outcome identity in ExecutionLogSchemaVersion 1.
+This RFC conclusion does not authorize SDD creation, schema changes, Runtime changes, API design, or implementation in this research conversation.
 
-No implementation or schema change is authorized by this finding.
+### Reopen conditions
+
+Reopen RFC-001 if later evidence shows that:
+
+- the typed provenance substrate cannot support required diagnostics;
+- RFC-005 physical-effect semantics require a materially different base relation model;
+- RFC-007 evidence constraints make the S1 guarantee semantically inconsistent or operationally unaffordable;
+- distributed execution invalidates the current scoped identity/order model;
+- design/implementation evidence exposes ambiguity in the accepted semantics.
+
+Do not reopen merely because a new graph technology or diagnostic feature becomes available.
 
 ## Cross-domain research hooks
 
@@ -175,7 +222,7 @@ The following backlog concepts are explicitly in scope for research and must not
 - IDEA-024 — Event Calculus / action-and-change reasoning
 - IDEA-025 — Provenance algebra / semiring provenance
 
-A central research distinction is expected to be:
+The accepted RFC-001 research boundary is:
 
 ~~~text
 Execution Provenance
@@ -185,7 +232,7 @@ Actual Causality
 Controller Knowledge
 ~~~
 
-No relationship among these concepts is normative yet.
+The base model defines execution provenance only. Actual causality and epistemic semantics require separate decision targets before activation.
 
 ## Type-system and trusted-boundary research hooks
 
