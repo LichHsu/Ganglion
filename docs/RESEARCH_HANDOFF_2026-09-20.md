@@ -116,7 +116,7 @@ Draft PR:
 
 - PR #25 — `docs: establish research governance and split evolution RFCs`
 - branch: `docs/research-framework`
-- current branch head at handoff: `8069b87ec0f2e8c44bd2e62482d60d3d11c0b1ac`
+- current branch head after RN-001 conclusion: `c68f0539da02f15313c2370c746b61a07cd3e192`
 - URL: https://github.com/LichHsu/Ganglion/pull/25
 
 Important docs:
@@ -286,7 +286,7 @@ Draft PR:
 
 - PR #26 — `perf: validate sparse event-driven control hypothesis`
 - branch: `research/sparse-event-benchmarks`
-- current branch head at handoff: `b00efee663906bf1f7ace3c9bc87ebc9fce48ea1`
+- current branch head after corrected E12 validation: `d2edb94ecd4b435e5a5deebd52088181fdd1ec2c`
 - URL: https://github.com/LichHsu/Ganglion/pull/26
 
 The research PR is intended to remain isolated from product semantics.
@@ -309,6 +309,8 @@ Important benchmark commits:
 - `8ecb1bd5283810d2b0120441123432e21544f3c2` — E11/E12 scenarios
 - `f12ea5b9c381f57658fb220bcbde6ec64073838f` — semantic checksum validation
 - `b00efee663906bf1f7ace3c9bc87ebc9fce48ea1` — corrected execution-only E12 timing boundary
+- `026df7b1bf84382392595e1e810f070d8a025c27` — remove stale platform-tax benchmark calls and orphan types
+- `d2edb94ecd4b435e5a5deebd52088181fdd1ec2c` — align E12 reported checksum with semantic checksum
 
 ---
 
@@ -470,67 +472,81 @@ This is an isolated proxy, not a full Runtime-method measurement.
 
 ---
 
-## 10. E12 Status — IMPORTANT
+## 10. E12 Status — COMPLETED
 
-E12 compares equivalent update workloads across:
+E12 compares equivalent prepared workloads across:
 
 1. full cyclic recomputation;
 2. dependency-aware incremental recomputation;
 3. Ganglion event/SNN execution.
 
-The first E12 implementation was rejected as unfair because Ganglion's timed region included network construction/input preparation while synthetic baselines had different setup cost.
+The first E12 implementation remains rejected because its timing boundaries were not equivalent.
 
-The corrected design at:
+The accepted corrected lineage is:
 
 ~~~text
 b00efee663906bf1f7ace3c9bc87ebc9fce48ea1
-perf: isolate execution-only model comparison
+    corrected setup-excluded design
+    but stale MeasurePlatformTax calls caused compile failure
+
+026df7b1bf84382392595e1e810f070d8a025c27
+    removed stale platform-tax calls / orphan types
+
+d2edb94ecd4b435e5a5deebd52088181fdd1ec2c
+    aligned reported checksum with semantic checksum
 ~~~
 
-moves preparation outside the timed region and requires semantic checksum equivalence.
+Validation:
 
-### Current workflow state at handoff
+- CI run `35506844957` — **SUCCESS**
+- Performance Characterization run `35506844974` — **SUCCESS**
+- artifact: `ganglion-performance-35506844974`
+- all three models, all seven model sizes: checksum `268468224`
+- all E12 scenarios: `setupExcluded = 1`
 
-For corrected commit `b00efee...`:
+Accepted corrected E12 medians:
 
-- CI run `35504649730` — **SUCCESS**
-- Performance Characterization run `35504649815` — **FAILURE**
+| Model size | Full cyclic | Dependency-aware incremental | Ganglion |
+| ---: | ---: | ---: | ---: |
+| 64 | 11.7434 ms | 0.9115 ms | 74.6352 ms |
+| 128 | 21.5475 ms | 0.9149 ms | 71.9978 ms |
+| 256 | 44.2258 ms | 0.8955 ms | 73.0122 ms |
+| 512 | 84.9083 ms | 0.9229 ms | 75.0903 ms |
+| 1,024 | 169.0884 ms | 0.8974 ms | 77.0174 ms |
+| 2,048 | 334.1669 ms | 0.8918 ms | 78.4678 ms |
+| 4,096 | 473.7068 ms | 0.7658 ms | 57.2844 ms |
 
-Failure is a benchmark-harness compile issue, not Runtime/product behavior:
+Ganglion processing allocation remained effectively constant:
 
 ~~~text
-ResearchExecutionModelScenarios.cs
-CS0103:
-The name 'MeasurePlatformTax' does not exist in the current context
-
-lines reported:
-118
-125
-132
+≈ 2831.997 B/update
 ~~~
 
-No artifact was produced for corrected E12.
+Interpretation:
 
-### Exact next task
+- full cyclic work grows with total model size;
+- dependency-aware and Ganglion semantic recomputation counts stay tied to changed work;
+- Ganglion preserves the sparse/incremental scaling shape;
+- Ganglion remains roughly 75x–88x more expensive than the bare incremental lower bound in this run;
+- the gap is platform tax, not evidence that SNN itself provides raw computational speed;
+- hosted-runner/JIT effects remain visible, especially in the 4,096 case, so no precise crossover threshold is accepted.
 
-Before doing any new research:
+RN-001 was updated with the corrected results and concluded on docs commit:
 
-1. fetch the current `tools/Ganglion.Performance/ResearchExecutionModelScenarios.cs` on `research/sparse-event-benchmarks`;
-2. locate the stale/missing `MeasurePlatformTax` calls;
-3. either restore the intended helper or remove stale calls, preserving the corrected setup-excluded E12 design;
-4. run CI + Performance Characterization;
-5. only accept E12 data if semantic checksums match;
-6. write corrected E12 findings back into RN-001.
+~~~text
+c68f0539da02f15313c2370c746b61a07cd3e192
+docs: conclude sparse event-driven research note
+~~~
 
-Do not infer E12 comparative performance from the earlier invalid run.
+Dedicated-host replication is not required to close RN-001. It remains required before publishing stable physical-timing/SLO/crossover claims.
 
 ---
 
 ## 11. Current Research Conclusion
 
-RN-001 hypothesis status:
+RN-001 status:
 
-> **CONDITIONALLY SUPPORTED WITH EMPIRICAL CONFIRMATION**
+> **CONCLUDED — CONDITIONALLY SUPPORTED WITH EMPIRICAL CONFIRMATION**
 
 Supported:
 
@@ -591,22 +607,34 @@ North-star concept:
 
 ## 14. Immediate Next Sequence
 
-Recommended next conversation sequence:
+RN-001 is complete.
+
+Current project state:
 
 ~~~text
-1. Read this handoff.
-2. Inspect PR #26 branch head.
-3. Fix MeasurePlatformTax benchmark-harness compile failure only.
-4. Run corrected E12.
-5. Analyze full cyclic vs dependency-aware incremental vs Ganglion.
-6. Attribute differences:
-      recomputation avoided
-      scheduler/event cost
-      trace/evidence cost
-      causality/provenance cost
-7. Update RN-001.
-8. Decide whether RN-001 has enough evidence to close or whether one dedicated-host replication is required.
-9. Only after RN-001 conclusion, choose the next research hypothesis.
+RN-001 sparse event-driven hypothesis:
+    concluded — conditionally supported
+
+RFC-011 execution performance / physical timing:
+    Researching
+
+Runtime optimization implementation:
+    not authorized
 ~~~
 
-Do not start implementation optimization before step 8.
+Next work must remain in project-definition / RFC research governance.
+
+Do not start Runtime optimization merely because E11/E12 exposed cost centers.
+
+For any implementation proposal, preserve the lifecycle:
+
+~~~text
+Research evidence
+→ RFC conclusion
+→ SDD + explicit Acceptance
+→ implementation
+~~~
+
+Dedicated-host replication should be introduced when RFC-011 needs stable absolute timing, tail-latency, regression-gate, deployment-profile, or Job control-tax claims. It is not needed to re-open RN-001.
+
+C#/.NET remains the single implementation stack. Do not reopen Rust / second-language research without new evidence that changes the already-recorded maintainability decision.
