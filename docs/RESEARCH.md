@@ -120,7 +120,7 @@ If a question cannot identify a plausible decision-changing result, it should re
 | R8 | Product Engineering Model | RFC-008 | Proposed | No |
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
-| R11 | Execution Performance and Physical Timing | RFC-011 | Researching | No |
+| R11 | Execution Performance and Physical Timing | RFC-011 | Deferred — awaiting target/deployment evidence | No |
 
 ## Research collection policy
 
