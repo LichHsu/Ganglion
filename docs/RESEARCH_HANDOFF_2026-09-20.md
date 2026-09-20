@@ -647,17 +647,49 @@ RFC-011 decision target:
 
 > Given representative equipment workloads, determine whether Ganglion's synchronous control-path cost is small and predictable enough that machine-cycle / Job throughput is governed primarily by equipment/process constraints rather than by the control platform, while preserving deterministic semantics, Safety authority, required recovery/evidence guarantees, and C#/.NET maintainability.
 
-The next research step is **not another Runtime hotspot benchmark**.
+RN-002 has now completed the first workload-framing step:
 
-First establish the minimum representative Job/control-tax research framing:
+- `docs/RESEARCH_NOTES/RN-002-JOB-TIMING-ARCHETYPES-AND-CONTROL-TAX.md`
+- commit `37e886e8fed00f536f816c4527a11d2a5d33858b`
+
+Selected minimal timing basis:
 
 ~~~text
-1. identify a small set of representative equipment Job archetypes
-2. map each Job critical path
-3. separate physical dwell / resource contention / vendor boundaries
-4. mark the synchronous Ganglion control boundary
-5. identify which control/evidence work can overlap without weakening semantics
-6. only then define the next measurement needed to decide Job-level control tax
+J1 — Discrete / Short-Cycle Control
+J2 — Motion / Settling Control
+J3 — Process / Dwell Control
++
+Concurrency / Resource Contention as an overlay
+~~~
+
+Important limitation:
+
+> These are timing-coverage archetypes, not yet representative deployment workloads.
+
+RN-002 also separates reaction latency from Job-level blocking control tax so that a long physical dwell cannot hide a missed deadline-bearing control path.
+
+The next research step is **parameterization**, not another Runtime hotspot benchmark:
+
+~~~text
+1. choose the archetype(s) relevant to Ganglion's target equipment
+2. bind an evidence-backed operation/dependency graph
+3. attach physical duration envelope(s)
+4. mark each synchronous Ganglion control boundary
+5. identify required synchronous evidence/recovery work
+6. identify any deadline-bearing observation → action edges
+7. record resource/concurrency assumptions
+8. only then define the minimum measurement needed for RFC-011
+~~~
+
+Prefer evidence in this order:
+
+~~~text
+target-equipment traces / requirements
+→ commissioning data
+→ vendor/device timing specifications
+→ representative engineering measurements
+→ published domain evidence
+→ synthetic sensitivity values only
 ~~~
 
 A new performance experiment should be deferred unless it can state which RFC-011 decision it may change.
@@ -681,6 +713,9 @@ f33f5688f5ca2849a9e02444610165bec2c9a1ac
 
 83b2537f0361dd932dcf8d501e2a01254208056b
     align backlog with convergence governance
+
+37e886e8fed00f536f816c4527a11d2a5d33858b
+    define Job timing archetypes and control tax
 ~~~
 
 This conversation remains research-only. Do not move into SDD, Acceptance, or implementation.
