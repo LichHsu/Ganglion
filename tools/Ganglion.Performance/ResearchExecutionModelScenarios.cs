@@ -31,7 +31,7 @@ internal static class ResearchExecutionModelScenarios
             var workload =
                 CreateUpdateWorkload(
                     modelSize,
-                    updateCount: 8_192);
+                    updateCount: 32_768);
 
             measurements.Add(
                 MeasureFullCyclic(
@@ -119,62 +119,97 @@ internal static class ResearchExecutionModelScenarios
                     uniqueCauses,
                 ["iterations"] =
                     iterations,
+                ["microbenchmark"] =
+                    1,
             });
     }
 
     private static PerformanceMeasurement
         MeasureFullCyclic(
-            UpdateWorkload workload) =>
-        MeasureSynthetic(
-            $"research-execution-full-cyclic-{workload.ModelSize}",
-            workload.Updates.Length,
-            () =>
-            {
-                var state =
-                    new decimal[
-                        workload.ModelSize];
+            UpdateWorkload workload)
+    {
+        var elapsedSamples =
+            new double[SampleCount];
 
-                decimal checksum =
+        var allocationSamples =
+            new long[SampleCount];
+
+        long checksum =
+            0;
+
+        for (var sample = 0;
+             sample < SampleCount;
+             sample++)
+        {
+            var state =
+                new decimal[
+                    workload.ModelSize];
+
+            ForceCollection();
+
+            var allocatedBefore =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            var stopwatch =
+                Stopwatch.StartNew();
+
+            decimal semanticChecksum =
+                0m;
+
+            foreach (var update in
+                     workload.Updates)
+            {
+                state[update.Index] =
+                    checked(
+                        state[update.Index] +
+                        update.Delta);
+
+                decimal total =
                     0m;
 
-                foreach (var update in
-                         workload.Updates)
+                for (var index = 0;
+                     index < state.Length;
+                     index++)
                 {
-                    state[update.Index] =
+                    total =
                         checked(
-                            state[update.Index] +
-                            update.Delta);
-
-                    decimal total =
-                        0m;
-
-                    for (var index = 0;
-                         index < state.Length;
-                         index++)
-                    {
-                        total =
-                            checked(
-                                total +
-                                state[index]);
-                    }
-
-                    checksum =
-                        checked(
-                            checksum +
-                            total);
+                            total +
+                            state[index]);
                 }
 
-                if (checksum !=
-                    workload.ExpectedChecksum)
-                {
-                    throw new InvalidOperationException(
-                        $"Full cyclic checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
-                }
+                semanticChecksum =
+                    checked(
+                        semanticChecksum +
+                        total);
+            }
 
-                return
-                    decimal.ToInt64(
-                        checksum);
-            },
+            stopwatch.Stop();
+
+            if (semanticChecksum !=
+                workload.ExpectedChecksum)
+            {
+                throw new InvalidOperationException(
+                    $"Full cyclic checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
+            }
+
+            elapsedSamples[sample] =
+                stopwatch.Elapsed.TotalMilliseconds;
+
+            allocationSamples[sample] =
+                GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore;
+
+            checksum =
+                decimal.ToInt64(
+                    semanticChecksum);
+        }
+
+        return BuildMeasurement(
+            $"research-execution-full-cyclic-{workload.ModelSize}",
+            workload.Updates.Length,
+            elapsedSamples,
+            allocationSamples,
+            checksum,
             new Dictionary<string, long>
             {
                 ["modelSize"] =
@@ -188,56 +223,92 @@ internal static class ResearchExecutionModelScenarios
                 ["expectedChecksum"] =
                     decimal.ToInt64(
                         workload.ExpectedChecksum),
+                ["setupExcluded"] =
+                    1,
             });
+    }
 
     private static PerformanceMeasurement
         MeasureDependencyIncremental(
-            UpdateWorkload workload) =>
-        MeasureSynthetic(
+            UpdateWorkload workload)
+    {
+        var elapsedSamples =
+            new double[SampleCount];
+
+        var allocationSamples =
+            new long[SampleCount];
+
+        long checksum =
+            0;
+
+        for (var sample = 0;
+             sample < SampleCount;
+             sample++)
+        {
+            var state =
+                new decimal[
+                    workload.ModelSize];
+
+            ForceCollection();
+
+            var allocatedBefore =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            var stopwatch =
+                Stopwatch.StartNew();
+
+            decimal total =
+                0m;
+
+            decimal semanticChecksum =
+                0m;
+
+            foreach (var update in
+                     workload.Updates)
+            {
+                state[update.Index] =
+                    checked(
+                        state[update.Index] +
+                        update.Delta);
+
+                total =
+                    checked(
+                        total +
+                        update.Delta);
+
+                semanticChecksum =
+                    checked(
+                        semanticChecksum +
+                        total);
+            }
+
+            stopwatch.Stop();
+
+            if (semanticChecksum !=
+                workload.ExpectedChecksum)
+            {
+                throw new InvalidOperationException(
+                    $"Dependency-incremental checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
+            }
+
+            elapsedSamples[sample] =
+                stopwatch.Elapsed.TotalMilliseconds;
+
+            allocationSamples[sample] =
+                GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore;
+
+            checksum =
+                decimal.ToInt64(
+                    semanticChecksum);
+        }
+
+        return BuildMeasurement(
             $"research-execution-dependency-incremental-{workload.ModelSize}",
             workload.Updates.Length,
-            () =>
-            {
-                var state =
-                    new decimal[
-                        workload.ModelSize];
-
-                decimal total =
-                    0m;
-
-                decimal checksum =
-                    0m;
-
-                foreach (var update in
-                         workload.Updates)
-                {
-                    state[update.Index] =
-                        checked(
-                            state[update.Index] +
-                            update.Delta);
-
-                    total =
-                        checked(
-                            total +
-                            update.Delta);
-
-                    checksum =
-                        checked(
-                            checksum +
-                            total);
-                }
-
-                if (checksum !=
-                    workload.ExpectedChecksum)
-                {
-                    throw new InvalidOperationException(
-                        $"Dependency-incremental checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
-                }
-
-                return
-                    decimal.ToInt64(
-                        checksum);
-            },
+            elapsedSamples,
+            allocationSamples,
+            checksum,
             new Dictionary<string, long>
             {
                 ["modelSize"] =
@@ -249,127 +320,102 @@ internal static class ResearchExecutionModelScenarios
                 ["expectedChecksum"] =
                     decimal.ToInt64(
                         workload.ExpectedChecksum),
+                ["setupExcluded"] =
+                    1,
+                ["minimalAlgorithmicBaseline"] =
+                    1,
             });
+    }
 
     private static PerformanceMeasurement
         MeasureGanglionIncremental(
             UpdateWorkload workload)
     {
-        return MeasureSynthetic(
+        var elapsedSamples =
+            new double[SampleCount];
+
+        var allocationSamples =
+            new long[SampleCount];
+
+        ReferenceRuntime? representative =
+            null;
+
+        long checksum =
+            0;
+
+        for (var sample = 0;
+             sample < SampleCount;
+             sample++)
+        {
+            var runtime =
+                CreateGanglionWorkloadRuntime(
+                    workload);
+
+            ForceCollection();
+
+            var allocatedBefore =
+                GC.GetAllocatedBytesForCurrentThread();
+
+            var stopwatch =
+                Stopwatch.StartNew();
+
+            runtime.RunUntilIdle();
+
+            stopwatch.Stop();
+
+            if (runtime.Fault is not null)
+            {
+                throw new InvalidOperationException(
+                    $"Ganglion execution comparison faulted: {runtime.Fault.FaultType}.");
+            }
+
+            if (runtime.Evaluations.Count !=
+                workload.Updates.Length)
+            {
+                throw new InvalidOperationException(
+                    $"Ganglion execution comparison expected {workload.Updates.Length} evaluations but observed {runtime.Evaluations.Count}.");
+            }
+
+            decimal semanticChecksum =
+                0m;
+
+            foreach (var evaluation in
+                     runtime.Evaluations)
+            {
+                semanticChecksum =
+                    checked(
+                        semanticChecksum +
+                        evaluation.PotentialAfterIntegration);
+            }
+
+            if (semanticChecksum !=
+                workload.ExpectedChecksum)
+            {
+                throw new InvalidOperationException(
+                    $"Ganglion execution comparison checksum mismatch. Expected {workload.ExpectedChecksum}, observed {semanticChecksum}.");
+            }
+
+            elapsedSamples[sample] =
+                stopwatch.Elapsed.TotalMilliseconds;
+
+            allocationSamples[sample] =
+                GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore;
+
+            checksum =
+                decimal.ToInt64(
+                    semanticChecksum);
+
+            representative =
+                runtime;
+        }
+
+        return BuildMeasurement(
             $"research-execution-ganglion-{workload.ModelSize}",
             workload.Updates.Length,
-            () =>
-            {
-                var sink =
-                    new NeuronId(
-                        "ExecutionComparisonSink");
-
-                var neurons =
-                    new List<NeuronDefinition>(
-                        workload.ModelSize +
-                        1)
-                    {
-                        new(
-                            sink,
-                            1_000_000_000m),
-                    };
-
-                var synapses =
-                    new List<SynapseDefinition>(
-                        workload.ModelSize);
-
-                var sources =
-                    new NeuronId[
-                        workload.ModelSize];
-
-                for (var index = 0;
-                     index < workload.ModelSize;
-                     index++)
-                {
-                    var source =
-                        new NeuronId(
-                            $"ExecutionComparisonSource{index:D5}");
-
-                    sources[index] =
-                        source;
-
-                    neurons.Add(
-                        new NeuronDefinition(
-                            source,
-                            1m));
-
-                    synapses.Add(
-                        new SynapseDefinition(
-                            new SynapseId(
-                                $"execution-comparison-{index:D5}"),
-                            source,
-                            sink,
-                            1m,
-                            NcsTime.Zero));
-                }
-
-                var runtime =
-                    new ReferenceRuntime(
-                        new NetworkDefinition(
-                            new NetworkVersion(
-                                $"research-execution-{workload.ModelSize}"),
-                            neurons.ToArray(),
-                            synapses.ToArray()));
-
-                for (var index = 0;
-                     index < workload.Updates.Length;
-                     index++)
-                {
-                    var update =
-                        workload.Updates[index];
-
-                    runtime.InjectExternalSpike(
-                        sources[update.Index],
-                        update.Delta,
-                        NcsTime.FromMilliseconds(
-                            index + 1));
-                }
-
-                runtime.RunUntilIdle();
-
-                if (runtime.Fault is not null)
-                {
-                    throw new InvalidOperationException(
-                        $"Ganglion execution comparison faulted: {runtime.Fault.FaultType}.");
-                }
-
-                if (runtime.Evaluations.Count !=
-                    workload.Updates.Length)
-                {
-                    throw new InvalidOperationException(
-                        $"Ganglion execution comparison expected {workload.Updates.Length} evaluations but observed {runtime.Evaluations.Count}.");
-                }
-
-                decimal checksum =
-                    0m;
-
-                foreach (var evaluation in
-                         runtime.Evaluations)
-                {
-                    checksum =
-                        checked(
-                            checksum +
-                            evaluation.PotentialAfterIntegration);
-                }
-
-                if (checksum !=
-                    workload.ExpectedChecksum)
-                {
-                    throw new InvalidOperationException(
-                        $"Ganglion execution comparison checksum mismatch. Expected {workload.ExpectedChecksum}, observed {checksum}.");
-                }
-
-                return checked(
-                    decimal.ToInt64(
-                        checksum) +
-                    runtime.Trace.Count +
-                    runtime.Evaluations.Count);
-            },
+            elapsedSamples,
+            allocationSamples,
+            checksum,
             new Dictionary<string, long>
             {
                 ["modelSize"] =
@@ -378,12 +424,95 @@ internal static class ResearchExecutionModelScenarios
                     workload.Updates.Length,
                 ["semanticRecomputations"] =
                     workload.Updates.Length,
-                ["includesRuntimeQueueAndEvidence"] =
-                    1,
                 ["expectedChecksum"] =
                     decimal.ToInt64(
                         workload.ExpectedChecksum),
+                ["setupExcluded"] =
+                    1,
+                ["runtimeEvaluations"] =
+                    representative!.Evaluations.Count,
+                ["runtimeTraceRecords"] =
+                    representative.Trace.Count,
+                ["runtimeCausalityRecords"] =
+                    representative.SpikeCausality.Count,
             });
+    }
+
+    private static ReferenceRuntime
+        CreateGanglionWorkloadRuntime(
+            UpdateWorkload workload)
+    {
+        var sink =
+            new NeuronId(
+                "ExecutionComparisonSink");
+
+        var neurons =
+            new List<NeuronDefinition>(
+                workload.ModelSize +
+                1)
+            {
+                new(
+                    sink,
+                    1_000_000_000m),
+            };
+
+        var synapses =
+            new List<SynapseDefinition>(
+                workload.ModelSize);
+
+        var sources =
+            new NeuronId[
+                workload.ModelSize];
+
+        for (var index = 0;
+             index < workload.ModelSize;
+             index++)
+        {
+            var source =
+                new NeuronId(
+                    $"ExecutionComparisonSource{index:D5}");
+
+            sources[index] =
+                source;
+
+            neurons.Add(
+                new NeuronDefinition(
+                    source,
+                    1m));
+
+            synapses.Add(
+                new SynapseDefinition(
+                    new SynapseId(
+                        $"execution-comparison-{index:D5}"),
+                    source,
+                    sink,
+                    1m,
+                    NcsTime.Zero));
+        }
+
+        var runtime =
+            new ReferenceRuntime(
+                new NetworkDefinition(
+                    new NetworkVersion(
+                        $"research-execution-{workload.ModelSize}"),
+                    neurons.ToArray(),
+                    synapses.ToArray()));
+
+        for (var index = 0;
+             index < workload.Updates.Length;
+             index++)
+        {
+            var update =
+                workload.Updates[index];
+
+            runtime.InjectExternalSpike(
+                sources[update.Index],
+                update.Delta,
+                NcsTime.FromMilliseconds(
+                    index + 1));
+        }
+
+        return runtime;
     }
 
     private static UpdateWorkload
@@ -394,10 +523,6 @@ internal static class ResearchExecutionModelScenarios
         var updates =
             new StateUpdate[
                 updateCount];
-
-        var state =
-            new decimal[
-                modelSize];
 
         decimal expectedChecksum =
             0m;
@@ -422,11 +547,6 @@ internal static class ResearchExecutionModelScenarios
             updates[index] =
                 new StateUpdate(
                     stateIndex,
-                    delta);
-
-            state[stateIndex] =
-                checked(
-                    state[stateIndex] +
                     delta);
 
             expectedTotal =
@@ -476,7 +596,7 @@ internal static class ResearchExecutionModelScenarios
             var stopwatch =
                 Stopwatch.StartNew();
 
-            var sampleChecksum =
+            checksum =
                 run();
 
             stopwatch.Stop();
@@ -487,11 +607,26 @@ internal static class ResearchExecutionModelScenarios
 
             elapsedSamples[sample] =
                 stopwatch.Elapsed.TotalMilliseconds;
-
-            checksum =
-                sampleChecksum;
         }
 
+        return BuildMeasurement(
+            name,
+            operations,
+            elapsedSamples,
+            allocationSamples,
+            checksum,
+            counters);
+    }
+
+    private static PerformanceMeasurement
+        BuildMeasurement(
+            string name,
+            int operations,
+            double[] elapsedSamples,
+            long[] allocationSamples,
+            long checksum,
+            IReadOnlyDictionary<string, long> counters)
+    {
         Array.Sort(
             elapsedSamples);
 
