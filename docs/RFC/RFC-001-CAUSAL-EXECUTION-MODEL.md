@@ -1,6 +1,6 @@
 # RFC-001 — Causal Execution Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R1  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -18,7 +18,25 @@ Ganglion's intended differentiation depends on answering:
 
 > Why did this physical action happen?
 
-The answer must be stronger than chronological logging. It must connect deterministic semantic causes to authorization and physical-effect evidence.
+The answer must be stronger than chronological logging. It must connect deterministic semantic provenance to authorization and physical-effect evidence without overstating what the evidence proves.
+
+### Research decision target
+
+RFC-001 is currently trying to answer:
+
+> Can Ganglion define a minimal typed execution-provenance model that produces justified, deterministic WHY(ActionIntent) explanations while preserving the distinction between execution provenance, derived diagnostic explanation, actual causality, and controller knowledge?
+
+The immediate decision is **not** graph storage or API shape.
+
+The immediate decision is which evidence parity Ganglion actually needs:
+
+~~~text
+A. live Runtime ↔ snapshot provenance parity
+
+B. live/snapshot ↔ frozen immutable-log provenance parity
+~~~
+
+RN-005 shows that A is close to current behavior while B has concrete evidence gaps in ExecutionLogSchemaVersion 1.
 
 ## 3. Existing Ganglion Baseline
 
@@ -72,15 +90,24 @@ These names are research vocabulary only.
 
 ## 6. Key Research Questions
 
-- What is the minimum stable causal vocabulary?
-- Is causality stored eagerly or reconstructed from existing evidence?
-- How are multi-input causes represented?
-- What exactly does "blocked" mean for WHY-NOT?
-- How are zero-delay causal cycles represented?
-- What provenance must survive snapshots?
-- How are retention gaps represented?
-- Can offline log reconstruction answer the same causal queries as a live session?
+RN-005 narrows the active questions.
+
+### Active now
+
+- What is the minimum stable **typed execution-provenance** vocabulary?
+- Which relations are direct execution facts versus derived diagnostic relations?
+- Which evidence surfaces must support the same WHY(ActionIntent) result?
+- Is live/snapshot parity sufficient, or is frozen immutable-log parity a product requirement?
 - Which identities are semantic and which are observation/log identities?
+- How must evidence incompleteness / retention gaps appear in an explanation?
+
+### Explicitly separate
+
+- What exactly does "blocked" mean for WHY-NOT?
+- What counterfactual/intervention semantics would be required for actual-cause claims?
+- What constitutes controller knowledge versus merely observed or physical truth?
+
+These are valid later research layers, but they must not redefine the base execution-provenance vocabulary by accident.
 
 ## 7. Must Preserve
 
@@ -107,11 +134,36 @@ Promote to SDD only when node/edge identity is deterministic, normative versus d
 
 ## 11. Current Recommendation
 
-Research first. Do not add a public CausalGraph API before the semantic contract is defined.
+Continue RFC-001 in **Convergence** mode.
+
+Use RN-005's separation as the current research baseline:
+
+~~~text
+Execution Provenance
+≠ Derived Explanation
+≠ Actual Causality
+≠ Controller Knowledge
+~~~
+
+Treat chronology and correlation as supporting context, not causal proof.
+
+Do not add a public CausalGraph API, graph database, WHY-NOT engine, or counterfactual engine before the evidence-parity requirement is decided.
 
 ## 12. Decision
 
 Not decided.
+
+Current boundary:
+
+> Establish the minimum typed provenance semantics and decide the required evidence-surface parity before considering any representation/API design.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-005-EXECUTION-PROVENANCE-AND-CAUSAL-SEMANTICS.md`
+
+RN-005 concludes that existing `CauseSequence` / `SpikeCausalityRecord` semantics are deterministic execution provenance, not proof of actual causality. It also identifies concrete frozen-log gaps: full multi-input spike contributors are not recorded, SemanticInput does not directly bind to the allocated external spike sequence, and outcome feedback is not uniquely linked by outcome identity in ExecutionLogSchemaVersion 1.
+
+No implementation or schema change is authorized by this finding.
 
 ## Cross-domain research hooks
 
