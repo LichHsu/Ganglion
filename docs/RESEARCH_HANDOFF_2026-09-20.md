@@ -6,6 +6,22 @@ This document is the continuity handoff for the post-M20 Ganglion definition/res
 
 It captures the current architecture direction, research governance, confirmed decisions, empirical findings, active branches/PRs, and the exact next unresolved task.
 
+### Continuity rule
+
+A new research conversation should treat the repository documents on `docs/research-framework` as the continuity source of truth, not prior chat memory.
+
+Recommended read order:
+
+~~~text
+docs/RESEARCH_HANDOFF_2026-09-20.md
+→ docs/RESEARCH.md
+→ owning RFC
+→ referenced RN evidence chain
+→ docs/RESEARCH_BACKLOG.md only when a reopen/new-topic decision requires it
+~~~
+
+When a newer repository conclusion conflicts with an earlier chat summary, the repository conclusion wins.
+
 Do not treat this document as an implementation commitment.
 
 ---
