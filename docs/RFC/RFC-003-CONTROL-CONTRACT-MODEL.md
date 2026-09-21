@@ -1,6 +1,6 @@
 # RFC-003 — Control Contract Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R3  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -59,25 +59,47 @@ This is conceptual vocabulary, not approved syntax.
 
 ## 6. Key Research Questions
 
-- Which temporal operators are deterministic and bounded over frozen logs?
-- Which can also be checked statically or by bounded exploration?
-- How are correlations typed?
-- How are semantic states referenced without mutable runtime internals?
-- How do control contracts differ from Safety Kernel policy?
-- How are unknown or missing observations handled?
-- What makes explorer and verifier interpretations identical?
-- How should existing M19 pattern compatibility work?
+### Resolved in RN-021
+
+- Executable Procedure progression and observational Control Contract obligations are distinct semantic layers.
+- Procedure semantics are causal: they may request Operations, wait on Conditions, and determine later progression, but must lower into existing Ganglion execution semantics.
+- Control Contracts remain observational: they state obligations over Equipment/execution evidence and must not emit Operations or authorize physical actions.
+- Both layers consume canonical RFC-002 Equipment identities.
+- The same temporal predicate may exist in both layers, but its execution authority must remain explicit.
+- Requested Operation, Safety authorization, dispatch, Condition satisfaction, and physical completion remain distinct.
+- A one-layer object that both drives execution and independently verifies it is rejected because it either breaks M19 black-box independence or cannot actually drive the procedure.
+
+### Active next
+
+- For `Enable Vacuum -> require VacuumEstablished within 1500 ms`, what exact event starts the deadline?
+- What exact evidence closes the deadline successfully?
+- How should Safety denial, arbitration rejection, dispatch failure/no-dispatch, Unknown/stale observation, and ordinary timeout be classified?
+- Which of these are Procedure progression results versus Contract findings?
+
+### Deferred until deadline semantics are fixed
+
+- broad temporal-operator inventory;
+- branching/concurrency/retry/compensation;
+- automatic Procedure-to-Contract generation;
+- concrete syntax;
+- runtime/live verification;
+- explorer/verifier implementation mechanics.
 
 ## 7. Important Separation
 
 ~~~text
-Control Contract
-≠ Safety Certification
+Procedure Progression
+≠ Control Contract
+≠ Safety Authorization
+≠ Physical Effect
 ≠ Arbitrary Script
-≠ Runtime Callback
 ~~~
 
-A verifier contract cannot retroactively authorize a physical action.
+Procedure progression is causal but must lower to the existing Network / Binding / Runtime execution model.
+
+Control Contracts remain observational and independently checkable.
+
+Neither Procedure nor Contract may bypass Arbitration or Safety, and neither may treat an Operation request as confirmed physical completion.
 
 ## 8. Must Preserve
 
@@ -97,11 +119,42 @@ Operator semantics, boundedness, missing-data behavior, runtime/offline applicab
 
 ## 12. Current Recommendation
 
-Research an evolution from analysis pattern toward control contract while preserving M19 black-box independence.
+Continue RFC-003 in **Convergence** mode.
+
+Use the RN-021 boundary:
+
+~~~text
+Procedure
+    causal progression
+    invoke Operation
+    await Condition
+    bounded wait / terminal progression
+    deterministic lowering to existing execution semantics
+
+Control Contract
+    observational obligation
+    independent of ordinary execution
+    no operation emission
+    no Safety authority
+~~~
+
+Do not begin with a broad temporal-logic feature survey.
+
+The next decision-bearing question is the exact deadline/evidence semantics for the TransferCell vacuum step.
 
 ## 13. Decision
 
 Not decided.
+
+Current accepted research boundary:
+
+> RFC-003 must keep executable Procedure progression distinct from independently checked Control Contract obligations, even when both refer to the same RFC-002 Equipment subjects and temporal predicates.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-021-PROCEDURE-VS-CONTROL-CONTRACT-SEMANTICS.md`
+
+No source syntax, procedure engine, Runtime callback, contract runtime, compiler implementation, Safety change, or UI is authorized.
 
 ## Cross-domain research hooks
 
