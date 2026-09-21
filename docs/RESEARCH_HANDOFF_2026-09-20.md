@@ -2793,3 +2793,31 @@ Next RFC-007 question:
 content-addressed embed/reference rules
 for Run Evidence Core objects
 ~~~
+
+---
+
+## 47. RFC-007 Content-Addressed Evidence References — 2026-09-21
+
+RN-042:
+
+- `docs/RESEARCH_NOTES/RN-042-EVIDENCE-CONTENT-ADDRESSING-AND-REFERENCE-RULES.md`
+
+Accepted rule:
+
+~~~text
+Run Evidence Core
+    canonical semantic index
+    -> role-bound exact content identities
+    -> embedded or externally referenced objects
+~~~
+
+Retrieval location is not identity.
+
+Embedding is portability policy, not semantic authority.
+
+Next:
+
+~~~text
+claim-relative Complete / Partial / Unavailable / Invalid
+evidence semantics
+~~~
