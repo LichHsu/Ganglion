@@ -70,13 +70,24 @@ Counterexamples should replay without rerunning the search.
 - Whole append-only trace/evaluation/history is not hashed merely because it is retained; witness history is separated from semantic state.
 - First equivalence uses exact normalized semantic-state equality, not graph isomorphism, ID renaming, bisimulation, symmetry reduction, or POR.
 
+### Resolved in RN-036
+
+- Exploration domains declare finite logical-time, occurrence, parameter/value, and fault bounds.
+- Time candidates come from semantic change boundaries rather than arbitrary nanosecond enumeration.
+- Before/at/after representatives are used only when accepted semantics distinguish those regions.
+- Same-timestamp external ordering is represented by the external operation journal; no injection into an already-started timestamp is invented.
+- Internal Runtime schedule times remain deterministic and are never independently fuzzed.
+- RFC-005 physical/external behavior is explored through finite semantic timing classes.
+- Domain-generator state participates in node identity when it changes legal future choices.
+- Results are scoped to the exact declared finite domain and are not physical WCET/global proof claims.
+
 ### Active next
 
-- How are bounded external input/fault/time domains generated finitely and deterministically?
-- How are meaningful race/order boundaries preserved without enumerating arbitrary timestamps?
-- Which domain-generator state belongs in the node key?
+- What deterministic search order selects one stable counterexample?
+- What deterministic resource limits can terminate exploration without being confused with property satisfaction?
+- How are multiple counterexamples ordered before any later minimization?
 
-### Deferred until bounded-domain semantics are fixed
+### Deferred until search-result semantics are fixed
 
 - partial-order reduction / commuting events;
 - deterministic minimal-counterexample reduction;
@@ -122,7 +133,9 @@ Runtime future state
 
 under one immutable ExplorationContext.
 
-The next active question is finite deterministic external input/fault/time domain generation.
+RN-036 establishes finite semantic boundary generation for external inputs, faults, and logical time.
+
+The next active question is deterministic search order, resource-limit semantics, and stable counterexample selection.
 
 ## 13. Decision
 
