@@ -1,6 +1,6 @@
 # RFC-002 — Equipment Semantic Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R2  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -54,15 +54,29 @@ Equipment
 
 ## 5. Key Research Questions
 
-- Which concepts are semantic and which are engineering metadata?
-- Is the Equipment Model a separate canonical artifact or a source layer compiled into the existing artifact?
-- How are device capabilities projected to ActionIntent?
-- How are command and confirmation separated?
-- How do typed parameters differ from topology-changing definitions?
-- How are IDs stable across source reordering?
-- How do source maps connect production evidence to Equipment/Operation concepts?
-- How are vendor bindings kept outside semantic control identity?
-- How are reusable modules composed without dynamic topology?
+### Resolved in RN-015
+
+- Equipment is a stable logical control role, not a physical-asset record.
+- Physical/vendor/hardware identity remains a separate deployment/integration concern.
+- Observed/controller-known state is not unqualified physical truth.
+- Requested operation is not confirmed physical effect.
+- One unqualified mutable `State` concept must not collapse definition, observation, command, outcome, and physical truth.
+- Vendor/hardware addresses must remain outside semantic control identity.
+
+### Active next
+
+- What is the **minimum Equipment Role vocabulary** needed to express the TransferCell without exposing low-level neurons for ordinary logic?
+- Which of these concepts change control meaning versus being engineering metadata?
+- How do observations, conditions, capabilities/operations, and parameters map to existing SemanticInput / ActionIntent / deterministic lowering semantics?
+- Which higher-level dependency relations are explicit enough to support domain-level WHY-NOT such as "ClampClosed was missing"?
+
+### Deferred until the minimum vocabulary is known
+
+- exact Equipment IR/artifact placement;
+- parameter-versus-definition versioning rules;
+- reusable module composition rules;
+- source-map/evidence projection details;
+- vendor/physical-asset metadata schemas.
 
 ## 6. Design Constraint
 
@@ -110,11 +124,34 @@ Before SDD, the minimum domain vocabulary, artifact boundary, deterministic lowe
 
 ## 12. Current Recommendation
 
-Research as a first-class product abstraction above the current runtime.
+Continue RFC-002 in **Convergence** mode as a first-class abstraction above the current Runtime.
+
+Use RN-015 as the semantic boundary:
+
+~~~text
+Equipment Role != Physical Asset
+Observed / Controller-Known State != Physical Truth
+Requested Operation != Confirmed Effect
+Semantic identity != vendor / hardware address identity
+~~~
+
+Do not introduce a second execution engine.
+
+The next research step is to test the **minimum Equipment Role vocabulary** against the existing TransferCell example. Reject concepts that do not change control meaning or diagnosability.
 
 ## 13. Decision
 
 Not decided.
+
+Current accepted research boundary:
+
+> RFC-002 models stable logical equipment roles, their semantic observations/conditions, and requested operations. Physical assets, vendor identities, and unqualified physical truth remain outside that base semantic identity.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-015-EQUIPMENT-ROLE-ASSET-AND-OBSERVED-STATE-BOUNDARY.md`
+
+No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, or implementation change is authorized.
 
 ## Cross-domain research hooks
 
