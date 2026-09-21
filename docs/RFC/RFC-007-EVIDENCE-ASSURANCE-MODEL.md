@@ -105,17 +105,27 @@ The physical bundle/container format is secondary.
 - Known contradictions cannot be hidden by redaction and reclassified as Partial/Unavailable.
 - Selective-disclosure cryptography is deferred until a concrete requirement needs it.
 
+### Resolved in RN-046
+
+- Historical Run Evidence Core identity does not change when referenced evidence later expires, is deleted, or becomes unavailable.
+- Retention is an evidence-availability policy, not a redefinition of run/control semantics.
+- Later missing retained evidence produces claim-relative Partial/Unavailable frontiers rather than semantic Unknown.
+- Prior Assessments remain historical derived facts but do not substitute for deleted source evidence when independent re-verification is required.
+- Redaction and retention remain distinct: redaction intentionally withholds from a view; retention may remove original resolvability.
+- Archive tier/location/latency do not participate in semantic evidence identity.
+- RetentionPolicy identity is assurance context only when a claim explicitly promises future preservation/reproducibility.
+
 ### Active next
 
-- Define minimal retention semantics for evidence availability over time.
-- Distinguish deletion/expiration/archive unavailability from semantic Unknown and redaction.
-- Determine what retention changes may affect future Assessments without changing historical Run Evidence Core identity.
+- Perform RFC-007 closure assessment against the stated promotion criteria.
+- Do not design a physical Evidence Bundle container unless closure shows it is semantically required.
 
-### Deferred until retention semantics are fixed
+### Deferred until closure assessment
 
 - physical container/file format;
 - regulatory/domain-specific retention periods;
-- storage technology.
+- storage technology;
+- PKI/attestation implementation.
 
 ## 6. Assurance Levels
 
@@ -159,7 +169,9 @@ RN-044 separates integrity, authenticity, attestation, verifier independence, se
 
 RN-045 establishes immutable original cores plus derived redacted Evidence Views.
 
-The next active question is evidence retention/availability semantics. Physical container, storage technology, and PKI/attestation implementation remain deferred.
+RN-046 establishes retention as evidence availability rather than historical semantic mutation.
+
+The next active task is RFC-007 closure assessment. Physical container, storage technology, retention periods, and PKI/attestation implementation remain deferred.
 
 ## 13. Decision
 
@@ -173,6 +185,7 @@ Active evidence notes:
 - `docs/RESEARCH_NOTES/RN-043-CLAIM-RELATIVE-EVIDENCE-COMPLETENESS.md`
 - `docs/RESEARCH_NOTES/RN-044-ASSURANCE-TRUST-DIMENSION-SEPARATION.md`
 - `docs/RESEARCH_NOTES/RN-045-REDACTED-EVIDENCE-VIEWS.md`
+- `docs/RESEARCH_NOTES/RN-046-EVIDENCE-RETENTION-AND-AVAILABILITY.md`
 
 No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
