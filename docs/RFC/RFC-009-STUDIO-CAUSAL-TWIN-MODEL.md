@@ -60,14 +60,30 @@ Replay must clearly distinguish historical evidence from simulated branches.
 
 ## 6. Key Research Questions
 
-- What self-describing metadata can LocalHost expose safely?
-- Which clients are read-only versus command-capable?
-- Should Studio primarily operate on offline artifacts, live sessions, or both?
-- How is source mapping rendered?
-- How are topology, causal graph, timeline, and physical view synchronized?
-- How are provenance gaps shown?
-- How should LocalControl evolve without exposing transport details?
-- What belongs in semantic evidence versus high-rate telemetry?
+### Resolved in RN-057
+
+- Client authority is surface-specific, not application-specific.
+- First authority classes: O1 Observer, O2 Diagnostic/Analysis, O3 Engineering Authoring, O4 Product/Commissioning Control.
+- Causal Twin is O1/O2 and read-only by default.
+- Command-capable O4 remains a separate explicit contract and still passes RFC-008/RFC-003/Safety/recovery boundaries.
+- The first self-describing read model is Equipment/product/evidence semantic rather than generated-topology-first.
+- Live projections require explicit run/session/evidence frontier context and must not present last-displayed value as physical truth.
+- Historical views bind exact Run Evidence Core/evidence identities and never call live production components to fill gaps.
+- Simulation/model-exploration origin must remain visually/semantically distinct from live or historical evidence.
+- Observer-specific disclosure uses RFC-007 derived/redacted views rather than changing underlying evidence.
+- M20 LocalControl is a process-boundary precedent, not the final rich Studio read model.
+
+### Active next
+
+- Define one synchronization/boundary contract shared by topology, state, causal graph, timeline, source mapping, Job/Alarm context, and evidence frontier.
+- Define live snapshot + delta gap behavior without making UI lag part of control semantics.
+- Define historical `as-of` boundaries and consistency when some evidence is unavailable.
+
+### Deferred until synchronization semantics are fixed
+
+- high-rate telemetry separation;
+- source/timeline UX rendering choices;
+- framework/transport selection.
 
 ## 7. Process Boundary
 
@@ -99,11 +115,9 @@ Continue RFC-009 in **Convergence** mode.
 
 RN-056 selected RFC-009 after RFC-008 closure because all explicit semantic dependencies are now accepted.
 
-First locked question:
+RN-057 establishes separate Observer / Analysis / Authoring / Control authority surfaces and a semantic live/historical read-model boundary.
 
-> What client authority classes and data contracts let read-only Studio/Causal Twin clients inspect live or historical semantic state, causality, source provenance, evidence frontiers, and product context without gaining accidental control authority or coupling UI availability to execution?
-
-Start from authority/process/data boundaries before UI framework or transport choices.
+The next active question is one synchronization contract for all Causal Twin projections.
 
 ## 12. Decision
 
@@ -112,6 +126,7 @@ Not decided.
 Active evidence note:
 
 - `docs/RESEARCH_NOTES/RN-056-POST-RFC008-NEXT-RESEARCH-SELECTION.md`
+- `docs/RESEARCH_NOTES/RN-057-STUDIO-CLIENT-AUTHORITY-AND-READ-MODEL.md`
 
 No UI framework, process implementation, transport extension, or control-client implementation is authorized.
 
