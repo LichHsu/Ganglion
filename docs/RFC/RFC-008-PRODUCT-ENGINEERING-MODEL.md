@@ -136,14 +136,21 @@ evidence
 - HMI/product-service failure or restart does not redefine active Job/Procedure/ActionExecution state.
 - Runtime/Procedure must not poll mutable product services for current recipe/mode/queue state; new information enters through declared semantic inputs/context.
 
+### Resolved in RN-054
+
+- One complete ProductA scenario fits the accepted model without a new execution primitive.
+- ProductParameterSet selection becomes immutable Job context at semantic admission.
+- Automatic work remains one top-level RFC-003 Procedure under JobExecution context.
+- Crash/restart preserves the same Job/parameter/Procedure identities and still requires RFC-005 dual RecoveryReady.
+- Commissioning/Teach uses bounded manual Operations through normal Safety/physical evidence, then creates a new versioned product-parameter revision rather than mutating the active Job.
+- Alarm acknowledgement/clear remains downstream product projection over semantic evidence.
+- Product/HMI service restart does not redefine active control state.
+- A later Job may select the taught ProductParameterSet revision without changing historical Job evidence.
+
 ### Active next
 
-- Validate one complete ProductA recipe + Job + commissioning/Teach + Alarm + recovery/evidence scenario against RN-049 through RN-053.
-- Add no new semantic primitive unless the scenario demonstrates a real gap.
-
-### Deferred until scenario validation
-
-- RFC-008 closure assessment.
+- Perform RFC-008 closure assessment against promotion criteria under Option A Jog scope.
+- Do not add product concepts unless a promotion criterion is genuinely unanswered.
 
 ## 6. Must Preserve
 
@@ -177,7 +184,9 @@ RN-052 establishes Alarm as a product projection over semantic evidence, with ac
 
 RN-053 establishes explicit semantic admission from product orchestration into immutable control context.
 
-The next active task is one complete ProductA scenario validation.
+RN-054 validates one complete recipe + Job + recovery + commissioning/Teach + Alarm scenario without adding another execution primitive.
+
+The next active task is RFC-008 closure assessment.
 
 ## 11. Decision
 
@@ -191,6 +200,7 @@ Active evidence note:
 - `docs/RESEARCH_NOTES/RN-051-MANUAL-COMMISSIONING-AUTHORITY-AND-JOG-FRONTIER.md`
 - `docs/RESEARCH_NOTES/RN-052-ALARM-PROJECTION-AND-DIAGNOSTIC-BOUNDARY.md`
 - `docs/RESEARCH_NOTES/RN-053-PRODUCT-RUNTIME-STATE-AND-ADMISSION-BOUNDARY.md`
+- `docs/RESEARCH_NOTES/RN-054-COMPLETE-PRODUCTA-SCENARIO-VALIDATION.md`
 
 No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
