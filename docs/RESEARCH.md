@@ -116,7 +116,7 @@ If a question cannot identify a plausible decision-changing result, it should re
 | R4 | Deterministic Model Explorer | RFC-004 | Deferred — awaiting bounded explorer prototype evidence | No |
 | R5 | Physical Effect / Recovery Model | RFC-005 | Accepted | No |
 | R6 | Engineering Diagnostics Model | RFC-006 | Accepted | No |
-| R7 | Evidence / Assurance Model | RFC-007 | Proposed | No |
+| R7 | Evidence / Assurance Model | RFC-007 | Researching | No |
 | R8 | Product Engineering Model | RFC-008 | Proposed | No |
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
