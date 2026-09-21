@@ -86,16 +86,28 @@ Equipment
 - Canonical Equipment concepts do not need to become Runtime-native objects; existing Network / sensory / action lowering remains authoritative for execution.
 - Exact representation is still open: the semantic identity may extend the existing artifact hash domain or use an explicitly bound Equipment semantic version.
 
+### Resolved in RN-018
+
+- Identity must be split into Equipment Definition, Bound Semantic Configuration, Deployment Binding, and Invocation / Execution Context.
+- Every behavior-changing value must be identity/evidence-bound, but only Equipment Definition changes redefine the Equipment model.
+- Parameter classification is determined by declared semantic role, not by data type or source-code location.
+- A behavior-changing value may be invariant definition content or an explicitly configurable semantic parameter; configurable does not imply mutable/unversioned.
+- Specific operation arguments such as `MoveTo(Process)` are invocation context when the operation signature permits them.
+- Vendor/hardware addressing and physical-asset assignment belong to deployment binding by default.
+- Low-level threshold/leak values are not automatically Equipment parameters when they are merely compiler lowering details.
+- Offline diagnostics must be able to identify the active semantic configuration values.
+
 ### Active next
 
-- Which Equipment definition/value changes must change semantic identity?
-- Which values are deployment/configuration choices that may vary without redefining the Equipment model?
-- Test the identity boundary against TransferCell timing, threshold/leak, operation target/priority, and physical/vendor binding values.
+- What minimum deterministic lowering contract connects canonical EquipmentRole / Observation / Condition / Operation semantics to existing Network / SensoryBinding / ActionBinding identities?
+- What must be preserved so execution equivalence, source-level diagnostics, and canonical semantic identity remain trustworthy?
+- Which relations remain high-level metadata versus which must have direct executable projections?
 
 ### Deferred
 
 - concrete serialization/hash/schema layout;
 - runtime tuning/configuration API;
+- activation/hot-reload behavior;
 - reusable role/profile composition mechanics;
 - vendor/physical-asset metadata schemas;
 - UI hierarchy.
@@ -187,9 +199,20 @@ Operation
 
 RN-017 rejects source-map-only semantics. Equipment concepts/relations needed for production interpretation must survive lowering as canonical deployment-bound semantic identity, while SymbolMap remains source provenance/display metadata.
 
-The next active uncertainty is parameter-versus-definition semantic identity.
+RN-018 separates identity into:
 
-No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, hash-layout choice, or implementation change is authorized.
+~~~text
+I1 Equipment Definition
+I2 Bound Semantic Configuration
+I3 Deployment Binding
+I4 Invocation / Execution Context
+~~~
+
+All deterministic behavior-changing values must be identity/evidence-bound, but only I1 changes redefine the Equipment model.
+
+The next active uncertainty is the minimum deterministic lowering contract from canonical Equipment semantics to existing executable identities.
+
+No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, parameter service, hot-reload behavior, or implementation change is authorized.
 
 ## Cross-domain research hooks
 
