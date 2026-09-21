@@ -2659,3 +2659,29 @@ deterministic search order
 + resource-limit result semantics
 + stable counterexample selection
 ~~~
+
+---
+
+## 42. RFC-004 Deterministic Search Result Semantics — 2026-09-21
+
+RN-037:
+
+- `docs/RESEARCH_NOTES/RN-037-DETERMINISTIC-SEARCH-ORDER-AND-RESOURCE-LIMITS.md`
+
+First traversal:
+
+~~~text
+breadth by external decision depth
+then canonical successor order
+~~~
+
+Results distinguish complete finite-domain exhaustion from incomplete/resource-limit termination.
+
+`IncompleteResourceLimit` is never PASS.
+
+Next:
+
+~~~text
+counterexample replay artifact
++ deterministic reduction/replay equivalence
+~~~
