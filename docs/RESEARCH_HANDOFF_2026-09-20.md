@@ -1670,3 +1670,102 @@ execution engine or weakening Safety authority?
 ~~~
 
 Do not begin with a broad temporal-logic operator survey.
+
+
+---
+
+## 26. RFC-003 Procedure / Control Contract Boundary — 2026-09-21
+
+RFC-003 is now **Researching** in Convergence mode.
+
+RN-021:
+
+- `docs/RESEARCH_NOTES/RN-021-PROCEDURE-VS-CONTROL-CONTRACT-SEMANTICS.md`
+
+First conclusion:
+
+~~~text
+Procedure Progression
+    causal
+    requests Operations
+    waits on Conditions
+    determines later progression
+    lowers to existing executable Ganglion semantics
+
+Control Contract
+    observational
+    states obligations over Equipment/execution evidence
+    does not emit Operations
+    does not authorize physical actions
+    remains independently checkable
+~~~
+
+A one-layer object that both drives execution and independently verifies it is rejected.
+
+Reason:
+
+- if it remains M19-style execution-blind, it cannot drive the procedure;
+- if ordinary execution consumes the verifier contract, M19 black-box independence is lost.
+
+Both layers consume the same canonical RFC-002 subjects:
+
+~~~text
+Operation Clamp.Close
+Condition ClampClosed
+Operation ChuckVacuum.Enable
+Condition VacuumEstablished
+Operation TransferAxis.MoveTo(location)
+~~~
+
+The same temporal phrase may appear in both layers with different authority.
+
+Example:
+
+~~~text
+Procedure:
+    await VacuumEstablished within 1500 ms
+    -> affects progression
+
+Contract:
+    after Vacuum.Enable,
+    VacuumEstablished must occur within 1500 ms
+    -> observation/conformance only
+~~~
+
+Safety remains independent:
+
+~~~text
+Operation request
+!= authorization
+!= dispatch
+!= physical completion
+~~~
+
+Current minimal Procedure concepts justified by the TransferCell target:
+
+~~~text
+invoke
+await
+ordered progression
+bounded await
+terminal progression result
+instance/correlation scope
+~~~
+
+No loops, broad branching, concurrency, compensation, or general scripting are justified yet.
+
+Next RFC-003 question:
+
+~~~text
+For Enable Vacuum -> VacuumEstablished within 1500 ms:
+
+1. what exact event starts the deadline?
+2. what evidence closes it successfully?
+3. how are arbitration rejection, Safety denial,
+   dispatch failure/no-dispatch, Unknown/stale observation,
+   and ordinary timeout classified?
+4. which results belong to Procedure progression
+   versus independent Contract findings?
+~~~
+
+Do not begin broad temporal-operator research until this boundary is resolved.
