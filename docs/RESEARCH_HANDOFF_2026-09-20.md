@@ -3390,3 +3390,67 @@ RFC-010 remains Proposed/untriggered pending concrete use case
 ~~~
 
 No further conceptual RFC expansion should occur without an explicit evidence-bearing trigger.
+
+---
+
+## 70. Architecture Convergence / M21 Promotion — 2026-09-22
+
+RN-064:
+
+- `docs/RESEARCH_NOTES/RN-064-ARCHITECTURE-CONVERGENCE-AND-M21-PROMOTION.md`
+
+The user explicitly moved from strict research-only convergence to the first specification/implementation lifecycle slice.
+
+Current architecture decision:
+
+~~~text
+EquipmentRole / Observation / Condition / leaf Operation
+    -> canonical Equipment identity
+    -> deterministic semantic projection/lowering
+    -> existing Network / SensoryBinding / ActionBinding
+    -> existing Runtime
+    -> ActionIntent
+    -> existing Control / Safety / ActionExecution
+~~~
+
+Owning implementation contracts are now committed:
+
+- `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.md`
+- `docs/M21_ACCEPTANCE.md`
+- `docs/ADR/ADR-026-equipment-semantics-above-runtime.md`
+
+Critical M21 identity rule:
+
+~~~text
+OperationInvocationId
+    = deterministic semantic identity from
+      OperationId + admitted root Spike.Sequence
+
+CorrelationSequence remains context/grouping only.
+~~~
+
+M21 does not add a second execution engine and does not implement Procedure, Job/Product runtime orchestration, Alarm, Studio, Explorer, RFC-010, RFC-011 performance work, or real hardware/vendor work.
+
+Research state remains:
+
+~~~text
+Accepted:
+    RFC-001 / 002 / 003 / 005 / 006 / 007 / 008 / 009
+
+Deferred:
+    RFC-004
+    RFC-011
+
+Untriggered:
+    RFC-010
+~~~
+
+Next repository phase:
+
+~~~text
+M21 implementation
+following SDD 28 implementation order
+with M21 Acceptance as the hard gate
+~~~
+
+Do not reopen broad research unless implementation evidence hits an explicit SDD stop condition.
