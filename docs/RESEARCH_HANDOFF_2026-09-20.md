@@ -3165,3 +3165,30 @@ Next:
 ~~~text
 RFC-008 closure assessment
 ~~~
+
+---
+
+## 61. RFC-008 Product Engineering Research Closure — 2026-09-21
+
+RN-055:
+
+- `docs/RESEARCH_NOTES/RN-055-RFC-008-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+RFC-008 is now Accepted at research level under Option A:
+
+~~~text
+bounded discrete manual motion included
+true hold-to-run Jog deferred
+~~~
+
+Accepted product boundary:
+
+~~~text
+ProductParameterSet
+JobExecution
+CommissioningSession
+Alarm projection
+explicit semantic admission
+~~~
+
+No implementation authorization follows from acceptance.
