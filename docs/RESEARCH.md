@@ -115,7 +115,7 @@ If a question cannot identify a plausible decision-changing result, it should re
 | R3 | Control Contract Model | RFC-003 | Proposed | No |
 | R4 | Deterministic Model Explorer | RFC-004 | Proposed | No |
 | R5 | Physical Effect / Recovery Model | RFC-005 | Proposed | No |
-| R6 | Engineering Diagnostics Model | RFC-006 | Researching | No |
+| R6 | Engineering Diagnostics Model | RFC-006 | Accepted | No |
 | R7 | Evidence / Assurance Model | RFC-007 | Proposed | No |
 | R8 | Product Engineering Model | RFC-008 | Proposed | No |
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
