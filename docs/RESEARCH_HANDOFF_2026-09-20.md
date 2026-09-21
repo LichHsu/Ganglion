@@ -2715,3 +2715,25 @@ Next:
 RFC-004 closure assessment
 with explicit empirical bug-discovery gate
 ~~~
+
+---
+
+## 44. RFC-004 Deferred Pending Prototype Evidence — 2026-09-21
+
+RN-039:
+
+- `docs/RESEARCH_NOTES/RN-039-RFC-004-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+Semantic basis is sufficiently bounded, but the explicit promotion criterion requiring one useful ordering/timing bug discovery has not been empirically demonstrated.
+
+RFC-004 is Deferred until an authorized bounded-explorer experiment can test:
+
+~~~text
+representative property
+bounded domain
+counterexample discovery
+resource/state counts
+witness replay equivalence
+~~~
+
+Further semantic feature expansion is not justified before that experiment.
