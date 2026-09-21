@@ -1864,3 +1864,115 @@ Satisfied / Unsatisfied / Unknown,
 freshness / staleness,
 level versus event conditions
 ~~~
+
+
+---
+
+## 28. RFC-003 Level Condition Truth / Validity Semantics — 2026-09-21
+
+RN-023:
+
+- `docs/RESEARCH_NOTES/RN-023-LEVEL-CONDITION-TRUTH-PERSISTENCE-AND-VALIDITY.md`
+
+User-selected TransferCell semantics are now explicit:
+
+~~~text
+ClampClosed true five seconds ago
++ no new data
+    -> remains Satisfied
+
+sensor reports Unknown
+    -> Unknown / unresolved
+
+ClampClosed
+    -> persistent level Condition
+~~~
+
+Canonical first truth domain:
+
+~~~text
+Satisfied
+Unsatisfied
+Unknown
+~~~
+
+Rules:
+
+~~~text
+Good + true
+    -> Satisfied
+
+Good + false
+    -> Unsatisfied
+
+Unknown / Bad
+    -> Unknown
+
+no new evidence
+    -> retain current level
+~~~
+
+There is no implicit time decay.
+
+~~~text
+elapsed time alone
+    != stale
+~~~
+
+Freshness/max-age semantics must be explicit. When explicit validity expires:
+
+~~~text
+Condition -> Unknown
+~~~
+
+because lost freshness removes knowledge; it does not prove the physical opposite.
+
+Connection generation/reconciliation is a validity epoch boundary:
+
+~~~text
+within established generation:
+    no new data -> retain
+
+new generation:
+    previous-generation level is not new-generation evidence
+    authoritative reconciliation establishes the new level
+~~~
+
+`await C` for a level Condition evaluates current valid truth:
+
+~~~text
+Satisfied
+    -> immediate progress
+
+Unsatisfied
+    -> wait
+
+Unknown
+    -> wait unresolved
+~~~
+
+Occurrence Conditions are separate:
+
+~~~text
+event occurrence
+    exists at a logical boundary
+    does not remain true forever
+    needs after/since/within scope
+~~~
+
+This distinction prevents old WaferDetected-like events from behaving like persistent state.
+
+Safety may impose stricter freshness than ordinary Procedure logic; RFC-003 level persistence does not weaken independent Safety authority.
+
+Next RFC-003 question:
+
+~~~text
+obligation / correlation instance identity
+
+ProcedureInstance
+-> OperationInvocation
+-> ActionExecution
+-> related Condition evidence
+~~~
+
+The goal is to prevent repeated/overlapping operations from satisfying each other's `within`, `before`, or WHY-NOT obligations.
