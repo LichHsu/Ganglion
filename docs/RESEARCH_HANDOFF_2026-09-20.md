@@ -1493,3 +1493,63 @@ to existing Network / SensoryBinding / ActionBinding identities
 ~~~
 
 Do not design compiler schema or runtime tuning APIs yet.
+
+
+---
+
+## 24. RFC-002 Deterministic Lowering Contract — 2026-09-21
+
+RN-019:
+
+- `docs/RESEARCH_NOTES/RN-019-MINIMUM-DETERMINISTIC-EQUIPMENT-LOWERING-CONTRACT.md`
+
+The Equipment lowering contract is now defined as semantic preservation plus explicit projection, not permanent graph-shape equivalence.
+
+Required invariants:
+
+~~~text
+L1 deterministic lowering
+L2 Equipment-level observable semantic preservation
+L3 many-to-many Equipment↔generated projection allowed
+L4 bidirectional diagnostic correspondence
+L5 no hidden second Equipment interpreter
+L6 compiler/lowering version binding
+L7 optimization preserves semantic + evidence projection
+L8 explicit evidence frontiers
+~~~
+
+Primitive projection boundary:
+
+~~~text
+EquipmentRole
+    canonical identity / ownership
+    no dedicated Runtime node required
+
+Observation
+    ↔ SemanticInput / sensory admission
+    ↔ generated source identity where applicable
+
+Condition
+    ↔ designated executable satisfaction/occurrence projection
+    may lower to multiple generated definitions
+
+leaf physical Operation
+    ↔ ActionBinding
+    ↔ ActionIntent
+
+composite Operation
+    stable canonical identity + projection hooks
+    detailed ordering/completion/deadline/failure semantics remain RFC-003
+~~~
+
+Canonical semantic relations such as `contains / requires / targets / composes` do not need one-to-one Runtime edges and must not be reconstructed from generated topology.
+
+Future compiler optimization may change generated graph structure if Equipment observable behavior, canonical identity, Safety/authority boundaries, and accepted diagnostic/evidence projection remain preserved.
+
+Next RFC-002 task:
+
+~~~text
+closure assessment
+~~~
+
+Determine whether RFC-002 itself can close at semantic level or whether the "complete Transfer Cell" promotion criterion is explicitly dependent on RFC-003 Operation/Contract semantics.
