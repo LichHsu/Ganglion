@@ -116,15 +116,27 @@ evidence
 - RFC-003 / RFC-005 are not reopened for Jog semantics in this research cycle.
 - Jog may reopen later only on an explicit product requirement for continued-presence/lease/stop/recovery semantics.
 
+### Resolved in RN-052
+
+- Alarm is a versioned product projection over authoritative semantic evidence, not a new control authority.
+- Not every Safety denial, lifecycle failure, recovery ambiguity, or verifier finding automatically becomes an Alarm; AlarmPolicy decides projection.
+- Alarm acknowledgement is orthogonal to source truth and cannot authorize actions, clear Safety denial, resume Procedure, or resolve recovery.
+- Alarm clear requires declared semantic clear evidence; optional latch/reset affects only Alarm projection state.
+- AlarmHistory is append-only derived product evidence and does not affect execution.
+- Diagnostic/verifier findings remain distinct from operational alarms; offline findings may project to post-run engineering/non-conformance alarms but cannot retroactively affect completed control.
+- AlarmPolicy changes create new projection identity rather than mutating historical control evidence.
+
 ### Active next
 
-- Define Alarm Projection versus diagnostic / verifier findings.
-- Determine which execution/safety/recovery facts can project into operator-facing alarm instances without making alarms causal control state.
-- Define acknowledgement/clear/history boundaries without bypassing underlying semantic facts.
+- Define which product state remains outside deterministic NCS semantics.
+- Define the exact admission boundary for Job/manual/recipe/mode requests into control-relevant semantic inputs.
+- Preserve execution when HMI/product services restart or fail.
+- Prevent product-side queues/databases/alarm state from becoming hidden Runtime state.
 
-### Deferred until alarm semantics are fixed
+### Deferred until product/runtime separation is fixed
 
-- product/runtime state separation closure.
+- complete recipe + Job + commissioning + alarm scenario;
+- RFC-008 closure assessment.
 
 ## 6. Must Preserve
 
@@ -152,7 +164,11 @@ RN-049 establishes ProductParameterSet as immutable pre-bound I4 Job/invocation 
 
 RN-050 establishes one immutable JobActivationContext around one top-level Procedure invocation, with recovery preserving the same Job context.
 
-RN-051 establishes the discrete manual/commissioning authority path and exposes one product-scope decision: whether true hold-to-run Jog is required in the first RFC-008 phase.
+RN-051 establishes the discrete manual/commissioning authority path; Option A defers true hold-to-run Jog.
+
+RN-052 establishes Alarm as a product projection over semantic evidence, with acknowledgement/clear unable to rewrite underlying control facts.
+
+The next active question is the product/runtime admission boundary.
 
 ## 11. Decision
 
@@ -164,6 +180,7 @@ Active evidence note:
 - `docs/RESEARCH_NOTES/RN-049-PRODUCT-PARAMETER-SET-AND-JOB-BINDING.md`
 - `docs/RESEARCH_NOTES/RN-050-JOB-ACTIVATION-AND-RECOVERY-BOUNDARY.md`
 - `docs/RESEARCH_NOTES/RN-051-MANUAL-COMMISSIONING-AUTHORITY-AND-JOG-FRONTIER.md`
+- `docs/RESEARCH_NOTES/RN-052-ALARM-PROJECTION-AND-DIAGNOSTIC-BOUNDARY.md`
 
 No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
