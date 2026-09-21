@@ -2382,3 +2382,54 @@ a controller-observed effect/Condition occurrence
 to one specific ActionExecution
 without claiming unsupported actual causality?
 ~~~
+
+---
+
+## 34. RFC-005 Execution-Bound Effect Evidence — 2026-09-21
+
+RN-029:
+
+- `docs/RESEARCH_NOTES/RN-029-EXECUTION-BOUND-EFFECT-EVIDENCE.md`
+
+Accepted distinction:
+
+~~~text
+A0 Shared Condition State
+A1 Temporal Response Evidence
+A2 Execution-Bound Effect Evidence
+C3 Actual Causality
+~~~
+
+Current M14 observation + CorrelationSequence supports state/temporal reasoning but does not prove per-execution effect attribution.
+
+A2 requires an explicit authority-bearing mapping:
+
+~~~text
+ActionExecution
+<-> device/external execution identity
+<-> effect evidence identity
+~~~
+
+Research-level relations:
+
+~~~text
+satisfies-obligation
+effect-evidence-for
+~~~
+
+`effect-evidence-for` is evidence association, not `caused-by`.
+
+Manual/external intervention can satisfy a plain Condition/ResponseWithin requirement without satisfying a stronger per-command effect requirement.
+
+One shared persistent level may satisfy multiple A0/A1 obligations; A2 evidence is not reused across executions unless explicitly supported by the evidence authority.
+
+Next RFC-005 question:
+
+~~~text
+minimum physical-effect identity across
+- discrete idempotent set-state action
+- position/motion action
+- long-running process action
+~~~
+
+with focus on partial/repeated/continuous effects and whether terminal Completed is sufficient.
