@@ -35,6 +35,9 @@ Trace / Snapshot / Replay observe the semantic runtime without affecting it.
 
 ## Planned modules
 
+### `Ganglion.Equipment`
+Canonical immutable Equipment engineering semantics introduced by M21: Equipment Definition, Role, Observation, Condition, leaf Operation, typed identities, and semantic relations. It is a compile-time/engineering semantic layer above the deterministic execution substrate; Runtime does not interpret Equipment objects.
+
 ### `Ganglion.Core`
 Pure semantic contracts and value types: IDs, logical time, spike, neuron/synapse definitions, state contracts, network definitions, action intents, faults, and snapshot models. No hardware, UI, IPC, database, or wall-clock dependency.
 
@@ -126,3 +129,30 @@ Offline M19 verifier-side pattern compiler. It consumes human-authored `.gnga` p
 
 ### `Ganglion.LogVerifier`
 Independent static consumer of frozen M18 execution evidence. It loads only immutable log bytes plus `.gngp`, validates canonical/hash-chain integrity, checks universal Ganglion control/evidence relationships, then evaluates NCS-specific property rules. It does not reference or instantiate LocalHost, Production, Hosting, Runtime, Control, Safety, Hardware, Vendors, or Simulation.
+
+
+## M21 equipment semantic topology
+
+```text
+Equipment authoring
+      |
+      v
+Ganglion.Equipment canonical semantics
+      |
+      v
+Ganglion.Compiler
+      | deterministic lowering + semantic projection
+      v
+Network / SensoryBinding / ActionBinding
+      |
+      v
+Ganglion.Hosting -> Ganglion.Runtime
+      |                 |
+      |                 v
+      |             ActionIntent
+      |                 |
+      +-----------------v
+              Control -> Safety -> ActionExecution
+```
+
+Runtime remains the single execution engine. `Ganglion.Runtime` must not depend on `Ganglion.Equipment`. Product/Job/Alarm/Studio surfaces remain outside Runtime state.
