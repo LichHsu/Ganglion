@@ -1021,3 +1021,58 @@ Immutable log v1 can strongly explain arbitration rejection and Safety denial, b
 WN-G remains the next active uncertainty. Runtime has failed-evaluation information, but immutable log v1 does not retain NeuronEvaluationRecord non-emission evidence.
 
 Do not start causal diff, counterfactual execution, diagnostic UI, or log/schema implementation from this result.
+
+
+---
+
+## 17. RFC-006 Generation-Absence Research — 2026-09-21
+
+RN-012:
+
+- `docs/RESEARCH_NOTES/RN-012-GENERATION-ABSENCE-FAILED-DERIVATION-WITNESS.md`
+
+WN-G is now bounded as:
+
+~~~text
+candidate derivation
++
+closed boundary
++
+emission status
++
+decision-sufficient failed-derivation witness
++
+coverage/evidence-completeness proof
+~~~
+
+Runtime-level diagnostic classes now include:
+
+~~~text
+Produced
+NotYet
+EvaluatedNoEmission
+SuppressedByRefractory
+TemporalAttemptSuperseded
+RuntimeFaulted
+NoObservedDerivationAttempt (only with coverage)
+Partial / Unavailable
+Invalid / Contradictory
+~~~
+
+Important limitation:
+
+> "Missing prerequisite" is not a safe Runtime-level conclusion merely because one incoming event is absent.
+
+Named prerequisite explanations require explicit higher-level dependency semantics from authoring/equipment/contract research.
+
+Current live Runtime/snapshot retains enough raw information for many WN-G distinctions. Immutable log v1 does not retain non-emitting NeuronEvaluationRecord evidence and therefore cannot generally provide exact frozen-log WN-G.
+
+Full evaluation-history retention is not a semantic requirement. A future evidence representation may instead be replay-complete or preserve a semantically lossless failed-derivation summary plus coverage. No representation is selected here.
+
+Next RFC-006 uncertainty:
+
+~~~text
+FirstDivergence / causal diff alignment
+~~~
+
+Counterfactual WHAT-IF remains deferred.
