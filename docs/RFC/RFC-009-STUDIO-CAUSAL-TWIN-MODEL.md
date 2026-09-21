@@ -1,6 +1,6 @@
 # RFC-009 — Studio and Causal Twin Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R9  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -95,11 +95,25 @@ Client authority boundaries, self-describing metadata, runtime-independent UI co
 
 ## 11. Current Recommendation
 
-Defer implementation. Research the interaction/data model after core semantic RFCs advance.
+Continue RFC-009 in **Convergence** mode.
+
+RN-056 selected RFC-009 after RFC-008 closure because all explicit semantic dependencies are now accepted.
+
+First locked question:
+
+> What client authority classes and data contracts let read-only Studio/Causal Twin clients inspect live or historical semantic state, causality, source provenance, evidence frontiers, and product context without gaining accidental control authority or coupling UI availability to execution?
+
+Start from authority/process/data boundaries before UI framework or transport choices.
 
 ## 12. Decision
 
 Not decided.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-056-POST-RFC008-NEXT-RESEARCH-SELECTION.md`
+
+No UI framework, process implementation, transport extension, or control-client implementation is authorized.
 
 ## Cross-domain research hooks
 
