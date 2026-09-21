@@ -63,20 +63,32 @@ Equipment
 - One unqualified mutable `State` concept must not collapse definition, observation, command, outcome, and physical truth.
 - Vendor/hardware addresses must remain outside semantic control identity.
 
+### Resolved in RN-016
+
+- The minimum first-layer vocabulary is `EquipmentRole + Observation + Condition + Operation`.
+- Typed semantic relations are required: containment, observation ownership, derivation, requirement/dependency, operation target, and operation composition.
+- A separate universal `Module / Station / Device` hierarchy is not required; role containment plus future profiles/classifications are sufficient until distinct semantics appear.
+- `Signal` remains a deployment/binding concern rather than an equipment-facing primitive.
+- Generic `State` is not required; observed facts, derived conditions, operation requests, and physical truth remain separate.
+- `Capability` is currently derivable from a Role's declared Operations rather than a first-class entity.
+- `Parameter` is currently semantic definition content when it changes behavior, not a required standalone entity.
+- `StartTransfer` is better understood as requesting/invoking the `Transfer` Operation than as a physical Observation.
+- Domain-level WHY-NOT requires explicit semantic dependency such as `requires`; Runtime topology alone cannot name a missing prerequisite.
+- Detailed procedural ordering/deadline/failure semantics remain primarily an RFC-003 concern.
+
 ### Active next
 
-- What is the **minimum Equipment Role vocabulary** needed to express the TransferCell without exposing low-level neurons for ordinary logic?
-- Which of these concepts change control meaning versus being engineering metadata?
-- How do observations, conditions, capabilities/operations, and parameters map to existing SemanticInput / ActionIntent / deterministic lowering semantics?
-- Which higher-level dependency relations are explicit enough to support domain-level WHY-NOT such as "ClampClosed was missing"?
+- Must EquipmentRole / Observation / Condition / Operation survive deterministic lowering as canonical semantic identities in the compiled artifact?
+- Or is source-map-only provenance sufficient after lowering?
+- What diagnostic/evidence guarantees fail if the high-level identity exists only in source metadata?
 
-### Deferred until the minimum vocabulary is known
+### Deferred
 
-- exact Equipment IR/artifact placement;
-- parameter-versus-definition versioning rules;
-- reusable module composition rules;
-- source-map/evidence projection details;
-- vendor/physical-asset metadata schemas.
+- serialization/schema shape;
+- parameter-versus-definition versioning mechanics;
+- reusable role/profile composition rules;
+- vendor/physical-asset metadata schemas;
+- UI hierarchy.
 
 ## 6. Design Constraint
 
@@ -147,9 +159,22 @@ Current accepted research boundary:
 
 > RFC-002 models stable logical equipment roles, their semantic observations/conditions, and requested operations. Physical assets, vendor identities, and unqualified physical truth remain outside that base semantic identity.
 
-Active evidence note:
+Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-015-EQUIPMENT-ROLE-ASSET-AND-OBSERVED-STATE-BOUNDARY.md`
+- `docs/RESEARCH_NOTES/RN-016-MINIMUM-EQUIPMENT-VOCABULARY-FOR-TRANSFERCELL.md`
+
+RN-016 reduces the first-layer vocabulary to:
+
+~~~text
+EquipmentRole
+Observation
+Condition
+Operation
++ typed semantic relations
+~~~
+
+The next active uncertainty is the compiled-artifact identity boundary for those concepts.
 
 No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, or implementation change is authorized.
 
