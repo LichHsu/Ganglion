@@ -2988,3 +2988,29 @@ the control artifact, and what identity/activation boundary
 keeps them deterministic/auditable without silent topology
 or Safety-authority mutation?
 ~~~
+
+---
+
+## 54. RFC-008 Product Parameter / Job Binding — 2026-09-21
+
+RN-049:
+
+- `docs/RESEARCH_NOTES/RN-049-PRODUCT-PARAMETER-SET-AND-JOB-BINDING.md`
+
+Accepted split:
+
+~~~text
+I1 ParameterDeclaration
+I2 MachineSemanticConfiguration
+I3 DeploymentBinding
+I4 ProductParameterSet / Job invocation values
+~~~
+
+ProductParameterSet is immutable, identity-bearing, evidence-visible, and does not mutate Safety authority.
+
+Next:
+
+~~~text
+minimum Job activation/recovery lifecycle
+without a second workflow Runtime
+~~~
