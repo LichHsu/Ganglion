@@ -94,21 +94,28 @@ The physical bundle/container format is secondary.
 - Freshness is independent of authenticity and may require claim-specific anti-replay evidence.
 - A generic `trusted` flag or ordinal trust level is rejected.
 
+### Resolved in RN-045
+
+- The original Run Evidence Core is immutable; redaction never mutates or reuses the original Core identity.
+- A redacted export is a new derived Evidence View binding source Core identity and DisclosurePolicy identity.
+- Object-level include/omit is the preferred first disclosure primitive.
+- Field/record transformation creates a new derived object with its own exact identity and does not preserve original exact-byte/hash-chain claims automatically.
+- A redacted view explicitly distinguishes intentional withholding/transformation from original absence and later loss.
+- Claim-relative completeness is re-evaluated for the redacted view; a disclosure policy cannot declare itself Complete by fiat.
+- Known contradictions cannot be hidden by redaction and reclassified as Partial/Unavailable.
+- Selective-disclosure cryptography is deferred until a concrete requirement needs it.
+
 ### Active next
 
-- Define minimal redaction/disclosure semantics for evidence export.
-- Decide whether redacted exports are derived evidence objects rather than mutations of the original Run Evidence Core.
-- Preserve claim-relative completeness/integrity without implying omitted material never existed.
+- Define minimal retention semantics for evidence availability over time.
+- Distinguish deletion/expiration/archive unavailability from semantic Unknown and redaction.
+- Determine what retention changes may affect future Assessments without changing historical Run Evidence Core identity.
 
-### Deferred until redaction semantics are fixed
+### Deferred until retention semantics are fixed
 
-- retention/export duration policy;
-- physical container/file format.
-
-- partial-evidence result taxonomy;
-- cryptographic authenticity/attestation separation;
-- redaction/retention/export policy;
-- physical container/file format.
+- physical container/file format;
+- regulatory/domain-specific retention periods;
+- storage technology.
 
 ## 6. Assurance Levels
 
@@ -150,9 +157,9 @@ RN-043 establishes claim-relative evidence completeness/frontier semantics.
 
 RN-044 separates integrity, authenticity, attestation, verifier independence, semantic evidence authority, and freshness into independent assurance dimensions.
 
-The next active question is redaction/disclosure semantics.
+RN-045 establishes immutable original cores plus derived redacted Evidence Views.
 
-Continue to defer physical container and cryptographic attestation design.
+The next active question is evidence retention/availability semantics. Physical container, storage technology, and PKI/attestation implementation remain deferred.
 
 ## 13. Decision
 
@@ -165,6 +172,7 @@ Active evidence notes:
 - `docs/RESEARCH_NOTES/RN-042-EVIDENCE-CONTENT-ADDRESSING-AND-REFERENCE-RULES.md`
 - `docs/RESEARCH_NOTES/RN-043-CLAIM-RELATIVE-EVIDENCE-COMPLETENESS.md`
 - `docs/RESEARCH_NOTES/RN-044-ASSURANCE-TRUST-DIMENSION-SEPARATION.md`
+- `docs/RESEARCH_NOTES/RN-045-REDACTED-EVIDENCE-VIEWS.md`
 
 No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
