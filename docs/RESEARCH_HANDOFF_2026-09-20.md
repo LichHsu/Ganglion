@@ -1769,3 +1769,98 @@ For Enable Vacuum -> VacuumEstablished within 1500 ms:
 ~~~
 
 Do not begin broad temporal-operator research until this boundary is resolved.
+
+
+---
+
+## 27. RFC-003 Dispatch-Anchored Deadline Semantics — 2026-09-21
+
+RN-022:
+
+- `docs/RESEARCH_NOTES/RN-022-DISPATCH-ANCHORED-RESPONSE-DEADLINE-SEMANTICS.md`
+
+First canonical physical-response obligation:
+
+~~~text
+anchor:
+    validated ActionDispatched
+
+target:
+    declared RFC-002 Condition satisfied
+
+deadline:
+    D in Ganglion logical time
+~~~
+
+Why dispatch:
+
+~~~text
+ActionIntent / Arbitration / Safety
+    are pre-dispatch authority stages
+
+ActionDispatched
+    proves the authorized command reached
+    the external execution boundary
+
+Accepted / Started
+    occur later and would exclude
+    external acceptance/start latency
+~~~
+
+Success is Equipment Condition satisfaction, not ActionOutcome.Completed unless an explicit Equipment semantic mapping says otherwise.
+
+Classification:
+
+~~~text
+Arbitration rejected
+    Procedure: OperationRejected
+    dispatch-response Contract: NotTriggered
+
+Safety denied
+    Procedure: OperationDenied
+    dispatch-response Contract: NotTriggered
+
+Dispatch fault / ambiguous boundary
+    Procedure: DispatchFault / Indeterminate
+    Contract: Partial / Unavailable
+
+ActionDispatched
+    bounded wait / obligation opens
+
+Outcome Accepted / Started / Completed only
+    does not close Condition wait
+
+Outcome Failed / Cancelled
+    Procedure may terminate early
+    pure dispatch->Condition Contract remains open
+    unless lifecycle failure is explicitly a violation predicate
+
+Condition satisfied before deadline
+    Procedure progresses
+    Contract Satisfied
+
+No Condition satisfaction by deadline
+    true DeadlineExpired / ViolatedDeadline
+~~~
+
+Explicit Unknown/Bad/stale semantic evidence is distinct from evidence missing from the retained surface.
+
+~~~text
+semantic Unknown
+    known evidence state; does not satisfy Condition
+
+evidence gap
+    Partial / Unavailable
+    never guessed as violation from absence alone
+~~~
+
+The canonical D is logical time. Physical wall-clock response guarantees require a trusted physical-time mapping/evidence boundary and are not created by RFC-003 wording alone.
+
+Next RFC-003 question:
+
+~~~text
+minimum Condition truth / validity semantics:
+Satisfied / Unsatisfied / Unknown,
+freshness / staleness,
+level versus event conditions
+~~~
