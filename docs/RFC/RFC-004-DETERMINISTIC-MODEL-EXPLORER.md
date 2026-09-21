@@ -1,6 +1,6 @@
 # RFC-004 — Deterministic Model Explorer
 
-**Status:** Researching  
+**Status:** Deferred — awaiting bounded explorer prototype evidence  
 **Research ID:** R4  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -133,40 +133,63 @@ Bounded domains, state identity, deterministic search order, resource limits, re
 
 ## 12. Current Recommendation
 
-Continue RFC-004 in **Convergence** mode.
 
-RN-034 selected RFC-004 as the next active P0 dependency after RFC-005 closure.
 
-RN-035 establishes the first explorer node identity:
+Stop semantic expansion and defer RFC-004 until bounded explorer prototype evidence is authorized.
+
+
+
+Accepted semantic basis:
+
+
 
 ~~~text
-Runtime future state
-+ ActionIntent projection frontier
-+ external execution/recovery state
-+ physical/Equipment modeled state
-+ RFC-003 obligation monitor state
-+ bounded external-domain generator state
+
+future-relevant semantic state identity
+
+finite semantic input/fault/time domain
+
+deterministic breadth-by-decision-depth search
+
+explicit incomplete/resource-limit result
+
+replayable external-choice witness
+
 ~~~
 
-under one immutable ExplorationContext.
 
-RN-036 establishes finite semantic boundary generation for external inputs, faults, and logical time.
-
-RN-037 fixes deterministic breadth-by-decision-depth traversal, explicit incomplete results, and stable first-counterexample selection.
-
-RN-038 establishes replayable external-choice journals and defers semantic minimization beyond shortest decision-depth selection.
-
-The next active task is RFC-004 closure assessment.
 
 ## 13. Decision
 
-Not decided.
 
-Active evidence note:
+
+**Deferred — awaiting bounded explorer prototype evidence.**
+
+
+
+Evidence chain:
+
+
 
 - `docs/RESEARCH_NOTES/RN-034-POST-RFC005-NEXT-RESEARCH-SELECTION.md`
 
-No explorer implementation, state-hash format, search algorithm, Runtime patch, or formal-tool integration is authorized.
+- `docs/RESEARCH_NOTES/RN-035-EXPLORER-SEMANTIC-STATE-IDENTITY.md`
+
+- `docs/RESEARCH_NOTES/RN-036-FINITE-EXTERNAL-DOMAIN-AND-TIME-BOUNDARIES.md`
+
+- `docs/RESEARCH_NOTES/RN-037-DETERMINISTIC-SEARCH-ORDER-AND-RESOURCE-LIMITS.md`
+
+- `docs/RESEARCH_NOTES/RN-038-REPLAYABLE-COUNTEREXAMPLE-ARTIFACT.md`
+
+- `docs/RESEARCH_NOTES/RN-039-RFC-004-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+
+
+All semantic promotion criteria are answered except the explicit empirical requirement to demonstrate one useful ordering/timing counterexample with a bounded explorer prototype.
+
+
+
+No explorer implementation, production Runtime change, POR, parallel search, or formal-tool integration is authorized.
 
 ## Cross-domain research hooks
 
