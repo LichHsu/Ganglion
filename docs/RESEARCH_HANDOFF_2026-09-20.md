@@ -3212,3 +3212,29 @@ client authority classes
 ~~~
 
 UI framework/transport implementation remain deferred.
+
+---
+
+## 63. RFC-009 Client Authority / Semantic Read Model — 2026-09-21
+
+RN-057:
+
+- `docs/RESEARCH_NOTES/RN-057-STUDIO-CLIENT-AUTHORITY-AND-READ-MODEL.md`
+
+Accepted authority classes:
+
+~~~text
+O1 Observer
+O2 Diagnostic / Analysis
+O3 Engineering Authoring
+O4 Product / Commissioning Control
+~~~
+
+Causal Twin is read-only by default.
+
+Next:
+
+~~~text
+one semantic synchronization boundary
+for topology / state / timeline / WHY / Job / Alarm / evidence views
+~~~
