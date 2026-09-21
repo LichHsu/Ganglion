@@ -84,4 +84,8 @@ For M18 maintenance, use `docs/SDD/25_LOCAL_EXECUTABLE_AND_IMMUTABLE_LOG.md` and
 
 For M19 maintenance, use `docs/SDD/26_INDEPENDENT_ANALYSIS_PATTERN_AND_STATIC_LOG_VERIFICATION.md` and `docs/M19_ACCEPTANCE.md`. Preserve the black-box split: `.gngp` is verifier-side only and must never become an NCS/LocalHost runtime input. M19 v1 `.gngp` is self-contained and embeds the exact canonical target `.gngc`; the embedded artifact is static analysis context only and must never be executed by LogVerifier. `Ganglion.LogVerifier` must not reference LocalHost, Production, Hosting, Runtime, Control, Safety, Hardware, Vendors, or Simulation.
 
-No post-M19 milestone code generation is authorized until its detailed SDD and acceptance contract are committed first.
+M20 is complete under `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md` and `docs/M20_ACCEPTANCE.md`.
+
+For M21 implementation, use `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.md` and `docs/M21_ACCEPTANCE.md` as the owning contracts. M21 may add canonical Equipment semantics, Authoring v2 Equipment syntax, deterministic compiler projection, artifact schema evolution, and leaf Operation admission. It MUST NOT add a second execution engine, Procedure/Job/Alarm/Studio runtime state, overload `CorrelationSequence` as Operation identity, change Runtime SemanticVersion 0.4, or weaken Safety/recovery boundaries.
+
+No post-M21 feature expansion is authorized without its own owning SDD and acceptance contract.
