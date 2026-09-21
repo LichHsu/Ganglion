@@ -105,13 +105,23 @@ This is conceptual vocabulary, not approved syntax.
 - Fresh/per-command effect requirements require explicit correlated occurrence/effect evidence; ownership must not be inferred from temporal proximity, equipment name, Runtime topology, or CorrelationSequence alone.
 - Future offline evidence must preserve or reconstruct the ProcedureInstance / OperationInvocation / ActionIntent / ActionExecution / obligation correspondence.
 
+### Resolved in RN-025
+
+- The first canonical Equipment Contract basis is `RequireAt / ResponseWithin / ForbidWhile / MaxOpen / ForbidUntil`.
+- Every first-basis operator is justified by one of five concrete equipment properties; a broad temporal-logic catalog is not justified.
+- `RequireAt` is a state-at-boundary rule and is not equivalent to M19 `Before`.
+- `ResponseWithin` over a persistent level Condition is not generally equivalent to M19 `EventuallyAfter`, because an already-Satisfied level may satisfy immediately.
+- `ForbidWhile` and `ForbidUntil` have no direct M19 v1 equivalent.
+- `MaxOpen` is the one operator whose semantic shape is directly reusable from M19 once subjects/instance identity are lifted to RFC-003 semantics.
+- Procedure, Contract verification, and bounded exploration share Condition truth, occurrence identity, logical-time windows, interval scope, and active-instance counting; they do not share execution authority.
+- First-layer Procedure primitives remain smaller: invoke / await / ordered progression / bounded await / terminal result / instance scope.
+
 ### Active next
 
-- Derive the minimum temporal operator set from five concrete equipment properties rather than from a general temporal-logic catalog.
-- Determine which operator semantics can be shared unchanged across Procedure evaluation, offline Contract verification, and bounded model exploration.
-- Keep Procedure execution authority distinct even when a predicate/operator has an equivalent observational Contract form.
+- Perform an RFC-003 closure assessment against its promotion criteria.
+- Do not add operators unless one promotion criterion demonstrably cannot be answered from RN-021 through RN-025.
 
-### Deferred until the concrete operator basis is fixed
+### Deferred until closure assessment
 
 - broad temporal-operator inventory;
 - branching/concurrency/retry/compensation;
@@ -231,9 +241,21 @@ obligation -> definition + exact trigger occurrence
 
 `CorrelationSequence` remains context/grouping only. Persistent level Conditions remain shared state; per-invocation fresh/effect claims require explicit correlated evidence.
 
-The next active uncertainty is the minimum temporal operator basis required by five concrete equipment properties.
+RN-025 establishes the first bounded Equipment Contract basis:
 
-No ID encoding, source syntax, Condition storage object, procedure engine, timer implementation, Runtime/log change, contract runtime, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
+~~~text
+RequireAt
+ResponseWithin
+ForbidWhile
+MaxOpen
+ForbidUntil
+~~~
+
+Only `MaxOpen` is directly reusable from M19 v1 without semantic reinterpretation. Existing `Before` and `EventuallyAfter` remain valid occurrence-level verifier primitives but do not define persistent Equipment Condition semantics.
+
+The next active task is an RFC-003 closure assessment.
+
+No contract syntax, ID encoding, source grammar, M19 schema change, Condition storage object, procedure engine, verifier/explorer implementation, Runtime/log change, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
 
 ## Cross-domain research hooks
 
