@@ -1,6 +1,6 @@
 # RFC-008 — Product Engineering Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R8  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -104,11 +104,25 @@ Parameter Set boundaries, manual authority path, alarm projection, runtime/produ
 
 ## 10. Current Recommendation
 
-Use JohnnyArchive as requirement evidence, but redesign product functions around Ganglion invariants.
+Continue RFC-008 in **Convergence** mode.
+
+RN-048 selected RFC-008 after RFC-007 closure because RFC-009 depends on it and RFC-010 lacks a concrete trigger.
+
+First locked question:
+
+> Which engineering/product values may vary by product/job/recipe without redefining the control artifact, and what identity/activation boundary keeps those values deterministic, auditable, and unable to silently mutate topology or Safety authority?
+
+Reuse RFC-002 I1/I2/I3/I4 identity semantics.
 
 ## 11. Decision
 
 Not decided.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-048-POST-RFC007-NEXT-RESEARCH-SELECTION.md`
+
+No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
 ## Cross-domain research hooks
 
