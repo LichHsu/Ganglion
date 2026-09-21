@@ -50,15 +50,29 @@ The physical bundle/container format is secondary.
 
 ## 5. Key Research Questions
 
-- Which identities are mandatory?
-- Which evidence is embedded versus referenced by digest?
-- Can all essential verification remain offline?
-- How is partial evidence represented?
-- What is the trust boundary of vendor evidence?
-- Does Safety policy need canonical identity?
-- Are Equipment Model and Parameter Set separately addressable?
-- How can redaction coexist with integrity claims?
-- What is the retention/export model?
+### Resolved in RN-041
+
+- Evidence is split into an immutable Run Evidence Core plus zero-or-more later Assessments.
+- Mandatory core groups are: executed semantic identity; runtime/control authority identity; start/recovery origin; immutable execution facts; claim-specific external authority evidence when needed.
+- Exact artifact identity, Equipment Definition / Bound Semantic Configuration / Deployment Binding identity, Safety policy identity, adapter/vendor identity/capabilities, recovery origin, and exact frozen execution-log identity are core concerns.
+- Verification/analysis results are derived Assessments and do not redefine the run core.
+- SafetyContext stable identity/version is mandatory when materially used; full context content is additionally required when offline re-evaluation is claimed.
+- A recovered run must bind its recovery/checkpoint/reconciliation origin and must not collapse into a fresh-run identity merely because later state converges.
+- Packaging evidence does not upgrade E0/E1/E2 claims into E3 physical truth.
+
+### Active next
+
+- Which core evidence objects are embedded versus referenced by exact content identity?
+- What content-reference rules make one Run Evidence Core self-consistent without one giant duplicated archive?
+- Which fields are semantic identity versus retrieval hints?
+- How should missing or mismatched referenced content affect later assessment?
+
+### Deferred until reference rules are fixed
+
+- partial-evidence result taxonomy;
+- cryptographic authenticity/attestation separation;
+- redaction/retention/export policy;
+- physical container/file format.
 
 ## 6. Assurance Levels
 
@@ -92,19 +106,20 @@ Continue RFC-007 in **Convergence** mode.
 
 RN-040 selected RFC-007 after RFC-005 closure and RFC-004 empirical defer.
 
-First locked question:
+RN-041 establishes an immutable Run Evidence Core plus zero-or-more attached Assessments.
 
-> What is the minimum mandatory run-level evidence inventory that binds one run to exact control semantics, Equipment/configuration semantics, Safety authority, adapter capabilities, recovery origin, execution evidence, and verification result without duplicating or overstating trust?
+The next active question is content-addressed embed/reference semantics for core evidence objects.
 
-Start with semantic inventory/reference rules before container or cryptography.
+Continue to defer physical container and cryptographic attestation design.
 
 ## 13. Decision
 
 Not decided.
 
-Active evidence note:
+Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-040-POST-RFC004-NEXT-RESEARCH-SELECTION.md`
+- `docs/RESEARCH_NOTES/RN-041-MINIMUM-RUN-LEVEL-EVIDENCE-INVENTORY.md`
 
 No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
