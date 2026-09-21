@@ -2510,3 +2510,38 @@ minimum independent adapter capability declarations
 needed to support restart/effect claims
 without assurance scores/levels
 ~~~
+
+---
+
+## 37. RFC-005 Adapter Capability Vocabulary — 2026-09-21
+
+RN-032:
+
+- `docs/RESEARCH_NOTES/RN-032-MINIMUM-ADAPTER-CAPABILITY-VOCABULARY.md`
+
+Accepted independent capabilities:
+
+~~~text
+RestartSafeDispatch
+ExecutionReconciliation
+AuthoritativeObservationEpoch
+LifecycleEvidence(kinds)
+ExecutionBoundEffectEvidence
+RecoverableExecutionBoundEffectEvidence
+~~~
+
+No ordinal assurance levels are accepted.
+
+Lifecycle Accepted/Started/Completed/Failed/Cancelled are supported evidence kinds, not capability ranks.
+
+Device execution identity is a mechanism, not a semantic guarantee by itself.
+
+No generic SupportsPhysicalTruth boolean is accepted.
+
+Missing required capability must not silently degrade into guessing/blind retry/stronger claim.
+
+Next RFC-005 task:
+
+~~~text
+closure assessment against promotion criteria
+~~~
