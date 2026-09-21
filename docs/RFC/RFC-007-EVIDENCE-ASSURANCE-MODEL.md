@@ -1,6 +1,6 @@
 # RFC-007 — Evidence and Assurance Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R7  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -155,39 +155,107 @@ Mandatory evidence inventory, reference rules, offline verification, partial-evi
 
 ## 12. Current Recommendation
 
-Continue RFC-007 in **Convergence** mode.
 
-RN-040 selected RFC-007 after RFC-005 closure and RFC-004 empirical defer.
 
-RN-041 establishes an immutable Run Evidence Core plus zero-or-more attached Assessments.
+RFC-007 first-phase Evidence / Assurance semantics research is complete.
 
-RN-042 establishes content-addressed evidence closure with embedding/reference treated as packaging policy.
 
-RN-043 establishes claim-relative evidence completeness/frontier semantics.
 
-RN-044 separates integrity, authenticity, attestation, verifier independence, semantic evidence authority, and freshness into independent assurance dimensions.
+Accepted boundary:
 
-RN-045 establishes immutable original cores plus derived redacted Evidence Views.
 
-RN-046 establishes retention as evidence availability rather than historical semantic mutation.
 
-The next active task is RFC-007 closure assessment. Physical container, storage technology, retention periods, and PKI/attestation implementation remain deferred.
+~~~text
+
+Run Evidence Core
+
+    immutable content-addressed semantic closure
+
+
+
+Assessments[]
+
+    zero-or-more later derived evaluations
+
+
+
+Evidence status
+
+    Complete | Partial(frontier) | Unavailable | Invalid/Contradictory
+
+
+
+Assurance dimensions
+
+    exact content identity
+
+    sequence/tamper integrity
+
+    source authenticity
+
+    platform/device attestation
+
+    verifier independence
+
+    semantic evidence authority
+
+    freshness/anti-replay
+
+
+
+Redacted Evidence View
+
+    derived identity, never in-place mutation
+
+
+
+Retention
+
+    future availability/reproducibility, not historical semantic mutation
+
+~~~
+
+
 
 ## 13. Decision
 
-Not decided.
 
-Active evidence notes:
+
+**Accepted — first Evidence / Assurance semantic direction.**
+
+
+
+Evidence chain:
+
+
 
 - `docs/RESEARCH_NOTES/RN-040-POST-RFC004-NEXT-RESEARCH-SELECTION.md`
+
 - `docs/RESEARCH_NOTES/RN-041-MINIMUM-RUN-LEVEL-EVIDENCE-INVENTORY.md`
+
 - `docs/RESEARCH_NOTES/RN-042-EVIDENCE-CONTENT-ADDRESSING-AND-REFERENCE-RULES.md`
+
 - `docs/RESEARCH_NOTES/RN-043-CLAIM-RELATIVE-EVIDENCE-COMPLETENESS.md`
+
 - `docs/RESEARCH_NOTES/RN-044-ASSURANCE-TRUST-DIMENSION-SEPARATION.md`
+
 - `docs/RESEARCH_NOTES/RN-045-REDACTED-EVIDENCE-VIEWS.md`
+
 - `docs/RESEARCH_NOTES/RN-046-EVIDENCE-RETENTION-AND-AVAILABILITY.md`
 
-No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
+- `docs/RESEARCH_NOTES/RN-047-RFC-007-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+
+
+Physical Evidence Bundle container, storage technology, PKI/attestation implementation, selective-disclosure cryptography, and retention periods remain deliberately deferred.
+
+
+
+Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
+
+
+
+No implementation is authorized.
 
 ## Cross-domain research hooks
 
