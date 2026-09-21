@@ -2756,3 +2756,40 @@ binding one run to exact semantics / configuration / Safety / adapter capabiliti
 ~~~
 
 Container and cryptographic mechanisms remain deferred.
+
+---
+
+## 46. RFC-007 Minimum Run-Level Evidence Inventory — 2026-09-21
+
+RN-041:
+
+- `docs/RESEARCH_NOTES/RN-041-MINIMUM-RUN-LEVEL-EVIDENCE-INVENTORY.md`
+
+Accepted split:
+
+~~~text
+Run Evidence Core
+    immutable run/configuration/evidence identity
+
+Assessments[]
+    zero or more later verification/analysis results
+~~~
+
+Core groups:
+
+~~~text
+A Executed semantic identity
+B Runtime/control authority identity
+C Fresh/recovered origin
+D Immutable execution facts
+E Claim-specific external authority evidence
+~~~
+
+Verification result is derived Assessment, not core run identity.
+
+Next RFC-007 question:
+
+~~~text
+content-addressed embed/reference rules
+for Run Evidence Core objects
+~~~
