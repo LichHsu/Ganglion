@@ -2433,3 +2433,39 @@ minimum physical-effect identity across
 ~~~
 
 with focus on partial/repeated/continuous effects and whether terminal Completed is sufficient.
+
+---
+
+## 35. RFC-005 Minimal Physical-Effect Identity — 2026-09-21
+
+RN-030:
+
+- `docs/RESEARCH_NOTES/RN-030-MINIMAL-PHYSICAL-EFFECT-IDENTITY.md`
+
+Accepted model:
+
+~~~text
+ActionExecution
++ semantic effect subject (prefer RFC-002 Observation / Condition)
++ evidence occurrence
++ optional effect-evidence-for relation
+~~~
+
+No universal PhysicalEffectId/lifecycle object is required.
+
+Discrete set-state, motion/position, and long-running process actions all fit this model.
+
+`Failed` does not imply zero effect.
+
+`Completed` is lifecycle evidence only unless an explicit authority-bearing contract defines it as effect evidence for named semantic subjects.
+
+Historical execution/effect evidence remains distinct from current Equipment state after later manual/external modification.
+
+Next RFC-005 question:
+
+~~~text
+After restart, must recovery readiness combine
+execution reconciliation
++ renewed authoritative Equipment observation validity
+before new actuation may resume?
+~~~
