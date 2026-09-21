@@ -3312,3 +3312,31 @@ Next:
 ~~~text
 RFC-009 closure assessment
 ~~~
+
+---
+
+## 67. RFC-009 Studio / Causal Twin Research Closure — 2026-09-21
+
+RN-061:
+
+- `docs/RESEARCH_NOTES/RN-061-RFC-009-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+RFC-009 is now Accepted at research level.
+
+Accepted core:
+
+~~~text
+O1 Observer
+O2 Diagnostic / Analysis
+O3 Engineering Authoring
+O4 Product / Commissioning Control
+
+read-only Twin by default
+one semantic projection boundary
+typed cross-view references
+semantic evidence / telemetry split
+~~~
+
+UI framework/transport remain deferred.
+
+No implementation authorization follows from acceptance.
