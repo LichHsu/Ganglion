@@ -71,15 +71,26 @@ The physical bundle/container format is secondary.
 - Missing mandatory references make the required evidence closure incomplete; digest mismatch invalidates the referenced object binding.
 - Content addressing proves exact-byte association, not authenticity, physical truth, or source authority.
 
+### Resolved in RN-043
+
+- Evidence completeness is relative to one Assessment/Claim and its required evidence roles/authority strength.
+- First evidence status model: `Complete`, `Partial(frontier)`, `Unavailable(reason)`, `Invalid / Contradictory`.
+- Evidence completeness is orthogonal to semantic PASS/FAIL.
+- Semantic `Unknown` inside valid evidence does not mean evidence is missing or unavailable.
+- Missing required content yields Partial or Unavailable depending on whether a meaningful subset remains evaluable.
+- Unsupported but well-formed future schema/version yields Unavailable rather than Invalid.
+- Digest mismatch, hash-chain corruption, or contradictory mandatory identities yield Invalid/Contradictory.
+- Optional evidence absence does not reduce completeness for a claim that does not require it.
+- Authority-insufficient evidence may be present but still leave a stronger claim Partial/Unavailable.
+
 ### Active next
 
-- Define Complete / Partial / Unavailable / Invalid evidence outcomes relative to one assessment/claim.
-- Distinguish semantic Unknown from missing evidence objects.
-- Define behavior for unsupported schema/version, missing references, digest mismatch, and contradictory identities.
+- Separate content integrity, source authenticity, platform/device attestation, verifier independence, and source-specific evidence authority.
+- Determine which claims hashes/hash chains can support and which require signatures/attestation.
+- Reject any generic `trusted` flag if it collapses independent trust dimensions.
 
-### Deferred until partial-evidence semantics are fixed
+### Deferred until trust separation is fixed
 
-- cryptographic authenticity/attestation separation;
 - redaction/retention/export policy;
 - physical container/file format.
 
@@ -124,7 +135,9 @@ RN-041 establishes an immutable Run Evidence Core plus zero-or-more attached Ass
 
 RN-042 establishes content-addressed evidence closure with embedding/reference treated as packaging policy.
 
-The next active question is claim-relative partial-evidence result semantics.
+RN-043 establishes claim-relative evidence completeness/frontier semantics.
+
+The next active question is separation of integrity, authenticity, attestation, verifier independence, and evidence authority.
 
 Continue to defer physical container and cryptographic attestation design.
 
@@ -137,6 +150,7 @@ Active evidence notes:
 - `docs/RESEARCH_NOTES/RN-040-POST-RFC004-NEXT-RESEARCH-SELECTION.md`
 - `docs/RESEARCH_NOTES/RN-041-MINIMUM-RUN-LEVEL-EVIDENCE-INVENTORY.md`
 - `docs/RESEARCH_NOTES/RN-042-EVIDENCE-CONTENT-ADDRESSING-AND-REFERENCE-RULES.md`
+- `docs/RESEARCH_NOTES/RN-043-CLAIM-RELATIVE-EVIDENCE-COMPLETENESS.md`
 
 No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
