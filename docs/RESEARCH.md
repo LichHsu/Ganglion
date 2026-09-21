@@ -117,7 +117,7 @@ If a question cannot identify a plausible decision-changing result, it should re
 | R5 | Physical Effect / Recovery Model | RFC-005 | Accepted | No |
 | R6 | Engineering Diagnostics Model | RFC-006 | Accepted | No |
 | R7 | Evidence / Assurance Model | RFC-007 | Accepted | No |
-| R8 | Product Engineering Model | RFC-008 | Researching | No |
+| R8 | Product Engineering Model | RFC-008 | Accepted | No |
 | R9 | Studio / Causal Twin Model | RFC-009 | Proposed | No |
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
 | R11 | Execution Performance and Physical Timing | RFC-011 | Deferred — awaiting target/deployment evidence | No |
