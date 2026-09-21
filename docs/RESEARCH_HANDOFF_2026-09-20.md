@@ -2052,3 +2052,88 @@ derive the minimum temporal operator set
 from five real equipment properties
 rather than from a broad temporal-logic catalog
 ~~~
+
+---
+
+## 30. RFC-003 Minimum Temporal Operator Basis — 2026-09-21
+
+RN-025:
+
+- `docs/RESEARCH_NOTES/RN-025-MINIMUM-TEMPORAL-OPERATOR-BASIS.md`
+
+Five concrete equipment properties were used to derive the first Contract basis:
+
+~~~text
+P1 ClampClosed required before Vacuum.Enable
+P2 VacuumEstablished within 1500 ms after Vacuum dispatch
+P3 no MoveTo while DoorOpen
+P4 no more than one active TransferAxis execution
+P5 after ServoFault, no MoveTo until RecoveryEstablished
+~~~
+
+Accepted first operator basis:
+
+~~~text
+RequireAt
+ResponseWithin
+ForbidWhile
+MaxOpen
+ForbidUntil
+~~~
+
+Mapping:
+
+~~~text
+P1 -> RequireAt(Vacuum.Enable, ClampClosed)
+P2 -> ResponseWithin(Vacuum dispatch, VacuumEstablished, 1500 ms)
+P3 -> ForbidWhile(DoorOpen, MoveTo)
+P4 -> MaxOpen(Axis dispatch, Axis terminal, ExecutionId, 1)
+P5 -> ForbidUntil(ServoFault, RecoveryEstablished, MoveTo)
+~~~
+
+M19 compatibility:
+
+~~~text
+RequireAt
+    not equivalent to Before
+
+ResponseWithin
+    not generally equivalent to EventuallyAfter
+    for persistent level Conditions
+
+ForbidWhile
+    no direct M19 v1 equivalent
+
+MaxOpen
+    semantic shape reusable
+
+ForbidUntil
+    no direct M19 v1 equivalent
+~~~
+
+Reason:
+
+- M19 `Before` checks prior occurrence, not current persistent Condition truth;
+- M19 `EventuallyAfter` requires a later target occurrence, while RN-023 allows a level Condition already Satisfied at the trigger boundary;
+- Equipment contracts require Condition/instance/interval semantics above raw record matching.
+
+First-layer Procedure primitives remain:
+
+~~~text
+invoke
+await
+ordered progression
+bounded await
+terminal result
+instance scope
+~~~
+
+Procedure, offline Contract verification, and bounded exploration share the semantic kernel but not execution authority.
+
+Broad `always / eventually / unless / arbitrary temporal expressions / general LTL/CTL` vocabulary remains unjustified.
+
+Next RFC-003 task:
+
+~~~text
+closure assessment against promotion criteria
+~~~
