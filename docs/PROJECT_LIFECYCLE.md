@@ -1,8 +1,8 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M19 complete; focused M20 local-control extension opened  
-**Lifecycle state:** Maintenance by default, with explicit M20 named-pipe scope active  
-**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M19 remain the completed post-v1 closure sequence.
+**Status:** M0-M20 complete; M21 Equipment Semantic Slice specified  
+**Lifecycle state:** Maintenance by default, with explicit M21 Equipment semantic scope promoted  
+**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M20 are completed post-v1 extensions.
 
 Ganglion's planned implementation lifecycle is complete through M19. This document records the closure boundary so future maintenance does not silently become a new feature milestone.
 
@@ -15,6 +15,8 @@ Ganglion's planned implementation lifecycle is complete through M19. This docume
 | Deployment and local control | M9-M13 | Artifact integrity, runtime activation, safety-gated control, asynchronous action lifecycle, and restart-safe reconciliation |
 | Production baseline | M14-M16 | Vendor-neutral hardware boundary, production host kernel, production hardening, and frozen v1.0.0 compatibility baseline |
 | Post-v1 completion | M17-M19 | Replaceable vendor adapter, Virtual Vendor, local executable, immutable execution evidence, and independent offline verification |
+| Focused local control | M20 | Local named-pipe process separation and thin `ganglionctl` client |
+| Equipment semantic evolution | M21 | Approved Equipment-first semantic/lowering slice; implementation pending |
 
 ## M19 closure gate
 
@@ -33,7 +35,7 @@ At lifecycle closure, CI on the M19 completion commit passes 298 tests with zero
 
 ## Frozen compatibility boundary
 
-The Ganglion v1.0.0 baseline remains the M1-M16 compatibility matrix. M17-M19 add post-v1 composition and independent evidence verification without redefining that frozen baseline.
+The Ganglion v1.0.0 baseline remains the M1-M16 compatibility matrix. M17-M20 add post-v1 composition/control surfaces without redefining that frozen baseline. M21 is allowed to evolve post-v1 authoring/artifact contracts while preserving the historical v1.0.0 matrix and Runtime SemanticVersion 0.4.
 
 The following rules remain authoritative:
 
@@ -53,9 +55,9 @@ After M19, ordinary work is limited to:
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit next milestone. M20 exists only because the local named-pipe control surface was explicitly resumed and its owning SDD/acceptance contract were committed before implementation.
+There is no implicit next milestone. M20 is complete. M21 exists only because accepted research was explicitly promoted through RN-064 and its owning SDD/acceptance contract were committed before implementation.
 
-Any additional feature milestone or expansion beyond that M20 scope must first commit:
+Any additional feature milestone or expansion beyond the bounded M21 scope must first commit:
 
 1. a detailed owning SDD;
 2. an explicit acceptance contract;
@@ -79,10 +81,12 @@ The following remain intentionally outside the completed M0-M19 lifecycle:
 - functional-safety certification;
 - online learning, stochastic firing, adaptive parameters, and live topology mutation.
 
-These are not unfinished M19 work. They require a future specification cycle if the project is deliberately reopened.
+These are not unfinished M19/M20/M21 work. They require a separate future specification cycle if deliberately reopened.
 
 ## Closure definition
 
-The project lifecycle is complete when M19 acceptance is green and the repository records M0-M19 as the finished planned sequence.
+M0-M20 are completed implementation milestones. M21 is the only currently promoted feature slice and remains incomplete until `docs/M21_ACCEPTANCE.md` passes.
 
-From that point forward, the default posture is preservation: maintain the deterministic, safety, recovery, deployment, and independent-verification contracts rather than expanding them without a new specification cycle.
+Outside an explicitly promoted slice, the default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
+
+Completion of M21 returns the repository to maintenance-by-default unless another feature is separately promoted.
