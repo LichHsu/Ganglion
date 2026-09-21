@@ -1,6 +1,6 @@
 # RFC-009 — Studio and Causal Twin Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R9  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -135,33 +135,77 @@ Client authority boundaries, self-describing metadata, runtime-independent UI co
 
 ## 11. Current Recommendation
 
-Continue RFC-009 in **Convergence** mode.
 
-RN-056 selected RFC-009 after RFC-008 closure because all explicit semantic dependencies are now accepted.
 
-RN-057 establishes separate Observer / Analysis / Authoring / Control authority surfaces and a semantic live/historical read-model boundary.
+RFC-009 first-phase Studio / Causal Twin semantics research is complete.
 
-RN-058 establishes one explicit semantic/evidence projection boundary for synchronized Twin views.
 
-RN-059 separates semantic/evidence facts from high-rate telemetry.
 
-RN-060 establishes stable typed cross-view semantic/evidence references.
+Accepted boundary:
 
-The next active task is RFC-009 closure assessment.
+
+
+~~~text
+
+O1 Observer
+
+O2 Diagnostic / Analysis
+
+O3 Engineering Authoring
+
+O4 Product / Commissioning Control
+
+
+
+read-only Causal Twin by default
+
+one explicit SemanticProjectionBoundary
+
+stable typed cross-view references
+
+semantic evidence / telemetry separation
+
+live / historical / simulation origin separation
+
+~~~
+
+
 
 ## 12. Decision
 
-Not decided.
 
-Active evidence note:
+
+**Accepted — first Studio / Causal Twin semantic direction.**
+
+
+
+Evidence chain:
+
+
 
 - `docs/RESEARCH_NOTES/RN-056-POST-RFC008-NEXT-RESEARCH-SELECTION.md`
+
 - `docs/RESEARCH_NOTES/RN-057-STUDIO-CLIENT-AUTHORITY-AND-READ-MODEL.md`
+
 - `docs/RESEARCH_NOTES/RN-058-CAUSAL-TWIN-PROJECTION-BOUNDARY.md`
+
 - `docs/RESEARCH_NOTES/RN-059-SEMANTIC-EVIDENCE-VS-TELEMETRY.md`
+
 - `docs/RESEARCH_NOTES/RN-060-STABLE-CROSS-VIEW-SEMANTIC-REFERENCES.md`
 
-No UI framework, process implementation, transport extension, or control-client implementation is authorized.
+- `docs/RESEARCH_NOTES/RN-061-RFC-009-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+
+
+UI framework, transport, streaming/cache implementation, telemetry historian, and control-capable UI remain deliberately deferred.
+
+
+
+Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
+
+
+
+No implementation is authorized.
 
 ## Cross-domain research hooks
 
