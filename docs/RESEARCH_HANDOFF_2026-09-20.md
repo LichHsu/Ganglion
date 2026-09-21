@@ -1351,3 +1351,75 @@ or is source-map-only provenance sufficient?
 ~~~
 
 Do not design serialization/schema fields before this identity requirement is resolved.
+
+
+---
+
+## 22. RFC-002 Canonical Equipment Identity — 2026-09-21
+
+RN-017:
+
+- `docs/RESEARCH_NOTES/RN-017-CANONICAL-EQUIPMENT-IDENTITY-VS-SOURCE-MAP.md`
+
+Source-map-only Equipment semantics are rejected.
+
+Current compiler identity facts:
+
+~~~text
+ArtifactVersion
+    hashes executable network + sensory/action bindings
+    does not hash SymbolMap
+
+ArtifactFileDigest
+    hashes exact serialized artifact bytes
+    therefore includes SymbolMap bytes
+
+SymbolMap
+    contains source symbol/path/span
+    + generated definition mapping
+~~~
+
+This creates an important distinction:
+
+~~~text
+ArtifactFileDigest
+    = exact byte identity
+    = too sensitive to cosmetic source-path/span changes
+
+SymbolMap
+    = provenance/display mapping
+    = does not preserve Equipment semantic relations
+
+Canonical Equipment identity
+    = durable semantic subjects + relations
+    = must survive lowering independently of cosmetic source location
+~~~
+
+The canonical Equipment projection must preserve at least:
+
+~~~text
+EquipmentRole / Observation / Condition / Operation IDs
+contains / derives-from / requires / targets / composes
+behavior-changing definition values
+mapping to generated execution/binding identities where applicable
+~~~
+
+This does not require Runtime-native Equipment objects and does not create a second execution engine.
+
+The concrete representation remains open:
+
+~~~text
+extend an existing semantic hash domain
+or
+introduce an explicitly deployment-bound Equipment semantic version
+~~~
+
+No representation is selected here.
+
+Next RFC-002 question:
+
+~~~text
+parameter-versus-definition identity
+~~~
+
+Determine which TransferCell values redefine Equipment semantics and which belong to deployment/configuration identity.
