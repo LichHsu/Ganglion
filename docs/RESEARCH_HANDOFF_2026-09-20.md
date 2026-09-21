@@ -2939,3 +2939,29 @@ Next:
 ~~~text
 RFC-007 closure assessment
 ~~~
+
+---
+
+## 52. RFC-007 Evidence / Assurance Research Closure — 2026-09-21
+
+RN-047:
+
+- `docs/RESEARCH_NOTES/RN-047-RFC-007-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+RFC-007 is now Accepted at research level.
+
+Accepted core:
+
+~~~text
+Run Evidence Core
++ Assessments[]
++ content-addressed role-bound evidence closure
++ Complete / Partial / Unavailable / Invalid
++ separate assurance dimensions
++ derived Redacted Evidence Views
++ retention-as-availability
+~~~
+
+Physical container and cryptographic implementation remain deferred.
+
+No implementation authorization follows from acceptance.
