@@ -2910,3 +2910,32 @@ Next:
 ~~~text
 retention / evidence availability semantics
 ~~~
+
+---
+
+## 51. RFC-007 Evidence Retention / Availability — 2026-09-21
+
+RN-046:
+
+- `docs/RESEARCH_NOTES/RN-046-EVIDENCE-RETENTION-AND-AVAILABILITY.md`
+
+Accepted rule:
+
+~~~text
+historical Run Evidence Core identity
+    immutable
+
+retention state
+    affects future evidence availability/reproducibility
+
+missing retained object
+    -> claim-relative Partial / Unavailable
+~~~
+
+Prior verification reports do not replace deleted raw evidence for later independent recomputation.
+
+Next:
+
+~~~text
+RFC-007 closure assessment
+~~~
