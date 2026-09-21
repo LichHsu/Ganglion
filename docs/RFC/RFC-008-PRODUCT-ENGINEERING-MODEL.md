@@ -109,14 +109,21 @@ evidence
 - Teach value identity depends on declared semantic role (I2/I3 versus product I4), not UI location.
 - True hold-to-run Jog does not fit current one-shot ActionIntent/lifecycle semantics because continued operator presence, stop/cancel/lease, disconnect, and recovery behavior are undefined.
 
-### Product-scope decision required
+### Product-scope decision resolved — Option A
 
-- Option A: first-phase RFC-008 supports discrete bounded manual motion; true hold-to-run Jog is deferred.
-- Option B: true hold-to-run Jog is a first-phase requirement; pause RFC-008 breadth and reopen/extend RFC-003/RFC-005 control/recovery semantics.
+- First-phase RFC-008 supports discrete bounded manual motion.
+- True hold-to-run Jog is deferred.
+- RFC-003 / RFC-005 are not reopened for Jog semantics in this research cycle.
+- Jog may reopen later only on an explicit product requirement for continued-presence/lease/stop/recovery semantics.
 
-### Deferred pending this decision
+### Active next
 
-- alarm projection / finding relationship;
+- Define Alarm Projection versus diagnostic / verifier findings.
+- Determine which execution/safety/recovery facts can project into operator-facing alarm instances without making alarms causal control state.
+- Define acknowledgement/clear/history boundaries without bypassing underlying semantic facts.
+
+### Deferred until alarm semantics are fixed
+
 - product/runtime state separation closure.
 
 ## 6. Must Preserve
@@ -195,3 +202,12 @@ Explicitly research:
 - IDEA-058 — cycle estimation / optimization guidance
 
 A future engineering surface should help engineers optimize the machine critical path, not merely display Runtime benchmark metrics.
+
+
+User product-scope decision on 2026-09-21:
+
+~~~text
+Option A accepted
+    discrete bounded manual motion in first phase
+    true hold-to-run Jog deferred
+~~~
