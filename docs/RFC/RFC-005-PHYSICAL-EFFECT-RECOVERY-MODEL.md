@@ -75,14 +75,25 @@ These names are not normative yet.
 - Manual/external intervention may satisfy a plain state/response Contract while still failing any stronger per-command effect-attribution requirement.
 - One shared level may satisfy multiple A0/A1 obligations; A2 evidence is not reusable across executions unless the evidence authority explicitly says so.
 
+### Resolved in RN-030
+
+- No universal `PhysicalEffectId` or PhysicalEffect lifecycle object is required for the first action classes.
+- The minimal model is `ActionExecution + semantic effect subject + evidence occurrence + optional effect-evidence-for relation`.
+- Existing RFC-002 Observation/Condition identities should be reused as effect subjects where possible.
+- Discrete set-state actions usually converge on shared persistent Conditions rather than owning permanent per-command effect instances.
+- Motion/process actions may emit repeated or continuous evidence over several semantic subjects without creating synthetic effect objects.
+- `Failed` does not imply zero physical effect.
+- `Completed` proves physical effect only when an explicit authority-bearing adapter/Equipment contract says it attests the relevant effect subjects.
+- Historical execution/effect evidence remains distinct from current Equipment state after later manual/external modification.
+
 ### Active next
 
-- What minimum physical-effect identity is needed for discrete set-state, motion/position, and long-running process actions?
-- When is terminal `Completed` insufficient to represent recoverable physical reality?
-- Which effect properties belong to shared Equipment Condition versus execution-bound effect evidence?
-- Can partial/repeated/continuous effects fit one minimal model without inventing a universal effect object?
+- After restart, is execution reconciliation alone sufficient to reopen control?
+- Must control-relevant level Conditions be re-established from a new authoritative observation epoch before new actuation resumes?
+- Does current M15 `Ready` permit runtime progression while hardware is disconnected/synchronizing with stale controller-known levels?
+- What is the minimal recovery readiness barrier without over-blocking deployments that do not depend on hardware level Conditions?
 
-### Deferred until physical-effect identity is fixed
+### Deferred until recovery readiness is fixed
 
 - effect identity tied to command parameters;
 - one effect satisfying multiple commands;
@@ -171,7 +182,18 @@ C3 Actual Causality (separate / stronger)
 
 A2 requires explicit authority-bearing effect-to-execution identity. Current CorrelationSequence/proximity is not sufficient.
 
-The next active question is the minimum physical-effect identity needed across discrete set-state, motion/position, and long-running process actions.
+RN-030 establishes the minimal cross-action-class effect identity:
+
+~~~text
+ActionExecution
++ semantic effect subject
++ evidence occurrence
++ optional effect-evidence-for relation
+~~~
+
+No universal PhysicalEffect object is justified. `Completed` remains lifecycle evidence unless an explicit authority-bearing mapping says otherwise.
+
+The next active question is whether recovery readiness must combine execution reconciliation with renewed Equipment observation validity before new actuation.
 
 No implementation, new lifecycle enum, retry policy, adapter assurance level, evidence bundle schema, explorer work, Runtime/log change, or Safety change is authorized.
 
