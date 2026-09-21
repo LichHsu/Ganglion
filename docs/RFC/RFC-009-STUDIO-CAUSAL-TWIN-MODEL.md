@@ -84,16 +84,26 @@ Replay must clearly distinguish historical evidence from simulated branches.
 - WHY/causal views terminate at explicit evidence frontiers rather than guessed edges.
 - Simulation/exploration branches retain separate origin after the branch boundary.
 
+### Resolved in RN-059
+
+- Control/claim-relevant information must cross an explicit deterministic semantic admission/projection boundary; Runtime must not read hidden telemetry caches.
+- High-rate telemetry may remain a separate observational plane when no accepted semantic/assurance claim depends on every sample.
+- Raw samples are retained only when the target claim requires waveform/window evidence or no sufficient authority-bearing summary exists.
+- Telemetry-derived semantic summaries require explicit source/window/coverage/quality/projection semantics.
+- Telemetry gaps remain chart gaps/staleness unless a semantic summary requires complete coverage, in which case the declared Unknown/frontier semantics apply.
+- Causal graphs do not infer edges from telemetry timing alone.
+- Telemetry may use different time domains and must not be silently equated with Ganglion logical time.
+
 ### Active next
 
-- Define semantic evidence versus high-rate telemetry separation.
-- Determine when sampled telemetry must be promoted into retained semantic evidence because a Condition/Contract/effect claim depends on it.
-- Preserve Twin usefulness without forcing every high-frequency sample into immutable execution evidence.
+- Define stable cross-view semantic/evidence references shared by topology, timeline, WHY/WHY-NOT, source provenance, Job/Alarm, and RFC-005 effect evidence.
+- Ensure references survive UI/process/transport changes without making display IDs semantic authority.
 
-### Deferred until telemetry boundary is fixed
+### Deferred until reference contract is fixed
 
 - source/timeline UX rendering choices;
-- framework/transport selection.
+- framework/transport selection;
+- RFC-009 closure assessment.
 
 ## 7. Process Boundary
 
@@ -129,7 +139,9 @@ RN-057 establishes separate Observer / Analysis / Authoring / Control authority 
 
 RN-058 establishes one explicit semantic/evidence projection boundary for synchronized Twin views.
 
-The next active question is semantic evidence versus high-rate telemetry.
+RN-059 separates semantic/evidence facts from high-rate telemetry.
+
+The final semantic gap before closure is a stable cross-view semantic/evidence reference contract.
 
 ## 12. Decision
 
@@ -140,6 +152,7 @@ Active evidence note:
 - `docs/RESEARCH_NOTES/RN-056-POST-RFC008-NEXT-RESEARCH-SELECTION.md`
 - `docs/RESEARCH_NOTES/RN-057-STUDIO-CLIENT-AUTHORITY-AND-READ-MODEL.md`
 - `docs/RESEARCH_NOTES/RN-058-CAUSAL-TWIN-PROJECTION-BOUNDARY.md`
+- `docs/RESEARCH_NOTES/RN-059-SEMANTIC-EVIDENCE-VS-TELEMETRY.md`
 
 No UI framework, process implementation, transport extension, or control-client implementation is authorized.
 
