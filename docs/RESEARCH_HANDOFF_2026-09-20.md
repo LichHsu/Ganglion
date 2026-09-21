@@ -2685,3 +2685,33 @@ Next:
 counterexample replay artifact
 + deterministic reduction/replay equivalence
 ~~~
+
+---
+
+## 43. RFC-004 Replayable Counterexample Artifact — 2026-09-21
+
+RN-038:
+
+- `docs/RESEARCH_NOTES/RN-038-REPLAYABLE-COUNTEREXAMPLE-ARTIFACT.md`
+
+Replay content:
+
+~~~text
+exact ExplorationContext
++ exact initial semantic state
++ ordered external-choice journal
++ expected violation identity
+~~~
+
+Search internals are excluded.
+
+Production Runtime remains explorer-blind.
+
+No automatic semantic minimizer is required in the first version.
+
+Next:
+
+~~~text
+RFC-004 closure assessment
+with explicit empirical bug-discovery gate
+~~~
