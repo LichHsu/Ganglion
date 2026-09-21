@@ -111,7 +111,7 @@ If a question cannot identify a plausible decision-changing result, it should re
 | ID | Topic | RFC | Status | Implementation commitment |
 | --- | --- | --- | --- | --- |
 | R1 | Causal Execution Model | RFC-001 | Accepted | No |
-| R2 | Equipment Semantic Model | RFC-002 | Proposed | No |
+| R2 | Equipment Semantic Model | RFC-002 | Researching | No |
 | R3 | Control Contract Model | RFC-003 | Proposed | No |
 | R4 | Deterministic Model Explorer | RFC-004 | Proposed | No |
 | R5 | Physical Effect / Recovery Model | RFC-005 | Proposed | No |
