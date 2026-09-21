@@ -3,7 +3,7 @@
 **Status:** Active research index  
 **Authority:** Informational index only; does not authorize implementation.
 
-Ganglion is in maintenance-by-default lifecycle after M20. This index tracks formally recognized research topics derived from `GANGLION_EVOLUTION_DIRECTION_BASELINE.md`.
+Ganglion is maintenance-by-default after M20, with M21 explicitly promoted as the first Equipment-semantic implementation slice. This index tracks formally recognized research topics derived from `GANGLION_EVOLUTION_DIRECTION_BASELINE.md`; the index itself does not authorize implementation.
 
 ## Governance
 
@@ -122,6 +122,27 @@ If a question cannot identify a plausible decision-changing result, it should re
 | R10 | External Formal / AI / Attestation | RFC-010 | Proposed | No |
 | R11 | Execution Performance and Physical Timing | RFC-011 | Deferred — awaiting target/deployment evidence | No |
 
+## Architecture promotion state
+
+RN-064 records the first post-convergence lifecycle promotion.
+
+```text
+Accepted research
+    -> architecture convergence
+    -> M21 Equipment Semantic Slice
+    -> SDD 28 + M21 Acceptance + ADR-026
+```
+
+M21 consumes only the minimum subset needed for the first vertical slice:
+
+- RFC-002 canonical Equipment semantics and projection;
+- RFC-003 OperationInvocation identity boundary, without Procedure execution;
+- RFC-001 root-Spike/provenance identity needed for correspondence;
+- existing RFC-005/006/007 boundaries without implementing their deferred evidence surfaces.
+
+RFC-004 remains Deferred, RFC-011 remains Deferred, and RFC-010 remains Proposed/untriggered. RN-064 does not reopen them.
+
+RFC rows below continue to show `Implementation commitment = No` because RFC acceptance itself did not authorize implementation; M21 authorization comes from the separate SDD/Acceptance lifecycle promotion.
 ## Research collection policy
 
 The broad post-M20 collection pass is complete. The backlog remains the preservation layer for useful concepts, but active work is now **convergence-by-decision** rather than collection-by-default.
