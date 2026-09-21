@@ -76,17 +76,27 @@ Equipment
 - Domain-level WHY-NOT requires explicit semantic dependency such as `requires`; Runtime topology alone cannot name a missing prerequisite.
 - Detailed procedural ordering/deadline/failure semantics remain primarily an RFC-003 concern.
 
+### Resolved in RN-017
+
+- Source-map-only provenance is insufficient for Equipment semantics.
+- EquipmentRole / Observation / Condition / Operation and their typed semantic relations must survive deterministic lowering as canonical deployment-bound semantic identity.
+- Current SymbolMap remains source provenance/display metadata; it does not encode `contains / requires / targets / composes` semantics.
+- ArtifactFileDigest is exact-byte identity and is too sensitive to source path/span changes to serve as Equipment semantic identity.
+- Canonical Equipment semantics must be independent of cosmetic source locations.
+- Canonical Equipment concepts do not need to become Runtime-native objects; existing Network / sensory / action lowering remains authoritative for execution.
+- Exact representation is still open: the semantic identity may extend the existing artifact hash domain or use an explicitly bound Equipment semantic version.
+
 ### Active next
 
-- Must EquipmentRole / Observation / Condition / Operation survive deterministic lowering as canonical semantic identities in the compiled artifact?
-- Or is source-map-only provenance sufficient after lowering?
-- What diagnostic/evidence guarantees fail if the high-level identity exists only in source metadata?
+- Which Equipment definition/value changes must change semantic identity?
+- Which values are deployment/configuration choices that may vary without redefining the Equipment model?
+- Test the identity boundary against TransferCell timing, threshold/leak, operation target/priority, and physical/vendor binding values.
 
 ### Deferred
 
-- serialization/schema shape;
-- parameter-versus-definition versioning mechanics;
-- reusable role/profile composition rules;
+- concrete serialization/hash/schema layout;
+- runtime tuning/configuration API;
+- reusable role/profile composition mechanics;
 - vendor/physical-asset metadata schemas;
 - UI hierarchy.
 
@@ -163,6 +173,7 @@ Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-015-EQUIPMENT-ROLE-ASSET-AND-OBSERVED-STATE-BOUNDARY.md`
 - `docs/RESEARCH_NOTES/RN-016-MINIMUM-EQUIPMENT-VOCABULARY-FOR-TRANSFERCELL.md`
+- `docs/RESEARCH_NOTES/RN-017-CANONICAL-EQUIPMENT-IDENTITY-VS-SOURCE-MAP.md`
 
 RN-016 reduces the first-layer vocabulary to:
 
@@ -174,9 +185,11 @@ Operation
 + typed semantic relations
 ~~~
 
-The next active uncertainty is the compiled-artifact identity boundary for those concepts.
+RN-017 rejects source-map-only semantics. Equipment concepts/relations needed for production interpretation must survive lowering as canonical deployment-bound semantic identity, while SymbolMap remains source provenance/display metadata.
 
-No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, or implementation change is authorized.
+The next active uncertainty is parameter-versus-definition semantic identity.
+
+No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, hash-layout choice, or implementation change is authorized.
 
 ## Cross-domain research hooks
 
