@@ -1,6 +1,6 @@
 # RFC-005 — Physical Effect and Recovery Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R5  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -160,69 +160,47 @@ The lifecycle must remain minimal/device-independent, M13 compatibility must be 
 
 ## 11. Current Recommendation
 
-Continue RFC-005 in **Convergence** mode.
+RFC-005 first-phase Physical Effect / Recovery semantics research is complete.
 
-RN-027 selected RFC-005 as the next active dependency because:
-
-~~~text
-North-Star requires recovery-safe physical-effect handling
-RFC-004 consumes RFC-005 fault/effect semantics
-RFC-007 consumes RFC-005 evidence authority/capabilities
-~~~
-
-Start from the existing dispatch/recovery/evidence boundary rather than a broad lifecycle catalog.
-
-## 12. Decision
-
-Not decided.
-
-Active evidence notes:
-
-- `docs/RESEARCH_NOTES/RN-027-POST-RFC003-NEXT-RESEARCH-DEPENDENCY-SELECTION.md`
-- `docs/RESEARCH_NOTES/RN-028-PHYSICAL-EVIDENCE-AUTHORITY-LAYERS.md`
-
-RN-028 establishes:
+Accepted boundary:
 
 ~~~text
 E0 Dispatch Boundary Evidence
 E1 External Execution Lifecycle Evidence
 E2 Controller-Observed Equipment Condition
 E3 Physical-Effect Truth
-~~~
 
-with a strict non-upgrade rule across layers unless an explicit evidence authority/mapping justifies the stronger claim.
-
-RN-029 establishes:
-
-~~~text
 A0 Shared Condition State
 A1 Temporal Response Evidence
 A2 Execution-Bound Effect Evidence
-C3 Actual Causality (separate / stronger)
+
+effect identity:
+    ActionExecution
+    + semantic effect subject
+    + evidence occurrence
+    + optional effect-evidence-for relation
+
+RecoveryReady:
+    ExecutionReady AND ObservationReady
 ~~~
 
-A2 requires explicit authority-bearing effect-to-execution identity. Current CorrelationSequence/proximity is not sufficient.
+Adapter guarantees remain independent capabilities rather than assurance levels.
 
-RN-030 establishes the minimal cross-action-class effect identity:
+## 12. Decision
 
-~~~text
-ActionExecution
-+ semantic effect subject
-+ evidence occurrence
-+ optional effect-evidence-for relation
-~~~
+**Accepted — first Physical Effect / Recovery semantic direction.**
 
-No universal PhysicalEffect object is justified. `Completed` remains lifecycle evidence unless an explicit authority-bearing mapping says otherwise.
+Evidence chain:
 
-RN-031 establishes dual recovery readiness:
+- `docs/RESEARCH_NOTES/RN-027-POST-RFC003-NEXT-RESEARCH-DEPENDENCY-SELECTION.md`
+- `docs/RESEARCH_NOTES/RN-028-PHYSICAL-EVIDENCE-AUTHORITY-LAYERS.md`
+- `docs/RESEARCH_NOTES/RN-029-EXECUTION-BOUND-EFFECT-EVIDENCE.md`
+- `docs/RESEARCH_NOTES/RN-030-MINIMAL-PHYSICAL-EFFECT-IDENTITY.md`
+- `docs/RESEARCH_NOTES/RN-031-DUAL-RECOVERY-READINESS-BARRIER.md`
+- `docs/RESEARCH_NOTES/RN-032-MINIMUM-ADAPTER-CAPABILITY-VOCABULARY.md`
+- `docs/RESEARCH_NOTES/RN-033-RFC-005-RESEARCH-CLOSURE-ASSESSMENT.md`
 
-~~~text
-RecoveryReady = ExecutionReady AND ObservationReady
-~~~
-
-for deployments with reconciled level inputs. Pre-restart external level truth must not drive causal progression after restart before a new authoritative observation epoch.
-
-RN-032 establishes independent adapter capability semantics:
+Accepted adapter capability vocabulary:
 
 ~~~text
 RestartSafeDispatch
@@ -233,12 +211,11 @@ ExecutionBoundEffectEvidence
 RecoverableExecutionBoundEffectEvidence
 ~~~
 
-No ordinal assurance levels are justified.
+`Missing` and `Ambiguous` remain fail-closed.
 
-The next active task is RFC-005 closure assessment.
+Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
 
-No implementation, new lifecycle enum, retry policy, adapter assurance level, evidence bundle schema, explorer work, Runtime/log change, or Safety change is authorized.
-
+No SDD, Acceptance contract, adapter API, Runtime/host patch, log/checkpoint schema, retry policy, capability manifest, or Safety change is authorized.
 ## Cross-domain research hooks
 
 Explicitly research:
