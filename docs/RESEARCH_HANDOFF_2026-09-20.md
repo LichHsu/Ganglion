@@ -3340,3 +3340,29 @@ semantic evidence / telemetry split
 UI framework/transport remain deferred.
 
 No implementation authorization follows from acceptance.
+
+---
+
+## 68. Post-RFC-009 Research Convergence Gate — 2026-09-21
+
+RN-062:
+
+- `docs/RESEARCH_NOTES/RN-062-POST-RFC009-RESEARCH-CONVERGENCE-GATE.md`
+
+Current state:
+
+~~~text
+Accepted:
+    RFC-001 / 002 / 003 / 005 / 006 / 007 / 008 / 009
+
+Deferred:
+    RFC-004 -> needs bounded explorer prototype evidence
+    RFC-011 -> needs target/deployment evidence
+
+Untriggered:
+    RFC-010 -> needs concrete use case
+~~~
+
+No further conceptual RFC should activate automatically.
+
+Next valid move requires explicit prototype authorization, target evidence, or a concrete RFC-010 trigger.
