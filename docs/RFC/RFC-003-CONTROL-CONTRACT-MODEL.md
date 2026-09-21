@@ -82,14 +82,26 @@ This is conceptual vocabulary, not approved syntax.
 - Missing/truncated evidence produces Partial/Unavailable, not a violation inferred from absence.
 - The first canonical deadline uses Ganglion logical time. Physical wall-clock deadline claims require a separate trusted time mapping/evidence boundary.
 
+### Resolved in RN-023
+
+- The first Condition truth domain is `Satisfied / Unsatisfied / Unknown`.
+- `Unknown / Bad` evidence maps to epistemic `Unknown`, not `Unsatisfied`.
+- A level Condition retains its last valid value when no new evidence arrives.
+- Elapsed time alone does not make a level Condition stale; freshness/max-age semantics must be explicit.
+- Explicit freshness expiry removes justified knowledge and therefore yields `Unknown`, not false.
+- Connection/reconciliation generation is an explicit validity epoch; old-generation evidence is not silently reinterpreted as new-generation evidence.
+- `await C` over a level Condition succeeds immediately when the current valid value is already `Satisfied`.
+- Occurrence Conditions are temporally scoped events and do not persist as permanently true levels.
+- Semantic Unknown and retained-evidence gaps remain distinct.
+
 ### Active next
 
-- What is the minimum Condition truth/validity model required by Procedure and Contract evaluation?
-- How should Satisfied / Unsatisfied / Unknown be represented at an evaluation boundary?
-- What freshness/staleness semantics are necessary?
-- How do level Conditions differ from event/occurrence Conditions without reintroducing a generic mutable physical-world State?
+- What minimum obligation/correlation identity connects ProcedureInstance -> OperationInvocation -> ActionExecution -> Condition evidence?
+- How should repeated or overlapping equipment operations avoid matching a Condition occurrence from the wrong instance?
+- Is existing CorrelationSequence sufficient, or is a higher-level Procedure/Operation instance identity required?
+- What evidence must survive offline so `within`, `before`, and WHY-NOT remain instance-correct?
 
-### Deferred until Condition validity semantics are fixed
+### Deferred until correlation identity is fixed
 
 - broad temporal-operator inventory;
 - branching/concurrency/retry/compensation;
@@ -178,9 +190,28 @@ validated ActionDispatched
 
 Pre-dispatch rejection/denial/fault is not response timeout. Lifecycle `Accepted / Started / Completed` is not automatically Condition satisfaction. Evidence gaps remain explicit.
 
-The next active uncertainty is Condition truth/validity semantics.
+RN-023 establishes persistent three-valued level Condition semantics:
 
-No source syntax, procedure engine, timer implementation, Runtime/log change, contract runtime, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
+~~~text
+Satisfied | Unsatisfied | Unknown
+
+no new data
+    -> retain current level
+
+Unknown / Bad
+    -> Unknown
+
+freshness expiry
+    -> only when explicitly declared
+    -> Unknown
+
+occurrence Condition
+    -> scoped event, not persistent truth
+~~~
+
+The next active uncertainty is Procedure/Operation obligation correlation identity.
+
+No source syntax, Condition storage object, procedure engine, timer implementation, Runtime/log change, contract runtime, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
 
 ## Cross-domain research hooks
 
