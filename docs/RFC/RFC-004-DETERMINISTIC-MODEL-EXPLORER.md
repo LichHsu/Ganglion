@@ -60,14 +60,28 @@ Counterexamples should replay without rerunning the search.
 
 ## 6. Key Research Questions
 
-- What is state identity for deduplication?
-- Do pending external executions participate in state identity?
-- How are large parameter spaces bounded?
-- How are timestamps generated without arbitrary explosion?
-- Can independent events be recognized as commuting?
-- How is Safety context varied?
-- How is minimal counterexample reduction defined deterministically?
-- Can the production Runtime remain unchanged?
+### Resolved in RN-035
+
+- First explorer deduplication uses conservative future-relevant semantic state under one immutable ExplorationContext.
+- Pending external executions participate in state identity.
+- Runtime identity includes logical time/microstep, next sequence, pending events, neuron state, runtime limits, and the unconsumed generated-spike/action-projection frontier.
+- RFC-005 modeled physical/recovery state and RFC-003 open obligation/monitor state participate when they can change future behavior/verdicts.
+- Bounded external-domain generator state participates when it changes the legal successor set.
+- Whole append-only trace/evaluation/history is not hashed merely because it is retained; witness history is separated from semantic state.
+- First equivalence uses exact normalized semantic-state equality, not graph isomorphism, ID renaming, bisimulation, symmetry reduction, or POR.
+
+### Active next
+
+- How are bounded external input/fault/time domains generated finitely and deterministically?
+- How are meaningful race/order boundaries preserved without enumerating arbitrary timestamps?
+- Which domain-generator state belongs in the node key?
+
+### Deferred until bounded-domain semantics are fixed
+
+- partial-order reduction / commuting events;
+- deterministic minimal-counterexample reduction;
+- search strategy/resource limits;
+- explorer implementation mechanics;
 
 ## 7. Determinism Requirement
 
@@ -95,11 +109,20 @@ Continue RFC-004 in **Convergence** mode.
 
 RN-034 selected RFC-004 as the next active P0 dependency after RFC-005 closure.
 
-First locked question:
+RN-035 establishes the first explorer node identity:
 
-> What exact semantic state participates in explorer deduplication so two search nodes may be merged only when every future bounded behavior relevant to accepted RFC-003/RFC-005 properties is equivalent?
+~~~text
+Runtime future state
++ ActionIntent projection frontier
++ external execution/recovery state
++ physical/Equipment modeled state
++ RFC-003 obligation monitor state
++ bounded external-domain generator state
+~~~
 
-Do not begin search optimization, partial-order reduction, or counterexample minimization before state identity is fixed.
+under one immutable ExplorationContext.
+
+The next active question is finite deterministic external input/fault/time domain generation.
 
 ## 13. Decision
 
