@@ -1,6 +1,6 @@
 # RFC-008 — Product Engineering Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R8  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -170,39 +170,93 @@ Parameter Set boundaries, manual authority path, alarm projection, runtime/produ
 
 ## 10. Current Recommendation
 
-Continue RFC-008 in **Convergence** mode.
 
-RN-048 selected RFC-008 after RFC-007 closure because RFC-009 depends on it and RFC-010 lacks a concrete trigger.
 
-RN-049 establishes ProductParameterSet as immutable pre-bound I4 Job/invocation context by default, separate from machine I2 semantic configuration.
+RFC-008 first-phase Product Engineering semantics research is complete under the user-selected Option A scope.
 
-RN-050 establishes one immutable JobActivationContext around one top-level Procedure invocation, with recovery preserving the same Job context.
 
-RN-051 establishes the discrete manual/commissioning authority path; Option A defers true hold-to-run Jog.
 
-RN-052 establishes Alarm as a product projection over semantic evidence, with acknowledgement/clear unable to rewrite underlying control facts.
+Accepted boundary:
 
-RN-053 establishes explicit semantic admission from product orchestration into immutable control context.
 
-RN-054 validates one complete recipe + Job + recovery + commissioning/Teach + Alarm scenario without adding another execution primitive.
 
-The next active task is RFC-008 closure assessment.
+~~~text
+
+I1 stable parameter declaration
+
+I2 machine semantic configuration
+
+I3 deployment binding
+
+I4 ProductParameterSet / Job invocation context
+
+
+
+JobExecution
+
+    immutable context around one top-level Procedure
+
+
+
+CommissioningSession
+
+    audit/product authorization context only
+
+
+
+Alarm
+
+    downstream projection over semantic evidence
+
+
+
+Product/runtime boundary
+
+    P0/P1 -> explicit semantic admission -> P2 control context
+
+~~~
+
+
+
+True hold-to-run Jog remains deferred.
+
+
 
 ## 11. Decision
 
-Not decided.
 
-Active evidence note:
+
+**Accepted — first Product Engineering semantic direction.**
+
+
+
+Evidence chain:
+
+
 
 - `docs/RESEARCH_NOTES/RN-048-POST-RFC007-NEXT-RESEARCH-SELECTION.md`
+
 - `docs/RESEARCH_NOTES/RN-049-PRODUCT-PARAMETER-SET-AND-JOB-BINDING.md`
+
 - `docs/RESEARCH_NOTES/RN-050-JOB-ACTIVATION-AND-RECOVERY-BOUNDARY.md`
+
 - `docs/RESEARCH_NOTES/RN-051-MANUAL-COMMISSIONING-AUTHORITY-AND-JOG-FRONTIER.md`
+
 - `docs/RESEARCH_NOTES/RN-052-ALARM-PROJECTION-AND-DIAGNOSTIC-BOUNDARY.md`
+
 - `docs/RESEARCH_NOTES/RN-053-PRODUCT-RUNTIME-STATE-AND-ADMISSION-BOUNDARY.md`
+
 - `docs/RESEARCH_NOTES/RN-054-COMPLETE-PRODUCTA-SCENARIO-VALIDATION.md`
 
-No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
+- `docs/RESEARCH_NOTES/RN-055-RFC-008-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+
+
+Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
+
+
+
+No implementation is authorized.
 
 ## Cross-domain research hooks
 
