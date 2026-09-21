@@ -2737,3 +2737,22 @@ witness replay equivalence
 ~~~
 
 Further semantic feature expansion is not justified before that experiment.
+
+---
+
+## 45. Next Active Dependency — RFC-007 Evidence / Assurance — 2026-09-21
+
+RN-040:
+
+- `docs/RESEARCH_NOTES/RN-040-POST-RFC004-NEXT-RESEARCH-SELECTION.md`
+
+RFC-007 is now Researching / Convergence.
+
+First locked question:
+
+~~~text
+minimum mandatory run-level evidence inventory
+binding one run to exact semantics / configuration / Safety / adapter capabilities / recovery origin / execution evidence / verification result
+~~~
+
+Container and cryptographic mechanisms remain deferred.
