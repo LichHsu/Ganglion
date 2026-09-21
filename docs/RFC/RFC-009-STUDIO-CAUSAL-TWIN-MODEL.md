@@ -73,15 +73,25 @@ Replay must clearly distinguish historical evidence from simulated branches.
 - Observer-specific disclosure uses RFC-007 derived/redacted views rather than changing underlying evidence.
 - M20 LocalControl is a process-boundary precedent, not the final rich Studio read model.
 
+### Resolved in RN-058
+
+- Every dynamic Twin projection binds one explicit SemanticProjectionBoundary under one immutable semantic context.
+- Mixed-latest views that combine unrelated frontiers while implying simultaneity are invalid.
+- Live projections may use snapshot + ordered deltas with predecessor/gap detection; gap forces stale/resync rather than silent continuation.
+- UI lag/staleness never enters control logical time.
+- Historical views are evaluated `as-of` an exact Run Evidence Core/evidence prefix boundary.
+- Topology/source mapping must match the exact artifact/Equipment semantic identity of the dynamic evidence.
+- WHY/causal views terminate at explicit evidence frontiers rather than guessed edges.
+- Simulation/exploration branches retain separate origin after the branch boundary.
+
 ### Active next
 
-- Define one synchronization/boundary contract shared by topology, state, causal graph, timeline, source mapping, Job/Alarm context, and evidence frontier.
-- Define live snapshot + delta gap behavior without making UI lag part of control semantics.
-- Define historical `as-of` boundaries and consistency when some evidence is unavailable.
+- Define semantic evidence versus high-rate telemetry separation.
+- Determine when sampled telemetry must be promoted into retained semantic evidence because a Condition/Contract/effect claim depends on it.
+- Preserve Twin usefulness without forcing every high-frequency sample into immutable execution evidence.
 
-### Deferred until synchronization semantics are fixed
+### Deferred until telemetry boundary is fixed
 
-- high-rate telemetry separation;
 - source/timeline UX rendering choices;
 - framework/transport selection.
 
@@ -117,7 +127,9 @@ RN-056 selected RFC-009 after RFC-008 closure because all explicit semantic depe
 
 RN-057 establishes separate Observer / Analysis / Authoring / Control authority surfaces and a semantic live/historical read-model boundary.
 
-The next active question is one synchronization contract for all Causal Twin projections.
+RN-058 establishes one explicit semantic/evidence projection boundary for synchronized Twin views.
+
+The next active question is semantic evidence versus high-rate telemetry.
 
 ## 12. Decision
 
@@ -127,6 +139,7 @@ Active evidence note:
 
 - `docs/RESEARCH_NOTES/RN-056-POST-RFC008-NEXT-RESEARCH-SELECTION.md`
 - `docs/RESEARCH_NOTES/RN-057-STUDIO-CLIENT-AUTHORITY-AND-READ-MODEL.md`
+- `docs/RESEARCH_NOTES/RN-058-CAUSAL-TWIN-PROJECTION-BOUNDARY.md`
 
 No UI framework, process implementation, transport extension, or control-client implementation is authorized.
 
