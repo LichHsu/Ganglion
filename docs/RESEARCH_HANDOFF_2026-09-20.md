@@ -3192,3 +3192,23 @@ explicit semantic admission
 ~~~
 
 No implementation authorization follows from acceptance.
+
+---
+
+## 62. Next Active Dependency — RFC-009 Studio / Causal Twin — 2026-09-21
+
+RN-056:
+
+- `docs/RESEARCH_NOTES/RN-056-POST-RFC008-NEXT-RESEARCH-SELECTION.md`
+
+RFC-009 is now Researching / Convergence.
+
+First locked question:
+
+~~~text
+client authority classes
++ runtime-independent data contracts
++ read-only live/historical inspection
+~~~
+
+UI framework/transport implementation remain deferred.
