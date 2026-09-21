@@ -3014,3 +3014,30 @@ Next:
 minimum Job activation/recovery lifecycle
 without a second workflow Runtime
 ~~~
+
+---
+
+## 55. RFC-008 Job Activation / Recovery Boundary — 2026-09-21
+
+RN-050:
+
+- `docs/RESEARCH_NOTES/RN-050-JOB-ACTIVATION-AND-RECOVERY-BOUNDARY.md`
+
+First Job model:
+
+~~~text
+Prepared
+-> Active(immutable context + one top-level Procedure)
+-> Closed(result)
+~~~
+
+Job is not a second workflow engine.
+
+Recovery preserves the same Job / ProductParameterSet / Procedure context.
+
+Next:
+
+~~~text
+manual / commissioning authority path
+including hold-to-run Jog boundary
+~~~
