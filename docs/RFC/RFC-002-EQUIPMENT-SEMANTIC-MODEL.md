@@ -1,6 +1,6 @@
 # RFC-002 — Equipment Semantic Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R2  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -109,11 +109,12 @@ Equipment
 - All actual control behavior continues through existing Network / SensoryBinding / ActionBinding / Runtime / Control / Safety semantics; no Equipment interpreter is introduced.
 - Compiler/lowering evolution may change graph shape if Equipment observable semantics and accepted diagnostic/evidence projection are preserved.
 
-### Active next
+### Resolved in RN-020
 
-- Perform an RFC-002 closure assessment.
-- Determine whether the promotion requirement "a complete Transfer Cell should be expressible without exposing low-level neurons for ordinary logic" is satisfied at Equipment-semantic level.
-- If not, identify whether the blocker belongs specifically to RFC-003 Operation/Contract semantics rather than expanding RFC-002.
+- RFC-002's first semantic-foundation research cycle is complete.
+- The complete-TransferCell criterion is satisfied at the Equipment semantic level: Role / Observation / Condition / Operation plus typed semantic relations can express the relevant equipment subjects without exposing low-level neurons.
+- Procedural/temporal obligations such as ordering, wait-until, eventually-within deadlines, completion criteria, and failure progression are explicitly RFC-003 dependencies rather than missing RFC-002 vocabulary.
+- RFC-002 should not absorb Control Contract semantics merely to make one RFC independently express the full end-to-end procedure.
 
 ### Deferred
 
@@ -171,36 +172,9 @@ Before SDD, the minimum domain vocabulary, artifact boundary, deterministic lowe
 
 ## 12. Current Recommendation
 
-Continue RFC-002 in **Convergence** mode as a first-class abstraction above the current Runtime.
+RFC-002 first-phase Equipment semantics research is complete.
 
-Use RN-015 as the semantic boundary:
-
-~~~text
-Equipment Role != Physical Asset
-Observed / Controller-Known State != Physical Truth
-Requested Operation != Confirmed Effect
-Semantic identity != vendor / hardware address identity
-~~~
-
-Do not introduce a second execution engine.
-
-The next research step is to test the **minimum Equipment Role vocabulary** against the existing TransferCell example. Reject concepts that do not change control meaning or diagnosability.
-
-## 13. Decision
-
-Not decided.
-
-Current accepted research boundary:
-
-> RFC-002 models stable logical equipment roles, their semantic observations/conditions, and requested operations. Physical assets, vendor identities, and unqualified physical truth remain outside that base semantic identity.
-
-Active evidence notes:
-
-- `docs/RESEARCH_NOTES/RN-015-EQUIPMENT-ROLE-ASSET-AND-OBSERVED-STATE-BOUNDARY.md`
-- `docs/RESEARCH_NOTES/RN-016-MINIMUM-EQUIPMENT-VOCABULARY-FOR-TRANSFERCELL.md`
-- `docs/RESEARCH_NOTES/RN-017-CANONICAL-EQUIPMENT-IDENTITY-VS-SOURCE-MAP.md`
-
-RN-016 reduces the first-layer vocabulary to:
+Use the accepted boundary:
 
 ~~~text
 EquipmentRole
@@ -210,9 +184,40 @@ Operation
 + typed semantic relations
 ~~~
 
-RN-017 rejects source-map-only semantics. Equipment concepts/relations needed for production interpretation must survive lowering as canonical deployment-bound semantic identity, while SymbolMap remains source provenance/display metadata.
+with:
 
-RN-018 separates identity into:
+~~~text
+Equipment Role != Physical Asset
+Observed / Controller-Known State != Physical Truth
+Requested Operation != Confirmed Effect
+Semantic identity != vendor / hardware address identity
+~~~
+
+Equipment semantics must survive lowering as canonical deployment-bound identity and must project deterministically to the existing Network / SensoryBinding / ActionBinding execution model. No second execution engine is introduced.
+
+Procedural ordering, wait-until, deadline, completion, and failure-progression semantics are explicitly consumed by RFC-003 rather than absorbed into RFC-002.
+
+## 13. Decision
+
+**Accepted — first Equipment Semantic Model research direction.**
+
+Accepted semantic boundary:
+
+~~~text
+EquipmentRole
+Observation
+Condition
+Operation
+
+contains
+observes
+derives-from
+requires
+targets
+composes
+~~~
+
+Accepted identity boundary:
 
 ~~~text
 I1 Equipment Definition
@@ -221,13 +226,30 @@ I3 Deployment Binding
 I4 Invocation / Execution Context
 ~~~
 
-All deterministic behavior-changing values must be identity/evidence-bound, but only I1 changes redefine the Equipment model.
+Accepted compilation boundary:
 
-RN-019 defines the minimum deterministic lowering contract as semantic preservation plus explicit equipment↔executable projection. Generated graph shape is not the high-level contract, and future compiler optimization is allowed only when both Equipment observable behavior and accepted evidence/diagnostic projection remain preserved.
+~~~text
+Canonical Equipment Semantics
+    -> deterministic semantic-preserving lowering
+    -> existing Network / SensoryBinding / ActionBinding execution
 
-The next active task is an RFC-002 closure assessment, especially the boundary between Equipment semantics and RFC-003 Operation/Contract semantics.
+plus explicit Equipment <-> executable <-> source provenance
+~~~
 
-No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, parameter service, optimizer, hot-reload behavior, or implementation change is authorized.
+Evidence chain:
+
+- `docs/RESEARCH_NOTES/RN-015-EQUIPMENT-ROLE-ASSET-AND-OBSERVED-STATE-BOUNDARY.md`
+- `docs/RESEARCH_NOTES/RN-016-MINIMUM-EQUIPMENT-VOCABULARY-FOR-TRANSFERCELL.md`
+- `docs/RESEARCH_NOTES/RN-017-CANONICAL-EQUIPMENT-IDENTITY-VS-SOURCE-MAP.md`
+- `docs/RESEARCH_NOTES/RN-018-EQUIPMENT-DEFINITION-CONFIGURATION-AND-INVOCATION-IDENTITY.md`
+- `docs/RESEARCH_NOTES/RN-019-MINIMUM-DETERMINISTIC-EQUIPMENT-LOWERING-CONTRACT.md`
+- `docs/RESEARCH_NOTES/RN-020-RFC-002-RESEARCH-CLOSURE-ASSESSMENT.md`
+
+The complete TransferCell criterion is satisfied for Equipment vocabulary, identity, dependency, lowering, and diagnosability. End-to-end procedural completeness is explicitly dependent on RFC-003 Control Contract semantics.
+
+Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
+
+No source grammar, SDD, Acceptance contract, Equipment IR/schema, compiler implementation, Runtime change, parameter service, optimizer, deployment schema, or UI is authorized by this conclusion.
 
 ## Cross-domain research hooks
 
