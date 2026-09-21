@@ -3041,3 +3041,24 @@ Next:
 manual / commissioning authority path
 including hold-to-run Jog boundary
 ~~~
+
+---
+
+## 56. RFC-008 Manual Commissioning Authority / Jog Frontier — 2026-09-21
+
+RN-051:
+
+- `docs/RESEARCH_NOTES/RN-051-MANUAL-COMMISSIONING-AUTHORITY-AND-JOG-FRONTIER.md`
+
+Discrete manual/commissioning operations use the normal Operation -> ActionIntent -> Safety -> recovery/evidence path.
+
+Teach is split into physical positioning and versioned configuration capture.
+
+True hold-to-run Jog is not representable honestly by the current one-shot ActionIntent/lifecycle semantics.
+
+Product-scope decision required:
+
+~~~text
+A. first phase supports discrete bounded manual motion; defer true Jog
+B. true hold-to-run Jog is required now; reopen control/recovery semantics
+~~~
