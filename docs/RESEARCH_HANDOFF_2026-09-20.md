@@ -1976,3 +1976,79 @@ ProcedureInstance
 ~~~
 
 The goal is to prevent repeated/overlapping operations from satisfying each other's `within`, `before`, or WHY-NOT obligations.
+
+---
+
+## 29. RFC-003 Procedure / Operation / Obligation Instance Identity — 2026-09-21
+
+RN-024:
+
+- `docs/RESEARCH_NOTES/RN-024-PROCEDURE-OPERATION-AND-OBLIGATION-INSTANCE-IDENTITY.md`
+
+`CorrelationSequence` is explicitly rejected as canonical Procedure/Operation instance identity.
+
+Current identity chain:
+
+~~~text
+ProcedureDefinition
+    -> ProcedureInstance
+
+Operation definition
+    -> OperationInvocation scoped by ProcedureInstance
+
+leaf OperationInvocation
+    -> explicit projection to ActionIntent
+
+validated dispatch
+    -> ActionExecutionId
+
+ObligationInstance
+    -> obligation definition + exact trigger occurrence
+~~~
+
+Reasons CorrelationSequence is insufficient:
+
+- one root may fan out into multiple semantic occurrences;
+- multiple Operations in one Procedure may share one broad correlation context;
+- the same Operation may repeat within one Procedure;
+- callers may supply/reuse correlation values;
+- RFC-001 already separates semantic identity from correlation tokens.
+
+Persistent level Conditions remain shared controller-known state.
+
+~~~text
+VacuumEstablished = Satisfied
+
+two plain await/response obligations are open
+    -> both may legitimately observe the same Satisfied level
+~~~
+
+This is not mis-correlation under RN-023 level semantics.
+
+A stronger requirement such as:
+
+~~~text
+VacuumEstablished transition caused by this Enable invocation
+~~~
+
+requires explicit occurrence/effect correlation to OperationInvocation or ActionExecution evidence. It must not be inferred from proximity, names, topology, or CorrelationSequence.
+
+Future offline evidence must preserve or reconstruct:
+
+~~~text
+ProcedureInstance
+-> OperationInvocation
+-> ActionIntent
+-> ActionExecution
+-> obligation trigger/result
+~~~
+
+Current ExecutionLogSchemaVersion 1 has lower action identities/correlation but no RFC-003 high-level occurrence identity; this is a future evidence/design input.
+
+Next RFC-003 question:
+
+~~~text
+derive the minimum temporal operator set
+from five real equipment properties
+rather than from a broad temporal-logic catalog
+~~~
