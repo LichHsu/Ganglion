@@ -64,14 +64,25 @@ These names are not normative yet.
 - Execution reconciliation and hardware state reconciliation remain separate evidence channels.
 - Recovery may add evidence but may not upgrade weaker evidence into a stronger claim without an explicit authority-bearing mapping.
 
+### Resolved in RN-029
+
+- Shared Condition state, temporal response evidence, and execution-bound effect evidence are distinct.
+- A0 shared Condition state has no ActionExecution ownership.
+- A1 temporal response evidence may satisfy an obligation opened by one ActionExecution but does not prove that execution caused the Condition.
+- A2 execution-bound effect evidence requires an explicit authority-bearing identity relationship between effect evidence and ActionExecution.
+- Current M14 hardware observations carry optional CorrelationSequence but no ActionExecutionId; CorrelationSequence/proximity/equipment-name matching is insufficient for A2.
+- `effect-evidence-for` is an evidence association, not `caused-by` or actual-causality semantics.
+- Manual/external intervention may satisfy a plain state/response Contract while still failing any stronger per-command effect-attribution requirement.
+- One shared level may satisfy multiple A0/A1 obligations; A2 evidence is not reusable across executions unless the evidence authority explicitly says so.
+
 ### Active next
 
-- What minimum evidence relationship can bind an observed effect/Condition occurrence to one specific ActionExecution?
-- How do shared persistent level state, fresh post-dispatch observation, device-native execution identity, and manual/external intervention differ?
-- When may one observed state satisfy multiple commands without per-command effect attribution?
-- What relation name/claim is justified without crossing into RFC-001 actual-causality semantics?
+- What minimum physical-effect identity is needed for discrete set-state, motion/position, and long-running process actions?
+- When is terminal `Completed` insufficient to represent recoverable physical reality?
+- Which effect properties belong to shared Equipment Condition versus execution-bound effect evidence?
+- Can partial/repeated/continuous effects fit one minimal model without inventing a universal effect object?
 
-### Deferred until effect attribution semantics are fixed
+### Deferred until physical-effect identity is fixed
 
 - effect identity tied to command parameters;
 - one effect satisfying multiple commands;
@@ -149,7 +160,18 @@ E3 Physical-Effect Truth
 
 with a strict non-upgrade rule across layers unless an explicit evidence authority/mapping justifies the stronger claim.
 
-The next active question is effect evidence attribution to a specific ActionExecution without inventing unsupported actual causality.
+RN-029 establishes:
+
+~~~text
+A0 Shared Condition State
+A1 Temporal Response Evidence
+A2 Execution-Bound Effect Evidence
+C3 Actual Causality (separate / stronger)
+~~~
+
+A2 requires explicit authority-bearing effect-to-execution identity. Current CorrelationSequence/proximity is not sufficient.
+
+The next active question is the minimum physical-effect identity needed across discrete set-state, motion/position, and long-running process actions.
 
 No implementation, new lifecycle enum, retry policy, adapter assurance level, evidence bundle schema, explorer work, Runtime/log change, or Safety change is authorized.
 
