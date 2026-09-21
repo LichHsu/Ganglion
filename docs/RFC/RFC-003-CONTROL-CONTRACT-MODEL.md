@@ -94,14 +94,24 @@ This is conceptual vocabulary, not approved syntax.
 - Occurrence Conditions are temporally scoped events and do not persist as permanently true levels.
 - Semantic Unknown and retained-evidence gaps remain distinct.
 
+### Resolved in RN-024
+
+- `CorrelationSequence` remains propagated context/grouping and is not canonical Procedure/Operation instance identity.
+- RFC-001's identity rule remains authoritative: semantic occurrence identity, evidence identity, correlation token, and run/evidence scope are distinct.
+- The minimum high-level occurrence chain is `ProcedureInstance -> OperationInvocation -> ActionIntent -> ActionExecution` with explicit projection relationships.
+- Repeated invocations of the same Operation definition require distinct OperationInvocation identities.
+- An obligation instance is scoped by its obligation definition plus exact trigger occurrence; two simultaneously open obligations must not be indistinguishable merely because they share a Condition or CorrelationSequence.
+- Persistent level Conditions are shared controller-known state and do not require per-invocation ownership. One valid satisfied level may legitimately satisfy multiple plain level obligations.
+- Fresh/per-command effect requirements require explicit correlated occurrence/effect evidence; ownership must not be inferred from temporal proximity, equipment name, Runtime topology, or CorrelationSequence alone.
+- Future offline evidence must preserve or reconstruct the ProcedureInstance / OperationInvocation / ActionIntent / ActionExecution / obligation correspondence.
+
 ### Active next
 
-- What minimum obligation/correlation identity connects ProcedureInstance -> OperationInvocation -> ActionExecution -> Condition evidence?
-- How should repeated or overlapping equipment operations avoid matching a Condition occurrence from the wrong instance?
-- Is existing CorrelationSequence sufficient, or is a higher-level Procedure/Operation instance identity required?
-- What evidence must survive offline so `within`, `before`, and WHY-NOT remain instance-correct?
+- Derive the minimum temporal operator set from five concrete equipment properties rather than from a general temporal-logic catalog.
+- Determine which operator semantics can be shared unchanged across Procedure evaluation, offline Contract verification, and bounded model exploration.
+- Keep Procedure execution authority distinct even when a predicate/operator has an equivalent observational Contract form.
 
-### Deferred until correlation identity is fixed
+### Deferred until the concrete operator basis is fixed
 
 - broad temporal-operator inventory;
 - branching/concurrency/retry/compensation;
@@ -209,9 +219,21 @@ occurrence Condition
     -> scoped event, not persistent truth
 ~~~
 
-The next active uncertainty is Procedure/Operation obligation correlation identity.
+RN-024 establishes explicit semantic occurrence scope:
 
-No source syntax, Condition storage object, procedure engine, timer implementation, Runtime/log change, contract runtime, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
+~~~text
+ProcedureDefinition -> ProcedureInstance
+Operation definition -> OperationInvocation
+leaf invocation -> ActionIntent projection
+validated dispatch -> ActionExecutionId
+obligation -> definition + exact trigger occurrence
+~~~
+
+`CorrelationSequence` remains context/grouping only. Persistent level Conditions remain shared state; per-invocation fresh/effect claims require explicit correlated evidence.
+
+The next active uncertainty is the minimum temporal operator basis required by five concrete equipment properties.
+
+No ID encoding, source syntax, Condition storage object, procedure engine, timer implementation, Runtime/log change, contract runtime, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
 
 ## Cross-domain research hooks
 
