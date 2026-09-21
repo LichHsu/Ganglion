@@ -1,6 +1,6 @@
 # RFC-003 — Control Contract Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R3  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -116,12 +116,14 @@ This is conceptual vocabulary, not approved syntax.
 - Procedure, Contract verification, and bounded exploration share Condition truth, occurrence identity, logical-time windows, interval scope, and active-instance counting; they do not share execution authority.
 - First-layer Procedure primitives remain smaller: invoke / await / ordered progression / bounded await / terminal result / instance scope.
 
-### Active next
+### Resolved in RN-026
 
-- Perform an RFC-003 closure assessment against its promotion criteria.
-- Do not add operators unless one promotion criterion demonstrably cannot be answered from RN-021 through RN-025.
+- All RFC-003 promotion criteria have research-level answers.
+- The original "one bounded model" framing is accepted only as one shared semantic kernel with two authority surfaces: causal Procedure and observational Control Contract.
+- Operator semantics, boundedness, missing-data behavior, runtime/offline applicability, M19 compatibility, and five equipment properties are resolved.
+- No additional temporal operators are justified for the first research direction.
 
-### Deferred until closure assessment
+### Deferred
 
 - broad temporal-operator inventory;
 - branching/concurrency/retry/compensation;
@@ -164,84 +166,46 @@ Operator semantics, boundedness, missing-data behavior, runtime/offline applicab
 
 ## 12. Current Recommendation
 
-Continue RFC-003 in **Convergence** mode.
+RFC-003 first-phase Control Contract / Procedure semantics research is complete.
 
-Use the RN-021 boundary:
+Use the accepted authority split:
 
 ~~~text
+Shared semantic kernel
+    RFC-002 Equipment identities
+    Condition truth / validity
+    semantic occurrence identity
+    logical-time windows
+    interval scope
+    active-instance counting
+
 Procedure
-    causal progression
-    invoke Operation
-    await Condition
-    bounded wait / terminal progression
-    deterministic lowering to existing execution semantics
+    causal
+    invoke / await / ordered progression / bounded await
+    lowers to existing Ganglion execution semantics
 
 Control Contract
-    observational obligation
+    observational
+    RequireAt / ResponseWithin / ForbidWhile / MaxOpen / ForbidUntil
     independent of ordinary execution
-    no operation emission
-    no Safety authority
 ~~~
 
-Do not begin with a broad temporal-logic feature survey.
-
-The next decision-bearing question is the exact deadline/evidence semantics for the TransferCell vacuum step.
+Do not expand the temporal vocabulary without an explicit evidence-bearing reopen trigger.
 
 ## 13. Decision
 
-Not decided.
+**Accepted — first Control Contract / Procedure semantic direction.**
 
-Current accepted research boundary:
-
-> RFC-003 must keep executable Procedure progression distinct from independently checked Control Contract obligations, even when both refer to the same RFC-002 Equipment subjects and temporal predicates.
-
-Active evidence notes:
+Evidence chain:
 
 - `docs/RESEARCH_NOTES/RN-021-PROCEDURE-VS-CONTROL-CONTRACT-SEMANTICS.md`
 - `docs/RESEARCH_NOTES/RN-022-DISPATCH-ANCHORED-RESPONSE-DEADLINE-SEMANTICS.md`
+- `docs/RESEARCH_NOTES/RN-023-LEVEL-CONDITION-TRUTH-PERSISTENCE-AND-VALIDITY.md`
+- `docs/RESEARCH_NOTES/RN-024-PROCEDURE-OPERATION-AND-OBLIGATION-INSTANCE-IDENTITY.md`
+- `docs/RESEARCH_NOTES/RN-025-MINIMUM-TEMPORAL-OPERATOR-BASIS.md`
+- `docs/RESEARCH_NOTES/RN-026-RFC-003-RESEARCH-CLOSURE-ASSESSMENT.md`
 
-RN-022 establishes the first canonical bounded physical-response obligation:
-
-~~~text
-validated ActionDispatched
-    -> declared Equipment Condition satisfied
-    within D Ganglion logical time
-~~~
-
-Pre-dispatch rejection/denial/fault is not response timeout. Lifecycle `Accepted / Started / Completed` is not automatically Condition satisfaction. Evidence gaps remain explicit.
-
-RN-023 establishes persistent three-valued level Condition semantics:
-
-~~~text
-Satisfied | Unsatisfied | Unknown
-
-no new data
-    -> retain current level
-
-Unknown / Bad
-    -> Unknown
-
-freshness expiry
-    -> only when explicitly declared
-    -> Unknown
-
-occurrence Condition
-    -> scoped event, not persistent truth
-~~~
-
-RN-024 establishes explicit semantic occurrence scope:
-
-~~~text
-ProcedureDefinition -> ProcedureInstance
-Operation definition -> OperationInvocation
-leaf invocation -> ActionIntent projection
-validated dispatch -> ActionExecutionId
-obligation -> definition + exact trigger occurrence
-~~~
-
-`CorrelationSequence` remains context/grouping only. Persistent level Conditions remain shared state; per-invocation fresh/effect claims require explicit correlated evidence.
-
-RN-025 establishes the first bounded Equipment Contract basis:
+Accepted Contract basis:
 
 ~~~text
 RequireAt
@@ -251,12 +215,32 @@ MaxOpen
 ForbidUntil
 ~~~
 
-Only `MaxOpen` is directly reusable from M19 v1 without semantic reinterpretation. Existing `Before` and `EventuallyAfter` remain valid occurrence-level verifier primitives but do not define persistent Equipment Condition semantics.
+Accepted Procedure basis:
 
-The next active task is an RFC-003 closure assessment.
+~~~text
+invoke
+await
+ordered progression
+bounded await
+terminal result
+instance scope
+~~~
 
-No contract syntax, ID encoding, source grammar, M19 schema change, Condition storage object, procedure engine, verifier/explorer implementation, Runtime/log change, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
+Accepted identity chain:
 
+~~~text
+ProcedureInstance
+-> OperationInvocation
+-> ActionIntent
+-> ActionExecution
+-> obligation trigger/result
+~~~
+
+`CorrelationSequence` remains context/grouping, not semantic instance identity.
+
+Closed under current assumptions; reopen only on an explicit evidence-bearing trigger.
+
+No SDD, Acceptance contract, source syntax, Procedure engine, Contract runtime, M19 schema change, compiler implementation, Runtime/log change, physical-clock claim, Safety change, or UI is authorized.
 ## Cross-domain research hooks
 
 Explicitly research:
