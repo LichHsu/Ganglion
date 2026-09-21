@@ -2635,3 +2635,27 @@ Next RFC-004 question:
 finite deterministic external input / fault / logical-time domain generation
 without arbitrary timestamp explosion or missed race boundaries
 ~~~
+
+---
+
+## 41. RFC-004 Finite External Domain / Time Boundaries — 2026-09-21
+
+RN-036:
+
+- `docs/RESEARCH_NOTES/RN-036-FINITE-EXTERNAL-DOMAIN-AND-TIME-BOUNDARIES.md`
+
+Exploration uses explicit finite bounds and semantic logical-time boundaries.
+
+Arbitrary per-nanosecond enumeration is rejected.
+
+Same-time external ordering remains explicit through the operation journal.
+
+Internal Runtime schedule time is deterministic and not fuzzed independently.
+
+Next:
+
+~~~text
+deterministic search order
++ resource-limit result semantics
++ stable counterexample selection
+~~~
