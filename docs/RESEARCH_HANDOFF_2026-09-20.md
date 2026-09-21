@@ -3238,3 +3238,28 @@ Next:
 one semantic synchronization boundary
 for topology / state / timeline / WHY / Job / Alarm / evidence views
 ~~~
+
+---
+
+## 64. RFC-009 Semantic Projection Boundary — 2026-09-21
+
+RN-058:
+
+- `docs/RESEARCH_NOTES/RN-058-CAUSAL-TWIN-PROJECTION-BOUNDARY.md`
+
+Accepted rule:
+
+~~~text
+one immutable semantic context
++ one target SemanticProjectionBoundary
++ all dynamic views evaluated as-of that boundary
+~~~
+
+Live snapshot/delta gaps become stale/resync; historical gaps become explicit evidence frontiers.
+
+Next:
+
+~~~text
+semantic evidence
+vs high-rate telemetry
+~~~
