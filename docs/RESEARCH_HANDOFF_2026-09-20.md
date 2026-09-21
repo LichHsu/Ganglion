@@ -1209,3 +1209,77 @@ Known design inputs:
 Counterfactual WHAT-IF remains dormant because it is not required for the first Engineering Diagnostics research conclusion.
 
 Next P0 research after RFC-006 is the Equipment Semantic Model represented by RFC-002, unless a documented dependency/reopen trigger changes priority.
+
+
+---
+
+## 20. RFC-002 Equipment Semantic Research Start — 2026-09-21
+
+RFC-002 is now **Researching** in Convergence mode.
+
+RN-015:
+
+- `docs/RESEARCH_NOTES/RN-015-EQUIPMENT-ROLE-ASSET-AND-OBSERVED-STATE-BOUNDARY.md`
+
+First conclusion:
+
+~~~text
+Equipment Role
+    != Physical Asset
+
+Observed / Controller-Known State
+    != Physical Truth
+
+Requested Operation
+    != Confirmed Effect
+
+Semantic identity
+    != vendor / hardware address identity
+~~~
+
+The first canonical RFC-002 Equipment object is therefore a stable logical control role.
+
+Examples:
+
+~~~text
+TransferAxis
+Clamp
+ChuckVacuum
+WaferSensor
+TransferStation
+~~~
+
+A compatible physical asset may be replaced without automatically redefining the logical role.
+
+The existing repository already supports this direction:
+
+- HardwareSignalId is explicitly separate from SemanticInputBindingId / NeuronId;
+- SemanticInput preserves ObservationQuality rather than collapsing Unknown/Bad into false;
+- ActionIntent expresses requested control action;
+- Safety authorization remains independent;
+- ActionOutcome / future physical-effect evidence remains distinct from command.
+
+The bare term `State` is intentionally not accepted as one universal mutable truth. Definition state, observed state, derived controller state, requested state, outcome/effect evidence, and physical truth must remain distinguishable.
+
+This also supplies the higher-level semantic boundary needed by RFC-006: a domain WHY-NOT such as "ClampClosed was missing" is only valid when RFC-002 explicitly defines ClampClosed as a required semantic dependency; Runtime topology alone is insufficient.
+
+Next RFC-002 question:
+
+~~~text
+What is the minimum Equipment Role vocabulary
+needed to express TransferCell without exposing
+low-level neurons for ordinary logic?
+~~~
+
+Test only:
+
+~~~text
+Equipment / Module
+Device or Resource Role
+Observation
+Capability / Operation
+Condition / Derived State
+Parameter
+~~~
+
+Do not design full ontology, source syntax, Equipment IR, asset-management schema, UI metadata, vendor bindings, or implementation yet.
