@@ -2306,3 +2306,79 @@ so restart/recovery never upgrades uncertain evidence into a stronger claim?
 Audit M12-M15 repository behavior before introducing new lifecycle stages.
 
 Do not activate adapter assurance levels, evidence bundle schema, explorer implementation, retry/cancellation, hybrid control, or physical timing in this first cycle.
+
+---
+
+## 33. RFC-005 Physical Evidence Authority Layers — 2026-09-21
+
+RN-028:
+
+- `docs/RESEARCH_NOTES/RN-028-PHYSICAL-EVIDENCE-AUTHORITY-LAYERS.md`
+
+First RFC-005 conclusion:
+
+~~~text
+universal linear physical lifecycle
+    rejected
+
+evidence authority layers
+    accepted
+~~~
+
+Accepted first boundary:
+
+~~~text
+E0 Dispatch Boundary Evidence
+    ActionDispatchReceipt / DispatchOrRecover Created|Existing
+    proves external dispatch identity/boundary only
+
+E1 External Execution Lifecycle Evidence
+    Accepted / Started / Completed / Failed / Cancelled
+    proves adapter/execution lifecycle facts only
+
+E2 Controller-Observed Equipment Condition
+    hardware observation / authoritative snapshot
+    proves controller-known Condition within observation epoch
+
+E3 Physical-Effect Truth
+    stronger external-world effect claim
+    requires explicit effect authority
+~~~
+
+Key non-upgrade rules:
+
+~~~text
+dispatch
+    != accepted/started/completed
+
+Completed
+    != Equipment Condition satisfied
+
+observed Condition
+    != this ActionExecution caused it
+
+Reconcile Confirmed
+    != physical effect confirmed
+
+Missing / Ambiguous
+    != nothing happened
+~~~
+
+M13 `Confirmed / Missing / Ambiguous` are recovery-knowledge dispositions, not physical-effect stages.
+
+`Confirmed` with no terminal outcome remains pending.
+
+`Missing` and `Ambiguous` remain fail-closed for non-terminal recovery.
+
+M14 authoritative snapshot establishes current controller-known state but does not prove command attribution or complete crash-window history.
+
+Execution reconciliation and equipment-state reconciliation remain distinct channels.
+
+Next RFC-005 question:
+
+~~~text
+What minimum evidence relationship can bind
+a controller-observed effect/Condition occurrence
+to one specific ActionExecution
+without claiming unsupported actual causality?
+~~~
