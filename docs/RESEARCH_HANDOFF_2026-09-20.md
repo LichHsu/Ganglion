@@ -1076,3 +1076,61 @@ FirstDivergence / causal diff alignment
 ~~~
 
 Counterfactual WHAT-IF remains deferred.
+
+
+---
+
+## 18. RFC-006 FirstDivergence Alignment — 2026-09-21
+
+RN-013:
+
+- `docs/RESEARCH_NOTES/RN-013-DETERMINISTIC-RUN-ALIGNMENT-AND-FIRST-DIVERGENCE.md`
+
+Canonical causal diff is now restricted to replay-comparable runs.
+
+Comparison classes:
+
+~~~text
+C0 — replay-equivalent
+    same compatible initial state
+    same ordered external-operation journal
+    → exact deterministic correspondence expected
+
+C1 — shared prefix
+    same initial state + same external-operation prefix
+    then external histories differ
+    → first changed external operation is root divergence
+
+C2 — model-relative
+    scenario/artifact histories structurally differ
+    → explicit alignment policy required
+    → no universal canonical FirstDivergence
+~~~
+
+Important identity rule:
+
+~~~text
+ExecutionLogRecord.Sequence / record hash / TraceIndex
+    = evidence identity/order
+
+Spike.Sequence / ActionIntentId / other deterministic semantic IDs
+    = scoped semantic identity
+
+neither class is a universal cross-scenario alignment key
+~~~
+
+For C0, scoped semantic IDs should reproduce exactly.
+
+For C1/C2, correspondence must be established before ID inequality is interpreted.
+
+Evidence-only divergence must remain distinguishable from behavioral divergence.
+
+The existing Ganglion.Determinism harness remains an exact repeatability gate; RN-013 does not redefine it as a general causal-diff engine.
+
+Next task:
+
+~~~text
+RFC-006 closure assessment
+~~~
+
+Do not automatically open broad counterfactual WHAT-IF research unless the closure assessment shows it is required for the first Engineering Diagnostics conclusion.
