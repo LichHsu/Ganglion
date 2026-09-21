@@ -86,14 +86,28 @@ These names are not normative yet.
 - `Completed` proves physical effect only when an explicit authority-bearing adapter/Equipment contract says it attests the relevant effect subjects.
 - Historical execution/effect evidence remains distinct from current Equipment state after later manual/external modification.
 
+### Resolved in RN-031
+
+- Execution reconciliation alone is insufficient when restored causal control can consume hardware level state.
+- Process restart closes the previous physical-observation validity epoch for post-restart control use.
+- Blocking only final dispatch is insufficient because Procedure/Runtime state could progress using restored stale level evidence before Safety/dispatch.
+- First generic readiness is `RecoveryReady = ExecutionReady AND ObservationReady`.
+- `ObservationReady` means a new authoritative M14 level-observation epoch is established; it does not mean all Conditions are Satisfied.
+- Explicit Unknown in the new snapshot is valid current epistemic state.
+- The first scope uses the existing global `LevelWithReconciliation` snapshot boundary rather than selective dependency slicing.
+- If no reconciled level inputs exist, ObservationReady is trivially satisfied.
+- Edge-only missed occurrences remain unreconstructed/evidence-frontier facts.
+- Execution and observation reconciliation may occur in either order; ordinary causal control remains blocked until both required channels are ready.
+- Safety remains independent and is not a substitute for recovery semantic validity.
+
 ### Active next
 
-- After restart, is execution reconciliation alone sufficient to reopen control?
-- Must control-relevant level Conditions be re-established from a new authoritative observation epoch before new actuation resumes?
-- Does current M15 `Ready` permit runtime progression while hardware is disconnected/synchronizing with stale controller-known levels?
-- What is the minimal recovery readiness barrier without over-blocking deployments that do not depend on hardware level Conditions?
+- What minimum adapter capability declarations are required by the accepted recovery/effect claims?
+- Which capabilities are independent rather than ordinal assurance levels?
+- Which claims require idempotent dispatch, execution lookup, lifecycle evidence, authoritative snapshot, or execution-bound effect evidence?
+- What unsupported capability combination must fail closed rather than silently degrade?
 
-### Deferred until recovery readiness is fixed
+### Deferred until adapter capability semantics are fixed
 
 - effect identity tied to command parameters;
 - one effect satisfying multiple commands;
@@ -193,7 +207,15 @@ ActionExecution
 
 No universal PhysicalEffect object is justified. `Completed` remains lifecycle evidence unless an explicit authority-bearing mapping says otherwise.
 
-The next active question is whether recovery readiness must combine execution reconciliation with renewed Equipment observation validity before new actuation.
+RN-031 establishes dual recovery readiness:
+
+~~~text
+RecoveryReady = ExecutionReady AND ObservationReady
+~~~
+
+for deployments with reconciled level inputs. Pre-restart external level truth must not drive causal progression after restart before a new authoritative observation epoch.
+
+The next active question is the minimum non-ordinal adapter capability vocabulary required to support these claims.
 
 No implementation, new lifecycle enum, retry policy, adapter assurance level, evidence bundle schema, explorer work, Runtime/log change, or Safety change is authorized.
 
