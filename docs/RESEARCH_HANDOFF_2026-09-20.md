@@ -3083,3 +3083,30 @@ Next active RFC-008 question:
 Alarm Projection
 vs diagnostic / verifier findings
 ~~~
+
+---
+
+## 58. RFC-008 Alarm Projection / Diagnostic Boundary — 2026-09-21
+
+RN-052:
+
+- `docs/RESEARCH_NOTES/RN-052-ALARM-PROJECTION-AND-DIAGNOSTIC-BOUNDARY.md`
+
+Accepted rule:
+
+~~~text
+semantic evidence
+-> versioned AlarmPolicy
+-> AlarmInstance / AlarmHistory
+~~~
+
+Ack/Clear never rewrite underlying Safety/Fault/Condition/recovery evidence.
+
+Verifier findings remain distinct from operational alarms.
+
+Next:
+
+~~~text
+product/runtime state separation
++ explicit admission boundary
+~~~
