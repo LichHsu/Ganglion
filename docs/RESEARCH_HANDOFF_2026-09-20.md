@@ -3136,3 +3136,32 @@ Next:
 ~~~text
 one complete ProductA scenario validation
 ~~~
+
+---
+
+## 60. RFC-008 Complete ProductA Scenario Validation — 2026-09-21
+
+RN-054:
+
+- `docs/RESEARCH_NOTES/RN-054-COMPLETE-PRODUCTA-SCENARIO-VALIDATION.md`
+
+Scenario covers:
+
+~~~text
+ProductParameterSet selection
+-> Job admission
+-> automatic Procedure
+-> restart/recovery
+-> bounded commissioning/Teach
+-> new parameter revision
+-> Alarm projection/Ack/Clear
+-> later Job using revision
+~~~
+
+No new execution primitive or bypass path is required.
+
+Next:
+
+~~~text
+RFC-008 closure assessment
+~~~
