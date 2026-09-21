@@ -1283,3 +1283,71 @@ Parameter
 ~~~
 
 Do not design full ontology, source syntax, Equipment IR, asset-management schema, UI metadata, vendor bindings, or implementation yet.
+
+
+---
+
+## 21. RFC-002 Minimum Equipment Vocabulary — 2026-09-21
+
+RN-016:
+
+- `docs/RESEARCH_NOTES/RN-016-MINIMUM-EQUIPMENT-VOCABULARY-FOR-TRANSFERCELL.md`
+
+The original RFC-002 vocabulary has been reduced.
+
+Required first-layer primitives:
+
+~~~text
+EquipmentRole
+Observation
+Condition
+Operation
+~~~
+
+Required semantic relations:
+
+~~~text
+contains
+observes
+derives-from
+requires
+targets
+composes
+~~~
+
+Not independent primitives yet:
+
+~~~text
+Module / Station
+Device
+Signal
+State
+Capability
+Parameter
+Binding
+ResourceRole
+~~~
+
+Key findings:
+
+- one role concept plus containment is sufficient until Module/Station/Device introduces distinct semantics;
+- Observation is the equipment-facing admitted-evidence concept; hardware Signal identity stays below the semantic boundary;
+- Condition covers deterministic derived facts including temporal/memory/evidence-integration semantics;
+- Operation is the equipment-facing requested behavior and remains distinct from ActionIntent authorization and physical effect;
+- `StartTransfer` is more precisely an invocation/request of Operation `Transfer`, not a physical observation;
+- Capability is currently derivable from a Role's declared Operations;
+- behavior-changing parameter values are semantic definition content, but a standalone Parameter entity is not yet required;
+- generic Equipment.State is intentionally avoided;
+- explicit `requires` dependencies are what allow RFC-006 to later say a named domain prerequisite was missing.
+
+Current TransferCell can be described semantically using Role/Observation/Condition/Operation without exposing neuron topology as the ordinary engineering vocabulary. Detailed operation sequencing/deadline/failure contracts remain primarily RFC-003 territory.
+
+Next RFC-002 question:
+
+~~~text
+Must EquipmentRole / Observation / Condition / Operation
+survive lowering as canonical compiled semantic identities,
+or is source-map-only provenance sufficient?
+~~~
+
+Do not design serialization/schema fields before this identity requirement is resolved.
