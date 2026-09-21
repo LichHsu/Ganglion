@@ -97,17 +97,30 @@ Equipment
 - Low-level threshold/leak values are not automatically Equipment parameters when they are merely compiler lowering details.
 - Offline diagnostics must be able to identify the active semantic configuration values.
 
+### Resolved in RN-019
+
+- Lowering correctness is semantic preservation plus explicit projection, not permanent generated-graph structural equivalence.
+- Identical Equipment Definition + Bound Semantic Configuration + lowering/compiler semantic version must produce deterministic executable semantics and projection relationships.
+- Equipment-level observable behavior must be preserved when lower-level execution is projected back through the declared semantic mapping.
+- Equipment concepts may map many-to-many to generated definitions; an EquipmentRole need not have any Runtime node.
+- Diagnostics require bidirectional correspondence between canonical Equipment subjects and generated execution identities.
+- Observation must project to SemanticInput/sensory admission identity; Condition must have a designated executable observation/satisfaction projection; leaf physical Operation must project explicitly to ActionBinding/ActionIntent.
+- Canonical relations such as `contains / requires / targets / composes` need not each become Runtime edges and must not be reverse-engineered from topology.
+- All actual control behavior continues through existing Network / SensoryBinding / ActionBinding / Runtime / Control / Safety semantics; no Equipment interpreter is introduced.
+- Compiler/lowering evolution may change graph shape if Equipment observable semantics and accepted diagnostic/evidence projection are preserved.
+
 ### Active next
 
-- What minimum deterministic lowering contract connects canonical EquipmentRole / Observation / Condition / Operation semantics to existing Network / SensoryBinding / ActionBinding identities?
-- What must be preserved so execution equivalence, source-level diagnostics, and canonical semantic identity remain trustworthy?
-- Which relations remain high-level metadata versus which must have direct executable projections?
+- Perform an RFC-002 closure assessment.
+- Determine whether the promotion requirement "a complete Transfer Cell should be expressible without exposing low-level neurons for ordinary logic" is satisfied at Equipment-semantic level.
+- If not, identify whether the blocker belongs specifically to RFC-003 Operation/Contract semantics rather than expanding RFC-002.
 
 ### Deferred
 
 - concrete serialization/hash/schema layout;
 - runtime tuning/configuration API;
 - activation/hot-reload behavior;
+- optimizer implementation;
 - reusable role/profile composition mechanics;
 - vendor/physical-asset metadata schemas;
 - UI hierarchy.
@@ -210,9 +223,11 @@ I4 Invocation / Execution Context
 
 All deterministic behavior-changing values must be identity/evidence-bound, but only I1 changes redefine the Equipment model.
 
-The next active uncertainty is the minimum deterministic lowering contract from canonical Equipment semantics to existing executable identities.
+RN-019 defines the minimum deterministic lowering contract as semantic preservation plus explicit equipment↔executable projection. Generated graph shape is not the high-level contract, and future compiler optimization is allowed only when both Equipment observable behavior and accepted evidence/diagnostic projection remain preserved.
 
-No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, parameter service, hot-reload behavior, or implementation change is authorized.
+The next active task is an RFC-002 closure assessment, especially the boundary between Equipment semantics and RFC-003 Operation/Contract semantics.
+
+No source syntax, Equipment IR, artifact schema, Runtime object, deployment manifest, parameter service, optimizer, hot-reload behavior, or implementation change is authorized.
 
 ## Cross-domain research hooks
 
