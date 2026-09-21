@@ -2965,3 +2965,26 @@ Run Evidence Core
 Physical container and cryptographic implementation remain deferred.
 
 No implementation authorization follows from acceptance.
+
+---
+
+## 53. Next Active Dependency — RFC-008 Product Engineering — 2026-09-21
+
+RN-048:
+
+- `docs/RESEARCH_NOTES/RN-048-POST-RFC007-NEXT-RESEARCH-SELECTION.md`
+
+RFC-008 is now Researching / Convergence.
+
+RFC-009 remains Proposed because it explicitly depends on RFC-008.
+
+RFC-010 remains Proposed because no concrete triggering use case is established.
+
+First locked RFC-008 question:
+
+~~~text
+which product/job/recipe values may vary without redefining
+the control artifact, and what identity/activation boundary
+keeps them deterministic/auditable without silent topology
+or Safety-authority mutation?
+~~~
