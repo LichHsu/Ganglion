@@ -83,15 +83,26 @@ The physical bundle/container format is secondary.
 - Optional evidence absence does not reduce completeness for a claim that does not require it.
 - Authority-insufficient evidence may be present but still leave a stronger claim Partial/Unavailable.
 
+### Resolved in RN-044
+
+- Assurance dimensions are independent claims: exact content identity, sequence/tamper integrity, source authenticity, platform/device attestation, verifier independence, semantic evidence authority, and freshness/anti-replay.
+- Bare hashes/hash chains do not authenticate producer identity by themselves.
+- Digital signatures authenticate protected content/signatory under a key/trust policy but do not prove physical truth or expand domain authority.
+- Platform/device attestation can support measured platform/environment claims but does not prove physical actuation/effect correctness by itself.
+- Verifier independence is an architectural assurance property, not source authenticity.
+- RFC-005 semantic evidence authority remains separate from cryptographic authenticity; signed E1 evidence does not become E3 physical truth.
+- Freshness is independent of authenticity and may require claim-specific anti-replay evidence.
+- A generic `trusted` flag or ordinal trust level is rejected.
+
 ### Active next
 
-- Separate content integrity, source authenticity, platform/device attestation, verifier independence, and source-specific evidence authority.
-- Determine which claims hashes/hash chains can support and which require signatures/attestation.
-- Reject any generic `trusted` flag if it collapses independent trust dimensions.
+- Define minimal redaction/disclosure semantics for evidence export.
+- Decide whether redacted exports are derived evidence objects rather than mutations of the original Run Evidence Core.
+- Preserve claim-relative completeness/integrity without implying omitted material never existed.
 
-### Deferred until trust separation is fixed
+### Deferred until redaction semantics are fixed
 
-- redaction/retention/export policy;
+- retention/export duration policy;
 - physical container/file format.
 
 - partial-evidence result taxonomy;
@@ -137,7 +148,9 @@ RN-042 establishes content-addressed evidence closure with embedding/reference t
 
 RN-043 establishes claim-relative evidence completeness/frontier semantics.
 
-The next active question is separation of integrity, authenticity, attestation, verifier independence, and evidence authority.
+RN-044 separates integrity, authenticity, attestation, verifier independence, semantic evidence authority, and freshness into independent assurance dimensions.
+
+The next active question is redaction/disclosure semantics.
 
 Continue to defer physical container and cryptographic attestation design.
 
@@ -151,6 +164,7 @@ Active evidence notes:
 - `docs/RESEARCH_NOTES/RN-041-MINIMUM-RUN-LEVEL-EVIDENCE-INVENTORY.md`
 - `docs/RESEARCH_NOTES/RN-042-EVIDENCE-CONTENT-ADDRESSING-AND-REFERENCE-RULES.md`
 - `docs/RESEARCH_NOTES/RN-043-CLAIM-RELATIVE-EVIDENCE-COMPLETENESS.md`
+- `docs/RESEARCH_NOTES/RN-044-ASSURANCE-TRUST-DIMENSION-SEPARATION.md`
 
 No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
