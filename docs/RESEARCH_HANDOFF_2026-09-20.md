@@ -2469,3 +2469,44 @@ execution reconciliation
 + renewed authoritative Equipment observation validity
 before new actuation may resume?
 ~~~
+
+---
+
+## 36. RFC-005 Dual Recovery Readiness — 2026-09-21
+
+RN-031:
+
+- `docs/RESEARCH_NOTES/RN-031-DUAL-RECOVERY-READINESS-BARRIER.md`
+
+Accepted rule:
+
+~~~text
+ExecutionReady
+    external executions safely reconciled
+
+ObservationReady
+    new authoritative M14 level-observation epoch established
+
+RecoveryReady
+    = ExecutionReady AND ObservationReady
+~~~
+
+Blocking only final dispatch is insufficient because restored Procedure/Runtime state could progress using stale pre-restart level evidence.
+
+`ObservationReady` permits Satisfied / Unsatisfied / Unknown current evidence; it requires current epoch validity, not positive truth.
+
+First scope uses the existing LevelWithReconciliation authoritative snapshot boundary. Deployments with no reconciled level inputs satisfy ObservationReady trivially.
+
+Edge-only missed events remain unreconstructed.
+
+Safety remains an additional independent gate, not a replacement for semantic recovery validity.
+
+Current M15 Ready-after-execution-reconcile is therefore not sufficient as a future Equipment-level RecoveryReady claim when reconciled hardware level state exists.
+
+Next RFC-005 question:
+
+~~~text
+minimum independent adapter capability declarations
+needed to support restart/effect claims
+without assurance scores/levels
+~~~
