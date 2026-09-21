@@ -22,6 +22,7 @@
 │  └─ ADR/
 ├─ src/
 │  ├─ Ganglion.Core/
+│  ├─ Ganglion.Equipment/
 │  ├─ Ganglion.Runtime/
 │  ├─ Ganglion.Circuits/
 │  ├─ Ganglion.Simulation/
@@ -39,6 +40,8 @@
 │  ├─ Ganglion.Vendors.Virtual/
 │  ├─ Ganglion.LogSchema/
 │  ├─ Ganglion.LocalHost/
+│  ├─ Ganglion.LocalControl/
+│  ├─ Ganglion.ControlCli/
 │  ├─ Ganglion.Analysis/
 │  ├─ Ganglion.LogVerifier/
 │  └─ Ganglion.Cli/
@@ -51,7 +54,8 @@
 
 | Path | Owns | Must not own |
 | --- | --- | --- |
-| src/Ganglion.Core | semantic contracts/value types | scheduler, hardware, UI, DB |
+| src/Ganglion.Core | low-level deterministic execution contracts/value types | scheduler, hardware, UI, DB, product/equipment orchestration |
+| src/Ganglion.Equipment | canonical immutable Equipment Definition/Role/Observation/Condition/Operation contracts and typed semantic identities | runtime execution, safety, hardware I/O, persistence, IPC, UI |
 | src/Ganglion.Runtime | deterministic execution/state plus passive trace/causal projections (`Ganglion.Observability` compatibility namespace) | concrete IO, safety rules |
 | src/Ganglion.Circuits | reusable network compositions | privileged scheduler logic |
 | src/Ganglion.Simulation | virtual time/replay/closed-loop test composition | production vendor drivers |
@@ -70,6 +74,8 @@
 | src/Ganglion.Vendors.Virtual | deterministic built-in Virtual Vendor signal state, frames, dispatch/outcome/reconciliation reference behavior and explicit fault injection | real hardware I/O, runtime/control/safety, background scheduling, vendor SDK |
 | src/Ganglion.LogSchema | immutable execution-log record schema, canonical encoding and hash-chain primitives | runtime/control/production mutation, verifier rules, NCS expected behavior |
 | src/Ganglion.LocalHost | manually operated local executable/session composition, Vendor+Production orchestration, projection of returned Control evidence, and immutable fact logging | control-semantic ownership/bypass, `.gngp`/analysis knowledge, service/remote deployment, dynamic plugin discovery |
+| src/Ganglion.LocalControl | BCL-only local request/response contract plus named-pipe client/server transport primitives | Runtime/Control/Safety semantics, remote transport, semantic identity |
+| src/Ganglion.ControlCli | thin `ganglionctl` command shell over Ganglion.LocalControl | LocalHost internals, Runtime/Control/Safety semantics |
 | src/Ganglion.Analysis | offline `.gnga` validation/compilation, exact target `.gngc` embedding/identity binding, canonical `.gngp` serialization and PatternArtifactVersion | runtime execution, log production, verifier result evaluation, vendor/control mutation |
 | src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
 | tests | executable verification | production semantics not described by specs |
@@ -97,3 +103,12 @@ To reduce assembly-per-concept overhead without changing public semantics:
 - the public `Ganglion.Vendors.Abstractions` namespace is compiled into `Ganglion.Hardware`.
 
 `Ganglion.Recovery` remains a separate assembly because the M13 dependency audit relies on that physical boundary to keep recovery serialization independent of `Ganglion.Safety`. The consolidated namespaces/API surfaces remain unchanged. `Ganglion.Vendors.Abstractions` adds no new dependency to Hardware because the contract already depended on Hardware types. This packaging consolidation does not change runtime semantics, checkpoint bytes, vendor contract version, or other compatibility versions.
+
+
+## Equipment semantic rule — M21
+
+`Ganglion.Equipment` is above the execution substrate. `Ganglion.Runtime` MUST NOT reference it.
+
+Compiler lowering may consume Equipment contracts and project them onto existing Core/Circuits/Adapters contracts. Hosting/Production may consume immutable compiled projection metadata, but Runtime behavior remains defined only by the existing executable substrate.
+
+Do not move Equipment/Product/Studio concepts into `Ganglion.Core` merely to make them widely referenceable.
