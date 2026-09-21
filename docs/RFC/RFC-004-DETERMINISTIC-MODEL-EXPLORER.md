@@ -81,13 +81,22 @@ Counterexamples should replay without rerunning the search.
 - Domain-generator state participates in node identity when it changes legal future choices.
 - Results are scoped to the exact declared finite domain and are not physical WCET/global proof claims.
 
+### Resolved in RN-037
+
+- First traversal is breadth by external decision depth, then canonical successor order.
+- The selected counterexample is the first violation under that normative total order.
+- Result classes distinguish `CounterexampleFound`, `NoCounterexampleWithinDomain`, `IncompleteResourceLimit`, and `InvalidExploration`.
+- `IncompleteResourceLimit` is never PASS/property satisfaction.
+- Normative resource limits are deterministic counters such as expanded/visited states, generated transitions, and decision depth; wall-clock timeout is not semantic completion.
+- Search implementation internals are excluded from replay witness identity.
+
 ### Active next
 
-- What deterministic search order selects one stable counterexample?
-- What deterministic resource limits can terminate exploration without being confused with property satisfaction?
-- How are multiple counterexamples ordered before any later minimization?
+- What exact replay artifact reproduces a selected counterexample without rerunning search?
+- Is any additional counterexample minimization justified beyond shortest decision-depth selection?
+- How is replay equivalence checked deterministically?
 
-### Deferred until search-result semantics are fixed
+### Deferred until replay artifact semantics are fixed
 
 - partial-order reduction / commuting events;
 - deterministic minimal-counterexample reduction;
@@ -135,7 +144,9 @@ under one immutable ExplorationContext.
 
 RN-036 establishes finite semantic boundary generation for external inputs, faults, and logical time.
 
-The next active question is deterministic search order, resource-limit semantics, and stable counterexample selection.
+RN-037 fixes deterministic breadth-by-decision-depth traversal, explicit incomplete results, and stable first-counterexample selection.
+
+The next active question is counterexample replay artifact and reduction semantics.
 
 ## 13. Decision
 
