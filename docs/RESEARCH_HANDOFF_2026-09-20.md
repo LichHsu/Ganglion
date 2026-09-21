@@ -2581,3 +2581,23 @@ RecoveryReady
 `Missing` / `Ambiguous` remain fail-closed.
 
 No implementation authorization follows from acceptance.
+
+---
+
+## 39. Next Active Dependency — RFC-004 Model Explorer — 2026-09-21
+
+RN-034:
+
+- `docs/RESEARCH_NOTES/RN-034-POST-RFC005-NEXT-RESEARCH-SELECTION.md`
+
+RFC-004 is now Researching / Convergence.
+
+First locked question:
+
+~~~text
+What exact semantic state participates in explorer deduplication
+so two search nodes may be merged only when every future bounded
+behavior relevant to accepted RFC-003/RFC-005 properties is equivalent?
+~~~
+
+State identity is researched before search optimization, POR, or counterexample minimization.
