@@ -67,17 +67,25 @@ These are not API commitments.
 - Rejected, denied, faulted, not-produced, not-yet, and evidence-gap are distinct semantics.
 - The first canonical negative query is `WHY-NOT-DISPATCHED(ActionIntentId)`.
 
+### Resolved in RN-012
+
+- WN-G starts from a candidate derivation plus a closed boundary, not a missing node.
+- Exact WN-G requires subject definition, boundary closure, emission status, failed-derivation witness, and evidence coverage.
+- Runtime-level distinctions include evaluated-no-emission, refractory suppression, stale temporal wakeup, temporal not-yet, Runtime fault, and coverage-proven no-attempt.
+- Full evaluation-history retention is not semantically required if a future representation preserves decision-sufficient failed-derivation information plus coverage.
+- "Missing prerequisite" is not a Runtime fact unless higher-level semantic dependencies prove the prerequisite relation.
+- Immutable log v1 is not sufficient for general WN-G because it omits non-emitting Runtime evaluation evidence.
+
 ### Active next
 
-- For generation absence, what minimum failed-derivation evidence is needed to distinguish below-threshold, refractory, stale/cancelled temporal path, missing prerequisite input, and evidence-unavailable?
-- What can be reconstructed versus what must be retained for that query?
-- How should RFC-002 high-level concepts map onto expected semantic occurrences once RFC-002 is researched?
+- How should two deterministic runs be aligned for `FirstDivergence` / causal diff without confusing semantic identity, replay-equivalent identity, evidence-record order, and genuinely different execution?
+- What is the minimum alignment key and divergence classification?
+- What evidence surface can support that comparison without treating missing evidence as behavioral divergence?
 
-### Deferred until the base WHY-NOT contract is stable
+### Deferred
 
-- causal diff run alignment;
-- counterfactual execution;
-- broad WHAT-IF semantics.
+- broad counterfactual execution / WHAT-IF;
+- UI and timeline interaction design.
 
 ## 6. Product Principle
 
@@ -141,11 +149,16 @@ Unavailable
 Invalid / Contradictory
 ~~~
 
-Active evidence note:
+Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-011-WHY-NOT-SUBJECT-AND-BLOCKER-SEMANTICS.md`
+- `docs/RESEARCH_NOTES/RN-012-GENERATION-ABSENCE-FAILED-DERIVATION-WITNESS.md`
 
-No diagnostic API, log expansion, Runtime change, or UI is authorized.
+RN-012 concludes that WN-G can be exact without retaining every Runtime evaluation only if the selected evidence form preserves decision-sufficient failed-derivation semantics plus explicit coverage. Current immutable log v1 does not provide that general capability.
+
+The next active RFC-006 uncertainty is deterministic run alignment for FirstDivergence / causal diff.
+
+No diagnostic API, log expansion, Runtime change, counterfactual engine, or UI is authorized.
 
 ## Cross-domain research hooks
 
