@@ -2601,3 +2601,37 @@ behavior relevant to accepted RFC-003/RFC-005 properties is equivalent?
 ~~~
 
 State identity is researched before search optimization, POR, or counterexample minimization.
+
+---
+
+## 40. RFC-004 Explorer Semantic State Identity — 2026-09-21
+
+RN-035:
+
+- `docs/RESEARCH_NOTES/RN-035-EXPLORER-SEMANTIC-STATE-IDENTITY.md`
+
+Accepted first node identity:
+
+~~~text
+Runtime future state
++ ActionIntent projection frontier
++ external execution/recovery state
++ physical/Equipment modeled state
++ RFC-003 obligation monitor state
++ bounded external-domain generator state
+~~~
+
+under one immutable ExplorationContext.
+
+Pending external executions are state.
+
+Append-only witness/history is separated from future-relevant deduplication state.
+
+First equivalence is exact normalized semantic-state equality; no ID-renaming/bisimulation/POR yet.
+
+Next RFC-004 question:
+
+~~~text
+finite deterministic external input / fault / logical-time domain generation
+without arbitrary timestamp explosion or missed race boundaries
+~~~
