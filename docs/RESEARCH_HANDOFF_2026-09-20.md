@@ -2256,3 +2256,53 @@ RFC-003 does not authorize source syntax, Procedure engine, Contract runtime, ve
 Do not keep expanding Control Contract syntax after closure.
 
 Next research topic should be selected from the remaining decision-bearing dependency chain, not from language-syntax elaboration.
+
+---
+
+## 32. Next Active Dependency — RFC-005 Physical Effect / Recovery — 2026-09-21
+
+RN-027:
+
+- `docs/RESEARCH_NOTES/RN-027-POST-RFC003-NEXT-RESEARCH-DEPENDENCY-SELECTION.md`
+
+After RFC-002 and RFC-003 closure, the remaining immediate candidates were:
+
+~~~text
+RFC-004 Deterministic Model Explorer
+RFC-005 Physical Effect / Recovery
+RFC-007 Evidence / Assurance
+~~~
+
+Selected:
+
+~~~text
+RFC-005 -> Researching / Convergence
+~~~
+
+Dependency reason:
+
+~~~text
+RFC-004 explicitly consumes RFC-005 physical-effect/fault models
+RFC-007 explicitly consumes RFC-005 evidence/capability semantics
+RFC-005 consumes already-accepted semantic foundations
+North Star explicitly requires recovery-safe physical-effect handling
+~~~
+
+RFC-004 and RFC-007 remain Proposed.
+
+First locked RFC-005 question:
+
+~~~text
+After validated dispatch, what minimum distinctions must Ganglion preserve between:
+
+- external command acceptance
+- external execution lifecycle evidence
+- controller-observed Equipment Condition
+- physical-effect truth
+
+so restart/recovery never upgrades uncertain evidence into a stronger claim?
+~~~
+
+Audit M12-M15 repository behavior before introducing new lifecycle stages.
+
+Do not activate adapter assurance levels, evidence bundle schema, explorer implementation, retry/cancellation, hybrid control, or physical timing in this first cycle.
