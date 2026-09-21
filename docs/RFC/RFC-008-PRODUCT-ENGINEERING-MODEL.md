@@ -87,17 +87,26 @@ evidence
 - Product parameters cannot mutate or bypass Safety policy authority.
 - Presentation-only recipe metadata remains outside deterministic control identity.
 
+### Resolved in RN-050
+
+- First Job model is one immutable JobActivationContext around exactly one top-level Procedure instance.
+- Job is product/evidence context, not a second workflow/runtime engine.
+- ProductParameterSet is immutable for the Job activation interval.
+- Job binds existing I1/I2/I3 context and cannot silently switch machine semantic configuration.
+- Recovery preserves the same JobExecution / parameter / Procedure identities and cannot re-read the latest UI/database recipe into an already-started Job.
+- Job initiator identity is attribution, not cached physical authority.
+- Operating mode that affects permissions is explicit decision context, not UI-only state.
+- Product queue/scheduling/draft state remains outside the NCS until explicitly admitted as a Job/Operation request.
+
 ### Active next
 
-- What minimum Job/activation lifecycle binds ProductParameterSet, Procedure/Operation invocation, mode/operator context, and evidence?
-- How does restart preserve Job identity without re-selecting recipe/configuration?
-- Which Job state is product-side grouping versus causal control state?
-- How does Job orchestration avoid becoming a second Runtime/workflow engine?
+- Define manual/commissioning authority path for engineer-triggered operations.
+- Distinguish discrete manual operations from hold-to-run/Jog semantics.
+- Determine how operator/mode context is recorded without becoming cached Safety authorization.
+- Bound Teach as motion authority plus configuration capture rather than a UI-side write.
 
-### Deferred until Job activation semantics are fixed
+### Deferred until manual authority semantics are fixed
 
-- manual/commissioning authority path;
-- Teach evidence;
 - alarm projection / finding relationship;
 - product/runtime state separation closure.
 
@@ -125,7 +134,9 @@ RN-048 selected RFC-008 after RFC-007 closure because RFC-009 depends on it and 
 
 RN-049 establishes ProductParameterSet as immutable pre-bound I4 Job/invocation context by default, separate from machine I2 semantic configuration.
 
-The next active question is the minimum Job activation/recovery boundary that binds parameter selection to Procedure/Operation execution without creating a second Runtime.
+RN-050 establishes one immutable JobActivationContext around one top-level Procedure invocation, with recovery preserving the same Job context.
+
+The next active question is manual/commissioning authority, including the hold-to-run Jog frontier.
 
 ## 11. Decision
 
@@ -135,6 +146,7 @@ Active evidence note:
 
 - `docs/RESEARCH_NOTES/RN-048-POST-RFC007-NEXT-RESEARCH-SELECTION.md`
 - `docs/RESEARCH_NOTES/RN-049-PRODUCT-PARAMETER-SET-AND-JOB-BINDING.md`
+- `docs/RESEARCH_NOTES/RN-050-JOB-ACTIVATION-AND-RECOVERY-BOUNDARY.md`
 
 No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
