@@ -1423,3 +1423,73 @@ parameter-versus-definition identity
 ~~~
 
 Determine which TransferCell values redefine Equipment semantics and which belong to deployment/configuration identity.
+
+
+---
+
+## 23. RFC-002 Definition / Configuration Identity — 2026-09-21
+
+RN-018:
+
+- `docs/RESEARCH_NOTES/RN-018-EQUIPMENT-DEFINITION-CONFIGURATION-AND-INVOCATION-IDENTITY.md`
+
+Equipment value identity is now split into four conceptual layers:
+
+~~~text
+I1 — Equipment Definition
+    stable Role / Observation / Condition / Operation meaning
+    semantic relations / signatures / invariant definition content
+
+I2 — Bound Semantic Configuration
+    explicitly configurable values that still affect deterministic behavior
+
+I3 — Deployment Binding
+    vendor / physical asset / channel / HardwareSignalId mapping
+
+I4 — Invocation / Execution Context
+    one operation argument / job / admitted runtime value
+~~~
+
+Key rule:
+
+> Every value that can change deterministic control results must be fixed for the interval where it applies and bound to evidence through an appropriate identity, but only I1 changes redefine the Equipment model.
+
+TransferCell examples:
+
+~~~text
+debounce 50 ms
+watchdog 1000 ms
+sequence delay 10 ms
+    I1 if invariant
+    I2 if explicitly configurable
+
+threshold / leak
+    not automatically Equipment parameters
+    if compiler-lowering details, remain executable-lowering identity
+    if explicitly exposed as semantic tuning, declaration is I1 and binding is I2
+
+MoveTo(location)
+    operation signature / allowed location domain = I1
+    MoveTo(Process) for one request = I4
+
+priority
+    behavior-changing and must be tracked
+    normally I1 declaration + I2 binding if configurable
+
+vendor / hardware address / physical asset assignment
+    I3 by default
+~~~
+
+This preserves current Ganglion versioning discipline while allowing future recipe/job/configuration values without treating every value change as a new Equipment definition.
+
+ISA-88's separation of equipment/control structure from parameterized recipe instances is consistent with this boundary, but Ganglion is not adopting an ISA-88 recipe model.
+
+Next RFC-002 question:
+
+~~~text
+minimum deterministic lowering contract
+from canonical Equipment semantics
+to existing Network / SensoryBinding / ActionBinding identities
+~~~
+
+Do not design compiler schema or runtime tuning APIs yet.
