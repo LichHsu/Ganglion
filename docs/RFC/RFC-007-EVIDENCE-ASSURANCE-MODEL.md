@@ -1,6 +1,6 @@
 # RFC-007 — Evidence and Assurance Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R7  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -88,11 +88,25 @@ Mandatory evidence inventory, reference rules, offline verification, partial-evi
 
 ## 12. Current Recommendation
 
-Define semantic Evidence Bundle before cryptographic attestation.
+Continue RFC-007 in **Convergence** mode.
+
+RN-040 selected RFC-007 after RFC-005 closure and RFC-004 empirical defer.
+
+First locked question:
+
+> What is the minimum mandatory run-level evidence inventory that binds one run to exact control semantics, Equipment/configuration semantics, Safety authority, adapter capabilities, recovery origin, execution evidence, and verification result without duplicating or overstating trust?
+
+Start with semantic inventory/reference rules before container or cryptography.
 
 ## 13. Decision
 
 Not decided.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-040-POST-RFC004-NEXT-RESEARCH-SELECTION.md`
+
+No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
 ## Cross-domain research hooks
 
