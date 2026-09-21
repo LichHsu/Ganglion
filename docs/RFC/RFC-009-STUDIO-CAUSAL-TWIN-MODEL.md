@@ -94,16 +94,20 @@ Replay must clearly distinguish historical evidence from simulated branches.
 - Causal graphs do not infer edges from telemetry timing alone.
 - Telemetry may use different time domains and must not be silently equated with Ganglion logical time.
 
+### Resolved in RN-060
+
+- Cross-view navigation uses typed, scope-aware references rather than one global EntityId.
+- First reference classes: DefinitionSubjectRef, RunOccurrenceRef, EvidenceRef, SourceProvenanceRef, plus explicit FrontierRef.
+- Run occurrences require outer run/evidence scope because deterministic IDs may repeat across replay/independent runs.
+- Historical source navigation binds the exact deployed artifact/source-provenance identity rather than current workspace paths.
+- Cross-view graph edges use accepted typed semantic/provenance/effect relations, not generic `caused` links.
+- UI renderer/node/row/request IDs remain implementation-local and have no semantic authority.
+- Reference semantics are transport-independent.
+
 ### Active next
 
-- Define stable cross-view semantic/evidence references shared by topology, timeline, WHY/WHY-NOT, source provenance, Job/Alarm, and RFC-005 effect evidence.
-- Ensure references survive UI/process/transport changes without making display IDs semantic authority.
-
-### Deferred until reference contract is fixed
-
-- source/timeline UX rendering choices;
-- framework/transport selection;
-- RFC-009 closure assessment.
+- Perform RFC-009 closure assessment against promotion criteria.
+- Do not choose a UI framework or transport during closure.
 
 ## 7. Process Boundary
 
@@ -141,7 +145,9 @@ RN-058 establishes one explicit semantic/evidence projection boundary for synchr
 
 RN-059 separates semantic/evidence facts from high-rate telemetry.
 
-The final semantic gap before closure is a stable cross-view semantic/evidence reference contract.
+RN-060 establishes stable typed cross-view semantic/evidence references.
+
+The next active task is RFC-009 closure assessment.
 
 ## 12. Decision
 
@@ -153,6 +159,7 @@ Active evidence note:
 - `docs/RESEARCH_NOTES/RN-057-STUDIO-CLIENT-AUTHORITY-AND-READ-MODEL.md`
 - `docs/RESEARCH_NOTES/RN-058-CAUSAL-TWIN-PROJECTION-BOUNDARY.md`
 - `docs/RESEARCH_NOTES/RN-059-SEMANTIC-EVIDENCE-VS-TELEMETRY.md`
+- `docs/RESEARCH_NOTES/RN-060-STABLE-CROSS-VIEW-SEMANTIC-REFERENCES.md`
 
 No UI framework, process implementation, transport extension, or control-client implementation is authorized.
 
