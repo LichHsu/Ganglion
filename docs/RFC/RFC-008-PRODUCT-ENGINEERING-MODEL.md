@@ -126,16 +126,23 @@ evidence
 - Diagnostic/verifier findings remain distinct from operational alarms; offline findings may project to post-run engineering/non-conformance alarms but cannot retroactively affect completed control.
 - AlarmPolicy changes create new projection identity rather than mutating historical control evidence.
 
+### Resolved in RN-053
+
+- Product state is partitioned into P0 presentation, P1 product orchestration, and P2 admitted control context.
+- P0/P1 state remains outside deterministic NCS semantics until it crosses an explicit semantic admission boundary.
+- Job queues, recipe catalogs/drafts, alarm acknowledgement/history, operator sessions, and UI state must not become hidden Runtime state.
+- Once a Job/manual request is admitted, its semantic identity/context is immutable and no longer depends on mutable product database/UI values.
+- Transport request IDs/timing are not semantic identities; M20 named-pipe separation is a mechanism precedent, not the semantic contract.
+- HMI/product-service failure or restart does not redefine active Job/Procedure/ActionExecution state.
+- Runtime/Procedure must not poll mutable product services for current recipe/mode/queue state; new information enters through declared semantic inputs/context.
+
 ### Active next
 
-- Define which product state remains outside deterministic NCS semantics.
-- Define the exact admission boundary for Job/manual/recipe/mode requests into control-relevant semantic inputs.
-- Preserve execution when HMI/product services restart or fail.
-- Prevent product-side queues/databases/alarm state from becoming hidden Runtime state.
+- Validate one complete ProductA recipe + Job + commissioning/Teach + Alarm + recovery/evidence scenario against RN-049 through RN-053.
+- Add no new semantic primitive unless the scenario demonstrates a real gap.
 
-### Deferred until product/runtime separation is fixed
+### Deferred until scenario validation
 
-- complete recipe + Job + commissioning + alarm scenario;
 - RFC-008 closure assessment.
 
 ## 6. Must Preserve
@@ -168,7 +175,9 @@ RN-051 establishes the discrete manual/commissioning authority path; Option A de
 
 RN-052 establishes Alarm as a product projection over semantic evidence, with acknowledgement/clear unable to rewrite underlying control facts.
 
-The next active question is the product/runtime admission boundary.
+RN-053 establishes explicit semantic admission from product orchestration into immutable control context.
+
+The next active task is one complete ProductA scenario validation.
 
 ## 11. Decision
 
@@ -181,6 +190,7 @@ Active evidence note:
 - `docs/RESEARCH_NOTES/RN-050-JOB-ACTIVATION-AND-RECOVERY-BOUNDARY.md`
 - `docs/RESEARCH_NOTES/RN-051-MANUAL-COMMISSIONING-AUTHORITY-AND-JOG-FRONTIER.md`
 - `docs/RESEARCH_NOTES/RN-052-ALARM-PROJECTION-AND-DIAGNOSTIC-BOUNDARY.md`
+- `docs/RESEARCH_NOTES/RN-053-PRODUCT-RUNTIME-STATE-AND-ADMISSION-BOUNDARY.md`
 
 No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
