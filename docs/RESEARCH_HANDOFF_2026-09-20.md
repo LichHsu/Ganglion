@@ -1553,3 +1553,120 @@ closure assessment
 ~~~
 
 Determine whether RFC-002 itself can close at semantic level or whether the "complete Transfer Cell" promotion criterion is explicitly dependent on RFC-003 Operation/Contract semantics.
+
+
+---
+
+## 25. RFC-002 Equipment Semantic Research Closure — 2026-09-21
+
+RFC-002 has completed its first converged research cycle.
+
+Current state:
+
+~~~text
+RFC-002 Equipment Semantic Model:
+    Accepted — first semantic-foundation direction
+
+Implementation:
+    not authorized
+
+SDD / Acceptance:
+    not started in this research conversation
+~~~
+
+Evidence chain:
+
+~~~text
+RN-015
+    Equipment Role / Physical Asset / observed-state boundary
+
+RN-016
+    minimum vocabulary for TransferCell
+
+RN-017
+    canonical Equipment identity versus source-map provenance
+
+RN-018
+    Equipment Definition / Semantic Configuration /
+    Deployment Binding / Invocation identity
+
+RN-019
+    deterministic semantic-preserving lowering contract
+
+RN-020
+    RFC-002 closure assessment
+~~~
+
+Accepted first-layer model:
+
+~~~text
+EquipmentRole
+Observation
+Condition
+Operation
+
+contains
+observes
+derives-from
+requires
+targets
+composes
+~~~
+
+Accepted identity scopes:
+
+~~~text
+I1 Equipment Definition
+I2 Bound Semantic Configuration
+I3 Deployment Binding
+I4 Invocation / Execution Context
+~~~
+
+Accepted compilation boundary:
+
+~~~text
+Canonical Equipment Semantics
+    -> deterministic semantic-preserving lowering
+    -> existing Network / SensoryBinding / ActionBinding execution
+
+plus explicit Equipment <-> executable <-> source provenance
+~~~
+
+The TransferCell criterion is satisfied for Equipment vocabulary, identity, dependency, lowering, and diagnosability without requiring ordinary engineers to author neuron topology.
+
+The remaining end-to-end statements:
+
+~~~text
+Close Clamp
+-> wait for ClampClosed
+-> Enable Vacuum
+-> require VacuumEstablished within 1500 ms
+-> MoveTo(Process)
+~~~
+
+require ordering, wait-until, completion, deadline, and failure-progression semantics.
+
+Those are explicit RFC-003 Control Contract dependencies, not a reason to expand RFC-002.
+
+Next P0 research:
+
+~~~text
+RFC-003 Control Contract Model
+~~~
+
+First narrow decision target:
+
+~~~text
+What is the minimum contract semantics required to express
+
+Close Clamp
+-> wait for ClampClosed
+-> Enable Vacuum
+-> require VacuumEstablished within 1500 ms
+-> MoveTo(Process)
+
+over RFC-002 Equipment identities without creating a second
+execution engine or weakening Safety authority?
+~~~
+
+Do not begin with a broad temporal-logic operator survey.
