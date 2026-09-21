@@ -2881,3 +2881,32 @@ Next:
 ~~~text
 redaction / disclosure semantics
 ~~~
+
+---
+
+## 50. RFC-007 Redacted Evidence Views — 2026-09-21
+
+RN-045:
+
+- `docs/RESEARCH_NOTES/RN-045-REDACTED-EVIDENCE-VIEWS.md`
+
+Accepted rule:
+
+~~~text
+Original Run Evidence Core
+    immutable
+
+Redacted Evidence View
+    derived identity
+    source Core identity
+    disclosure policy identity
+    explicit intentional omission/transformation
+~~~
+
+Field/record redaction creates new derived bytes and does not preserve original M18 hash-chain claims automatically.
+
+Next:
+
+~~~text
+retention / evidence availability semantics
+~~~
