@@ -100,14 +100,21 @@ These names are not normative yet.
 - Execution and observation reconciliation may occur in either order; ordinary causal control remains blocked until both required channels are ready.
 - Safety remains independent and is not a substitute for recovery semantic validity.
 
+### Resolved in RN-032
+
+- Adapter guarantees are independent semantic capabilities, not ordinal assurance levels.
+- First capability set: `RestartSafeDispatch`, `ExecutionReconciliation`, `AuthoritativeObservationEpoch`, `LifecycleEvidence(kinds)`, `ExecutionBoundEffectEvidence`, `RecoverableExecutionBoundEffectEvidence`.
+- `Accepted / Started / Completed / Failed / Cancelled` support is modeled as a set of lifecycle evidence kinds, not separate ranked capability levels.
+- Device execution identity is a mechanism that may support several capabilities; it is not itself the semantic guarantee.
+- No generic `SupportsPhysicalTruth` capability is accepted because E3 authority must remain claim-specific.
+- If a required capability is absent, the deployment/recovery path must not silently degrade to temporal/correlation guessing, blind retry, or stronger evidence claims.
+
 ### Active next
 
-- What minimum adapter capability declarations are required by the accepted recovery/effect claims?
-- Which capabilities are independent rather than ordinal assurance levels?
-- Which claims require idempotent dispatch, execution lookup, lifecycle evidence, authoritative snapshot, or execution-bound effect evidence?
-- What unsupported capability combination must fail closed rather than silently degrade?
+- Perform RFC-005 closure assessment against its promotion criteria.
+- Do not add capability or lifecycle concepts unless one promotion criterion demonstrably remains unanswered.
 
-### Deferred until adapter capability semantics are fixed
+### Deferred until closure assessment
 
 - effect identity tied to command parameters;
 - one effect satisfying multiple commands;
@@ -215,7 +222,20 @@ RecoveryReady = ExecutionReady AND ObservationReady
 
 for deployments with reconciled level inputs. Pre-restart external level truth must not drive causal progression after restart before a new authoritative observation epoch.
 
-The next active question is the minimum non-ordinal adapter capability vocabulary required to support these claims.
+RN-032 establishes independent adapter capability semantics:
+
+~~~text
+RestartSafeDispatch
+ExecutionReconciliation
+AuthoritativeObservationEpoch
+LifecycleEvidence(kinds)
+ExecutionBoundEffectEvidence
+RecoverableExecutionBoundEffectEvidence
+~~~
+
+No ordinal assurance levels are justified.
+
+The next active task is RFC-005 closure assessment.
 
 No implementation, new lifecycle enum, retry policy, adapter assurance level, evidence bundle schema, explorer work, Runtime/log change, or Safety change is authorized.
 
