@@ -76,15 +76,30 @@ evidence
 
 ## 5. Key Research Questions
 
-- Which parameters may change without a new control artifact?
-- How are parameter schemas and identities versioned?
-- How are operating modes represented without leaking UI state into Runtime?
-- How are operator identity/authorization recorded?
-- Which manual operations must use the normal ActionIntent path?
-- How are Teach operations evidenced?
-- What is an alarm versus a diagnostic finding?
-- How do verifier findings relate to operational alarms?
-- Which product state must remain outside the deterministic NCS?
+### Resolved in RN-049
+
+- Recipe/Product Parameter Set is not automatically RFC-002 I2 semantic configuration.
+- I1 declares typed parameter meaning/domain and whether a value is machine semantic configuration or Job/invocation context.
+- Machine/control tuning remains I2; ProductParameterSet is an immutable identity-bearing pre-binding of I4 Job/invocation values by default.
+- A per-Job value may vary without redefining I1 only when the stable definition already declares its semantics/type/domain and consuming behavior.
+- Changing I2 still changes deployed semantic identity and may require re-lowering/new artifact under the current architecture.
+- ProductParameterSet selection is immutable for the activation interval and evidence-visible; no ambient mutable defaults are allowed.
+- Product parameters cannot mutate or bypass Safety policy authority.
+- Presentation-only recipe metadata remains outside deterministic control identity.
+
+### Active next
+
+- What minimum Job/activation lifecycle binds ProductParameterSet, Procedure/Operation invocation, mode/operator context, and evidence?
+- How does restart preserve Job identity without re-selecting recipe/configuration?
+- Which Job state is product-side grouping versus causal control state?
+- How does Job orchestration avoid becoming a second Runtime/workflow engine?
+
+### Deferred until Job activation semantics are fixed
+
+- manual/commissioning authority path;
+- Teach evidence;
+- alarm projection / finding relationship;
+- product/runtime state separation closure.
 
 ## 6. Must Preserve
 
@@ -108,11 +123,9 @@ Continue RFC-008 in **Convergence** mode.
 
 RN-048 selected RFC-008 after RFC-007 closure because RFC-009 depends on it and RFC-010 lacks a concrete trigger.
 
-First locked question:
+RN-049 establishes ProductParameterSet as immutable pre-bound I4 Job/invocation context by default, separate from machine I2 semantic configuration.
 
-> Which engineering/product values may vary by product/job/recipe without redefining the control artifact, and what identity/activation boundary keeps those values deterministic, auditable, and unable to silently mutate topology or Safety authority?
-
-Reuse RFC-002 I1/I2/I3/I4 identity semantics.
+The next active question is the minimum Job activation/recovery boundary that binds parameter selection to Procedure/Operation execution without creating a second Runtime.
 
 ## 11. Decision
 
@@ -121,6 +134,7 @@ Not decided.
 Active evidence note:
 
 - `docs/RESEARCH_NOTES/RN-048-POST-RFC007-NEXT-RESEARCH-SELECTION.md`
+- `docs/RESEARCH_NOTES/RN-049-PRODUCT-PARAMETER-SET-AND-JOB-BINDING.md`
 
 No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
