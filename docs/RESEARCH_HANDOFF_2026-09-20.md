@@ -1134,3 +1134,78 @@ RFC-006 closure assessment
 ~~~
 
 Do not automatically open broad counterfactual WHAT-IF research unless the closure assessment shows it is required for the first Engineering Diagnostics conclusion.
+
+
+---
+
+## 19. RFC-006 Engineering Diagnostics Research Closure — 2026-09-21
+
+RFC-006 has completed its first converged research cycle.
+
+Current state:
+
+~~~text
+RFC-006 Engineering Diagnostics Model:
+    Accepted — first diagnostics semantic direction
+
+Implementation:
+    not authorized
+
+SDD / Acceptance:
+    not started in this research conversation
+~~~
+
+Evidence chain:
+
+~~~text
+RN-011
+    WHY-NOT subject / blocker semantics
+
+RN-012
+    generation-absence failed-derivation witnesses
+
+RN-013
+    deterministic run alignment / FirstDivergence
+
+RN-014
+    RFC-006 closure assessment
+~~~
+
+Accepted first-layer diagnostic semantics:
+
+~~~text
+WHY(ActionIntent)
+    → RFC-001 positive execution provenance
+
+WHY-NOT-DISPATCHED(ActionIntentId)
+    → known-occurrence progression failure
+
+WHY-NOT-EMITTED(target, boundary)
+    → candidate derivation
+      + closed boundary
+      + failed-derivation witness
+      + coverage
+
+FirstDivergence
+    → canonical for replay-comparable C0/C1 runs
+~~~
+
+Evidence incompleteness remains explicit:
+
+~~~text
+Complete
+Partial(frontier)
+Unavailable
+Invalid / Contradictory
+~~~
+
+Known design inputs:
+
+- immutable log v1 is incomplete for full S1 WHY;
+- immutable log v1 is incomplete for general exact WN-G;
+- some frozen pre-dispatch faults lack intent-specific linkage;
+- arbitrary cross-artifact causal diff requires a future semantic correspondence model.
+
+Counterfactual WHAT-IF remains dormant because it is not required for the first Engineering Diagnostics research conclusion.
+
+Next P0 research after RFC-006 is the Equipment Semantic Model represented by RFC-002, unless a documented dependency/reopen trigger changes priority.
