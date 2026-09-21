@@ -2545,3 +2545,39 @@ Next RFC-005 task:
 ~~~text
 closure assessment against promotion criteria
 ~~~
+
+---
+
+## 38. RFC-005 Physical Effect / Recovery Research Closure — 2026-09-21
+
+RFC-005 is now Accepted at research level.
+
+Evidence chain:
+
+~~~text
+RN-028 evidence authority layers
+RN-029 execution-bound effect evidence
+RN-030 minimal physical-effect identity
+RN-031 dual recovery readiness
+RN-032 adapter capability vocabulary
+RN-033 closure assessment
+~~~
+
+Accepted core:
+
+~~~text
+E0 / E1 / E2 / E3 evidence authority
+A0 / A1 / A2 attribution strength
+
+ActionExecution
++ semantic effect subject
++ evidence occurrence
++ optional effect-evidence-for
+
+RecoveryReady
+    = ExecutionReady AND ObservationReady
+~~~
+
+`Missing` / `Ambiguous` remain fail-closed.
+
+No implementation authorization follows from acceptance.
