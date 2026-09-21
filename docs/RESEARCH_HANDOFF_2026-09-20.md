@@ -3062,3 +3062,24 @@ Product-scope decision required:
 A. first phase supports discrete bounded manual motion; defer true Jog
 B. true hold-to-run Jog is required now; reopen control/recovery semantics
 ~~~
+
+---
+
+## 57. RFC-008 Jog Product-Scope Decision — 2026-09-21
+
+User selected:
+
+~~~text
+Option A
+    first phase supports discrete bounded manual motion
+    true hold-to-run Jog deferred
+~~~
+
+RFC-003 / RFC-005 are not reopened for Jog semantics.
+
+Next active RFC-008 question:
+
+~~~text
+Alarm Projection
+vs diagnostic / verifier findings
+~~~
