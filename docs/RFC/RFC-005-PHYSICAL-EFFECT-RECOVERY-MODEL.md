@@ -1,6 +1,6 @@
 # RFC-005 — Physical Effect and Recovery Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R5  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -49,16 +49,30 @@ These names are not normative yet.
 
 ## 5. Key Research Questions
 
-- Which lifecycle stages are universal?
-- What evidence is authoritative for each stage?
-- How is effect identity tied to command parameters?
-- Can one effect satisfy multiple commands?
-- How are partial effects represented?
-- How are long-running actions reconciled?
-- How are manual interventions represented?
-- When is an authoritative device snapshot sufficient?
-- How does logical time apply to recovered external evidence?
-- What must remain explicitly unknowable?
+### Active first decision target
+
+> After validated dispatch, what minimum distinctions must Ganglion preserve between external command acceptance, external execution lifecycle evidence, controller-observed Equipment Condition, and physical-effect truth so recovery never upgrades uncertain evidence into a stronger claim?
+
+Audit this against existing M12-M15 behavior before inventing new lifecycle stages.
+
+Questions inside this first boundary:
+
+- Which distinctions are universal evidence/knowledge classes versus device-specific lifecycle stages?
+- Which existing ActionOutcome statuses prove only external execution lifecycle facts?
+- When can an authoritative hardware snapshot establish an Equipment Condition without proving which command caused it?
+- What must remain Unknown or Ambiguous across crash/restart?
+- Which claims may be reconstructed from reconciliation evidence and which must never be inferred?
+
+### Deferred until the first boundary is fixed
+
+- effect identity tied to command parameters;
+- one effect satisfying multiple commands;
+- partial effects;
+- manual interventions;
+- adapter capability declarations / assurance profiles;
+- cancellation/retry policy;
+- physical timing/WCET;
+- hybrid continuous-control semantics.
 
 ## 6. Adapter Assurance Direction
 
@@ -95,11 +109,31 @@ The lifecycle must remain minimal/device-independent, M13 compatibility must be 
 
 ## 11. Current Recommendation
 
-Deepen M13 semantics instead of importing generic workflow retry semantics.
+Continue RFC-005 in **Convergence** mode.
+
+RN-027 selected RFC-005 as the next active dependency because:
+
+~~~text
+North-Star requires recovery-safe physical-effect handling
+RFC-004 consumes RFC-005 fault/effect semantics
+RFC-007 consumes RFC-005 evidence authority/capabilities
+~~~
+
+Start from the existing dispatch/recovery/evidence boundary rather than a broad lifecycle catalog.
 
 ## 12. Decision
 
 Not decided.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-027-POST-RFC003-NEXT-RESEARCH-DEPENDENCY-SELECTION.md`
+
+Current first question:
+
+> After validated dispatch, which distinctions are required between command acceptance, execution lifecycle evidence, observed Equipment Condition, and physical-effect truth so restart/recovery cannot turn uncertainty into a stronger claim?
+
+No implementation, retry policy, adapter assurance level, evidence bundle schema, explorer work, or Safety change is authorized.
 
 ## Cross-domain research hooks
 
