@@ -2851,3 +2851,33 @@ Next:
 integrity vs authenticity vs attestation
 vs verifier independence vs source evidence authority
 ~~~
+
+---
+
+## 49. RFC-007 Assurance Trust-Dimension Separation — 2026-09-21
+
+RN-044:
+
+- `docs/RESEARCH_NOTES/RN-044-ASSURANCE-TRUST-DIMENSION-SEPARATION.md`
+
+Accepted dimensions:
+
+~~~text
+T0 ExactContentIdentity
+T1 SequenceIntegrity / TamperEvidence
+T2 SourceAuthenticity
+T3 PlatformOrDeviceAttestation
+T4 VerifierIndependence
+T5 SemanticEvidenceAuthority
+T6 Freshness / AntiReplay
+~~~
+
+No generic trusted flag/ordinal assurance level is accepted.
+
+Cryptography does not upgrade semantic physical authority.
+
+Next:
+
+~~~text
+redaction / disclosure semantics
+~~~
