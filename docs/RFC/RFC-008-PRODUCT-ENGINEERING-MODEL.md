@@ -98,14 +98,23 @@ evidence
 - Operating mode that affects permissions is explicit decision context, not UI-only state.
 - Product queue/scheduling/draft state remains outside the NCS until explicitly admitted as a Job/Operation request.
 
-### Active next
+### Resolved in RN-051
 
-- Define manual/commissioning authority path for engineer-triggered operations.
-- Distinguish discrete manual operations from hold-to-run/Jog semantics.
-- Determine how operator/mode context is recorded without becoming cached Safety authorization.
-- Bound Teach as motion authority plus configuration capture rather than a UI-side write.
+- Manual/commissioning requests are upstream requests only; physical actuation still follows canonical Operation -> ActionIntent -> arbitration -> fresh Safety -> dispatch/recovery/evidence.
+- CommissioningSession/operator/mode context is audit/product-authorization context, not reusable actuation authority.
+- Product authorization and Safety authorization are independent required gates.
+- Discrete manual Operations fit existing semantics and do not require an automated Job wrapper.
+- UI/client crash does not cancel or erase an already-dispatched manual ActionExecution; normal recovery/reconciliation applies.
+- Teach is split into physical positioning through normal authority and configuration capture that creates a new versioned candidate binding.
+- Teach value identity depends on declared semantic role (I2/I3 versus product I4), not UI location.
+- True hold-to-run Jog does not fit current one-shot ActionIntent/lifecycle semantics because continued operator presence, stop/cancel/lease, disconnect, and recovery behavior are undefined.
 
-### Deferred until manual authority semantics are fixed
+### Product-scope decision required
+
+- Option A: first-phase RFC-008 supports discrete bounded manual motion; true hold-to-run Jog is deferred.
+- Option B: true hold-to-run Jog is a first-phase requirement; pause RFC-008 breadth and reopen/extend RFC-003/RFC-005 control/recovery semantics.
+
+### Deferred pending this decision
 
 - alarm projection / finding relationship;
 - product/runtime state separation closure.
@@ -136,7 +145,7 @@ RN-049 establishes ProductParameterSet as immutable pre-bound I4 Job/invocation 
 
 RN-050 establishes one immutable JobActivationContext around one top-level Procedure invocation, with recovery preserving the same Job context.
 
-The next active question is manual/commissioning authority, including the hold-to-run Jog frontier.
+RN-051 establishes the discrete manual/commissioning authority path and exposes one product-scope decision: whether true hold-to-run Jog is required in the first RFC-008 phase.
 
 ## 11. Decision
 
@@ -147,6 +156,7 @@ Active evidence note:
 - `docs/RESEARCH_NOTES/RN-048-POST-RFC007-NEXT-RESEARCH-SELECTION.md`
 - `docs/RESEARCH_NOTES/RN-049-PRODUCT-PARAMETER-SET-AND-JOB-BINDING.md`
 - `docs/RESEARCH_NOTES/RN-050-JOB-ACTIVATION-AND-RECOVERY-BOUNDARY.md`
+- `docs/RESEARCH_NOTES/RN-051-MANUAL-COMMISSIONING-AUTHORITY-AND-JOG-FRONTIER.md`
 
 No Product API, recipe service, database, UI, authorization system, or runtime mutation mechanism is authorized.
 
