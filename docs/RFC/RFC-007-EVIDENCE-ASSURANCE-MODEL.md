@@ -60,14 +60,28 @@ The physical bundle/container format is secondary.
 - A recovered run must bind its recovery/checkpoint/reconciliation origin and must not collapse into a fresh-run identity merely because later state converges.
 - Packaging evidence does not upgrade E0/E1/E2 claims into E3 physical truth.
 
+### Resolved in RN-042
+
+- Run Evidence Core uses content-addressed evidence closure over semantic roles rather than requiring every object to be physically embedded.
+- Evidence references bind semantic role, object/media kind, schema/contract version where applicable, exact content identity, and optional retrieval hints.
+- Paths/URLs/object-store keys are retrieval hints only and do not participate in semantic evidence identity.
+- Existing exact-byte versus semantic identity domains remain distinct; exact-byte requirements cannot be replaced by only higher-level semantic versions.
+- Embedding versus external reference is packaging/portability policy and must not change Run Evidence Core semantic identity when role/content identities are unchanged.
+- M19 self-contained `.gngp` is one packaging policy, not a universal RFC-007 rule.
+- Missing mandatory references make the required evidence closure incomplete; digest mismatch invalidates the referenced object binding.
+- Content addressing proves exact-byte association, not authenticity, physical truth, or source authority.
+
 ### Active next
 
-- Which core evidence objects are embedded versus referenced by exact content identity?
-- What content-reference rules make one Run Evidence Core self-consistent without one giant duplicated archive?
-- Which fields are semantic identity versus retrieval hints?
-- How should missing or mismatched referenced content affect later assessment?
+- Define Complete / Partial / Unavailable / Invalid evidence outcomes relative to one assessment/claim.
+- Distinguish semantic Unknown from missing evidence objects.
+- Define behavior for unsupported schema/version, missing references, digest mismatch, and contradictory identities.
 
-### Deferred until reference rules are fixed
+### Deferred until partial-evidence semantics are fixed
+
+- cryptographic authenticity/attestation separation;
+- redaction/retention/export policy;
+- physical container/file format.
 
 - partial-evidence result taxonomy;
 - cryptographic authenticity/attestation separation;
@@ -108,7 +122,9 @@ RN-040 selected RFC-007 after RFC-005 closure and RFC-004 empirical defer.
 
 RN-041 establishes an immutable Run Evidence Core plus zero-or-more attached Assessments.
 
-The next active question is content-addressed embed/reference semantics for core evidence objects.
+RN-042 establishes content-addressed evidence closure with embedding/reference treated as packaging policy.
+
+The next active question is claim-relative partial-evidence result semantics.
 
 Continue to defer physical container and cryptographic attestation design.
 
@@ -120,6 +136,7 @@ Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-040-POST-RFC004-NEXT-RESEARCH-SELECTION.md`
 - `docs/RESEARCH_NOTES/RN-041-MINIMUM-RUN-LEVEL-EVIDENCE-INVENTORY.md`
+- `docs/RESEARCH_NOTES/RN-042-EVIDENCE-CONTENT-ADDRESSING-AND-REFERENCE-RULES.md`
 
 No Evidence Bundle schema, signature/PKI work, storage format, export service, or implementation is authorized.
 
