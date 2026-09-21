@@ -76,16 +76,26 @@ These are not API commitments.
 - "Missing prerequisite" is not a Runtime fact unless higher-level semantic dependencies prove the prerequisite relation.
 - Immutable log v1 is not sufficient for general WN-G because it omits non-emitting Runtime evaluation evidence.
 
+### Resolved in RN-013
+
+- Canonical `FirstDivergence` is defined only for replay-comparable runs.
+- C0 identical journal + compatible initial state expects exact deterministic correspondence.
+- C1 identical prefix followed by a changed external operation treats that changed operation as the root divergence.
+- Raw log record sequence/hash and trace index are evidence identities, not behavioral alignment keys.
+- Run-scoped semantic IDs are reliable for replay-equivalent runs but not universal cross-scenario correspondence keys.
+- Structurally different scenarios/artifacts require an explicit alignment policy/model; there is no universal canonical FirstDivergence.
+- Evidence coverage must be comparable before claiming that behavior matched through a boundary.
+
 ### Active next
 
-- How should two deterministic runs be aligned for `FirstDivergence` / causal diff without confusing semantic identity, replay-equivalent identity, evidence-record order, and genuinely different execution?
-- What is the minimum alignment key and divergence classification?
-- What evidence surface can support that comparison without treating missing evidence as behavioral divergence?
+- Perform an RFC-006 closure assessment: are positive WHY, WN-P, WN-G, evidence frontiers, and replay-comparable FirstDivergence sufficient for the first Engineering Diagnostics research conclusion?
+- Activate counterfactual WHAT-IF only if that closure assessment identifies a decision-bearing semantic gap.
 
 ### Deferred
 
-- broad counterfactual execution / WHAT-IF;
-- UI and timeline interaction design.
+- broad counterfactual execution / WHAT-IF unless required by closure;
+- UI and timeline interaction design;
+- arbitrary cross-artifact causal diff without a semantic correspondence model.
 
 ## 6. Product Principle
 
@@ -153,10 +163,13 @@ Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-011-WHY-NOT-SUBJECT-AND-BLOCKER-SEMANTICS.md`
 - `docs/RESEARCH_NOTES/RN-012-GENERATION-ABSENCE-FAILED-DERIVATION-WITNESS.md`
+- `docs/RESEARCH_NOTES/RN-013-DETERMINISTIC-RUN-ALIGNMENT-AND-FIRST-DIVERGENCE.md`
 
-RN-012 concludes that WN-G can be exact without retaining every Runtime evaluation only if the selected evidence form preserves decision-sufficient failed-derivation semantics plus explicit coverage. Current immutable log v1 does not provide that general capability.
+RN-012 concludes that WN-G can be exact without retaining every Runtime evaluation only if the selected evidence form preserves decision-sufficient failed-derivation semantics plus explicit coverage.
 
-The next active RFC-006 uncertainty is deterministic run alignment for FirstDivergence / causal diff.
+RN-013 concludes that FirstDivergence is canonical only for replay-comparable runs. Ordered external-operation history plus compatible initial state is the primary comparison anchor; evidence-only record positions/hashes do not define behavioral divergence.
+
+The next active task is an RFC-006 closure assessment before opening broad counterfactual research.
 
 No diagnostic API, log expansion, Runtime change, counterfactual engine, or UI is authorized.
 
