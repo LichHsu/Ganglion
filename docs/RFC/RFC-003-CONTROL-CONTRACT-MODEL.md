@@ -69,14 +69,27 @@ This is conceptual vocabulary, not approved syntax.
 - Requested Operation, Safety authorization, dispatch, Condition satisfaction, and physical completion remain distinct.
 - A one-layer object that both drives execution and independently verifies it is rejected because it either breaks M19 black-box independence or cannot actually drive the procedure.
 
+### Resolved in RN-022
+
+- The first canonical physical-response deadline opens on validated `ActionDispatched` evidence.
+- Request / ActionIntent / Arbitration / Safety are pre-dispatch authority stages and do not start the physical-response timer.
+- `Accepted / Started / Completed` lifecycle outcomes do not automatically satisfy an Equipment Condition.
+- The deadline closes successfully when the declared RFC-002 Condition is satisfied under its accepted evidence semantics.
+- Arbitration rejection and Safety denial are pre-dispatch Procedure results, not response timeouts; a dispatch-triggered response Contract is not triggered.
+- Dispatch failure/ambiguity is a dispatch/evidence fault, not a normal timeout.
+- After dispatch, Failed/Cancelled may terminate Procedure progression early, while a pure observational dispatch-to-Condition Contract remains open unless lifecycle failure is explicitly part of the Contract.
+- Explicit Unknown/Bad/stale condition evidence must remain epistemically distinct from physical false.
+- Missing/truncated evidence produces Partial/Unavailable, not a violation inferred from absence.
+- The first canonical deadline uses Ganglion logical time. Physical wall-clock deadline claims require a separate trusted time mapping/evidence boundary.
+
 ### Active next
 
-- For `Enable Vacuum -> require VacuumEstablished within 1500 ms`, what exact event starts the deadline?
-- What exact evidence closes the deadline successfully?
-- How should Safety denial, arbitration rejection, dispatch failure/no-dispatch, Unknown/stale observation, and ordinary timeout be classified?
-- Which of these are Procedure progression results versus Contract findings?
+- What is the minimum Condition truth/validity model required by Procedure and Contract evaluation?
+- How should Satisfied / Unsatisfied / Unknown be represented at an evaluation boundary?
+- What freshness/staleness semantics are necessary?
+- How do level Conditions differ from event/occurrence Conditions without reintroducing a generic mutable physical-world State?
 
-### Deferred until deadline semantics are fixed
+### Deferred until Condition validity semantics are fixed
 
 - broad temporal-operator inventory;
 - branching/concurrency/retry/compensation;
@@ -150,11 +163,24 @@ Current accepted research boundary:
 
 > RFC-003 must keep executable Procedure progression distinct from independently checked Control Contract obligations, even when both refer to the same RFC-002 Equipment subjects and temporal predicates.
 
-Active evidence note:
+Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-021-PROCEDURE-VS-CONTROL-CONTRACT-SEMANTICS.md`
+- `docs/RESEARCH_NOTES/RN-022-DISPATCH-ANCHORED-RESPONSE-DEADLINE-SEMANTICS.md`
 
-No source syntax, procedure engine, Runtime callback, contract runtime, compiler implementation, Safety change, or UI is authorized.
+RN-022 establishes the first canonical bounded physical-response obligation:
+
+~~~text
+validated ActionDispatched
+    -> declared Equipment Condition satisfied
+    within D Ganglion logical time
+~~~
+
+Pre-dispatch rejection/denial/fault is not response timeout. Lifecycle `Accepted / Started / Completed` is not automatically Condition satisfaction. Evidence gaps remain explicit.
+
+The next active uncertainty is Condition truth/validity semantics.
+
+No source syntax, procedure engine, timer implementation, Runtime/log change, contract runtime, compiler implementation, physical-clock claim, Safety change, or UI is authorized.
 
 ## Cross-domain research hooks
 
