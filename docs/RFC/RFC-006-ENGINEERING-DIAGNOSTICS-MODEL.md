@@ -1,6 +1,6 @@
 # RFC-006 — Engineering Diagnostics Model
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R6  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -24,6 +24,16 @@ WHAT BLOCKED this operation?
 WHERE did two runs first diverge?
 WHAT IF one input occurred earlier?
 ~~~
+
+### Current research decision target
+
+RFC-006 is currently narrowing WHY-NOT before expanding into causal diff or counterfactual tooling.
+
+The first active question is:
+
+> How should Ganglion explain a negative outcome without inventing a nonexistent event or collapsing rejection, Safety denial, fault, and missing evidence into one generic blocker?
+
+RN-011 establishes that WHY-NOT requires an explicit expected subject/progression plus a closed evaluation boundary.
 
 ## 3. Existing Ganglion Baseline
 
@@ -49,14 +59,25 @@ These are not API commitments.
 
 ## 5. Key Research Questions
 
-- What can be the subject of WHY-NOT?
-- How is absence represented without inventing facts?
-- How do "not reached", "blocked", "expired", and "denied" differ?
-- What must be recorded versus reconstructed?
-- How are two runs aligned for causal diff?
-- How do RFC-002 high-level concepts appear in answers?
-- How are retention gaps reported?
-- How is counterfactual output distinguished from historical evidence?
+### Resolved in RN-011
+
+- WHY-NOT requires an explicit expectation/progression and closed evaluation boundary.
+- Absence is not represented as a provenance node.
+- Known-occurrence progression failure and generation absence are separate diagnostic classes.
+- Rejected, denied, faulted, not-produced, not-yet, and evidence-gap are distinct semantics.
+- The first canonical negative query is `WHY-NOT-DISPATCHED(ActionIntentId)`.
+
+### Active next
+
+- For generation absence, what minimum failed-derivation evidence is needed to distinguish below-threshold, refractory, stale/cancelled temporal path, missing prerequisite input, and evidence-unavailable?
+- What can be reconstructed versus what must be retained for that query?
+- How should RFC-002 high-level concepts map onto expected semantic occurrences once RFC-002 is researched?
+
+### Deferred until the base WHY-NOT contract is stable
+
+- causal diff run alignment;
+- counterfactual execution;
+- broad WHAT-IF semantics.
 
 ## 6. Product Principle
 
@@ -80,11 +101,51 @@ WHY and WHY-NOT semantics, offline/live capability boundaries, blocker semantics
 
 ## 11. Current Recommendation
 
-Treat causal diagnostics as first-class product behavior, but define semantics before UI.
+Continue in **Convergence** mode.
+
+Use RFC-001 typed execution provenance as the factual substrate; do not create another causal model for diagnostics.
+
+Start negative diagnostics with a progression question over an identified occurrence:
+
+~~~text
+WHY-NOT-DISPATCHED(ActionIntentId)
+~~~
+
+before attempting arbitrary missing semantic predicates.
+
+Do not expand into causal diff, counterfactual execution, or UI until generation-absence semantics are bounded.
 
 ## 12. Decision
 
 Not decided.
+
+Current research result:
+
+> WHY-NOT is expectation-scoped failed progression/derivation analysis, not reverse traversal of a nonexistent event.
+
+First canonical negative query:
+
+~~~text
+WHY-NOT-DISPATCHED(ActionIntentId)
+~~~
+
+Current blocker distinctions:
+
+~~~text
+RejectedByArbitration
+DeniedBySafety
+FaultedBeforeDispatch
+Dispatched
+Partial / evidence frontier
+Unavailable
+Invalid / Contradictory
+~~~
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-011-WHY-NOT-SUBJECT-AND-BLOCKER-SEMANTICS.md`
+
+No diagnostic API, log expansion, Runtime change, or UI is authorized.
 
 ## Cross-domain research hooks
 
