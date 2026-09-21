@@ -1,6 +1,6 @@
 # RFC-004 — Deterministic Model Explorer
 
-**Status:** Proposed  
+**Status:** Researching  
 **Research ID:** R4  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -91,11 +91,25 @@ Bounded domains, state identity, deterministic search order, resource limits, re
 
 ## 12. Current Recommendation
 
-Prototype bounded exploration before considering formal-tool replacement.
+Continue RFC-004 in **Convergence** mode.
+
+RN-034 selected RFC-004 as the next active P0 dependency after RFC-005 closure.
+
+First locked question:
+
+> What exact semantic state participates in explorer deduplication so two search nodes may be merged only when every future bounded behavior relevant to accepted RFC-003/RFC-005 properties is equivalent?
+
+Do not begin search optimization, partial-order reduction, or counterexample minimization before state identity is fixed.
 
 ## 13. Decision
 
 Not decided.
+
+Active evidence note:
+
+- `docs/RESEARCH_NOTES/RN-034-POST-RFC005-NEXT-RESEARCH-SELECTION.md`
+
+No explorer implementation, state-hash format, search algorithm, Runtime patch, or formal-tool integration is authorized.
 
 ## Cross-domain research hooks
 
