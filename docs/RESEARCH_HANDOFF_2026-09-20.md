@@ -3263,3 +3263,26 @@ Next:
 semantic evidence
 vs high-rate telemetry
 ~~~
+
+---
+
+## 65. RFC-009 Semantic Evidence / Telemetry Boundary — 2026-09-21
+
+RN-059:
+
+- `docs/RESEARCH_NOTES/RN-059-SEMANTIC-EVIDENCE-VS-TELEMETRY.md`
+
+Accepted split:
+
+~~~text
+Semantic Evidence Plane
+Telemetry Plane
+~~~
+
+Control/claim-relevant data must cross explicit semantic projection/admission.
+
+Final pre-closure gap:
+
+~~~text
+stable cross-view semantic/evidence references
+~~~
