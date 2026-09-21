@@ -973,3 +973,51 @@ actual-cause / counterfactual responsibility
 ~~~
 
 Next P0 research after RFC-001 is the WHY / WHY-NOT diagnostic layer represented by RFC-006, unless research governance chooses another decision-bearing dependency first.
+
+
+---
+
+## 16. RFC-006 WHY-NOT Research Start — 2026-09-21
+
+RFC-006 is now **Researching** in Convergence mode.
+
+RN-011:
+
+- `docs/RESEARCH_NOTES/RN-011-WHY-NOT-SUBJECT-AND-BLOCKER-SEMANTICS.md`
+
+First conclusion:
+
+~~~text
+WHY-NOT
+    ≠ reverse traversal from a nonexistent event
+
+WHY-NOT
+    = expected subject/progression
+      + closed evaluation boundary
+      + typed failed progression/derivation
+      or explicit evidence frontier
+~~~
+
+Two diagnostic classes are now separated:
+
+~~~text
+WN-P
+    known occurrence failed to progress
+
+WN-G
+    expected occurrence was not generated
+~~~
+
+The first canonical negative query is:
+
+~~~text
+WHY-NOT-DISPATCHED(ActionIntentId)
+~~~
+
+because ActionIntent already has deterministic identity and existing control evidence can distinguish arbitration rejection, Safety denial, dispatch/fault progression, and evidence gaps.
+
+Immutable log v1 can strongly explain arbitration rejection and Safety denial, but intent-specific fault attribution can be partial because the LocalHost FaultRaised projection does not retain LifecycleControlFault.IntentId.
+
+WN-G remains the next active uncertainty. Runtime has failed-evaluation information, but immutable log v1 does not retain NeuronEvaluationRecord non-emission evidence.
+
+Do not start causal diff, counterfactual execution, diagnostic UI, or log/schema implementation from this result.
