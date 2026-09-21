@@ -2137,3 +2137,122 @@ Next RFC-003 task:
 ~~~text
 closure assessment against promotion criteria
 ~~~
+
+---
+
+## 31. RFC-003 Control Contract Research Closure — 2026-09-21
+
+RFC-003 has completed its first converged research cycle.
+
+Current state:
+
+~~~text
+RFC-003 Control Contract Model:
+    Accepted — first semantic direction
+
+Implementation:
+    not authorized
+
+SDD / Acceptance:
+    not started in this research conversation
+~~~
+
+Evidence chain:
+
+~~~text
+RN-021
+    Procedure progression vs observational Contract authority
+
+RN-022
+    dispatch-anchored bounded response
+
+RN-023
+    three-valued persistent level Condition semantics
+
+RN-024
+    Procedure / Operation / obligation instance identity
+
+RN-025
+    minimum five-operator Contract basis
+
+RN-026
+    RFC-003 closure assessment
+~~~
+
+Accepted authority model:
+
+~~~text
+one shared semantic kernel
+    +
+Procedure
+    causal
+    lowers to existing execution semantics
+    +
+Control Contract
+    observational
+    independently verifiable
+~~~
+
+Accepted Contract basis:
+
+~~~text
+RequireAt
+ResponseWithin
+ForbidWhile
+MaxOpen
+ForbidUntil
+~~~
+
+Accepted Procedure basis:
+
+~~~text
+invoke
+await
+ordered progression
+bounded await
+terminal result
+instance scope
+~~~
+
+Accepted truth / timing / identity rules:
+
+~~~text
+Condition:
+    Satisfied | Unsatisfied | Unknown
+
+level Condition:
+    no new data -> retain last valid value
+    no implicit time decay
+
+first physical-response deadline:
+    validated ActionDispatched
+    -> Condition satisfaction
+    within Ganglion logical time D
+
+semantic occurrence chain:
+    ProcedureInstance
+    -> OperationInvocation
+    -> ActionIntent
+    -> ActionExecution
+    -> obligation trigger/result
+
+CorrelationSequence:
+    context/grouping only
+~~~
+
+Promotion criteria status:
+
+~~~text
+operator semantics          satisfied
+boundedness                satisfied
+missing-data behavior      satisfied
+runtime/offline applicability satisfied with authority split
+M19 compatibility          satisfied
+five equipment properties satisfied
+~~~
+
+RFC-003 does not authorize source syntax, Procedure engine, Contract runtime, verifier schema changes, compiler implementation, Runtime/log changes, Safety changes, or UI.
+
+Do not keep expanding Control Contract syntax after closure.
+
+Next research topic should be selected from the remaining decision-bearing dependency chain, not from language-syntax elaboration.
