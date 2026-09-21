@@ -3286,3 +3286,29 @@ Final pre-closure gap:
 ~~~text
 stable cross-view semantic/evidence references
 ~~~
+
+---
+
+## 66. RFC-009 Stable Cross-View References — 2026-09-21
+
+RN-060:
+
+- `docs/RESEARCH_NOTES/RN-060-STABLE-CROSS-VIEW-SEMANTIC-REFERENCES.md`
+
+Accepted references:
+
+~~~text
+R1 DefinitionSubjectRef
+R2 RunOccurrenceRef
+R3 EvidenceRef
+R4 SourceProvenanceRef
++ FrontierRef
+~~~
+
+One universal EntityId and UI-local IDs are rejected as semantic authority.
+
+Next:
+
+~~~text
+RFC-009 closure assessment
+~~~
