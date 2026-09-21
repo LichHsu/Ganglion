@@ -3110,3 +3110,29 @@ Next:
 product/runtime state separation
 + explicit admission boundary
 ~~~
+
+---
+
+## 59. RFC-008 Product / Runtime Admission Boundary — 2026-09-21
+
+RN-053:
+
+- `docs/RESEARCH_NOTES/RN-053-PRODUCT-RUNTIME-STATE-AND-ADMISSION-BOUNDARY.md`
+
+Accepted split:
+
+~~~text
+P0 Presentation
+P1 Product orchestration
+    -> explicit semantic admission
+P2 immutable admitted control context
+    -> Procedure / Runtime / Control / Safety
+~~~
+
+Mutable product services are not hidden Runtime state.
+
+Next:
+
+~~~text
+one complete ProductA scenario validation
+~~~
