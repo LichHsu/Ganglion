@@ -49,21 +49,29 @@ These names are not normative yet.
 
 ## 5. Key Research Questions
 
-### Active first decision target
+### Resolved in RN-028
 
-> After validated dispatch, what minimum distinctions must Ganglion preserve between external command acceptance, external execution lifecycle evidence, controller-observed Equipment Condition, and physical-effect truth so recovery never upgrades uncertain evidence into a stronger claim?
+- A universal linear `Accepted -> Started -> EffectObserved -> Confirmed` physical lifecycle is rejected.
+- The first universal model is evidence-authority layered:
+  - E0 Dispatch Boundary Evidence;
+  - E1 External Execution Lifecycle Evidence;
+  - E2 Controller-Observed Equipment Condition;
+  - E3 Physical-Effect Truth.
+- `Accepted / Started / Completed / Failed / Cancelled` are E1 lifecycle assertions; they do not automatically establish Equipment Condition or physical-effect truth.
+- M13 reconciliation `Confirmed` means the external execution identity can be confirmed and may return lifecycle evidence; it does not mean physical effect confirmed.
+- `Missing` and `Ambiguous` must not be reinterpreted as `nothing happened`; both remain fail-closed for non-terminal recovery.
+- M14 authoritative snapshot can establish current controller-known Condition within its observation epoch, but not which command caused the state or the complete physical history.
+- Execution reconciliation and hardware state reconciliation remain separate evidence channels.
+- Recovery may add evidence but may not upgrade weaker evidence into a stronger claim without an explicit authority-bearing mapping.
 
-Audit this against existing M12-M15 behavior before inventing new lifecycle stages.
+### Active next
 
-Questions inside this first boundary:
+- What minimum evidence relationship can bind an observed effect/Condition occurrence to one specific ActionExecution?
+- How do shared persistent level state, fresh post-dispatch observation, device-native execution identity, and manual/external intervention differ?
+- When may one observed state satisfy multiple commands without per-command effect attribution?
+- What relation name/claim is justified without crossing into RFC-001 actual-causality semantics?
 
-- Which distinctions are universal evidence/knowledge classes versus device-specific lifecycle stages?
-- Which existing ActionOutcome statuses prove only external execution lifecycle facts?
-- When can an authoritative hardware snapshot establish an Equipment Condition without proving which command caused it?
-- What must remain Unknown or Ambiguous across crash/restart?
-- Which claims may be reconstructed from reconciliation evidence and which must never be inferred?
-
-### Deferred until the first boundary is fixed
+### Deferred until effect attribution semantics are fixed
 
 - effect identity tied to command parameters;
 - one effect satisfying multiple commands;
@@ -125,15 +133,25 @@ Start from the existing dispatch/recovery/evidence boundary rather than a broad 
 
 Not decided.
 
-Active evidence note:
+Active evidence notes:
 
 - `docs/RESEARCH_NOTES/RN-027-POST-RFC003-NEXT-RESEARCH-DEPENDENCY-SELECTION.md`
+- `docs/RESEARCH_NOTES/RN-028-PHYSICAL-EVIDENCE-AUTHORITY-LAYERS.md`
 
-Current first question:
+RN-028 establishes:
 
-> After validated dispatch, which distinctions are required between command acceptance, execution lifecycle evidence, observed Equipment Condition, and physical-effect truth so restart/recovery cannot turn uncertainty into a stronger claim?
+~~~text
+E0 Dispatch Boundary Evidence
+E1 External Execution Lifecycle Evidence
+E2 Controller-Observed Equipment Condition
+E3 Physical-Effect Truth
+~~~
 
-No implementation, retry policy, adapter assurance level, evidence bundle schema, explorer work, or Safety change is authorized.
+with a strict non-upgrade rule across layers unless an explicit evidence authority/mapping justifies the stronger claim.
+
+The next active question is effect evidence attribution to a specific ActionExecution without inventing unsupported actual causality.
+
+No implementation, new lifecycle enum, retry policy, adapter assurance level, evidence bundle schema, explorer work, Runtime/log change, or Safety change is authorized.
 
 ## Cross-domain research hooks
 
