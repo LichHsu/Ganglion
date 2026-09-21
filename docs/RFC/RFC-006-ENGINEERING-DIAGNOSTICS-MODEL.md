@@ -1,6 +1,6 @@
 # RFC-006 — Engineering Diagnostics Model
 
-**Status:** Researching  
+**Status:** Accepted  
 **Research ID:** R6  
 **Date:** 2026-09-20  
 **Implementation commitment:** None  
@@ -119,59 +119,85 @@ WHY and WHY-NOT semantics, offline/live capability boundaries, blocker semantics
 
 ## 11. Current Recommendation
 
-Continue in **Convergence** mode.
+RFC-006 first-phase diagnostics research is complete.
 
-Use RFC-001 typed execution provenance as the factual substrate; do not create another causal model for diagnostics.
-
-Start negative diagnostics with a progression question over an identified occurrence:
+Use RFC-001 typed Execution Provenance as the factual substrate and preserve the following diagnostic separation:
 
 ~~~text
-WHY-NOT-DISPATCHED(ActionIntentId)
+historical fact
+≠ derived explanation
+≠ evidence gap
+≠ counterfactual result
+≠ actual-cause claim
 ~~~
 
-before attempting arbitrary missing semantic predicates.
+Accepted first-layer diagnostic semantics:
 
-Do not expand into causal diff, counterfactual execution, or UI until generation-absence semantics are bounded.
+~~~text
+WHY(ActionIntent)
+WHY-NOT-DISPATCHED(ActionIntentId)
+WHY-NOT-EMITTED(target, boundary)
+FirstDivergence for replay-comparable runs
+~~~
+
+Counterfactual WHAT-IF, arbitrary cross-artifact alignment, and UI/timeline design remain dormant until a separate decision target makes them necessary.
 
 ## 12. Decision
 
-Not decided.
+**Accepted — first Engineering Diagnostics semantic direction.**
 
-Current research result:
-
-> WHY-NOT is expectation-scoped failed progression/derivation analysis, not reverse traversal of a nonexistent event.
-
-First canonical negative query:
+Accepted boundary:
 
 ~~~text
-WHY-NOT-DISPATCHED(ActionIntentId)
+Positive WHY
+    → RFC-001 execution provenance
+
+WN-P
+    → known occurrence failed to progress
+
+WN-G
+    → candidate derivation + closed boundary
+      + failed-derivation witness + coverage
+
+FirstDivergence
+    → canonical only for replay-comparable C0/C1 runs
+
+Evidence gaps
+    → explicit frontier; never guessed blocker
 ~~~
 
-Current blocker distinctions:
-
-~~~text
-RejectedByArbitration
-DeniedBySafety
-FaultedBeforeDispatch
-Dispatched
-Partial / evidence frontier
-Unavailable
-Invalid / Contradictory
-~~~
-
-Active evidence notes:
+Evidence chain:
 
 - `docs/RESEARCH_NOTES/RN-011-WHY-NOT-SUBJECT-AND-BLOCKER-SEMANTICS.md`
 - `docs/RESEARCH_NOTES/RN-012-GENERATION-ABSENCE-FAILED-DERIVATION-WITNESS.md`
 - `docs/RESEARCH_NOTES/RN-013-DETERMINISTIC-RUN-ALIGNMENT-AND-FIRST-DIVERGENCE.md`
+- `docs/RESEARCH_NOTES/RN-014-RFC-006-RESEARCH-CLOSURE-ASSESSMENT.md`
 
-RN-012 concludes that WN-G can be exact without retaining every Runtime evaluation only if the selected evidence form preserves decision-sufficient failed-derivation semantics plus explicit coverage.
+Known current evidence limitations:
 
-RN-013 concludes that FirstDivergence is canonical only for replay-comparable runs. Ordered external-operation history plus compatible initial state is the primary comparison anchor; evidence-only record positions/hashes do not define behavioral divergence.
+- immutable log v1 cannot guarantee Complete(S1) positive WHY;
+- immutable log v1 cannot generally provide exact WN-G;
+- some frozen pre-dispatch faults lack intent-specific linkage;
+- arbitrary cross-artifact causal diff has no canonical alignment model yet.
 
-The next active task is an RFC-006 closure assessment before opening broad counterfactual research.
+These are future evidence/design inputs, not unresolved base diagnostic semantics.
 
-No diagnostic API, log expansion, Runtime change, counterfactual engine, or UI is authorized.
+Counterfactual WHAT-IF is explicitly deferred. It is not required for the first RFC-006 conclusion.
+
+No SDD, Acceptance contract, diagnostic API, Runtime/log change, diff engine, counterfactual engine, or UI is authorized by this conclusion.
+
+### Reopen conditions
+
+Reopen RFC-006 base semantics if:
+
+- RFC-002/RFC-003 semantic dependencies materially change blocker interpretation;
+- RFC-007 evidence design cannot support the accepted completeness/frontier model;
+- real equipment diagnostics expose a blocker class not representable here;
+- distributed execution invalidates replay-comparable alignment;
+- a concrete product decision requires counterfactual WHAT-IF or actual-cause analysis;
+- design/implementation evidence exposes ambiguity in the accepted semantics.
+
+Do not reopen merely because a richer debugger, trace UI, process-mining algorithm, or counterfactual framework becomes available.
 
 ## Cross-domain research hooks
 
