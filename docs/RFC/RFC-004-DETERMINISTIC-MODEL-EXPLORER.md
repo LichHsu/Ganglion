@@ -90,13 +90,21 @@ Counterexamples should replay without rerunning the search.
 - Normative resource limits are deterministic counters such as expanded/visited states, generated transitions, and decision depth; wall-clock timeout is not semantic completion.
 - Search implementation internals are excluded from replay witness identity.
 
+### Resolved in RN-038
+
+- Counterexample replay binds exact ExplorationContext, exact initial semantic state, ordered external-choice journal, and expected property violation identity.
+- Search frontier/visited/queue internals are not part of the witness.
+- Internal Runtime work is deterministically recomputed rather than scripted as external facts.
+- Production Runtime remains explorer-blind; replay uses existing deterministic Runtime/simulation semantics with a virtual/explorer external model.
+- First version adds no semantic deletion/minimization algorithm beyond shortest decision-depth witness selection and canonical normalization.
+- Any later reducer must validate simplification by deterministic replay of the same property violation.
+
 ### Active next
 
-- What exact replay artifact reproduces a selected counterexample without rerunning search?
-- Is any additional counterexample minimization justified beyond shortest decision-depth selection?
-- How is replay equivalence checked deterministically?
+- Perform RFC-004 closure assessment.
+- Separate semantic completeness from the explicit empirical promotion requirement for at least one useful ordering/timing bug discovery.
 
-### Deferred until replay artifact semantics are fixed
+### Deferred until closure assessment
 
 - partial-order reduction / commuting events;
 - deterministic minimal-counterexample reduction;
@@ -146,7 +154,9 @@ RN-036 establishes finite semantic boundary generation for external inputs, faul
 
 RN-037 fixes deterministic breadth-by-decision-depth traversal, explicit incomplete results, and stable first-counterexample selection.
 
-The next active question is counterexample replay artifact and reduction semantics.
+RN-038 establishes replayable external-choice journals and defers semantic minimization beyond shortest decision-depth selection.
+
+The next active task is RFC-004 closure assessment.
 
 ## 13. Decision
 
