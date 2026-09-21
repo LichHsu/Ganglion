@@ -2821,3 +2821,33 @@ Next:
 claim-relative Complete / Partial / Unavailable / Invalid
 evidence semantics
 ~~~
+
+---
+
+## 48. RFC-007 Claim-Relative Evidence Completeness — 2026-09-21
+
+RN-043:
+
+- `docs/RESEARCH_NOTES/RN-043-CLAIM-RELATIVE-EVIDENCE-COMPLETENESS.md`
+
+Accepted statuses:
+
+~~~text
+Complete
+Partial(frontier)
+Unavailable(reason)
+Invalid / Contradictory
+~~~
+
+Completeness is claim-relative and orthogonal to PASS/FAIL.
+
+Semantic Unknown is valid evidence content, not evidence absence.
+
+Unsupported future schema/version is Unavailable; digest/hash-chain contradiction is Invalid.
+
+Next:
+
+~~~text
+integrity vs authenticity vs attestation
+vs verifier independence vs source evidence authority
+~~~
