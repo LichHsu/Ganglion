@@ -9,6 +9,8 @@ description: Deterministic neuromorphic control system documentation
 
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
+>
+> Current lifecycle: **M0-M21 complete; maintenance-by-default**.
 
 ## System overview / 系統總覽
 
@@ -46,6 +48,7 @@ flowchart LR
 | 執行語意 | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
 | 安全邊界 | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
+| M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | 測試策略 | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
@@ -56,6 +59,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
+    EQ[Equipment Semantics]
     A[Authoring + Compiler]
     B[Artifact + Deployment Integrity]
     C[Hosting + Runtime]
@@ -65,7 +69,7 @@ flowchart TB
     G[Immutable Log]
     H[Offline Analysis + LogVerifier]
 
-    A --> B --> C --> D --> E --> F
+    EQ --> A --> B --> C --> D --> E --> F
     F --> G --> H
 ```
 
@@ -106,6 +110,7 @@ flowchart LR
 | Execution semantics | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
 | Safety boundary | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
+| M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | Testing strategy | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
