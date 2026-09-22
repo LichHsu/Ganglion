@@ -43,6 +43,25 @@ public static partial class GanglionCompiler
         diagnostics.AddRange(parsedUnits.SelectMany(
             static unit => unit.Syntax.Diagnostics));
 
+        foreach (var unit in parsedUnits
+                     .Where(static unit =>
+                         unit.Syntax.LanguageVersion != 1))
+        {
+            if (unit.Syntax.Diagnostics.Any(static diagnostic =>
+                    diagnostic.Code ==
+                    AuthoringDiagnosticCodes.UnsupportedLanguageVersion))
+            {
+                continue;
+            }
+
+            diagnostics.Add(new AuthoringDiagnostic(
+                AuthoringDiagnosticCodes.UnsupportedLanguageVersion,
+                DiagnosticSeverity.Error,
+                $"Compiler {CompilerVersion} does not compile Ganglion authoring language version '{unit.Syntax.LanguageVersion}'.",
+                unit.Source.NormalizedPath,
+                new SourceSpan(0, 0)));
+        }
+
         if (HasErrors(diagnostics))
         {
             return Failure(diagnostics);
