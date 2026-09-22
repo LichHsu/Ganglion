@@ -430,5 +430,5 @@ dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- stop
 
 Use `--pipe <name>` on `ganglionctl` when `controlPipeName` in the local-host configuration is not the default `ganglion-local`.
 
-A future UI can reference `Ganglion.LocalControl` directly and does not need to embed or invoke CLI parsing.
+M20 exposes `Ganglion.LocalControl` as the local named-pipe contract. M22 specifies `Ganglion.LocalCore` as the application-facing Owner/Client facade; Operator/CLI/monitor code should use LocalCore rather than construct LocalControl protocol messages directly.
 
