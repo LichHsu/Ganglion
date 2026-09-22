@@ -3549,3 +3549,43 @@ Sequence 3
 canonical Equipment model
 + deterministic EquipmentDefinitionVersion
 ~~~
+
+
+---
+
+## 73. M21 Implementation Sequence 3 — 2026-09-22
+
+Completed:
+
+~~~text
+v2 syntax
+  -> semantic binding
+  -> canonical EquipmentDefinition
+  -> EquipmentDefinitionVersion
+~~~
+
+Implemented:
+
+- deterministic typed IDs such as `TransferCell::Axis`;
+- duplicate subject and unknown Role/Observation validation;
+- canonical explicit Contains/Observes/DerivesFrom/Targets relations;
+- Operation intent/resource/payload/priority as canonical semantic content;
+- SHA-256 `EquipmentDefinitionVersion`;
+- source path, comments, whitespace, and declaration order do not affect Equipment identity.
+
+Validation:
+
+- CI run `35677796388`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- release baseline smoke: PASS
+
+No executable lowering, artifact schema, Runtime, Control, or Safety change.
+
+Next:
+
+~~~text
+Sequence 4
+Equipment -> existing executable lowering
++ explicit EquipmentProjection
+~~~
