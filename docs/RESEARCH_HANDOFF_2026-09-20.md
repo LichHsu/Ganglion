@@ -4229,3 +4229,79 @@ Owner-in-UI does not permit:
 ~~~
 
 Any requirement for Auto election, live Owner transfer, carrier failover, OwnerGeneration fencing, or crash takeover between carriers is a new specification trigger, not an M22 implementation detail.
+
+
+---
+
+## 84. M22 Sequence 1 — CLI Authoring Routing — 2026-09-22
+
+M22 implementation started after documentation PR #27 merged.
+
+Completed:
+
+~~~text
+GanglionCompiler.CompileByAuthoringVersion
+    language 1 -> existing legacy Compile()
+    language 2 -> existing M21 CompileEquipmentArtifact()
+~~~
+
+The CLI remains a thin shell:
+
+~~~text
+ganglion compile / verify
+    -> compiler-owned routing
+~~~
+
+No parser/binder/lowering semantics were duplicated in Ganglion.Cli.
+
+Deterministic failure behavior now covers:
+
+- mixed Authoring v1/v2 input;
+- unsupported language versions;
+- no artifact overwrite/output on failed routed compile.
+
+Successful v2 CLI build/verify reports the selected Equipment compiler version `1.3.0` rather than the legacy compiler version.
+
+Compatibility evidence:
+
+- routed Authoring v1 produces byte-identical canonical artifacts to the existing legacy compiler;
+- Authoring v2 produces schema-3 Equipment artifacts;
+- Runtime SemanticVersion remains `0.4`;
+- no Runtime / Control / Safety / recovery / artifact-schema semantic change.
+
+PR:
+
+~~~text
+#28 feat: route CLI by authoring language version
+merge SHA: 19a40f09b7dfe00d6cc327de52158ac42b3f5619
+~~~
+
+Validation:
+
+~~~text
+CI run 35708382065: PASS
+
+Test: PASS
+CLI compile smoke: PASS
+CLI verify smoke: PASS
+CLI manifest smoke: PASS
+CLI deployment validate smoke: PASS
+Release baseline smoke: PASS
+~~~
+
+M22 acceptance evidence established:
+
+~~~text
+M22-D PASS
+M22-E PASS
+M22-F PASS
+M22-G PASS
+~~~
+
+Current M22 position:
+
+~~~text
+Sequence 1 complete
+next allowed work = Sequence 2
+LocalControl v2 leaf Operation admission
+~~~
