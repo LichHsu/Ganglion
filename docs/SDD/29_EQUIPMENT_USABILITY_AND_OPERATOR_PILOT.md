@@ -4,6 +4,8 @@
 **Baseline:** M0-M21 complete  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M22_ACCEPTANCE.md`  
+**Placement architecture:** `docs/PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md`  
+**Placement ADR:** `docs/ADR/ADR-028-execution-domain-carrier-independent-placement.md`  
 **Primary pilot:** 3-axis / 3-face stocker, 8×4 slots per face, Virtual Vendor only
 
 ## 1. Purpose
