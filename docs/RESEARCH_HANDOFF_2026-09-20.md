@@ -3808,3 +3808,47 @@ v2 Equipment source
     -> existing Control / Safety allow + deny
     -> deterministic semantic correspondence
 ~~~
+
+
+---
+
+## 79. M21 Implementation Sequence 9 — 2026-09-22
+
+Completed the TransferCell-equivalent vertical acceptance slice:
+
+~~~text
+Authoring v2 Equipment
+    -> schema 3 artifact
+    -> validated activation
+    -> Control.SubmitOperation
+    -> SemanticInput / Runtime
+    -> ActionIntent
+    -> existing arbitration
+    -> existing Safety
+        allow -> executor/outcome
+        deny  -> no dispatch
+~~~
+
+Also verified:
+
+- no hand-authored neuron/synapse topology is required by the Equipment source;
+- equivalent runs preserve invocation, root Spike, ActionIntent, SafetyDecision, and outcome identity;
+- generated action identities map back to Operation;
+- Observation evidence identities map back to Observation + direct Condition;
+- Control forwards admission to Hosting/Runtime rather than introducing a second execution path.
+
+Validation:
+
+- CI run `35692930151`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- frozen release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 10
+compatibility / regression / documentation closure
++ final M21-A..AP evidence audit
++ milestone closeout
+~~~
