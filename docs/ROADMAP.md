@@ -413,7 +413,7 @@ Implementation order:
 
 The seed and UI are derived surfaces, not semantic authority. Any semantic-model gap or hardware/deployment requirement stops M22 and returns to specification/research before implementation.
 
-Exit: M22-A through M22-AW pass with full M1-M21 regression green.
+Exit: M22-A through M22-BB pass with full M1-M21 regression green.
 
 ## Paused deployment/product scope outside M22
 
