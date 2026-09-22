@@ -1,6 +1,6 @@
 # Equipment Semantic Slice — M21
 
-**Status:** Approved normative design — implementation in progress; sequences 1-9 complete
+**Status:** Implemented and accepted — sequences 1-10 complete
 **Ganglion v1.0.0 baseline:** frozen historical baseline; M21 is post-v1 evolution
 **Runtime SemanticVersion:** 0.4 unchanged
 **Acceptance gate:** `docs/M21_ACCEPTANCE.md`
@@ -431,6 +431,6 @@ Implementation MUST stop and return to design if any of the following becomes ne
 
 ## 22. Acceptance
 
-M21 is implementation-complete only when every item in `docs/M21_ACCEPTANCE.md` passes.
+M21 is implementation-complete: every item in `docs/M21_ACCEPTANCE.md` passes under final CI run `35695603063`.
 
-Until then, this document authorizes implementation only inside the defined M21 slice; all explicitly deferred research/product areas remain deferred.
+The implementation remained inside the bounded M21 slice and triggered none of the stop conditions above. All explicitly deferred research/product areas remain deferred; completion of M21 does not authorize further feature expansion.
