@@ -168,7 +168,9 @@ flowchart LR
     M17[M17<br/>Vendor]
     M18[M18<br/>LocalHost + Log]
     M19[M19<br/>Independent Verification]
+    M20[M20<br/>Local Named-Pipe Control]
+    M21[M21<br/>Equipment Semantic Slice]
     MM[Maintenance Mode]
 
-    M0 --> M1_3 --> M4_8 --> M9_13 --> M14_16 --> M17 --> M18 --> M19 --> MM
+    M0 --> M1_3 --> M4_8 --> M9_13 --> M14_16 --> M17 --> M18 --> M19 --> M20 --> M21 --> MM
 ```
