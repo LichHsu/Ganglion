@@ -3631,3 +3631,46 @@ compiled artifact schema 3
 + Equipment semantics/projection
 + schema-2 compatibility
 ~~~
+
+
+---
+
+## 75. M21 Implementation Sequence 5 — 2026-09-22
+
+Completed:
+
+~~~text
+schema 2
+    legacy v1 artifact
+    no Equipment metadata
+
+schema 3
+    EquipmentDefinition
+    EquipmentDefinitionVersion
+    EquipmentProjection
+    Network / bindings
+~~~
+
+Rules:
+
+- v1 artifacts remain schema 2 and preserve frozen canonical bytes;
+- Equipment artifacts use authoring language v2 / compiler contract 1.3.0 / schema 3;
+- Runtime SemanticVersion remains 0.4;
+- schema 3 ArtifactVersion covers Equipment semantics, projection, executable network, and bindings;
+- schema 2 deserialization never fabricates Equipment semantics.
+
+Validation:
+
+- CI run `35681438283`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- frozen release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 6
+validated artifact exposure
++ Deployment/Hosting schema-3 compatibility
++ read-only Equipment metadata
+~~~
