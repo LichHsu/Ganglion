@@ -23,9 +23,10 @@ public sealed class LocalNamedPipeControlTests
     {
         Assert.Equal("1", LocalControlContract.Version1);
         Assert.Equal("2", LocalControlContract.Version2);
+        Assert.Equal("1", LocalControlContract.Version);
         Assert.Equal(
             LocalControlContract.Version2,
-            LocalControlContract.Version);
+            LocalControlContract.CurrentVersion);
         Assert.Equal("1.1.0", Ganglion.Cli.GanglionCli.ToolVersion);
 
         var localControlReferences = typeof(LocalControlContract)
