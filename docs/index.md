@@ -10,7 +10,7 @@ description: Deterministic neuromorphic control system documentation
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
 >
-> Current lifecycle: **M0-M21 complete; maintenance-by-default**.
+> Current lifecycle: **M0-M21 complete; M22 specified/documentation-first; implementation not started**.
 
 ## System overview / 系統總覽
 
@@ -43,12 +43,14 @@ flowchart LR
 | --- | --- |
 | 專案定位與快速開始 | [README](../README.md#繁體中文) |
 | 系統架構 | [ARCHITECTURE](ARCHITECTURE.md) |
+| Owner/Client process-placement 架構 | [PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE](PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md) |
 | 架構／流程／狀態圖 | [DIAGRAMS](DIAGRAMS.md) |
 | GitHub 文件／發布策略 | [DOCUMENTATION_STRATEGY](DOCUMENTATION_STRATEGY.md) |
 | 執行語意 | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
 | 安全邊界 | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
+| M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | 測試策略 | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
@@ -105,12 +107,14 @@ flowchart LR
 | --- | --- |
 | Project overview and quick start | [README](../README.md#english) |
 | System architecture | [ARCHITECTURE](ARCHITECTURE.md) |
+| Owner/Client process-placement architecture | [PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE](PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md) |
 | Architecture / flow / state diagrams | [DIAGRAMS](DIAGRAMS.md) |
 | GitHub documentation / publishing strategy | [DOCUMENTATION_STRATEGY](DOCUMENTATION_STRATEGY.md) |
 | Execution semantics | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
 | Safety boundary | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
+| M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | Testing strategy | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |

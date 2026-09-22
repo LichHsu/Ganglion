@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M21 complete  
-**Lifecycle state:** Maintenance by default; no post-M21 feature slice currently promoted  
-**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M20 are completed post-v1 extensions.
+**Status:** M0-M21 complete; M22 specified, implementation not started  
+**Lifecycle state:** Maintenance by default, with one explicitly promoted documentation-first M22 slice  
+**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M21 are completed post-v1 extensions.
 
-Ganglion's explicitly promoted implementation lifecycle is complete through M21. This document records the closure boundary so future maintenance does not silently become a new feature milestone.
+Ganglion's implemented lifecycle is complete through M21. M22 is promoted only under its committed specification/acceptance gate so development trajectory and conversation handoff never depend on unstated context.
 
 ## Lifecycle summary
 
@@ -17,6 +17,7 @@ Ganglion's explicitly promoted implementation lifecycle is complete through M21.
 | Post-v1 completion | M17-M19 | Replaceable vendor adapter, Virtual Vendor, local executable, immutable execution evidence, and independent offline verification |
 | Focused local control | M20 | Local named-pipe process separation and thin `ganglionctl` client |
 | Equipment semantic evolution | M21 | Equipment-first Authoring v2, canonical semantics, deterministic lowering/projection, schema-3 artifacts, leaf Operation admission, live correspondence, and Safety-gated vertical slice complete |
+| Equipment usability pilot | M22 | Documentation-first CLI/LocalCore Owner-Client placement/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot; implementation not started |
 
 ## M19 closure gate
 
@@ -47,7 +48,7 @@ The following rules remain authoritative:
 
 ## Maintenance mode
 
-After M19, ordinary work is limited to:
+Outside an explicitly promoted milestone such as M22, ordinary work is limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;
@@ -55,7 +56,7 @@ After M19, ordinary work is limited to:
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit next milestone. M21 is complete because accepted research was explicitly promoted through RN-064 and implemented under its owning SDD/acceptance contract.
+There is no implicit milestone beyond explicitly promoted work. M22 exists because the user explicitly selected real-use validation as the next step and it is bounded by SDD 29 / M22 Acceptance before coding.
 
 Any additional feature milestone or expansion beyond the bounded M21 scope must first commit:
 
@@ -70,13 +71,13 @@ Implementation begins only after those artifacts define the new boundary.
 
 ## Deferred capabilities
 
-The following remain intentionally outside the completed M0-M19 lifecycle:
+The following remain intentionally outside M22:
 
 - Windows Service / systemd service wrappers;
 - container orchestration and remote deployment;
 - remote management/control APIs;
 - HA/failover and distributed runtime/remote synapses;
-- graphical Studio/UI;
+- graphical Studio engineering environment (M22 permits only a bounded local operator UI);
 - automatic vendor discovery/loading frameworks;
 - functional-safety certification;
 - online learning, stochastic firing, adaptive parameters, and live topology mutation.
@@ -85,8 +86,8 @@ These are not unfinished M19/M20/M21 work. They require a separate future specif
 
 ## Closure definition
 
-M0-M21 are completed implementation milestones. No post-M21 feature slice is currently promoted.
+M0-M21 are completed implementation milestones. M22 is the only currently promoted slice and remains documentation-only until its owning SDD/Acceptance are merged.
 
-Outside an explicitly promoted slice, the default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
+Outside the explicitly bounded M22 slice, the default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
 
-The repository is maintenance-by-default unless another feature is separately promoted through the specification lifecycle.
+After M22 closure, the repository returns to maintenance-by-default unless another feature is separately promoted through the specification lifecycle.

@@ -170,7 +170,47 @@ flowchart LR
     M19[M19<br/>Independent Verification]
     M20[M20<br/>Local Named-Pipe Control]
     M21[M21<br/>Equipment Semantic Slice]
+    M22[M22<br/>Equipment Usability Pilot<br/>Specified]
     MM[Maintenance Mode]
 
-    M0 --> M1_3 --> M4_8 --> M9_13 --> M14_16 --> M17 --> M18 --> M19 --> M20 --> M21 --> MM
+    M0 --> M1_3 --> M4_8 --> M9_13 --> M14_16 --> M17 --> M18 --> M19 --> M20 --> M21 --> M22 --> MM
 ```
+
+
+## M22 Owner / Client process placement
+
+The reusable model is defined by [Process-Independent Owner / Client Architecture](PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md).
+
+### Development placement
+
+```mermaid
+flowchart LR
+    LH[Ganglion.LocalHost.exe<br/>Execution Owner]
+    UI[Ganglion.Operator.exe<br/>Client]
+    CLI[ganglionctl<br/>Client]
+    MON[Future Monitor<br/>Client]
+    CORE[Ganglion.LocalCore facade]
+
+    UI --> CORE
+    CLI --> CORE
+    MON --> CORE
+    CORE -->|LocalControl v2 / named pipe| LH
+```
+
+The standalone LocalHost keeps execution state alive while UI/CLI/monitor carriers are rebuilt or restarted.
+
+### Compact deployment placement
+
+```mermaid
+flowchart LR
+    UI[Ganglion.Operator.exe<br/>UI + Execution Owner]
+    CLI[ganglionctl<br/>Client]
+    MON[Future Monitor<br/>Client]
+
+    CLI -->|Ganglion.LocalCore Client| UI
+    MON -->|Ganglion.LocalCore Client| UI
+```
+
+The carrier changes, but the authoritative path remains Production -> Control -> Safety -> Vendor boundary.
+
+M22 supports explicit startup Owner/Client selection only. Auto election and live ownership transfer are future architecture work.

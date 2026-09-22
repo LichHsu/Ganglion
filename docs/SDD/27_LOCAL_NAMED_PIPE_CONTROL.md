@@ -97,7 +97,7 @@ Ganglion.LocalHost
 
 `Ganglion.LocalControl` MUST NOT reference Runtime, Hosting, Control, Safety, Hardware, Production, Vendor, LocalHost, Compiler, Deployment, LogSchema, Analysis, or LogVerifier.
 
-A future UI may reference `Ganglion.LocalControl` and MUST NOT need a reference to `Ganglion.ControlCli` or `Ganglion.LocalHost`.
+Under the completed M20 topology, a UI may reference `Ganglion.LocalControl` without referencing `Ganglion.ControlCli` or `Ganglion.LocalHost`. M22 supersedes this as the application-facing recommendation: UI/CLI/monitor applications use `Ganglion.LocalCore`, while `Ganglion.LocalControl` remains the Client-mode wire/transport implementation.
 
 ## 5. Transport and endpoint
 
@@ -270,3 +270,49 @@ ganglionctl -> named pipe -> LocalHost
 ## 13. Acceptance
 
 Implementation must satisfy `docs/M20_ACCEPTANCE.md` before M20 is marked complete.
+
+## M22 LocalControl v2 extension and placement evolution
+
+M20's completed contract remains a fixed topology: LocalHost is the Owner and named-pipe callers are Clients.
+
+M22 adopts the process-placement model defined in `docs/PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md` without rewriting the historical M20 behavior.
+
+M22 advances the local-control wire contract to version `2` for Equipment usability while preserving support for M20 version `1` requests. The wire protocol becomes an implementation detail behind the M22 shared local-core facade when a caller is in Client mode.
+
+Version 1 remains exactly the M20 command set.
+
+Version 2 adds:
+
+~~~text
+operation
+describe
+~~~
+
+`operation` required arguments:
+
+~~~text
+operationId
+logicalTimestampNanoseconds
+~~~
+
+Optional:
+
+~~~text
+correlationSequence
+~~~
+
+A successful operation response returns at least:
+
+~~~text
+operationId
+operationInvocationId
+rootSpikeSequence
+~~~
+
+plus current health fields.
+
+`describe` is read-only and accepts no arguments. Before implementation of M22 Sequence 8, its exact canonical response DTO/encoding MUST be committed to SDD 29 or this document; code MUST NOT invent that shape during UI implementation.
+
+M22 UI, CLI, monitor, and owner-carrier applications use one shared Ganglion local-core facade. In Client mode that facade uses the same v2 LocalControl protocol. In Owner mode it invokes the same authoritative in-process Production path without serializing an IPC round trip.
+
+Version 2 remains local named-pipe only and does not add remote transport, authentication service, background scheduling, live Owner transfer, or semantic identity from request IDs.
