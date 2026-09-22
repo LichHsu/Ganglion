@@ -5,7 +5,7 @@ using Ganglion.Runtime;
 
 namespace Ganglion.Hosting;
 
-public sealed class GanglionRuntimeSession
+public sealed partial class GanglionRuntimeSession
 {
     public const string ContractVersion = "1";
 
