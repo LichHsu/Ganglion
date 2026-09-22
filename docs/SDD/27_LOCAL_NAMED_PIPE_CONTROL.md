@@ -97,7 +97,7 @@ Ganglion.LocalHost
 
 `Ganglion.LocalControl` MUST NOT reference Runtime, Hosting, Control, Safety, Hardware, Production, Vendor, LocalHost, Compiler, Deployment, LogSchema, Analysis, or LogVerifier.
 
-A future UI may reference `Ganglion.LocalControl` and MUST NOT need a reference to `Ganglion.ControlCli` or `Ganglion.LocalHost`.
+Under the completed M20 topology, a UI may reference `Ganglion.LocalControl` without referencing `Ganglion.ControlCli` or `Ganglion.LocalHost`. M22 supersedes this as the application-facing recommendation: UI/CLI/monitor applications use `Ganglion.LocalCore`, while `Ganglion.LocalControl` remains the Client-mode wire/transport implementation.
 
 ## 5. Transport and endpoint
 
