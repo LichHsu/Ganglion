@@ -114,9 +114,9 @@ public sealed class M22LocalControlOperationTests
             operation.Result["operationInvocationId"],
             StringComparison.Ordinal);
 
-        Assert.NotEqual(
-            checkpointBefore,
-            fixture.Store.Bytes);
+        Assert.False(
+            checkpointBefore.SequenceEqual(
+                fixture.Store.Bytes!));
 
         Assert.Equal(
             0,
