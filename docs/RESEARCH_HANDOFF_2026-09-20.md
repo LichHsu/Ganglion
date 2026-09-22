@@ -3511,3 +3511,41 @@ Authoring v2 minimal Equipment syntax / AST
 ~~~
 
 Do not start artifact schema 3 or compiler projection until the v2 syntax/AST boundary is implemented and tested.
+
+---
+
+## 72. M21 Implementation Sequence 2 — 2026-09-22
+
+Completed:
+
+~~~text
+Authoring Language v2 syntax / AST
+
+equipment
+role
+observation edge|level
+condition from
+leaf operation
+~~~
+
+Rules:
+
+- v1 authoring remains unchanged and compatible;
+- v2 parser performs syntax only; semantic binding remains Sequence 3;
+- Compiler 1.2.0 rejects v2 deterministically until Equipment compiler support is added;
+- no artifact schema, Runtime, Control, or Safety change.
+
+Validation:
+
+- CI run `35676766794`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 3
+canonical Equipment model
++ deterministic EquipmentDefinitionVersion
+~~~
