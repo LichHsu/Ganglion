@@ -58,9 +58,10 @@ In scope:
 6. deterministic stocker pilot configuration and scenarios;
 7. ordinary unit/integration/E2E tests;
 8. independent `Ganglion.Analysis` + `Ganglion.LogVerifier` validation over frozen pilot evidence;
-9. a local operator UI that is generated/rendered from canonical read-only Equipment metadata and sends commands only through `Ganglion.LocalControl`;
-10. manual and automated UI/E2E tests;
-11. a final evidence-based gap report.
+9. a shared `Ganglion.LocalCore` process-placement facade with explicit Owner/Client startup roles for the Ganglion Execution Domain;
+10. a local operator UI generated/rendered from canonical read-only Equipment metadata and using `Ganglion.LocalCore` rather than direct Runtime/IPC objects;
+11. manual and automated UI/E2E tests;
+12. a final evidence-based gap report.
 
 ## 4. Explicit non-scope
 
@@ -76,6 +77,8 @@ M22 MUST NOT add or redefine:
 - Model Explorer / counterexample search;
 - real vendor adapters or hardware/HIL validation;
 - service/remote deployment or network management;
+- automatic Owner election;
+- live Owner transfer, crash takeover between carriers, or split-brain/fencing protocol;
 - RFC-011 target-specific performance optimization;
 - online learning, stochastic firing, adaptive parameters, or live topology mutation;
 - a second Equipment interpreter or second execution engine;
@@ -198,6 +201,81 @@ The lifecycle/production path is additive post-v1 composition:
 - OperationInvocationId remains reconstructible from OperationId + admitted root Spike.Sequence and does not add a new recovery store.
 
 These rules are also recorded as M22 addenda in the owning Control/Production/LocalHost SDDs.
+
+### 6.3 Ganglion LocalCore placement facade
+
+M22 adopts `docs/PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md` Phase A for the Ganglion Execution Domain.
+
+The shared application-facing assembly is:
+
+~~~text
+Ganglion.LocalCore
+~~~
+
+M22 supports two explicit startup roles:
+
+~~~text
+Owner
+Client
+~~~
+
+Owner mode:
+
+~~~text
+Ganglion.LocalCore.Open(Owner, ...)
+    -> host the authoritative Ganglion Execution Domain in-process
+    -> use the existing Production / Control / Safety / Recovery path
+    -> expose LocalControl v2 over the configured local named pipe
+~~~
+
+Client mode:
+
+~~~text
+Ganglion.LocalCore.Open(Client, ...)
+    -> connect to the current Execution Owner
+    -> expose the same application-facing facade
+    -> forward through LocalControl v2
+~~~
+
+M22 does not implement `Auto` mode. The process must be explicitly configured as Owner or Client so short-lived CLI/monitor processes cannot accidentally acquire execution ownership.
+
+The same facade is consumed by:
+
+~~~text
+Ganglion.LocalHost.exe
+Ganglion.Operator.exe
+ganglionctl
+future Ganglion.Monitor
+desktop/test automation
+~~~
+
+The standalone LocalHost executable becomes a thin Owner carrier rather than a unique semantic authority.
+
+Required development placement:
+
+~~~text
+Ganglion.LocalHost.exe   Owner
+Ganglion.Operator.exe    Client
+ganglionctl              Client
+~~~
+
+Supported compact deployment placement:
+
+~~~text
+Ganglion.Operator.exe    Owner
+ganglionctl              Client
+~~~
+
+A change of carrier MUST NOT change:
+
+- Runtime semantic identity;
+- Equipment/Operation identity;
+- Safety authority;
+- checkpoint/recovery semantics;
+- external dispatch path;
+- immutable execution evidence meaning.
+
+M22 explicitly does not implement live ownership transfer. A running Owner cannot hand the Execution Domain to another process without shutdown/recovery. OwnerGeneration/fencing/live-handoff semantics require a separate owning specification.
 
 ## 7. Equipment Pilot Seed v1
 
@@ -387,28 +465,36 @@ The NCS/LocalHost MUST remain unaware of `.gnga`, `.gngp`, or expected verifier 
 
 M22 adds one local operator UI surface. It is not Studio.
 
-The UI MUST depend on `Ganglion.LocalControl` rather than Runtime, Hosting, Control, Safety, Hardware, Production, Compiler, or LocalHost internals.
+The UI MUST depend on `Ganglion.LocalCore` rather than Runtime, Hosting, Control, Safety, Hardware, Production, LocalHost internals, or direct LocalControl framing.
 
-Conceptual topology:
+Conceptual development topology:
 
 ~~~text
 canonical Equipment metadata
        |
        v
-LocalHost read-only description
+Ganglion.LocalHost.exe [Owner]
+       ^
+       | Ganglion.LocalCore Client facade / IPC
        |
-       v
-Operator UI
-       |
-       | LocalControl commands
-       v
-LocalHost
-       -> Production / Control / Safety
+Ganglion.Operator.exe [Client]
 ~~~
+
+Conceptual compact deployment topology:
+
+~~~text
+Ganglion.Operator.exe
+    UI
+    +
+    Ganglion.LocalCore [Owner]
+        -> Production / Control / Safety
+~~~
+
+The UI code uses the same LocalCore facade in both cases. Only startup placement changes.
 
 The UI is metadata-driven. It MUST render available Roles / Observations / Conditions / leaf Operations from the generated `operator-ui.json`, which itself is derived from canonical compiled Equipment metadata and bound to the exact ArtifactVersion.
 
-Before enabling mutating controls, the UI MUST compare the descriptor ArtifactVersion with the active LocalHost ArtifactVersion returned through LocalControl status/description. A mismatch disables operation/signal controls and is shown explicitly.
+Before enabling mutating controls, the UI MUST compare the descriptor ArtifactVersion with the active Execution Owner ArtifactVersion returned through the LocalCore read model. A mismatch disables operation/signal controls and is shown explicitly.
 
 Minimum UI capabilities:
 
@@ -423,7 +509,7 @@ Minimum UI capabilities:
 The UI MUST NOT:
 
 - mutate Runtime directly;
-- bypass LocalControl;
+- bypass Ganglion.LocalCore or its authoritative Owner path;
 - synthesize authorization;
 - infer missing semantic truth;
 - embed generated neuron IDs as user-facing configuration;
@@ -431,19 +517,26 @@ The UI MUST NOT:
 
 Exact UI framework is an implementation choice unless it creates a new architectural dependency that requires an ADR.
 
-## 11. LocalControl read model
+## 11. LocalCore read model and LocalControl transport
 
-To support generated UI without direct artifact/runtime references, LocalHost MAY expose an additive read-only Equipment description/status response through LocalControl.
+To support generated UI/tools without direct artifact/runtime references, Ganglion.LocalCore exposes an additive read-only Equipment description/status model.
 
-Any such response MUST:
+In Owner mode the model is derived directly from the active validated artifact and existing host/control evidence.
 
-- be derived from the active validated artifact and existing host/control evidence;
+In Client mode the same model is obtained through LocalControl v2 `describe`.
+
+The model MUST:
+
 - preserve canonical Equipment IDs;
+- identify the active ArtifactVersion;
 - not become runtime authority;
 - not expose mutable Runtime internals;
-- remain local-machine only under the M20 transport boundary.
+- represent disconnected/stale Client state explicitly;
+- remain local-machine only in M22.
 
-M22 uses LocalControl contract version 2 for the new Equipment usability commands while preserving version 1 request behavior unchanged. No implementation may silently add the new commands to version 1.
+LocalControl remains the wire/transport contract behind Client mode. Application projects MUST NOT duplicate its request/serialization plumbing.
+
+M22 uses LocalControl contract version 2 for the new Equipment usability commands while preserving version 1 request behavior unchanged.
 
 ## 12. UI validation
 
@@ -453,7 +546,7 @@ Two complementary evidence layers are required.
 
 Automated E2E tests MUST verify:
 
-- UI-generated Operation commands map to the same LocalControl request as `ganglionctl`;
+- UI and `ganglionctl` Operation calls use the same Ganglion.LocalCore facade and produce equivalent authoritative Operation admission in Owner and Client placements;
 - rendered controls come from active Equipment metadata;
 - Safety-denied operations cannot be dispatched;
 - malformed/unavailable state is represented explicitly rather than guessed;
@@ -514,17 +607,18 @@ No sequence may begin until this SDD and M22 Acceptance are committed.
 
 ~~~text
 1. CLI Authoring v2 routing
-2. LocalControl leaf Operation admission
-3. Equipment Pilot Seed v1 tooling contract
-4. deterministic seed -> Ganglion project generator
-5. stocker seed + generated real configuration / Virtual Vendor config
-6. unit + integration + deterministic E2E validation
-7. Analysis / LogVerifier pilot validation
-8. LocalControl read-only Equipment description
-9. metadata-driven local operator UI
-10. automated + manual UI validation
-11. classified pilot gap report
-12. final M22 regression / documentation closure
+2. LocalControl v2 leaf Operation admission
+3. Ganglion.LocalCore Owner/Client startup placement facade
+4. Equipment Pilot Seed v1 tooling contract
+5. deterministic seed -> Ganglion project generator
+6. stocker seed + generated real configuration / Virtual Vendor config
+7. unit + integration + deterministic E2E validation across Owner/Client placements
+8. Analysis / LogVerifier pilot validation
+9. LocalCore read-only Equipment description
+10. metadata-driven local operator UI
+11. automated + manual UI validation
+12. classified pilot gap report
+13. final M22 regression / documentation closure
 ~~~
 
 Each sequence MUST preserve all completed M1-M21 acceptance contracts.
@@ -538,7 +632,9 @@ Stop M22 implementation and update design first if any task requires:
 - Procedure/Job/Alarm runtime state;
 - seed interpretation by Runtime or Production;
 - reconstruction of semantic ownership from generated names instead of explicit projection;
-- mutable UI state becoming semantic authority;
+- mutable UI/client state becoming semantic authority;
+- automatic Owner election or live Owner transfer;
+- ownership fencing/crash takeover semantics;
 - real hardware/vendor behavior;
 - unplanned artifact/checkpoint/log schema change;
 - non-deterministic identity or wall-clock semantic decisions.
