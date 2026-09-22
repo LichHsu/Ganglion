@@ -46,7 +46,13 @@ Ownership is per domain, not per executable.
 
 A process may be Owner of one domain and Client of another.
 
-## 3. Shared facade
+## 3. Naming note
+
+In this document, **Client** means a non-owning facade/proxy to the current Owner. It does not imply Internet/network remote access. The Owner and Client may run on the same machine and communicate through local IPC.
+
+Some existing systems may call this pattern `remote/client`; the architectural meaning here is **placement transparency**, not remote management.
+
+## 4. Shared facade
 
 Application code should look the same whether the domain is local or remote:
 
@@ -70,7 +76,7 @@ else      -> build IPC request
 
 Transport framing, serialization, endpoint lookup, and reconnect behavior belong behind the facade.
 
-## 4. Startup modes
+## 5. Startup modes
 
 ### Owner
 
@@ -108,7 +114,7 @@ Auto must use an atomic acquisition mechanism. A check-then-create race is inval
 
 Short-lived tools such as CLI applications should not use Auto when accidentally becoming Owner would be harmful.
 
-## 5. Development topology
+## 6. Development topology
 
 A typical development setup is:
 
@@ -126,7 +132,7 @@ The Owner keeps state alive while UI code is repeatedly rebuilt and restarted.
 
 CLI or agent tools can change the same authoritative state observed by the UI and monitor.
 
-## 6. Compact deployment topology
+## 7. Compact deployment topology
 
 The same logical core may instead be hosted inside the product UI:
 
@@ -149,7 +155,7 @@ Operator.exe [Owner]
 
 Development and deployment differ in placement, not in the application-facing contract.
 
-## 7. Multiple ownership domains
+## 8. Multiple ownership domains
 
 Different state domains may have different Owners.
 
@@ -178,7 +184,7 @@ CoreHost.exe
 
 The vendor-facing contract remains the same.
 
-## 8. Location transparency is not authority transparency
+## 9. Location transparency is not authority transparency
 
 Process placement may be transparent; authorization boundaries must not be.
 
@@ -198,7 +204,7 @@ UI
  -> external effect
 ~~~
 
-## 9. State continuity
+## 10. State continuity
 
 Client processes may stop, rebuild, restart, and reconnect without changing authoritative state.
 
@@ -216,7 +222,7 @@ state lifetime > one process lifetime
 
 is possible, but only under an explicit continuity mechanism.
 
-## 10. Owner generation and fencing
+## 11. Owner generation and fencing
 
 One domain must never have two writable Owners.
 
@@ -234,7 +240,7 @@ A stale Owner from generation N must not resume writes after generation N+1 beco
 
 Process ID, endpoint name, startup time, and wall clock must not become application semantic identity.
 
-## 11. Future live ownership transfer
+## 12. Future live ownership transfer
 
 Live transfer is a separate extension to the startup-time baseline.
 
@@ -279,7 +285,7 @@ Required properties:
 
 Live transfer is not just object serialization.
 
-## 12. Crash takeover
+## 13. Crash takeover
 
 Crash takeover differs from planned transfer:
 
@@ -294,7 +300,7 @@ old Owner unavailable
 
 A domain may support Owner/Client placement without supporting live transfer.
 
-## 13. External side effects
+## 14. External side effects
 
 Before ownership can move for a domain that controls external effects, the design must define:
 
@@ -306,7 +312,7 @@ Before ownership can move for a domain that controls external effects, the desig
 
 Without those rules, live transfer must remain disabled.
 
-## 14. Monitoring and automation
+## 15. Monitoring and automation
 
 The shared facade lets these processes operate on one authoritative state:
 
@@ -329,7 +335,7 @@ Owner keeps state alive
 
 UI automation is not required merely to prepare core test state.
 
-## 15. Adoption phases
+## 16. Adoption phases
 
 ### Phase A — Startup placement transparency
 
@@ -360,7 +366,7 @@ Only after evidence justifies it, add:
 
 Phase C is an authority/state-continuity feature even on one machine.
 
-## 16. Anti-patterns
+## 17. Anti-patterns
 
 Do not:
 
@@ -373,7 +379,7 @@ Do not:
 - add live transfer without fencing and reconciliation;
 - make every UI/CLI/monitor recreate protocol objects.
 
-## 17. Summary
+## 18. Summary
 
 ~~~text
 Process = carrier
