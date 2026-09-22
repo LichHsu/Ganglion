@@ -4,7 +4,7 @@ The roadmap is ordered to minimize semantic drift when code is generated with AI
 
 ## Current planning status — M21 Equipment semantic slice specified; deployment/hardware remains PAUSED
 
-**Status:** M20 local named-pipe control is complete. M21 Equipment Semantic Slice is the only explicitly resumed new feature scope and currently has an approved SDD/acceptance contract; implementation is not yet complete. Deployment/hardware work remains PAUSED.
+**Status:** M20 local named-pipe control is complete. M21 Equipment Semantic Slice is the only explicitly resumed new feature scope; implementation is in progress and sequence 1 (`Ganglion.Equipment` contracts/typed IDs) is complete. Deployment/hardware work remains PAUSED.
 
 M21 is a pure-software architecture evolution derived from the accepted research framework. It adds canonical Equipment semantics and deterministic lowering onto the existing Runtime/Control/Safety stack. It does not resume graphical Studio, remote management, service deployment, real hardware integration, HA, or target-specific performance work.
 
@@ -372,7 +372,7 @@ Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and re
 Detailed design: `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md`  
 Acceptance gate: `docs/M20_ACCEPTANCE.md`
 
-## M21 — Equipment semantic slice — Specified / implementation not started
+## M21 — Equipment semantic slice — Implementation in progress
 
 - Add canonical Equipment Definition / Role / Observation / Condition / leaf Operation semantics.
 - Add `Ganglion.Equipment` as a high-level semantic contract layer without Runtime dependency.
