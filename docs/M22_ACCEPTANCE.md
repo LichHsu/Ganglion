@@ -21,7 +21,7 @@ M22 is accepted only when all items below pass.
 ## Local Operation control
 
 - **M22-H** — LocalControl v2 adds exactly `operation` and `describe` while version-1 M20 requests remain supported unchanged.
-- **M22-I** — `ganglionctl operation` and UI Operation submission map to the same LocalControl v2 request: OperationId + logical timestamp + optional correlation context.
+- **M22-I** — `ganglionctl operation` and UI Operation submission use the same Ganglion.LocalCore operation contract; Client mode encodes that contract as the same LocalControl v2 request: OperationId + logical timestamp + optional correlation context.
 - **M22-J** — LocalHost maps Operation through `GanglionLocalSession -> GanglionProductionHost -> GanglionLifecycleControlSession -> existing M21 SubmitOperation`; no IPC/UI layer constructs ActionIntent directly.
 - **M22-K** — Production admits Operation only while Ready, Control admits only while Active, and successful admission crosses the existing recovery-checkpoint persistence fence before success returns.
 - **M22-L** — admitted Operation input is logged through existing `SemanticInputAccepted` semantics without a new ExecutionLog record type; unknown/incompatible Operation or invalid host/control state cannot dispatch.
@@ -55,7 +55,7 @@ M22 is accepted only when all items below pass.
 
 ## Unit / integration / determinism
 
-- **M22-AE** — generator/CLI/LocalControl additions have deterministic unit tests.
+- **M22-AE** — generator/CLI/LocalControl/LocalCore additions have deterministic unit tests.
 - **M22-AF** — generated pilot has deterministic integration/E2E tests using logical time only.
 - **M22-AG** — equivalent pilot runs produce identical canonical generated project files where specified and identical semantic identities/evidence.
 - **M22-AH** — full M1-M21 regression suite remains green.
@@ -71,8 +71,8 @@ M22 is accepted only when all items below pass.
 
 - **M22-AM** — generated `operator-ui.json` is derived from canonical Equipment metadata and binds the exact ArtifactVersion; it is not semantic authority.
 - **M22-AN** — before mutating controls are enabled, UI verifies descriptor ArtifactVersion against active LocalHost identity; mismatch disables controls explicitly.
-- **M22-AO** — UI uses LocalControl only and does not reference Runtime/Hosting/Control/Safety/Hardware/Production internals.
-- **M22-AP** — leaf Operation buttons invoke the same LocalControl v2 Operation request used by `ganglionctl`.
+- **M22-AO** — UI uses Ganglion.LocalCore only and does not reference Runtime/Hosting/Control/Safety/Hardware/Production internals or construct LocalControl frames directly.
+- **M22-AP** — leaf Operation buttons and `ganglionctl` invoke the same Ganglion.LocalCore operation contract; Client placement produces the normative LocalControl v2 Operation request.
 - **M22-AQ** — Safety denial is visible and cannot be converted by UI behavior into dispatch.
 - **M22-AR** — unknown/unavailable/stale state is shown explicitly rather than inferred as satisfied truth.
 - **M22-AS** — UI remains local-only; M22 adds no remote management transport.
