@@ -7,7 +7,7 @@ M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-3 are complete:
+Implementation sequences 1-4 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -20,7 +20,12 @@ Implementation sequences 1-3 are complete:
 - canonical Equipment subjects/relations are deterministically ordered;
 - `EquipmentDefinitionVersion` is SHA-256 over canonical semantic content and ignores source path/whitespace/declaration order;
 - Operation intent/resource/payload/priority are included in canonical semantics;
-- PR #25 CI run `35677796388` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- `EquipmentProjection` now explicitly maps Role ownership, Observation ingress/evidence, Condition evidence, and Operation invocation/action bindings;
+- Observation lowers to existing `BooleanSensoryBinding` three-way evidence without adding Runtime semantics;
+- direct Condition reuses the Observation true/false/unknown evidence projection instead of creating hidden mutable state;
+- leaf Operation lowers through invocation ingress -> zero-delay action source -> existing `ActionBinding`, preserving root-spike causality;
+- declaration-order variants produce identical NetworkVersion and EquipmentProjection;
+- PR #25 CI run `35679713058` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
 
 These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
 
