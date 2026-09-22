@@ -20,14 +20,19 @@ public sealed record Condition(
 
 public sealed record Operation(
     OperationId Id,
-    EquipmentRoleId TargetRoleId);
+    EquipmentRoleId TargetRoleId,
+    string IntentType,
+    string Resource,
+    string Payload,
+    int Priority);
 
 public enum EquipmentSubjectKind
 {
-    Role = 0,
-    Observation = 1,
-    Condition = 2,
-    Operation = 3,
+    Equipment = 0,
+    Role = 1,
+    Observation = 2,
+    Condition = 3,
+    Operation = 4,
 }
 
 public readonly record struct EquipmentSubjectRef(
@@ -35,6 +40,13 @@ public readonly record struct EquipmentSubjectRef(
     string Value)
     : IComparable<EquipmentSubjectRef>
 {
+    public static EquipmentSubjectRef ForEquipment(
+        string name) =>
+        Create(
+            EquipmentSubjectKind.Equipment,
+            name,
+            nameof(name));
+
     public static EquipmentSubjectRef From(
         EquipmentRoleId id) =>
         Create(
