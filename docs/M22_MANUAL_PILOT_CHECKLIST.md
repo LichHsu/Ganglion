@@ -15,12 +15,17 @@ Record one dated execution per milestone acceptance pass. Do not pre-mark items 
 - Tester:
 - Date:
 
-## Startup
+## Startup / placement
 
+- [ ] Start `Ganglion.LocalHost.exe` as Execution Owner.
+- [ ] Start Operator in Client mode and confirm it attaches to the existing Owner.
+- [ ] Restart the Operator Client and confirm authoritative execution state remains unchanged.
+- [ ] Separately validate compact placement with Operator configured as Execution Owner.
+- [ ] Confirm equivalent logical inputs produce the same semantic identities under both placements.
 - [ ] Generate the stocker project from the committed Equipment Pilot Seed v1.
 - [ ] Confirm generated `.ganglion`, `.gngc`, `.gngm`, `local-host.json`, `.gnga`, and `operator-ui.json` are present.
 - [ ] Start LocalHost without editing generated neuron IDs or binding IDs.
-- [ ] Start the operator UI without entering raw named-pipe commands.
+- [ ] Start the operator UI without entering raw named-pipe commands or constructing LocalControl frames.
 - [ ] UI confirms its `operator-ui.json` ArtifactVersion matches the active LocalHost ArtifactVersion.
 
 ## Equipment understanding
