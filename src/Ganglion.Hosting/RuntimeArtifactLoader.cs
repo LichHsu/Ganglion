@@ -41,8 +41,12 @@ public static class RuntimeArtifactLoader
         return new ValidatedRuntimeArtifact(
             inspection.ArtifactFileDigest,
             artifact.ArtifactVersion.Value,
+            artifact.SchemaVersion,
             artifact.Network,
             artifact.ActionBindings,
+            artifact.EquipmentDefinition,
+            artifact.EquipmentDefinitionVersion,
+            artifact.EquipmentProjection,
             inspection.Manifest);
     }
 }
