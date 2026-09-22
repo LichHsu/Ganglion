@@ -464,3 +464,18 @@ M18 does not implement:
 8. M18 acceptance
 9. docs synchronization
 ```
+
+## M22 local Equipment admission and evidence
+
+M22 extends the local manual-control composition with a leaf Equipment Operation request while preserving the M18 execution-evidence boundary.
+
+`GanglionLocalSession.SubmitOperation` MUST:
+
+1. require a started/open session;
+2. delegate to `GanglionProductionHost.SubmitOperation`;
+3. return the admitted M21 OperationInvocation identity/evidence;
+4. append the admitted `SemanticInput(kind=OperationInvocation)` through the existing `SemanticInputAccepted` execution-log record path;
+5. add no new ExecutionLogSchemaVersion-1 record type;
+6. never invoke ActionIntent dispatch directly.
+
+The immutable log remains observed execution evidence only. LocalControl request IDs, UI control IDs, seed file paths, and operator-ui descriptor IDs MUST NOT enter semantic/log identities.
