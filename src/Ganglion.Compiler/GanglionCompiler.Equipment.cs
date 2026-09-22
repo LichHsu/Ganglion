@@ -127,7 +127,7 @@ public static partial class GanglionCompiler
         }
 
         var version =
-            ComputeEquipmentDefinitionVersion(
+            CanonicalHashing.ComputeEquipmentDefinitionVersion(
                 definition);
 
         return new EquipmentSemanticCompilationResult(
