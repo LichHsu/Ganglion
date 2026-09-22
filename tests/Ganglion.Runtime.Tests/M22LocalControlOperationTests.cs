@@ -128,7 +128,8 @@ public sealed class M22LocalControlOperationTests
         var serveOperation =
             Task.Run(
                 () =>
-                    clientOwner.ServeOnce());
+                    clientOwner.ServeOnce(
+                        TestContext.Current.CancellationToken));
 
         using (var firstClient =
                GanglionLocalCore.OpenClient(
@@ -167,7 +168,8 @@ public sealed class M22LocalControlOperationTests
         var serveStatus =
             Task.Run(
                 () =>
-                    clientOwner.ServeOnce());
+                    clientOwner.ServeOnce(
+                        TestContext.Current.CancellationToken));
 
         using (var reconnected =
                GanglionLocalCore.OpenClient(
