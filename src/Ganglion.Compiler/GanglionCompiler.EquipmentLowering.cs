@@ -49,7 +49,7 @@ public static partial class GanglionCompiler
             neurons.Add(new NeuronDefinition(unknownSource, 1m));
 
             var bindingId = new SemanticInputBindingId(
-                $"${observation.Id.Value}::$observation:input");
+                $"{observation.Id.Value}::$observation:input");
 
             sensoryBindings.Add(new BooleanSensoryBinding(
                 bindingId,
@@ -103,17 +103,17 @@ public static partial class GanglionCompiler
 
             synapses.Add(new SynapseDefinition(
                 new SynapseId(
-                    $"${operation.Id.Value}::$operation:invoke-to-action"),
+                    $"{operation.Id.Value}::$operation:invoke-to-action"),
                 invocationSource,
                 actionSource,
                 1m,
                 NcsTime.Zero));
 
             var invocationBindingId = new SemanticInputBindingId(
-                $"${operation.Id.Value}::$operation:invoke");
+                $"{operation.Id.Value}::$operation:invoke");
 
             var actionBindingId = new ActionBindingId(
-                $"${operation.Id.Value}::$operation:action");
+                $"{operation.Id.Value}::$operation:action");
 
             actionBindings.Add(new ActionBinding(
                 actionBindingId,
@@ -238,5 +238,5 @@ public static partial class GanglionCompiler
         string semanticId,
         string category,
         string role) =>
-        new($"${semanticId}::$${category}:${role}");
+        new($"{semanticId}::${category}:{role}");
 }
