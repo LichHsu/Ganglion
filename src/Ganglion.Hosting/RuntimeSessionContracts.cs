@@ -80,6 +80,12 @@ public sealed class RuntimeArtifactValidationException
     }
 }
 
+public sealed record OperationInvocationAdmission(
+    OperationInvocationId InvocationId,
+    OperationId OperationId,
+    SemanticInput Input,
+    Spike RootSpike);
+
 public sealed record RuntimeSessionStep(
     RuntimeSessionState State,
     NcsTime CurrentTime,
