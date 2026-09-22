@@ -33,7 +33,7 @@ Physical / external world
 Trace / Snapshot / Replay observe the semantic runtime without affecting it.
 ```
 
-## Planned modules
+## Modules and boundaries
 
 ### `Ganglion.Equipment`
 Canonical immutable Equipment engineering semantics introduced by M21: Equipment Definition, Role, Observation, Condition, leaf Operation, typed identities, and semantic relations. It is a compile-time/engineering semantic layer above the deterministic execution substrate; Runtime does not interpret Equipment objects.
@@ -63,10 +63,10 @@ Passive traces and causal/explanation queries retained as a public compatibility
 Offline compiled-artifact integrity, compatibility, exact-byte identity, and deterministic deployment-manifest verification.
 
 ### `Ganglion.Hosting`
-Validated in-process activation and caller-driven runtime-session orchestration. It accepts `SemanticInput`, delegates execution to the reference runtime, projects generated spikes to `ActionIntent` exactly once, and owns in-memory session checkpoint/restore. It deliberately stops before arbitration, safety authorization, and executor/hardware side effects.
+Validated in-process activation and caller-driven runtime-session orchestration. It accepts `SemanticInput`, exposes immutable schema-3 Equipment projection metadata, and admits a known leaf Operation by projecting it back through the existing SemanticInput boundary before delegating to the reference runtime. It projects generated spikes to `ActionIntent` exactly once and owns in-memory session checkpoint/restore. Runtime remains unaware of Equipment, and Hosting deliberately stops before arbitration, safety authorization, and executor/hardware side effects.
 
 ### `Ganglion.Control`
-Deterministic safety-gated orchestration above Hosting. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`; M13 adds recovery checkpoints, explicit reconciliation, and replay-safe idempotent dispatch through `IRecoverableActionDispatcher`. It owns no vendor driver, background scheduler, retry loop, or storage provider.
+Deterministic safety-gated orchestration above Hosting. It may forward M21 leaf Operation admission to the hosted runtime session, but all resulting `ActionIntent` values still traverse the existing arbitration and Safety path. The synchronous M11 path invokes an injected `IActionExecutor`; the asynchronous M12 path dispatches through `IActionDispatcher`; M13 adds recovery checkpoints, explicit reconciliation, and replay-safe idempotent dispatch through `IRecoverableActionDispatcher`. It owns no vendor driver, background scheduler, retry loop, or storage provider.
 
 ### `Ganglion.Recovery`
 Deterministic serialization for M13 lifecycle recovery checkpoints. It persists runtime-session checkpoint state, execution-ledger snapshots, and accepted-outcome deduplication evidence without owning storage scheduling, safety evaluation, dispatch, or runtime stepping. It remains a separate assembly because that physical boundary enforces recovery serialization independence from Safety.
