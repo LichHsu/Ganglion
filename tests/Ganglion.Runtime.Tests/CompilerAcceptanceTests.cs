@@ -1134,7 +1134,7 @@ public sealed class CompilerAcceptanceTests
             string.Join(
                 Environment.NewLine,
                 result.Diagnostics.Select(static diagnostic =>
-                    $"${diagnostic.Code}: ${diagnostic.Message}")));
+                    $"{diagnostic.Code}: {diagnostic.Message}")));
 
         return result;
     }
@@ -1144,13 +1144,13 @@ public sealed class CompilerAcceptanceTests
         string.Join(
             "|",
             projection.Observations.Select(static item =>
-                $"O:${item.ObservationId.Value}:${item.BindingId.Value}:${item.TrueSourceNeuronId.Value}:${item.FalseSourceNeuronId.Value}:${item.UnknownQualitySourceNeuronId.Value}")
+                $"O:{item.ObservationId.Value}:{item.BindingId.Value}:{item.TrueSourceNeuronId.Value}:{item.FalseSourceNeuronId.Value}:{item.UnknownQualitySourceNeuronId.Value}")
             .Concat(
                 projection.Conditions.Select(static item =>
-                    $"C:${item.ConditionId.Value}:${item.SourceObservationId.Value}:${item.PositiveEvidenceNeuronId.Value}:${item.NegativeEvidenceNeuronId.Value}:${item.UnknownEvidenceNeuronId.Value}"))
+                    $"C:{item.ConditionId.Value}:{item.SourceObservationId.Value}:{item.PositiveEvidenceNeuronId.Value}:{item.NegativeEvidenceNeuronId.Value}:{item.UnknownEvidenceNeuronId.Value}"))
             .Concat(
                 projection.Operations.Select(static item =>
-                    $"P:${item.OperationId.Value}:${item.InvocationBindingId.Value}:${item.InvocationSourceNeuronId.Value}:${item.ActionSourceNeuronId.Value}:${string.Join(",", item.ActionBindingIds.Select(static id => id.Value))}")));
+                    $"P:{item.OperationId.Value}:{item.InvocationBindingId.Value}:{item.InvocationSourceNeuronId.Value}:{item.ActionSourceNeuronId.Value}:{string.Join(",", item.ActionBindingIds.Select(static id => id.Value))}")));
 
     private static EquipmentDefinitionVersion CompileEquipmentVersion(
         string source)
