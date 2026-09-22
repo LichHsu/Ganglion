@@ -41,6 +41,7 @@
 │  ├─ Ganglion.LogSchema/
 │  ├─ Ganglion.LocalHost/
 │  ├─ Ganglion.LocalControl/
+│  ├─ Ganglion.LocalCore/          # M22 planned placement facade
 │  ├─ Ganglion.ControlCli/
 │  ├─ Ganglion.Analysis/
 │  ├─ Ganglion.LogVerifier/
@@ -73,9 +74,10 @@
 | src/Ganglion.Release | top-level product release compatibility matrix and deterministic release-baseline output | control/runtime semantics, hardware behavior, compilation, deployment mutation |
 | src/Ganglion.Vendors.Virtual | deterministic built-in Virtual Vendor signal state, frames, dispatch/outcome/reconciliation reference behavior and explicit fault injection | real hardware I/O, runtime/control/safety, background scheduling, vendor SDK |
 | src/Ganglion.LogSchema | immutable execution-log record schema, canonical encoding and hash-chain primitives | runtime/control/production mutation, verifier rules, NCS expected behavior |
-| src/Ganglion.LocalHost | manually operated local executable/session composition, Vendor+Production orchestration, projection of returned Control evidence, and immutable fact logging | control-semantic ownership/bypass, `.gngp`/analysis knowledge, service/remote deployment, dynamic plugin discovery |
-| src/Ganglion.LocalControl | BCL-only local request/response contract plus named-pipe client/server transport primitives | Runtime/Control/Safety semantics, remote transport, semantic identity |
-| src/Ganglion.ControlCli | thin `ganglionctl` command shell over Ganglion.LocalControl | LocalHost internals, Runtime/Control/Safety semantics |
+| src/Ganglion.LocalHost | thin standalone process carrier for the Ganglion Execution Domain; under M22 it opens Ganglion.LocalCore in Owner mode and owns only executable/file-lifecycle composition | semantic shortcuts, UI logic, alternate execution state, `.gngp`/analysis knowledge, service/remote deployment |
+| src/Ganglion.LocalControl | BCL-only local wire contract plus named-pipe transport primitives used internally by the Client path | Runtime/Control/Safety semantics, Owner placement policy, remote transport, semantic identity |
+| src/Ganglion.LocalCore | M22 shared process-placement facade; explicit Owner/Client startup mode, authoritative Owner composition over existing Production/Control/Safety/Recovery path, and Client proxy over LocalControl | new Runtime semantics, Safety bypass, UI presentation, remote transport, live ownership transfer |
+| src/Ganglion.ControlCli | thin `ganglionctl` shell over Ganglion.LocalCore in Client mode | LocalHost internals, Runtime/Control/Safety semantics, duplicated IPC protocol logic |
 | src/Ganglion.Analysis | offline `.gnga` validation/compilation, exact target `.gngc` embedding/identity binding, canonical `.gngp` serialization and PatternArtifactVersion | runtime execution, log production, verifier result evaluation, vendor/control mutation |
 | src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
 | tests | executable verification | production semantics not described by specs |
@@ -113,9 +115,42 @@ Compiler lowering may consume Equipment contracts and project them onto existing
 
 Do not move Equipment/Product/Studio concepts into `Ganglion.Core` merely to make them widely referenceable.
 
-## M22 planned project boundary
+## M22 process-placement and operator boundary
 
-M22 may introduce one local operator application project:
+M22 adopts the generic `docs/PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md` pattern for the Ganglion **Execution Domain**.
+
+New shared facade:
+
+~~~text
+src/Ganglion.LocalCore/
+~~~
+
+Startup roles supported by M22:
+
+~~~text
+Owner
+Client
+~~~
+
+`Auto` ownership and live ownership transfer are not part of M22.
+
+Conceptual dependency/placement:
+
+~~~text
+Ganglion.Operator --------+
+Ganglion.ControlCli ------+--> Ganglion.LocalCore
+future Monitor -----------+         |
+                                    +-- Owner mode
+                                    |     -> existing Production / Control /
+                                    |        Safety / Recovery / Vendor path
+                                    |
+                                    +-- Client mode
+                                          -> Ganglion.LocalControl
+                                          -> named pipe
+                                          -> current Execution Owner
+~~~
+
+M22 may introduce:
 
 ~~~text
 src/Ganglion.Operator/
@@ -125,18 +160,30 @@ Ownership:
 
 | Path | Owns | Must not own |
 | --- | --- | --- |
-| src/Ganglion.Operator | local metadata-driven operator presentation and user command composition over `Ganglion.LocalControl` | Runtime/Hosting/Control/Safety/Hardware/Production semantics, direct artifact mutation, semantic authority, remote management |
+| src/Ganglion.LocalCore | process-placement facade, explicit Owner/Client startup choice, Owner hosting composition, Client proxy selection | Runtime semantic rules, Safety policy, UI semantics, remote transport, live handoff |
+| src/Ganglion.Operator | local metadata-driven operator presentation and user interaction over Ganglion.LocalCore | Runtime/Hosting/Control/Safety/Hardware/Production semantics, direct IPC framing, semantic authority |
 
-Dependency rule:
+The exact UI framework is not semantic.
+
+Development profile:
 
 ~~~text
-Ganglion.Operator
-    -> Ganglion.LocalControl
-    -> BCL / selected UI framework only
+Ganglion.LocalHost.exe   Owner
+Ganglion.Operator.exe    Client
+ganglionctl              Client
+future Monitor           Client
 ~~~
 
-The exact UI framework is not semantic. Any framework dependency must remain above LocalControl and must not introduce a reverse dependency into Ganglion execution assemblies.
+Compact deployment profile:
 
-M22 Equipment Seed parsing/generation remains build/tooling behavior owned by `Ganglion.Cli` plus existing Authoring/Compiler/Deployment APIs unless implementation evidence justifies a separate project and updates this SDD first.
+~~~text
+Ganglion.Operator.exe    Owner
+ganglionctl              Client
+future Monitor           Client
+~~~
 
-Generated pilot material belongs under `examples/` (or test fixtures under `tests/`) and is never a runtime authority.
+Changing placement MUST NOT change the authoritative execution path or semantic identities.
+
+M22 Equipment Seed parsing/generation remains build/tooling behavior owned by `Ganglion.Cli` plus existing Authoring/Compiler/Deployment APIs unless implementation evidence justifies another project and updates this SDD first.
+
+Generated pilot material belongs under `examples/` (or test fixtures under `tests/`) and is never runtime authority.
