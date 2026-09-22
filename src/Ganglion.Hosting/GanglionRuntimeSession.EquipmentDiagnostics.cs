@@ -1,3 +1,4 @@
+using Ganglion.Adapters;
 using Ganglion.Core;
 using Ganglion.Compiler;
 using Ganglion.Equipment;
@@ -71,7 +72,7 @@ public sealed partial class GanglionRuntimeSession
             admission.Input.SourceNeuronId !=
                 projection.InvocationSourceNeuronId ||
             admission.Input.Kind !=
-                Adapters.SemanticInputKind.OperationInvocation)
+                SemanticInputKind.OperationInvocation)
         {
             throw new InvalidOperationException(
                 $"Operation invocation '{admission.InvocationId.Value}' SemanticInput does not match the compiled Operation ingress projection.");
