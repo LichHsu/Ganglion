@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Ganglion.Core/Ganglion.Core.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Equipment/Ganglion.Equipment.csproj" />
     <ProjectReference Include="../../src/Ganglion.Runtime/Ganglion.Runtime.csproj" />
     <ProjectReference Include="../../src/Ganglion.Circuits/Ganglion.Circuits.csproj" />
     <ProjectReference Include="../../src/Ganglion.Simulation/Ganglion.Simulation.csproj" />
