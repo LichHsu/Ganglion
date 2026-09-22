@@ -12,6 +12,21 @@ public static partial class GanglionCompiler
     {
         ArgumentNullException.ThrowIfNull(compilation);
 
+        var targetDiagnostics =
+            new List<AuthoringDiagnostic>();
+
+        ValidateTargetVersions(
+            compilation.Options,
+            targetDiagnostics);
+
+        if (HasErrors(targetDiagnostics))
+        {
+            return new CompilationResult(
+                SortDiagnostics(
+                    targetDiagnostics),
+                null);
+        }
+
         var executable =
             CompileEquipmentExecutable(
                 compilation);
