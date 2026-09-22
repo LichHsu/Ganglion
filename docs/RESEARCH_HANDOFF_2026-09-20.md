@@ -4305,3 +4305,94 @@ Sequence 1 complete
 next allowed work = Sequence 2
 LocalControl v2 leaf Operation admission
 ~~~
+
+
+---
+
+## 85. M22 Sequence 2 — LocalControl v2 Operation Admission — 2026-09-22
+
+Completed the M22 leaf Operation admission path through the existing production/recovery boundary.
+
+Implemented path:
+
+~~~text
+ganglionctl / LocalControl v2
+    -> LocalControlCommandHandler
+    -> GanglionLocalSession.SubmitOperation
+    -> GanglionProductionHost.SubmitOperation
+    -> GanglionLifecycleControlSession.SubmitOperation
+    -> existing M21 GanglionRuntimeSession.SubmitOperation
+~~~
+
+Compatibility/versioning:
+
+~~~text
+LocalControlContract.Version1 = "1"
+LocalControlContract.Version  = "1"   // retained M20 compatibility alias
+LocalControlContract.Version2 = "2"
+LocalControlContract.CurrentVersion = "2"
+~~~
+
+M20 v1 requests remain accepted unchanged.
+
+New v2 command:
+
+~~~text
+operation
+    operationId
+    logicalTimestampNanoseconds
+    correlationSequence?
+~~~
+
+Successful response includes:
+
+~~~text
+operationId
+operationInvocationId
+rootSpikeSequence
+~~~
+
+Durability/evidence rules now enforced:
+
+- ProductionHost accepts Operation only while Ready;
+- lifecycle Control accepts only while Active;
+- successful admission persists the existing recovery checkpoint before returning success;
+- LocalHost records the admitted `SemanticInput(kind=OperationInvocation)` using existing `SemanticInputAccepted` evidence;
+- no new checkpoint field or ExecutionLog record type is introduced;
+- admission itself does not dispatch an action;
+- later `run` traverses existing Runtime -> arbitration -> Safety -> dispatcher.
+
+Unknown Operation fails before checkpoint mutation or dispatch and leaves the ProductionHost Ready.
+
+`ganglionctl operation` now emits the v2 wire contract.
+
+PR:
+
+~~~text
+#29 feat: add LocalControl v2 operation admission
+merge SHA: 41f51f2695f472a9ae641a9abde8ec3421edc942
+~~~
+
+Validation:
+
+~~~text
+CI run 35709900021: PASS
+
+Test: PASS
+CLI compile smoke: PASS
+CLI verify smoke: PASS
+CLI manifest smoke: PASS
+CLI deployment validate smoke: PASS
+Release baseline smoke: PASS
+~~~
+
+M22 evidence advanced for the LocalControl/Operation acceptance set, while `describe` remains intentionally reserved for the later read-model sequence.
+
+Current M22 position:
+
+~~~text
+Sequence 1 complete
+Sequence 2 complete
+next allowed work = Sequence 3
+Ganglion.LocalCore explicit Owner / Client startup placement facade
+~~~
