@@ -116,44 +116,68 @@ public sealed class EquipmentSemanticCorrespondenceTests
     }
 
     [Fact]
-    public void M21Y_ActionIntentWithoutOperationRootIsNotAttributed()
+    public void M21Y_SharedCorrelationDoesNotCreateAmbiguousOperationAttribution()
     {
         var session =
             new GanglionRuntimeSession(
                 LoadEquipmentArtifact());
 
-        var projection =
-            session.GetOperationProjection(
+        var move =
+            session.SubmitOperation(
                 new OperationId(
-                    "TransferCell::Move"));
-
-        session.Submit(
-            new SemanticInput(
-                new SemanticInputBindingId(
-                    "test-direct-action"),
-                projection.ActionSourceNeuronId,
+                    "TransferCell::Move"),
                 NcsTime.Zero,
-                1m,
-                SemanticInputKind.Observation,
-                ObservationQuality.Good,
-                1,
-                44));
+                44);
 
-        var intent =
-            Assert.Single(
-                session.RunUntilIdle()
-                    .NewActionIntents);
+        var stop =
+            session.SubmitOperation(
+                new OperationId(
+                    "TransferCell::Stop"),
+                NcsTime.Zero,
+                44);
 
-        var exception =
-            Assert.Throws<InvalidOperationException>(
-                () =>
-                    session.ExplainActionIntent(
-                        intent));
+        var intents =
+            session.RunUntilIdle()
+                .NewActionIntents;
+
+        Assert.Equal(
+            2,
+            intents.Count);
+        Assert.Equal(
+            move.Input.CorrelationSequence,
+            stop.Input.CorrelationSequence);
+
+        var correspondences =
+            intents
+                .Select(
+                    session.ExplainActionIntent)
+                .OrderBy(static item =>
+                    item.OperationId.Value,
+                    StringComparer.Ordinal)
+                .ToArray();
+
+        Assert.Equal(
+            [
+                new OperationId(
+                    "TransferCell::Move"),
+                new OperationId(
+                    "TransferCell::Stop"),
+            ],
+            correspondences
+                .Select(static item =>
+                    item.OperationId)
+                .ToArray());
 
         Assert.Contains(
-            "no retained Operation invocation root",
-            exception.Message,
-            StringComparison.Ordinal);
+            correspondences,
+            item =>
+                item.InvocationId ==
+                move.InvocationId);
+        Assert.Contains(
+            correspondences,
+            item =>
+                item.InvocationId ==
+                stop.InvocationId);
     }
 
     [Fact]
@@ -221,6 +245,10 @@ public sealed class EquipmentSemanticCorrespondenceTests
                                     intent "MoveAxis"
                                     resource "TransferAxis"
                                     payload "Target=Process";
+                                operation Stop on Axis
+                                    intent "StopAxis"
+                                    resource "TransferAxis"
+                                    payload "Stop";
                             }
                             """),
                     ]));
