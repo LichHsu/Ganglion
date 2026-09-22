@@ -92,8 +92,19 @@ M22 is accepted only when all items below pass.
 - **M22-BA** — no real vendor adapter, HIL requirement, target-specific optimization, remote deployment/management, or Runtime-native Equipment interpretation is introduced.
 - **M22-BB** — Runtime SemanticVersion remains `0.4`; frozen v1 baseline, schema-2 legacy support, schema-3 M21 contract, snapshots/checkpoints, and ExecutionLog schema v1 remain compatible.
 
+## Owner / Client placement
+
+- **M22-BC** — `Ganglion.LocalCore` exists as the single application-facing placement facade for the Ganglion Execution Domain.
+- **M22-BD** — explicit Owner mode hosts the existing authoritative Production/Control/Safety/Recovery path and exposes LocalControl v2 without adding a second execution engine.
+- **M22-BE** — explicit Client mode exposes the same logical facade through LocalControl v2 and does not create writable local execution state.
+- **M22-BF** — development placement (`LocalHost Owner + Operator Client`) and compact placement (`Operator Owner`) produce equivalent Equipment/Operation/Runtime semantic identities for equivalent logical inputs.
+- **M22-BG** — `ganglionctl` uses Ganglion.LocalCore Client mode rather than duplicating LocalControl wire/serialization logic.
+- **M22-BH** — Client restart/reconnect does not change authoritative execution state; disconnected/stale client state is represented explicitly.
+- **M22-BI** — process/pipe/startup metadata does not enter Runtime, Equipment, Operation, checkpoint, or immutable-log semantic identities.
+- **M22-BJ** — M22 implements neither Auto owner election nor live ownership transfer/fencing/crash takeover between carriers.
+
 ## Completion
 
-M22 is complete only when M22-A through M22-BB pass.
+M22 is complete only when M22-A through M22-BJ pass.
 
 If implementation requires an undefined semantic choice, coding stops and the owning specification is updated before implementation resumes.
