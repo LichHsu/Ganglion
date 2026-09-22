@@ -29,7 +29,8 @@ public static class ToolReportSerializer
             writer.WriteNumber("schemaVersion", SchemaVersion);
             writer.WriteString(
                 "compilerVersion",
-                GanglionCompiler.CompilerVersion);
+                result.Artifact?.CompilerVersion ??
+                    GanglionCompiler.CompilerVersion);
             writer.WriteString(
                 "runtimeSemanticVersion",
                 GanglionCompiler.SupportedRuntimeSemanticVersion);
@@ -112,7 +113,7 @@ public static class ToolReportSerializer
 
         var lines = new List<string>
         {
-            $"compiler={GanglionCompiler.CompilerVersion}",
+            $"compiler={result.Artifact?.CompilerVersion ?? GanglionCompiler.CompilerVersion}",
             $"runtime={GanglionCompiler.SupportedRuntimeSemanticVersion}",
             $"verification={mode}",
             $"success={!result.Diagnostics.Any(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)}",

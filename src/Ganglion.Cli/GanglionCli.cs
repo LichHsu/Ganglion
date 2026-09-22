@@ -145,12 +145,13 @@ public static class GanglionCli
                 ? VerificationMode.Strict
                 : VerificationMode.Advisory;
 
-        var result = GanglionCompiler.Compile(
-            new GanglionCompilation(
-                sourceTexts,
-                new CompilerOptions(
-                    VerificationMode:
-                        verificationMode)));
+        var result =
+            GanglionCompiler.CompileByAuthoringVersion(
+                new GanglionCompilation(
+                    sourceTexts,
+                    new CompilerOptions(
+                        VerificationMode:
+                            verificationMode)));
 
         var reportJson =
             ToolReportSerializer.Serialize(
