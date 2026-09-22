@@ -1,5 +1,4 @@
 using Ganglion.LocalCore;
-using Ganglion.LocalControl;
 
 namespace Ganglion.ControlCli;
 
@@ -20,7 +19,7 @@ public static class GanglionControlCli
         {
             var index = 0;
             var pipeName =
-                LocalControlContract.DefaultPipeName;
+                GanglionLocalCore.DefaultPipeName;
 
             if (args.Length >= 2 &&
                 string.Equals(
