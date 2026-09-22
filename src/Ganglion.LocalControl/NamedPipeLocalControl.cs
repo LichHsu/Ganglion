@@ -85,7 +85,7 @@ public sealed class NamedPipeLocalControlServer
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             response = new LocalControlResponse(
-                LocalControlContract.Version,
+                LocalControlContract.CurrentVersion,
                 string.Empty,
                 false,
                 new SortedDictionary<string, string>(StringComparer.Ordinal),
