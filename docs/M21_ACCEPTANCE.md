@@ -7,7 +7,7 @@ M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-5 are complete:
+Implementation sequences 1-6 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -30,7 +30,12 @@ Implementation sequences 1-5 are complete:
 - schema 2 remains the v1 compatibility format and never fabricates Equipment metadata;
 - v1 canonical bytes/release baseline remain unchanged;
 - Equipment semantic changes change ArtifactVersion while Runtime SemanticVersion remains `0.4`;
-- PR #25 CI run `35681438283` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- Deployment compatibility now accepts schema 2/v1 and schema 3/v2 according to the artifact schema contract;
+- deployment manifests record the artifact's actual compiled schema version instead of assuming schema 2;
+- `ValidatedRuntimeArtifact` exposes defensive read-only EquipmentDefinition, EquipmentDefinitionVersion, and EquipmentProjection metadata for schema 3;
+- schema 2 validated artifacts expose no fabricated Equipment metadata;
+- `Ganglion.Runtime` remains free of any `Ganglion.Equipment` dependency;
+- PR #25 CI run `35683185641` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
 
 These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
 
