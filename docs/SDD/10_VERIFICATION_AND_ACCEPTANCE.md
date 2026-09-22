@@ -193,3 +193,18 @@ M19:
 - verifier is offline/static and has no runtime/control/vendor execution dependencies;
 - same frozen log may be evaluated by different compatible patterns without rerun;
 - end-to-end pilot launches verifier only after normal NCS execution produces frozen log evidence.
+
+M20:
+- all scenarios M20-A through M20-T in `docs/M20_ACCEPTANCE.md`;
+- LocalHost and `ganglionctl` remain separated through the local named-pipe contract;
+- manual local control does not bypass Production/Control/Safety authority;
+- local control request/transport identities do not enter Runtime semantic identity;
+- M1-M19 regression, deployment CLI smoke, release-baseline, determinism, and performance characterization remain green.
+
+M21:
+- all scenarios M21-A through M21-AP in `docs/M21_ACCEPTANCE.md`;
+- Authoring v2 Equipment semantics lower deterministically onto the existing executable substrate without Runtime-native Equipment interpretation;
+- schema-3 Equipment artifacts preserve explicit semantic projection while schema-2 legacy artifacts remain supported;
+- leaf Operation admission uses the existing SemanticInput -> RuntimeInputGateway -> ReferenceRuntime path and derives OperationInvocationId from OperationId + admitted root Spike.Sequence;
+- Operation-produced ActionIntent still traverses existing Control/Safety and recovery boundaries;
+- full M1-M20 regression, deployment CLI smoke, frozen v1.0.0 release baseline, and cross-run Equipment byte/identity determinism remain green.
