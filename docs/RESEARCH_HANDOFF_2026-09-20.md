@@ -3589,3 +3589,45 @@ Sequence 4
 Equipment -> existing executable lowering
 + explicit EquipmentProjection
 ~~~
+
+
+---
+
+## 74. M21 Implementation Sequence 4 — 2026-09-22
+
+Completed:
+
+~~~text
+EquipmentDefinition
+    -> Network
+    -> BooleanSensoryBinding
+    -> ActionBinding
+    -> EquipmentProjection
+~~~
+
+Projection now covers:
+
+- Role -> owned Observation / Condition / Operation subjects;
+- Observation -> SemanticInputBinding + true/false/unknown source neurons;
+- direct Condition -> positive/negative/unknown Observation evidence;
+- Operation -> invocation binding/source -> generated action source -> ActionBinding.
+
+Leaf Operation execution was verified through the existing Runtime and ActionIntentProjector with root-spike causality preserved.
+
+No Runtime / Control / Safety semantic change.
+
+Validation:
+
+- CI run `35679713058`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 5
+compiled artifact schema 3
++ Equipment semantics/projection
++ schema-2 compatibility
+~~~
