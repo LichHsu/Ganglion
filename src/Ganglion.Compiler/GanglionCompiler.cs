@@ -9,7 +9,9 @@ namespace Ganglion.Compiler;
 public static partial class GanglionCompiler
 {
     public const string AuthoringLanguageVersion = "1";
+    public const string EquipmentAuthoringLanguageVersion = "2";
     public const string CompilerVersion = "1.2.0";
+    public const string EquipmentCompilerVersion = "1.3.0";
     public const string StandardLibraryVersion = "1";
     public const string SupportedRuntimeSemanticVersion = "0.4";
 
