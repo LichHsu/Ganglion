@@ -4,6 +4,7 @@ using System.Text.Json;
 using Ganglion.Adapters;
 using Ganglion.Authoring;
 using Ganglion.Core;
+using Ganglion.Equipment;
 
 namespace Ganglion.Compiler;
 
