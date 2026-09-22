@@ -3941,3 +3941,150 @@ no M22 authorized
 ~~~
 
 Do not treat surviving historical branch refs as active work or continuity authority. `main` repository documentation remains the source of truth.
+
+
+---
+
+## 82. M22 Documentation-First Promotion — 2026-09-22
+
+User selected the next lifecycle direction:
+
+~~~text
+actual-use validation
+with documentation first
+so development trajectory and conversation handoff never depend on guessing
+~~~
+
+M22 is promoted as:
+
+~~~text
+Equipment Usability and Operator Pilot
+~~~
+
+Owning contracts:
+
+- `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`
+- `docs/M22_ACCEPTANCE.md`
+- `docs/ADR/ADR-027-seed-and-ui-derived-surfaces.md`
+- `docs/M22_MANUAL_PILOT_CHECKLIST.md`
+- `docs/M22_PILOT_GAP_REPORT.md`
+
+Primary pilot:
+
+~~~text
+3-axis
+3-face
+8 x 4 slots per face
+Virtual Vendor only
+~~~
+
+Locked implementation sequence:
+
+~~~text
+1. CLI Authoring v2 routing
+2. LocalControl v2 leaf Operation admission
+3. Equipment Pilot Seed v1
+4. deterministic seed -> real Ganglion project generation
+5. stocker seed + generated Virtual Vendor/LocalHost configuration
+6. deterministic unit/integration/E2E tests
+7. Ganglion.Analysis + LogVerifier self-validation
+8. LocalControl read-only Equipment description contract
+9. metadata-driven local operator UI
+10. automated + manual UI validation
+11. U/T/I/S/H gap report
+12. final M22 regression/documentation closure
+~~~
+
+Key authority rule:
+
+~~~text
+seed / operator-ui.json
+    = derived tooling/presentation only
+
+canonical authority:
+Authoring v2
+    -> Compiler
+    -> schema-3 artifact
+    -> EquipmentDefinition / EquipmentProjection
+    -> existing Runtime / Control / Safety
+~~~
+
+M22 CLI contracts are locked:
+
+~~~text
+ganglion compile <input...> --output <file.gngc>
+ganglion verify <input...>
+
+ganglion seed --equipment <EquipmentName> --output <file.seed.json>
+ganglion generate <file.seed.json> --output-dir <directory>
+
+ganglionctl operation <OperationId> <logical-time> [correlation]
+~~~
+
+Exact `ganglionctl` argument presentation may remain CLI presentation detail, but the LocalControl v2 wire arguments are normative in SDD 29.
+
+LocalControl v2:
+
+~~~text
+version 1:
+    M20 commands unchanged
+
+version 2 adds:
+    operation
+    describe
+~~~
+
+Important architecture evidence discovered during specification:
+
+~~~text
+LocalHost owns ProductionHost
+therefore Operation admission MUST NOT bypass Production
+~~~
+
+Required path:
+
+~~~text
+LocalControl
+ -> GanglionLocalSession
+ -> GanglionProductionHost
+ -> GanglionLifecycleControlSession
+ -> M21 SubmitOperation
+~~~
+
+Successful admission must cross the existing recovery-checkpoint persistence fence before returning success. The admitted Operation SemanticInput is recorded using the existing immutable-log `SemanticInputAccepted` record semantics; no new log schema is authorized.
+
+Seed v1 exact JSON property contract is defined in SDD 29. Its `analysis.rules` directly reuses M19 Analysis Source v1 rule objects; no second analysis DSL is allowed.
+
+Gap classification is mandatory before fixes:
+
+~~~text
+U usability
+T tooling
+I integration
+S semantic-model gap -> STOP and specify/research first
+H hardware/deployment evidence gap -> defer
+~~~
+
+Current branch:
+
+~~~text
+spec/m22-equipment-usability-pilot
+~~~
+
+Current lifecycle state:
+
+~~~text
+M0-M21 complete
+M22 specified/documentation-only
+implementation NOT started
+deployment/hardware still paused
+~~~
+
+Next allowed action:
+
+~~~text
+review + merge M22 specification PR
+then begin Sequence 1 only
+~~~
+
+No M22 product code should be written before the specification PR is merged.
