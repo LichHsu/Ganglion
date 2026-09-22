@@ -1,6 +1,7 @@
 using Ganglion.Adapters;
 using Ganglion.Authoring;
 using Ganglion.Core;
+using Ganglion.Equipment;
 
 namespace Ganglion.Compiler;
 
@@ -53,6 +54,55 @@ public sealed class GanglionCompilation
 
     public IReadOnlyList<SourceText> Sources { get; }
     public CompilerOptions Options { get; }
+}
+
+public sealed record EquipmentRoleProjection(
+    EquipmentRoleId RoleId,
+    IReadOnlyList<EquipmentSubjectRef> OwnedSubjects);
+
+public sealed record EquipmentObservationProjection(
+    ObservationId ObservationId,
+    SemanticInputBindingId BindingId,
+    NeuronId TrueSourceNeuronId,
+    NeuronId FalseSourceNeuronId,
+    NeuronId UnknownQualitySourceNeuronId);
+
+public sealed record EquipmentConditionProjection(
+    ConditionId ConditionId,
+    ObservationId SourceObservationId,
+    NeuronId PositiveEvidenceNeuronId,
+    NeuronId NegativeEvidenceNeuronId,
+    NeuronId UnknownEvidenceNeuronId);
+
+public sealed record EquipmentOperationProjection(
+    OperationId OperationId,
+    SemanticInputBindingId InvocationBindingId,
+    NeuronId InvocationSourceNeuronId,
+    NeuronId ActionSourceNeuronId,
+    IReadOnlyList<ActionBindingId> ActionBindingIds);
+
+public sealed record EquipmentProjection(
+    IReadOnlyList<EquipmentRoleProjection> Roles,
+    IReadOnlyList<EquipmentObservationProjection> Observations,
+    IReadOnlyList<EquipmentConditionProjection> Conditions,
+    IReadOnlyList<EquipmentOperationProjection> Operations);
+
+public sealed record EquipmentExecutableCompilationResult(
+    IReadOnlyList<AuthoringDiagnostic> Diagnostics,
+    EquipmentDefinition? Definition,
+    EquipmentDefinitionVersion? DefinitionVersion,
+    NetworkDefinition? Network,
+    IReadOnlyList<BooleanSensoryBinding> SensoryBindings,
+    IReadOnlyList<ActionBinding> ActionBindings,
+    EquipmentProjection? Projection)
+{
+    public bool Success =>
+        Definition is not null &&
+        DefinitionVersion is not null &&
+        Network is not null &&
+        Projection is not null &&
+        Diagnostics.All(static diagnostic =>
+            diagnostic.Severity != DiagnosticSeverity.Error);
 }
 
 public readonly record struct ArtifactVersion(string Value)
