@@ -1,10 +1,10 @@
 # Maintenance Validation Track
 
 **Status:** Active maintenance validation  
-**Baseline:** M0-M19 complete; no implicit M20  
+**Baseline:** M0-M21 complete; no implicit M22  
 **Product contracts:** unchanged
 
-This track strengthens evidence for the frozen Ganglion architecture without adding product features or changing runtime, vendor, recovery, deployment, log, or verifier contracts.
+This track strengthens evidence for the completed Ganglion architecture without adding product features or silently changing Runtime, Equipment, vendor, recovery, deployment, log, or verifier contracts.
 
 ## Current CI validation campaign
 
@@ -22,7 +22,7 @@ These tests are maintenance evidence only. They do not define new semantic behav
 
 The validation track MUST NOT:
 
-- change Runtime SemanticVersion, snapshot/checkpoint/log/artifact schemas, or release compatibility;
+- change Runtime SemanticVersion, snapshot/checkpoint/log schemas, schema-2/schema-3 artifact compatibility, or frozen v1 release compatibility without an owning versioned specification;
 - add wall-clock scheduling, background loops, retries, or random identities to semantic execution;
 - weaken Safety, recovery, hardware-generation, or independent-verifier boundaries;
 - turn Virtual Vendor diagnostics into production-side special cases.
@@ -140,3 +140,20 @@ Validation requires:
 
 The control transport is operational only. It does not add logical time, scheduling, retry, remote access, or new action-dispatch semantics.
 
+
+
+## M21 Equipment semantic compatibility
+
+M21 maintenance must preserve the separation between canonical Equipment semantics and the existing executable substrate.
+
+Validation requires:
+
+- Authoring v1/schema-2 legacy artifacts to remain supported without fabricated Equipment metadata;
+- Authoring v2/schema-3 Equipment artifacts to preserve canonical EquipmentDefinitionVersion, EquipmentProjection, NetworkVersion, and ArtifactVersion determinism;
+- leaf Operation admission to continue through SemanticInput -> RuntimeInputGateway -> ReferenceRuntime;
+- OperationInvocationId to remain derived from OperationId + admitted root Spike.Sequence rather than CorrelationSequence;
+- Runtime SemanticVersion to remain 0.4 unless a future owning specification explicitly changes execution semantics;
+- Operation-produced ActionIntent to continue through existing Control/Safety/recovery boundaries;
+- generated execution identities to remain traceable back to canonical Equipment subjects through explicit projection rather than generated-name inference.
+
+These checks preserve M21 contracts; they do not authorize Procedure, Job, Alarm, Studio, Explorer, hardware-target optimization, or other post-M21 feature work.
