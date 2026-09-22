@@ -3852,3 +3852,48 @@ compatibility / regression / documentation closure
 + final M21-A..AP evidence audit
 + milestone closeout
 ~~~
+
+
+---
+
+## 80. M21 Implementation Sequence 10 / Closure — 2026-09-22
+
+M21 final acceptance audit is complete.
+
+Final gate:
+
+~~~text
+M21-A .. M21-AP
+    PASS
+~~~
+
+Additional closure tests explicitly cover:
+
+- distinct OperationInvocationId / ActionIntentId / ActionExecutionId identity layers;
+- source path/comment/whitespace/declaration-order independence;
+- byte-identical schema-3 artifacts for identical Equipment semantics;
+- cross-run deterministic OperationInvocation and ActionIntent identities.
+
+Final validation:
+
+- CI run `35695603063`: PASS
+- 387 / 387 tests: PASS
+- CLI compile / verify / manifest / deployment validation smoke: PASS
+- frozen Ganglion v1.0.0 release baseline: PASS
+- Runtime SemanticVersion remains `0.4`
+- legacy Authoring v1 / schema 2 remains supported
+- Equipment Authoring v2 / schema 3 remains a separate post-v1 contract
+
+M21 is complete.
+
+Repository posture returns to:
+
+~~~text
+maintenance-by-default
+deployment/hardware paused
+no post-M21 feature scope authorized
+~~~
+
+Deferred RFC-004 and RFC-011 remain deferred. RFC-010 remains untriggered. Procedure / Job / Alarm / Studio / Explorer / target-specific optimization are not implicitly activated by M21 completion.
+
+Next repository action is review/merge of PR #25; further feature work requires a new explicit SDD + acceptance promotion.
