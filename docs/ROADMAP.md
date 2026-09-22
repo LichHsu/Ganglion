@@ -2,11 +2,11 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M21 complete; deployment/hardware remains PAUSED
+## Current planning status — M22 specified; implementation not started; deployment/hardware remains PAUSED
 
-**Status:** M21 Equipment Semantic Slice is complete. The repository has returned to maintenance-by-default. Deployment/hardware work remains PAUSED.
+**Status:** M21 is complete. M22 Equipment Usability and Operator Pilot is the only explicitly promoted slice and is currently documentation-only. Product implementation MUST NOT begin until the M22 owning SDD and acceptance contract are merged. Deployment/hardware work remains PAUSED.
 
-M21 is a pure-software architecture evolution derived from the accepted research framework. It adds canonical Equipment semantics and deterministic lowering onto the existing Runtime/Control/Safety stack. It does not resume graphical Studio, remote management, service deployment, real hardware integration, HA, or target-specific performance work.
+M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
 Deployment- and hardware-dependent work remains paused because there is currently no target hardware/test environment available for authoritative validation. These items MUST NOT be treated as the default next milestone.
 
@@ -21,7 +21,7 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance and pure-software validation of completed contracts.
+Work that remains active during this hold is maintenance plus the explicitly bounded M22 pure-software usability/pilot slice after its documentation gate is merged.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
@@ -390,7 +390,32 @@ Architecture decision: `docs/ADR/ADR-026-equipment-semantics-above-runtime.md`
 
 Exit: M21-A through M21-AP pass with full M1-M20 regression green.
 
-## Paused deployment/product scope outside M21
+## M22 — Equipment usability and operator pilot — Specified, implementation not started
+
+Detailed design: `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`  
+Acceptance gate: `docs/M22_ACCEPTANCE.md`  
+Authority decision: `docs/ADR/ADR-027-seed-and-ui-derived-surfaces.md`
+
+Implementation order:
+
+1. CLI Authoring v2 routing;
+2. LocalControl leaf Operation admission;
+3. Equipment Pilot Seed v1;
+4. deterministic seed -> real Ganglion project generation;
+5. 3-axis / 3-face / 8×4 stocker pilot with Virtual Vendor;
+6. deterministic unit/integration/E2E validation;
+7. independent Ganglion.Analysis + LogVerifier validation;
+8. read-only Equipment description over LocalControl;
+9. metadata-driven local operator UI;
+10. automated + manual UI validation;
+11. classified gap report;
+12. final regression/documentation closure.
+
+The seed and UI are derived surfaces, not semantic authority. Any semantic-model gap or hardware/deployment requirement stops M22 and returns to specification/research before implementation.
+
+Exit: M22-A through M22-AW pass with full M1-M21 regression green.
+
+## Paused deployment/product scope outside M22
 
 The following items are not part of M21. They remain paused and require a separate explicit resume decision plus a new specification cycle before implementation.
 
@@ -406,8 +431,8 @@ The following items are not part of M21. They remain paused and require a separa
 
 ## Project lifecycle posture
 
-M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M21 is a completed post-v1 Equipment semantic slice.
+M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 is explicitly promoted as a bounded usability/pilot slice but is not yet implemented.
 
-The default repository posture is maintenance unless a new feature slice is explicitly promoted through the specification lifecycle. No post-M21 feature slice is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
+Outside M22, the repository posture remains maintenance-by-default. Deferred deployment/hardware/Product/Studio work remains inactive.
 
 See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.
