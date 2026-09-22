@@ -3715,3 +3715,47 @@ leaf Operation admission
 + SemanticInput ingress
 + deterministic OperationInvocationId
 ~~~
+
+
+---
+
+## 77. M21 Implementation Sequence 7 — 2026-09-22
+
+Completed:
+
+~~~text
+Operation request
+    -> SubmitOperation
+    -> SemanticInput(kind=OperationInvocation)
+    -> existing RuntimeInputGateway
+    -> Runtime root Spike
+    -> OperationInvocationId
+~~~
+
+Rules:
+
+- known Operation projection is validated before Runtime mutation;
+- OperationInvocationId = OperationId + admitted root Spike.Sequence;
+- CorrelationSequence remains context only and never defines invocation identity;
+- repeated invocations receive distinct root-sequence identities;
+- deterministic replay and checkpoint restore reproduce the same next invocation identity;
+- no invocation persistence store or RuntimeSnapshot/log schema field was added;
+- legacy/schema-2 artifacts and unknown Operations reject admission before Runtime mutation.
+
+Validation:
+
+- CI run `35687528637`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- frozen release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 8
+live semantic correspondence diagnostics
+OperationInvocation
+    -> root Spike
+    -> generated Spike
+    -> ActionIntent
+~~~
