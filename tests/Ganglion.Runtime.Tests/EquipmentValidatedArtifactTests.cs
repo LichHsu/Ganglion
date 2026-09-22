@@ -122,8 +122,11 @@ public sealed class EquipmentValidatedArtifactTests
                 loaded);
 
         Assert.Equal(
-            loaded.NetworkVersion,
-            session.NetworkVersion);
+            RuntimeSessionState.Active,
+            session.State);
+        Assert.Equal(
+            artifact.Network.Version,
+            loaded.NetworkVersion);
     }
 
     [Fact]
