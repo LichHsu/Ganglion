@@ -443,7 +443,7 @@ Any such response MUST:
 - not expose mutable Runtime internals;
 - remain local-machine only under the M20 transport boundary.
 
-If the existing LocalControl contract cannot be extended compatibly, M22 MUST version the contract explicitly rather than silently changing version 1 semantics.
+M22 uses LocalControl contract version 2 for the new Equipment usability commands while preserving version 1 request behavior unchanged. No implementation may silently add the new commands to version 1.
 
 ## 12. UI validation
 
