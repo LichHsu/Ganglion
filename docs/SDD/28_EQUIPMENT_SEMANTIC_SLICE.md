@@ -1,6 +1,6 @@
 # Equipment Semantic Slice — M21
 
-**Status:** Approved normative design — implementation not started
+**Status:** Approved normative design — implementation in progress; sequence 1 contracts complete
 **Ganglion v1.0.0 baseline:** frozen historical baseline; M21 is post-v1 evolution
 **Runtime SemanticVersion:** 0.4 unchanged
 **Acceptance gate:** `docs/M21_ACCEPTANCE.md`
