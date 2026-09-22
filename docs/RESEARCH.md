@@ -3,7 +3,7 @@
 **Status:** Active research index  
 **Authority:** Informational index only; does not authorize implementation.
 
-Ganglion is maintenance-by-default after M20, with M21 explicitly promoted as the first Equipment-semantic implementation slice. This index tracks formally recognized research topics derived from `GANGLION_EVOLUTION_DIRECTION_BASELINE.md`; the index itself does not authorize implementation.
+Ganglion is maintenance-by-default after completion of M21. M21 was the first Equipment-semantic implementation slice promoted from the converged research framework and is now complete. This index tracks formally recognized research topics derived from `GANGLION_EVOLUTION_DIRECTION_BASELINE.md`; the index itself does not authorize further implementation.
 
 ## Governance
 
