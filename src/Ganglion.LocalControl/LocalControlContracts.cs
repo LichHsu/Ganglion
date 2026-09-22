@@ -4,7 +4,11 @@ public static class LocalControlContract
 {
     public const string Version1 = "1";
     public const string Version2 = "2";
-    public const string Version = Version2;
+
+    // M20 compatibility alias. New callers use CurrentVersion.
+    public const string Version = Version1;
+    public const string CurrentVersion = Version2;
+
     public const string DefaultPipeName = "ganglion-local";
 
     public static bool IsSupportedVersion(
