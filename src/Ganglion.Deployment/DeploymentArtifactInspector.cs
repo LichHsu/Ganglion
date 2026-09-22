@@ -109,7 +109,7 @@ public static class DeploymentArtifactInspector
             inspection.ArtifactFileDigest,
             artifact.ArtifactVersion,
             artifact.Network.Version,
-            CanonicalArtifactSerializer.SchemaVersion,
+            artifact.SchemaVersion,
             artifact.CompilerVersion,
             artifact.RuntimeSemanticVersion,
             artifact.AuthoringLanguageVersion,
@@ -232,14 +232,20 @@ public static class DeploymentArtifactInspector
                 $"Runtime semantic version '{artifact.RuntimeSemanticVersion}' is not supported; expected '{GanglionCompiler.SupportedRuntimeSemanticVersion}'."));
         }
 
+        var expectedAuthoringLanguageVersion =
+            artifact.SchemaVersion ==
+            CanonicalArtifactSerializer.EquipmentSchemaVersion
+                ? GanglionCompiler.EquipmentAuthoringLanguageVersion
+                : GanglionCompiler.AuthoringLanguageVersion;
+
         if (!string.Equals(
                 artifact.AuthoringLanguageVersion,
-                GanglionCompiler.AuthoringLanguageVersion,
+                expectedAuthoringLanguageVersion,
                 StringComparison.Ordinal))
         {
             findings.Add(Finding(
                 DeploymentValidationCodes.AuthoringLanguageIncompatible,
-                $"Authoring language version '{artifact.AuthoringLanguageVersion}' is not supported; expected '{GanglionCompiler.AuthoringLanguageVersion}'."));
+                $"Authoring language version '{artifact.AuthoringLanguageVersion}' is not supported for compiled artifact schema '{artifact.SchemaVersion}'; expected '{expectedAuthoringLanguageVersion}'."));
         }
 
         if (!string.Equals(
@@ -281,7 +287,7 @@ public static class DeploymentArtifactInspector
             "compiledArtifactSchemaVersion",
             manifest.CompiledArtifactSchemaVersion.ToString(
                 System.Globalization.CultureInfo.InvariantCulture),
-            CanonicalArtifactSerializer.SchemaVersion.ToString(
+            artifact.SchemaVersion.ToString(
                 System.Globalization.CultureInfo.InvariantCulture),
             findings);
 

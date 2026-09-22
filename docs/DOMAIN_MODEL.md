@@ -151,3 +151,50 @@ Append-only passive observation stream. Trace entries have their own trace index
 ## `SimulationOperation`
 
 Journal entry representing one externally invoked simulation operation such as inject, advance-to, or run-until-idle. Replaying the ordered journal preserves interleaving between input injection and generated semantic work.
+
+
+## Equipment semantic layer — M21
+
+M21 adds a canonical engineering semantic layer above the existing low-level execution model. These are definition/execution identities; they do not create a second Runtime.
+
+### `EquipmentDefinition`
+
+Immutable canonical Equipment meaning containing stable Role/Observation/Condition/Operation subjects and their declared semantic relations. Its content identity is `EquipmentDefinitionVersion`.
+
+### `EquipmentRole`
+
+Stable logical control role. It is not the same identity as a physical asset, vendor address, PLC tag, axis handle, or generated neuron.
+
+### `Observation`
+
+Equipment-facing admitted evidence concept. Raw hardware signal identity remains below this boundary and maps explicitly through adapter/SemanticInput projection.
+
+### `Condition`
+
+Deterministic derived controller-known fact. M21 initially supports only the bounded direct Observation-derived form defined by SDD 28. A Condition is not generic physical truth and does not create a universal mutable `Equipment.State`.
+
+### `Operation`
+
+Equipment-facing requested behavior. A leaf Operation lowers to existing executable ingress/binding semantics and may produce ActionIntent. Operation request identity is distinct from ActionIntent, SafetyDecision, and ActionExecution identity.
+
+### `OperationInvocationId`
+
+Deterministic semantic occurrence identity for one admitted Operation request. M21 derives it from the canonical `OperationId` plus the admitted Runtime root `Spike.Sequence`.
+
+`CorrelationSequence` is contextual grouping only and is not an OperationInvocation identity.
+
+### Identity chain
+
+```text
+Equipment Definition
+  -> Operation
+  -> OperationInvocation
+  -> admitted Runtime root Spike
+  -> generated Spike
+  -> ActionIntent
+  -> SafetyDecision
+  -> ActionExecution
+  -> ActionOutcome / Observation evidence
+```
+
+The semantic layer MUST preserve the distinction between requested Operation, authorized ActionIntent, external execution, observed condition, and physical-effect truth.

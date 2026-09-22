@@ -4,5 +4,7 @@
     <ProjectReference Include="../Ganglion.Runtime/Ganglion.Runtime.csproj" />
     <ProjectReference Include="../Ganglion.Adapters/Ganglion.Adapters.csproj" />
     <ProjectReference Include="../Ganglion.Deployment/Ganglion.Deployment.csproj" />
+    <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />
+    <ProjectReference Include="../Ganglion.Equipment/Ganglion.Equipment.csproj" />
   </ItemGroup>
 </Project>

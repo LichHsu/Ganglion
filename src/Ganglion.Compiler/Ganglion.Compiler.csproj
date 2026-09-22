@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Authoring/Ganglion.Authoring.csproj" />
+    <ProjectReference Include="../Ganglion.Equipment/Ganglion.Equipment.csproj" />
     <ProjectReference Include="../Ganglion.Core/Ganglion.Core.csproj" />
     <ProjectReference Include="../Ganglion.Circuits/Ganglion.Circuits.csproj" />
     <ProjectReference Include="../Ganglion.Adapters/Ganglion.Adapters.csproj" />

@@ -6,7 +6,7 @@ using Ganglion.Core;
 
 namespace Ganglion.Compiler;
 
-internal static class CanonicalHashing
+internal static partial class CanonicalHashing
 {
     public static NetworkVersion ComputeNetworkVersion(
         IEnumerable<NeuronDefinition> neurons,

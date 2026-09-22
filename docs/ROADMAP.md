@@ -2,13 +2,13 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M20 local control explicitly resumed; broader deployment work PAUSED
+## Current planning status — M21 complete; deployment/hardware remains PAUSED
 
-**Status:** M20 local named-pipe control is the only explicitly resumed feature scope. All other M20+/deployment/hardware work remains PAUSED.
+**Status:** M21 Equipment Semantic Slice is complete. The repository has returned to maintenance-by-default. Deployment/hardware work remains PAUSED.
 
-M0-M19 are complete. M20 is a focused local-process separation milestone: a local named-pipe control surface shared by a thin control CLI and a future UI. It does not resume remote management, service deployment, hardware integration, HA, or graphical UI implementation.
+M21 is a pure-software architecture evolution derived from the accepted research framework. It adds canonical Equipment semantics and deterministic lowering onto the existing Runtime/Control/Safety stack. It does not resume graphical Studio, remote management, service deployment, real hardware integration, HA, or target-specific performance work.
 
-Deployment- and hardware-dependent work is also paused because there is currently no target hardware/test environment available for authoritative validation. Until this hold is lifted, these items MUST NOT be treated as the default "next milestone" in planning or new development conversations.
+Deployment- and hardware-dependent work remains paused because there is currently no target hardware/test environment available for authoritative validation. These items MUST NOT be treated as the default next milestone.
 
 Paused scope includes:
 
@@ -21,14 +21,9 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance and pure-software validation of the existing M0-M19 architecture, including deterministic/generative testing, malformed/corruption testing, compatibility regression evidence, crash/recovery validation, performance characterization, static analysis, diagnostics, and behavior-preserving fixes.
+Work that remains active during this hold is maintenance and pure-software validation of completed contracts.
 
-Resume M20+ or deployment/hardware work only when all of the following are true:
-
-1. the relevant software behavior and compatibility baseline is considered sufficiently validated;
-2. a concrete deployment or hardware target and test environment exists;
-3. the work has an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis.
-
+Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
 ## M0 — Specification freeze
 
@@ -377,9 +372,27 @@ Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and re
 Detailed design: `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md`  
 Acceptance gate: `docs/M20_ACCEPTANCE.md`
 
-## Paused beyond the focused M20 scope
+## M21 — Equipment semantic slice — Complete
 
-The following items are not active roadmap work. They remain paused and require a separate explicit resume decision plus a new specification cycle before implementation.
+- Add canonical Equipment Definition / Role / Observation / Condition / leaf Operation semantics.
+- Add `Ganglion.Equipment` as a high-level semantic contract layer without Runtime dependency.
+- Add the minimal Equipment-first Authoring Language v2 surface.
+- Lower deterministically onto existing Network / SensoryBinding / ActionBinding / Runtime semantics.
+- Carry canonical Equipment identity and semantic-to-executable projection in a new compiled artifact schema.
+- Admit leaf Operation requests through the existing SemanticInput boundary.
+- Derive `OperationInvocationId` from `OperationId + admitted root Spike.Sequence`; do not overload `CorrelationSequence`.
+- Preserve existing Runtime 0.4, Control, Safety, recovery, and physical-effect authority boundaries.
+- Do not add Procedure engine, Job/Product runtime state, Alarm, Studio/UI, Model Explorer, RFC-010 features, RFC-011 performance work, or real hardware/vendor work.
+
+Detailed design: `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.md`  
+Acceptance gate: `docs/M21_ACCEPTANCE.md`  
+Architecture decision: `docs/ADR/ADR-026-equipment-semantics-above-runtime.md`
+
+Exit: M21-A through M21-AP pass with full M1-M20 regression green.
+
+## Paused deployment/product scope outside M21
+
+The following items are not part of M21. They remain paused and require a separate explicit resume decision plus a new specification cycle before implementation.
 
 - Windows Service / systemd wrappers.
 - Container orchestration and remote deployment.
@@ -391,8 +404,10 @@ The following items are not active roadmap work. They remain paused and require 
 - Functional-safety certification.
 
 
-## Project lifecycle closure — Complete
+## Project lifecycle posture
 
-M0-M19 are the completed planned implementation lifecycle. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline; M17-M19 form the completed focused post-v1 sequence.
+M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M21 is a completed post-v1 Equipment semantic slice.
 
-After M19 the default repository state is maintenance mode, not an implicit next milestone. M20+ and deployment/hardware work are explicitly paused under the hold at the top of this roadmap. New feature work requires an explicit resume decision followed by a new specification cycle with an owning SDD and acceptance contract committed before implementation. See `docs/PROJECT_LIFECYCLE.md` for the closure boundary and maintenance rules.
+The default repository posture is maintenance unless a new feature slice is explicitly promoted through the specification lifecycle. No post-M21 feature slice is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
+
+See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.

@@ -1,5 +1,7 @@
 using Ganglion.Adapters;
 using Ganglion.Core;
+using Ganglion.Compiler;
+using Ganglion.Equipment;
 using Ganglion.Deployment;
 using Ganglion.Runtime;
 
@@ -17,24 +19,36 @@ public sealed class ValidatedRuntimeArtifact
     internal ValidatedRuntimeArtifact(
         ArtifactFileDigest artifactFileDigest,
         string artifactVersion,
+        int compiledArtifactSchemaVersion,
         NetworkDefinition network,
         IReadOnlyList<ActionBinding> actionBindings,
+        EquipmentDefinition? equipmentDefinition,
+        EquipmentDefinitionVersion? equipmentDefinitionVersion,
+        EquipmentProjection? equipmentProjection,
         DeploymentManifest? manifest)
     {
         ArtifactFileDigest = artifactFileDigest;
         ArtifactVersion = artifactVersion;
+        CompiledArtifactSchemaVersion = compiledArtifactSchemaVersion;
         Network = network ?? throw new ArgumentNullException(nameof(network));
         ActionBindings = Array.AsReadOnly(
             actionBindings?.ToArray()
             ?? throw new ArgumentNullException(nameof(actionBindings)));
+        EquipmentDefinition = equipmentDefinition;
+        EquipmentDefinitionVersion = equipmentDefinitionVersion;
+        EquipmentProjection = equipmentProjection;
         Manifest = manifest;
     }
 
     public ArtifactFileDigest ArtifactFileDigest { get; }
     public string ArtifactVersion { get; }
+    public int CompiledArtifactSchemaVersion { get; }
     public NetworkVersion NetworkVersion => Network.Version;
     public NetworkDefinition Network { get; }
     public IReadOnlyList<ActionBinding> ActionBindings { get; }
+    public EquipmentDefinition? EquipmentDefinition { get; }
+    public EquipmentDefinitionVersion? EquipmentDefinitionVersion { get; }
+    public EquipmentProjection? EquipmentProjection { get; }
     public DeploymentManifest? Manifest { get; }
 }
 
@@ -65,6 +79,20 @@ public sealed class RuntimeArtifactValidationException
                       $"{finding.Code}: {finding.Message}"));
     }
 }
+
+public sealed record OperationInvocationAdmission(
+    OperationInvocationId InvocationId,
+    OperationId OperationId,
+    SemanticInput Input,
+    Spike RootSpike);
+
+public sealed record OperationInvocationCorrespondence(
+    OperationInvocationId InvocationId,
+    OperationId OperationId,
+    EquipmentOperationProjection OperationProjection,
+    Spike RootSpike,
+    IReadOnlyList<Spike> GeneratedActionSpikes,
+    IReadOnlyList<ActionIntent> ActionIntents);
 
 public sealed record RuntimeSessionStep(
     RuntimeSessionState State,

@@ -39,11 +39,59 @@ public static class GanglionParser
 
         public CompilationUnitSyntax ParseCompilationUnit()
         {
+            var version = ParseVersion();
+
+            if (version is not (1 or 2))
+            {
+                diagnostics.Add(new AuthoringDiagnostic(
+                    AuthoringDiagnosticCodes.UnsupportedLanguageVersion,
+                    DiagnosticSeverity.Error,
+                    $"Unsupported Ganglion authoring language version '{version}'.",
+                    source.NormalizedPath,
+                    Current.Span));
+            }
+
+            ModuleSyntax? module = null;
+            EquipmentSyntax? equipment = null;
+
+            if (version == 2)
+            {
+                equipment = ParseEquipment();
+            }
+            else
+            {
+                module = ParseModule();
+            }
+
+            if (Current.Kind != TokenKind.EndOfFile)
+            {
+                Report(
+                    Current.Span,
+                    version == 2
+                        ? "Unexpected tokens after equipment."
+                        : "Unexpected tokens after module.");
+            }
+
+            return new CompilationUnitSyntax(
+                version,
+                module,
+                equipment,
+                diagnostics
+                    .OrderBy(static diagnostic => diagnostic, AuthoringDiagnostic.DeterministicComparer)
+                    .ToArray());
+        }
+
+        private int ParseVersion()
+        {
             var version = 0;
 
             if (MatchIdentifier("ganglion"))
             {
-                var versionToken = Expect(TokenKind.Number, "Expected authoring language version.");
+                var versionToken =
+                    Expect(
+                        TokenKind.Number,
+                        "Expected authoring language version.");
+
                 if (versionToken.Kind == TokenKind.Number &&
                     !int.TryParse(
                         versionToken.Text,
@@ -56,72 +104,333 @@ public static class GanglionParser
                         "Language version must be a positive integer.");
                 }
 
-                Expect(TokenKind.Semicolon, "Expected ';' after authoring language version.");
+                Expect(
+                    TokenKind.Semicolon,
+                    "Expected ';' after authoring language version.");
             }
             else
             {
-                Report(Current.Span, "Expected 'ganglion <version>;' declaration.");
+                Report(
+                    Current.Span,
+                    "Expected 'ganglion <version>;' declaration.");
             }
 
-            if (version != 1)
+            return version;
+        }
+
+        private ModuleSyntax? ParseModule()
+        {
+            if (!MatchIdentifier("module"))
             {
-                diagnostics.Add(new AuthoringDiagnostic(
-                    AuthoringDiagnosticCodes.UnsupportedLanguageVersion,
-                    DiagnosticSeverity.Error,
-                    $"Unsupported Ganglion authoring language version '{version}'.",
-                    source.NormalizedPath,
-                    Current.Span));
+                Report(
+                    Current.Span,
+                    "Expected module declaration.");
+                return null;
             }
 
-            ModuleSyntax? module = null;
+            var moduleStart = Previous.Span.Start;
+            var name =
+                ExpectIdentifier(
+                    "Expected module name.");
 
-            if (MatchIdentifier("module"))
+            Expect(
+                TokenKind.OpenBrace,
+                "Expected '{' after module name.");
+
+            var declarations =
+                new List<DeclarationSyntax>();
+
+            while (Current.Kind != TokenKind.EndOfFile &&
+                   Current.Kind != TokenKind.CloseBrace)
             {
-                var moduleStart = Previous.Span.Start;
-                var name = ExpectIdentifier("Expected module name.");
+                var declaration =
+                    ParseDeclaration();
 
-                Expect(TokenKind.OpenBrace, "Expected '{' after module name.");
-
-                var declarations = new List<DeclarationSyntax>();
-
-                while (Current.Kind != TokenKind.EndOfFile &&
-                       Current.Kind != TokenKind.CloseBrace)
+                if (declaration is not null)
                 {
-                    var declaration = ParseDeclaration();
-                    if (declaration is not null)
-                    {
-                        declarations.Add(declaration);
-                    }
-                    else
-                    {
-                        SynchronizeDeclaration();
-                    }
+                    declarations.Add(
+                        declaration);
                 }
+                else
+                {
+                    SynchronizeDeclaration();
+                }
+            }
 
-                var closeBrace = Expect(TokenKind.CloseBrace, "Expected '}' at end of module.");
-                var moduleEnd = closeBrace.Span.End;
+            var closeBrace =
+                Expect(
+                    TokenKind.CloseBrace,
+                    "Expected '}' at end of module.");
 
-                module = new ModuleSyntax(
-                    name,
-                    declarations,
-                    SourceSpan.FromBounds(moduleStart, moduleEnd));
+            return new ModuleSyntax(
+                name,
+                declarations,
+                SourceSpan.FromBounds(
+                    moduleStart,
+                    closeBrace.Span.End));
+        }
+
+        private EquipmentSyntax? ParseEquipment()
+        {
+            if (!MatchIdentifier("equipment"))
+            {
+                Report(
+                    Current.Span,
+                    "Expected equipment declaration.");
+                return null;
+            }
+
+            var equipmentStart = Previous.Span.Start;
+            var name =
+                ExpectIdentifier(
+                    "Expected equipment name.");
+
+            Expect(
+                TokenKind.OpenBrace,
+                "Expected '{' after equipment name.");
+
+            var declarations =
+                new List<EquipmentDeclarationSyntax>();
+
+            while (Current.Kind != TokenKind.EndOfFile &&
+                   Current.Kind != TokenKind.CloseBrace)
+            {
+                var declaration =
+                    ParseEquipmentDeclaration();
+
+                if (declaration is not null)
+                {
+                    declarations.Add(
+                        declaration);
+                }
+                else
+                {
+                    SynchronizeDeclaration();
+                }
+            }
+
+            var closeBrace =
+                Expect(
+                    TokenKind.CloseBrace,
+                    "Expected '}' at end of equipment.");
+
+            return new EquipmentSyntax(
+                name,
+                declarations,
+                SourceSpan.FromBounds(
+                    equipmentStart,
+                    closeBrace.Span.End));
+        }
+
+        private EquipmentDeclarationSyntax? ParseEquipmentDeclaration()
+        {
+            if (!TryReadIdentifier(
+                    out var keyword))
+            {
+                Report(
+                    Current.Span,
+                    "Expected equipment declaration.");
+                return null;
+            }
+
+            return keyword.Text switch
+            {
+                "role" =>
+                    ParseEquipmentRole(
+                        keyword.Span.Start),
+                "observation" =>
+                    ParseEquipmentObservation(
+                        keyword.Span.Start),
+                "condition" =>
+                    ParseEquipmentCondition(
+                        keyword.Span.Start),
+                "operation" =>
+                    ParseEquipmentOperation(
+                        keyword.Span.Start),
+                _ =>
+                    UnknownEquipmentDeclaration(
+                        keyword),
+            };
+        }
+
+        private EquipmentRoleDeclarationSyntax ParseEquipmentRole(
+            int start)
+        {
+            var name =
+                ExpectIdentifier(
+                    "Expected role name.");
+
+            var end =
+                Expect(
+                    TokenKind.Semicolon,
+                    "Expected ';' after role.")
+                .Span.End;
+
+            return new EquipmentRoleDeclarationSyntax(
+                name,
+                SourceSpan.FromBounds(
+                    start,
+                    end));
+        }
+
+        private EquipmentObservationDeclarationSyntax ParseEquipmentObservation(
+            int start)
+        {
+            EquipmentObservationModeSyntax mode;
+
+            if (MatchIdentifier("edge"))
+            {
+                mode =
+                    EquipmentObservationModeSyntax.Edge;
+            }
+            else if (MatchIdentifier("level"))
+            {
+                mode =
+                    EquipmentObservationModeSyntax.Level;
             }
             else
             {
-                Report(Current.Span, "Expected module declaration.");
+                Report(
+                    Current.Span,
+                    "Expected observation mode 'edge' or 'level'.");
+                mode =
+                    EquipmentObservationModeSyntax.Edge;
             }
 
-            if (Current.Kind != TokenKind.EndOfFile)
+            var name =
+                ExpectIdentifier(
+                    "Expected observation name.");
+
+            ExpectIdentifierValue(
+                "on",
+                "Expected 'on' in observation.");
+
+            var roleName =
+                ExpectIdentifier(
+                    "Expected observation role.");
+
+            var end =
+                Expect(
+                    TokenKind.Semicolon,
+                    "Expected ';' after observation.")
+                .Span.End;
+
+            return new EquipmentObservationDeclarationSyntax(
+                name,
+                mode,
+                roleName,
+                SourceSpan.FromBounds(
+                    start,
+                    end));
+        }
+
+        private EquipmentConditionDeclarationSyntax ParseEquipmentCondition(
+            int start)
+        {
+            var name =
+                ExpectIdentifier(
+                    "Expected condition name.");
+
+            ExpectIdentifierValue(
+                "from",
+                "Expected 'from' in condition.");
+
+            var observationName =
+                ExpectIdentifier(
+                    "Expected condition observation.");
+
+            var end =
+                Expect(
+                    TokenKind.Semicolon,
+                    "Expected ';' after condition.")
+                .Span.End;
+
+            return new EquipmentConditionDeclarationSyntax(
+                name,
+                observationName,
+                SourceSpan.FromBounds(
+                    start,
+                    end));
+        }
+
+        private EquipmentOperationDeclarationSyntax ParseEquipmentOperation(
+            int start)
+        {
+            var name =
+                ExpectIdentifier(
+                    "Expected operation name.");
+
+            ExpectIdentifierValue(
+                "on",
+                "Expected 'on' in operation.");
+
+            var roleName =
+                ExpectIdentifier(
+                    "Expected operation role.");
+
+            ExpectIdentifierValue(
+                "intent",
+                "Expected 'intent' in operation.");
+
+            var intent =
+                Expect(
+                    TokenKind.String,
+                    "Expected operation intent string.");
+
+            ExpectIdentifierValue(
+                "resource",
+                "Expected 'resource' in operation.");
+
+            var resource =
+                Expect(
+                    TokenKind.String,
+                    "Expected operation resource string.");
+
+            ExpectIdentifierValue(
+                "payload",
+                "Expected 'payload' in operation.");
+
+            var payload =
+                Expect(
+                    TokenKind.String,
+                    "Expected operation payload string.");
+
+            string? priority = null;
+
+            if (MatchIdentifier("priority"))
             {
-                Report(Current.Span, "Unexpected tokens after module.");
+                priority =
+                    Expect(
+                        TokenKind.Number,
+                        "Expected operation priority integer.")
+                    .Text;
             }
 
-            return new CompilationUnitSyntax(
-                version,
-                module,
-                diagnostics
-                    .OrderBy(static diagnostic => diagnostic, AuthoringDiagnostic.DeterministicComparer)
-                    .ToArray());
+            var end =
+                Expect(
+                    TokenKind.Semicolon,
+                    "Expected ';' after operation.")
+                .Span.End;
+
+            return new EquipmentOperationDeclarationSyntax(
+                name,
+                roleName,
+                intent.Value ?? string.Empty,
+                resource.Value ?? string.Empty,
+                payload.Value ?? string.Empty,
+                priority,
+                SourceSpan.FromBounds(
+                    start,
+                    end));
+        }
+
+        private EquipmentDeclarationSyntax? UnknownEquipmentDeclaration(
+            SyntaxToken keyword)
+        {
+            Report(
+                keyword.Span,
+                $"Unknown equipment declaration keyword '{keyword.Text}'.");
+            return null;
         }
 
         private DeclarationSyntax? ParseDeclaration()

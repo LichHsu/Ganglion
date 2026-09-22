@@ -107,7 +107,51 @@ public sealed record ModuleSyntax(
     IReadOnlyList<DeclarationSyntax> Declarations,
     SourceSpan Span);
 
+public enum EquipmentObservationModeSyntax
+{
+    Edge = 0,
+    Level = 1,
+}
+
+public abstract record EquipmentDeclarationSyntax(
+    string Name,
+    SourceSpan Span);
+
+public sealed record EquipmentRoleDeclarationSyntax(
+    string Name,
+    SourceSpan Span)
+    : EquipmentDeclarationSyntax(Name, Span);
+
+public sealed record EquipmentObservationDeclarationSyntax(
+    string Name,
+    EquipmentObservationModeSyntax Mode,
+    string RoleName,
+    SourceSpan Span)
+    : EquipmentDeclarationSyntax(Name, Span);
+
+public sealed record EquipmentConditionDeclarationSyntax(
+    string Name,
+    string ObservationName,
+    SourceSpan Span)
+    : EquipmentDeclarationSyntax(Name, Span);
+
+public sealed record EquipmentOperationDeclarationSyntax(
+    string Name,
+    string RoleName,
+    string IntentType,
+    string Resource,
+    string Payload,
+    string? PriorityText,
+    SourceSpan Span)
+    : EquipmentDeclarationSyntax(Name, Span);
+
+public sealed record EquipmentSyntax(
+    string Name,
+    IReadOnlyList<EquipmentDeclarationSyntax> Declarations,
+    SourceSpan Span);
+
 public sealed record CompilationUnitSyntax(
     int LanguageVersion,
     ModuleSyntax? Module,
+    EquipmentSyntax? Equipment,
     IReadOnlyList<AuthoringDiagnostic> Diagnostics);

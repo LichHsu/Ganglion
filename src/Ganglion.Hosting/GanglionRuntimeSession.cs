@@ -1,10 +1,11 @@
 using Ganglion.Adapters;
 using Ganglion.Core;
+using Ganglion.Equipment;
 using Ganglion.Runtime;
 
 namespace Ganglion.Hosting;
 
-public sealed class GanglionRuntimeSession
+public sealed partial class GanglionRuntimeSession
 {
     public const string ContractVersion = "1";
 
@@ -95,6 +96,73 @@ public sealed class GanglionRuntimeSession
         return RuntimeInputGateway.Inject(
             runtime,
             input);
+    }
+
+    public OperationInvocationAdmission SubmitOperation(
+        OperationId operationId,
+        NcsTime logicalTimestamp,
+        ulong? correlationSequence = null)
+    {
+        EnsureActive();
+
+        if (string.IsNullOrWhiteSpace(
+                operationId.Value))
+        {
+            throw new ArgumentException(
+                "Operation ID must be non-empty.",
+                nameof(operationId));
+        }
+
+        var projection =
+            artifact.EquipmentProjection
+            ?? throw new InvalidOperationException(
+                "The active artifact does not contain Equipment projection metadata.");
+
+        var matches =
+            projection.Operations
+                .Where(operation =>
+                    operation.OperationId ==
+                    operationId)
+                .Take(2)
+                .ToArray();
+
+        if (matches.Length == 0)
+        {
+            throw new InvalidOperationException(
+                $"Operation '{operationId.Value}' is not declared by the active artifact.");
+        }
+
+        if (matches.Length != 1)
+        {
+            throw new InvalidOperationException(
+                $"Operation '{operationId.Value}' has an ambiguous invocation projection.");
+        }
+
+        var operation =
+            matches[0];
+
+        var input =
+            new SemanticInput(
+                operation.InvocationBindingId,
+                operation.InvocationSourceNeuronId,
+                logicalTimestamp,
+                1m,
+                SemanticInputKind.OperationInvocation,
+                ObservationQuality.Good,
+                0,
+                correlationSequence);
+
+        var root =
+            Submit(
+                input);
+
+        return new OperationInvocationAdmission(
+            OperationInvocationId.FromRootSpike(
+                operationId,
+                root.Sequence),
+            operationId,
+            input,
+            root);
     }
 
     public RuntimeSessionStep RunNextTimestamp()

@@ -35,6 +35,8 @@ This directory is the system-level design map. It does not duplicate the normati
 25. `24_PLUGGABLE_VENDOR_AND_VIRTUAL_VENDOR.md`
 26. `25_LOCAL_EXECUTABLE_AND_IMMUTABLE_LOG.md`
 27. `26_INDEPENDENT_ANALYSIS_PATTERN_AND_STATIC_LOG_VERIFICATION.md`
+28. `27_LOCAL_NAMED_PIPE_CONTROL.md`
+29. `28_EQUIPMENT_SEMANTIC_SLICE.md`
 
 ## Canonical normative documents
 
@@ -48,4 +50,6 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M19 are as-built and validated by CI. M18 keeps the execution producer pattern/verifier-blind; M19 adds independent verifier-side Analysis Pattern Source 1, Analysis Pattern Artifact schema 1, and Log Verifier contract 1 without changing the frozen Ganglion v1.0.0 matrix.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M20 are as-built post-v1 extensions. M21 has an approved owning design and acceptance contract but is not yet implemented.
+
+M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged unless a later specification explicitly changes them.

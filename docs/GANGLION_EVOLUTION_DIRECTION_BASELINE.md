@@ -105,9 +105,85 @@ A more engineering-oriented description is:
 
 The central thesis is not merely that Ganglion is deterministic.
 
+Ganglion is first and foremost an **equipment-control system**. Therefore the platform is viable only when it can satisfy the control workload's required performance envelope. Safety, causality, replay, recovery, and verification are differentiators built on top of that operational prerequisite; they must not consume so much latency, throughput, memory, or CPU budget that the equipment misses its production target.
+
 The stronger thesis is:
 
-> For every physical action, Ganglion should be able to deterministically explain why it was requested, why it was permitted, what physical effect is known to have occurred, how that conclusion survived crashes/restarts, and whether an independent verifier accepts the resulting evidence.
+> Ganglion must control equipment within an explicit performance envelope, and for every physical action it should be able to deterministically explain why it was requested, why it was permitted, what physical effect is known to have occurred, how that conclusion survived crashes/restarts, and whether an independent verifier accepts the resulting evidence.
+
+### First-principles viability constraint
+
+A control platform is not useful merely because it is correct or safe.
+
+It must be:
+
+~~~text
+Correct enough to trust
++
+Safe enough to operate
++
+Fast enough to control
++
+Efficient enough to meet machine throughput
+~~~
+
+Performance is therefore a **core engineering property**, not a late optimization pass.
+
+For the target equipment domain, performance should be evaluated primarily at the **Job / machine-cycle level**. Physical actions frequently include motion, settling, pressure/vacuum establishment, heating/cooling, process dwell, and other unavoidable physical waiting periods. Microsecond-level software improvements have little product value when they do not materially improve Job throughput.
+
+The goal is therefore not "maximum software benchmark speed." The goal is:
+
+> **Keep Ganglion's control overhead predictably below the point where software becomes a meaningful machine-cycle bottleneck.**
+
+When optimization is needed, prefer **semantic and structural reduction before instruction-level tuning**:
+
+~~~text
+Do less work
+Do only affected work
+Precompute invariant work
+Remove unreachable/redundant work
+Move work out of the critical path
+Overlap independent work with physical dwell
+~~~
+
+This follows the same principle as replacing repeated arithmetic with a mathematically equivalent closed-form solution: the largest gain often comes from changing the amount or placement of work, not from making each instruction marginally faster.
+
+Ganglion should distinguish two optimization domains:
+
+~~~text
+Execution Efficiency
+    same semantic result
+    less computation
+
+Equipment Throughput Optimization
+    explicit Job/resource scheduling
+    shorter machine critical path
+~~~
+
+The first must preserve reference semantics exactly. The second may intentionally change Job ordering or overlap and therefore requires an explicit scheduling/operation contract rather than being hidden inside Runtime optimization.
+
+Maintainability is also a first-class system cost. A second implementation language, runtime, FFI boundary, or duplicated semantic implementation must justify its ongoing maintenance burden with a concrete equipment-level benefit.
+
+Ganglion should explicitly distinguish:
+
+~~~text
+Semantic determinism
+    same semantic execution
+
+Timing performance
+    how long execution actually takes
+
+Throughput
+    how much work can be processed per unit time
+
+Jitter / tail latency
+    how variable worst-observed execution becomes
+
+Physical real-time assurance
+    whether a deployment can prove required deadlines
+~~~
+
+Ganglion v1.0.0 still makes no hard-real-time claim on a general-purpose OS. The research direction is to make performance measurable, budgeted, regression-tested, and tied to explicit deployment profiles rather than to imply unsupported timing guarantees.
 
 Conceptually:
 
@@ -279,7 +355,23 @@ The following capabilities should be treated as a connected stack.
 
 No single item has to be globally unique. The value lies in their integration.
 
-```text
+Before differentiation matters, Ganglion must satisfy an operational viability floor:
+
+~~~text
+Equipment Workload
+      ↓
+Performance Envelope
+  latency / jitter
+  throughput / cycle overhead
+  CPU / memory / allocation
+  overload behavior
+      ↓
+Operationally Viable Control
+~~~
+
+On top of that viability floor:
+
+~~~text
 Deterministic Temporal Semantics
             +
 Explicit Causal Provenance
@@ -297,7 +389,13 @@ Immutable Execution Evidence
 Independent Verification
             =
 Verifiable Causal Control
-```
+~~~
+
+The design rule is:
+
+> **Assurance features must have an explicit and measured control-performance cost.**
+
+A feature that improves explainability or verification but causes an otherwise valid machine workload to miss its required throughput/latency envelope is not automatically an improvement.
 
 ---
 
@@ -1422,13 +1520,130 @@ Future remote management is still intentionally deferred until separately specif
 
 ---
 
+# 25A. Research Pillar — Execution Performance and Physical Timing
+
+Performance is a foundational product property because Ganglion exists to control real equipment.
+
+The research objective is not simply to maximize benchmark throughput. It is to define **workload-specific performance contracts** and ensure that determinism, safety, causality, recovery, and evidence remain affordable within them.
+
+## Performance dimensions
+
+At minimum, research should distinguish:
+
+~~~text
+Input-to-semantic reaction latency
+Input-to-ActionIntent latency
+ActionIntent-to-SafetyDecision latency
+Authorization-to-dispatch latency
+End-to-end control-path latency
+
+Median latency
+Tail latency (for example P95/P99/P99.9)
+Jitter
+
+Events / spikes / semantic inputs per second
+ActionIntent throughput
+Concurrent active operations
+Queue depth / backlog growth
+
+CPU utilization
+Working-set / memory footprint
+Allocation rate
+GC pause contribution
+
+Startup / activation time
+Checkpoint / restore time
+Recovery / reconciliation time
+
+Execution-log / causal-evidence overhead
+Observer / diagnostic overhead
+
+Machine-cycle overhead
+Control tax as a fraction of total equipment cycle time
+~~~
+
+Average throughput alone is insufficient for control workloads.
+
+## Performance budget
+
+A machine operation should be understood as a composed budget:
+
+~~~text
+Physical sensing
+    +
+Vendor / fieldbus ingress
+    +
+Ganglion semantic computation
+    +
+Control / arbitration
+    +
+Safety authorization
+    +
+Dispatch / vendor egress
+    +
+Evidence / observability cost
+    =
+End-to-end control overhead
+~~~
+
+Ganglion must know which part of that budget it owns.
+
+## Benchmark philosophy
+
+Performance claims must be tied to explicit workloads and environment identities.
+
+A future benchmark corpus should include small sparse networks, medium production-like networks, large high-fanout networks, same-time bursts, zero-delay microstep chains, timer-heavy workloads, Safety-heavy ActionIntent bursts, hardware-frame ingress bursts, checkpoint/recovery workloads, evidence-heavy workloads, long steady-state execution, and overload/queue-pressure workloads.
+
+Every benchmark result should record enough environment identity to be reproducible: Ganglion version, artifact/workload identity, runtime version, deployment mode, OS, CPU, memory, GC/runtime configuration, AOT/JIT mode where applicable, and observer/evidence configuration.
+
+## Performance gates
+
+Future implementation work should consider regression gates such as:
+
+~~~text
+semantic result unchanged
++
+performance envelope not regressed beyond an explicit budget
+~~~
+
+The exact thresholds must be workload/profile-specific rather than universal.
+
+## Optimization rule
+
+Performance work may change implementation strategy but must not silently change semantic results.
+
+Potential techniques include allocation reduction, data-layout improvements, bounded/preallocated buffers, specialized collections, batching, cache-friendly traversal, AOT, runtime/GC tuning, and safe concurrency outside the semantic ordering boundary.
+
+The default implementation strategy remains C#/.NET. Introducing a second implementation language solely for theoretical or microbenchmark performance gains is not a current direction because maintenance cost, ecosystem/tooling depth, and semantic duplication are part of the total system cost.
+
+Any parallel or optimized runtime must demonstrate observational equivalence with the deterministic reference semantics.
+
+## Relationship to hard real-time
+
+~~~text
+Fast
+≠
+Low latency
+≠
+Low jitter
+≠
+Hard real-time
+~~~
+
+A general-purpose .NET host may meet many industrial equipment workloads without constituting a hard-real-time system.
+
+If a deployment requires provable deadlines, WCET/schedulability and platform-level real-time assurance become separate requirements.
+
+---
+
 # 26. Research Priority
 
-## P0 — Identity-forming research
+## P0 — Identity-forming and viability research
 
-These areas should be studied first because they define what Ganglion fundamentally becomes.
+These areas should be studied first because they define whether Ganglion is both usable as equipment control and differentiated as a platform.
 
 ```text
+0. Execution Performance / Timing Model
 1. Causal Execution Graph
 2. WHY / WHY-NOT / causal slicing
 3. Equipment Semantic Model
@@ -1867,6 +2082,12 @@ Unless deliberately superseded through a new semantics/versioning decision:
 12. UI failure must not redefine control semantics.
 13. A high-level equipment abstraction must remain traceable to compiled runtime evidence.
 14. Product convenience must not silently weaken determinism, safety, recovery, or evidence guarantees.
+15. Performance must be measured against explicit equipment workloads; average benchmark throughput alone is insufficient.
+16. Assurance/observability features must expose and budget their runtime overhead.
+17. Performance decisions must be evaluated against Job-level machine cycle impact, not isolated microbenchmarks.
+18. Maintainability and ecosystem/tooling cost are part of architecture cost; avoid second-language implementations without a concrete equipment-level need.
+19. Optimized implementations must preserve deterministic observable semantics.
+20. Logical-time correctness must never be presented as a physical deadline guarantee without deployment-specific timing evidence.
 
 ---
 
@@ -1910,7 +2131,7 @@ Avoid using "AI", "learning", or "neuromorphic" as shorthand for functionality G
 
 ## External / product-facing
 
-> **Ganglion is a deterministic equipment-control platform in which control decisions, safety authorization, physical effects, crash recovery, and execution evidence form one traceable causal lifecycle.**
+> **Ganglion is a deterministic equipment-control platform designed to meet explicit machine-workload performance envelopes while keeping control decisions, safety authorization, physical effects, crash recovery, and execution evidence in one traceable causal lifecycle.**
 
 ## Technical
 
@@ -2011,6 +2232,13 @@ Any feature beyond M20 requires a new specification cycle.
 The long-term working direction is:
 
     Verifiable Causal Control Platform
+
+First-principles product constraint:
+    Ganglion must meet explicit equipment-control performance envelopes.
+    Throughput, latency, jitter, CPU/memory, and assurance overhead are core research concerns.
+    Evaluation is primarily Job/machine-cycle based; physical dwell often dominates software execution.
+    Safety/verifiability do not excuse missed machine throughput, but microbenchmark speed is not a goal by itself.
+    C#/.NET remains the implementation baseline; maintainability is part of system performance economics.
 
 The main differentiator is NOT simply:
     deterministic

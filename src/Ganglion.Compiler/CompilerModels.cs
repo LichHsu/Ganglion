@@ -1,6 +1,7 @@
 using Ganglion.Adapters;
 using Ganglion.Authoring;
 using Ganglion.Core;
+using Ganglion.Equipment;
 
 namespace Ganglion.Compiler;
 
@@ -22,6 +23,11 @@ public static class CompilerDiagnosticCodes
     public const string PotentialZeroDelayCycle = "GNG5001";
     public const string UnreachableNeuron = "GNG5002";
     public const string UnreachableActionSource = "GNG5003";
+    public const string DuplicateEquipmentDefinition = "GNG6001";
+    public const string DuplicateEquipmentSubject = "GNG6002";
+    public const string UnknownEquipmentRole = "GNG6003";
+    public const string UnknownEquipmentObservation = "GNG6004";
+    public const string InvalidEquipmentOperation = "GNG6005";
 }
 
 public enum VerificationMode
@@ -48,6 +54,55 @@ public sealed class GanglionCompilation
 
     public IReadOnlyList<SourceText> Sources { get; }
     public CompilerOptions Options { get; }
+}
+
+public sealed record EquipmentRoleProjection(
+    EquipmentRoleId RoleId,
+    IReadOnlyList<EquipmentSubjectRef> OwnedSubjects);
+
+public sealed record EquipmentObservationProjection(
+    ObservationId ObservationId,
+    SemanticInputBindingId BindingId,
+    NeuronId TrueSourceNeuronId,
+    NeuronId FalseSourceNeuronId,
+    NeuronId UnknownQualitySourceNeuronId);
+
+public sealed record EquipmentConditionProjection(
+    ConditionId ConditionId,
+    ObservationId SourceObservationId,
+    NeuronId PositiveEvidenceNeuronId,
+    NeuronId NegativeEvidenceNeuronId,
+    NeuronId UnknownEvidenceNeuronId);
+
+public sealed record EquipmentOperationProjection(
+    OperationId OperationId,
+    SemanticInputBindingId InvocationBindingId,
+    NeuronId InvocationSourceNeuronId,
+    NeuronId ActionSourceNeuronId,
+    IReadOnlyList<ActionBindingId> ActionBindingIds);
+
+public sealed record EquipmentProjection(
+    IReadOnlyList<EquipmentRoleProjection> Roles,
+    IReadOnlyList<EquipmentObservationProjection> Observations,
+    IReadOnlyList<EquipmentConditionProjection> Conditions,
+    IReadOnlyList<EquipmentOperationProjection> Operations);
+
+public sealed record EquipmentExecutableCompilationResult(
+    IReadOnlyList<AuthoringDiagnostic> Diagnostics,
+    EquipmentDefinition? Definition,
+    EquipmentDefinitionVersion? DefinitionVersion,
+    NetworkDefinition? Network,
+    IReadOnlyList<BooleanSensoryBinding> SensoryBindings,
+    IReadOnlyList<ActionBinding> ActionBindings,
+    EquipmentProjection? Projection)
+{
+    public bool Success =>
+        Definition is not null &&
+        DefinitionVersion is not null &&
+        Network is not null &&
+        Projection is not null &&
+        Diagnostics.All(static diagnostic =>
+            diagnostic.Severity != DiagnosticSeverity.Error);
 }
 
 public readonly record struct ArtifactVersion(string Value)
@@ -96,7 +151,11 @@ public sealed record CompiledGanglionArtifact(
     NetworkDefinition Network,
     IReadOnlyList<BooleanSensoryBinding> SensoryBindings,
     IReadOnlyList<ActionBinding> ActionBindings,
-    IReadOnlyList<SymbolMapEntry> SymbolMap);
+    IReadOnlyList<SymbolMapEntry> SymbolMap,
+    int SchemaVersion = 2,
+    EquipmentDefinition? EquipmentDefinition = null,
+    EquipmentDefinitionVersion? EquipmentDefinitionVersion = null,
+    EquipmentProjection? EquipmentProjection = null);
 
 public sealed record CompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,

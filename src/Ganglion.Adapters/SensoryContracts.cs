@@ -20,6 +20,7 @@ public enum SemanticInputKind
     Observation = 0,
     Reconciliation = 1,
     ActionOutcome = 2,
+    OperationInvocation = 3,
 }
 
 public sealed record SemanticInput(

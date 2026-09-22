@@ -4,6 +4,7 @@ using Ganglion.Authoring;
 using Ganglion.Circuits;
 using Ganglion.Compiler;
 using Ganglion.Core;
+using Ganglion.Equipment;
 using Ganglion.Runtime;
 using Ganglion.Safety;
 using Ganglion.Simulation;
@@ -695,6 +696,376 @@ public sealed class CompilerAcceptanceTests
     }
 
     [Fact]
+    public void M21G_EquipmentDefinitionIdentityIgnoresCosmeticAndDeclarationOrderChanges()
+    {
+        var first =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "one/path.ganglion",
+                            """
+                            ganglion 2;
+                            equipment TransferCell {
+                                role Axis;
+                                observation level DoorClosed on Axis;
+                                condition Ready from DoorClosed;
+                                operation Move on Axis
+                                    intent "MoveAxis"
+                                    resource "TransferAxis"
+                                    payload "Target=Process";
+                            }
+                            """),
+                    ]));
+
+        var second =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "other/path.ganglion",
+                            """
+                            // declaration order and formatting are non-semantic
+                            ganglion 2;
+
+                            equipment TransferCell {
+                                operation Move on Axis
+                                    intent "MoveAxis"
+                                    resource "TransferAxis"
+                                    payload "Target=Process";
+
+                                condition Ready from DoorClosed;
+                                observation level DoorClosed on Axis;
+                                role Axis;
+                            }
+                            """),
+                    ]));
+
+        Assert.True(first.Success);
+        Assert.True(second.Success);
+        Assert.Equal(
+            first.DefinitionVersion,
+            second.DefinitionVersion);
+
+        var definition =
+            Assert.IsType<EquipmentDefinition>(
+                first.Definition);
+
+        Assert.Equal(
+            ["TransferCell::Axis"],
+            definition.Roles
+                .Select(static role => role.Id.Value)
+                .ToArray());
+        Assert.Equal(
+            ["TransferCell::DoorClosed"],
+            definition.Observations
+                .Select(static observation => observation.Id.Value)
+                .ToArray());
+        Assert.Contains(
+            definition.Relations,
+            static relation =>
+                relation.Kind == EquipmentRelationKind.Targets &&
+                relation.Source.Value == "TransferCell::Move" &&
+                relation.Target.Value == "TransferCell::Axis");
+    }
+
+    [Fact]
+    public void M21H_EquipmentSemanticChangeChangesDefinitionVersion()
+    {
+        var original =
+            CompileEquipmentVersion(
+                """
+                ganglion 2;
+                equipment Cell {
+                    role Axis;
+                    operation Move on Axis
+                        intent "Move"
+                        resource "Axis"
+                        payload "A";
+                }
+                """);
+
+        var changed =
+            CompileEquipmentVersion(
+                """
+                ganglion 2;
+                equipment Cell {
+                    role Axis;
+                    operation Move on Axis
+                        intent "Move"
+                        resource "Axis"
+                        payload "B";
+                }
+                """);
+
+        Assert.NotEqual(
+            original,
+            changed);
+    }
+
+    [Fact]
+    public void M21L_EquipmentSemanticReferencesFailDeterministically()
+    {
+        var unknownRole =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "unknown-role.ganglion",
+                            """
+                            ganglion 2;
+                            equipment Cell {
+                                observation level Ready on Missing;
+                            }
+                            """),
+                    ]));
+
+        Assert.Null(
+            unknownRole.Definition);
+        Assert.Contains(
+            unknownRole.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.UnknownEquipmentRole);
+
+        var unknownObservation =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "unknown-observation.ganglion",
+                            """
+                            ganglion 2;
+                            equipment Cell {
+                                condition Ready from Missing;
+                            }
+                            """),
+                    ]));
+
+        Assert.Null(
+            unknownObservation.Definition);
+        Assert.Contains(
+            unknownObservation.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.UnknownEquipmentObservation);
+
+        var duplicate =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "duplicate.ganglion",
+                            """
+                            ganglion 2;
+                            equipment Cell {
+                                role Axis;
+                                role Axis;
+                            }
+                            """),
+                    ]));
+
+        Assert.Null(
+            duplicate.Definition);
+        Assert.Contains(
+            duplicate.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.DuplicateEquipmentSubject);
+    }
+
+    [Fact]
+    public void M21M_EquipmentLoweringProducesExplicitProjection()
+    {
+        var result =
+            CompileEquipmentExecutable(
+                """
+                ganglion 2;
+                equipment TransferCell {
+                    role Axis;
+                    observation level DoorClosed on Axis;
+                    condition Ready from DoorClosed;
+                    operation Move on Axis
+                        intent "MoveAxis"
+                        resource "TransferAxis"
+                        payload "Target=Process"
+                        priority 3;
+                }
+                """);
+
+        var observation =
+            Assert.Single(
+                result.Projection!.Observations);
+        var condition =
+            Assert.Single(
+                result.Projection.Conditions);
+        var operation =
+            Assert.Single(
+                result.Projection.Operations);
+        var role =
+            Assert.Single(
+                result.Projection.Roles);
+
+        Assert.Equal(
+            "TransferCell::DoorClosed::$observation:input",
+            observation.BindingId.Value);
+        Assert.Equal(
+            SensoryBindingMode.LevelWithReconciliation,
+            Assert.Single(
+                result.SensoryBindings).Mode);
+
+        Assert.Equal(
+            observation.TrueSourceNeuronId,
+            condition.PositiveEvidenceNeuronId);
+        Assert.Equal(
+            observation.FalseSourceNeuronId,
+            condition.NegativeEvidenceNeuronId);
+        Assert.Equal(
+            observation.UnknownQualitySourceNeuronId,
+            condition.UnknownEvidenceNeuronId);
+
+        var actionBinding =
+            Assert.Single(
+                result.ActionBindings);
+
+        Assert.Equal(
+            operation.ActionSourceNeuronId,
+            actionBinding.SourceNeuronId);
+        Assert.Equal(
+            "MoveAxis",
+            actionBinding.IntentType);
+        Assert.Equal(
+            new ResourceId(
+                "TransferAxis"),
+            actionBinding.TargetResourceId);
+        Assert.Equal(
+            3,
+            actionBinding.Priority);
+
+        Assert.Equal(
+            [
+                EquipmentSubjectKind.Observation,
+                EquipmentSubjectKind.Condition,
+                EquipmentSubjectKind.Operation,
+            ],
+            role.OwnedSubjects
+                .Select(static subject =>
+                    subject.Kind)
+                .ToArray());
+    }
+
+    [Fact]
+    public void M21K_LeafOperationUsesExistingRuntimeAndActionProjection()
+    {
+        var result =
+            CompileEquipmentExecutable(
+                """
+                ganglion 2;
+                equipment Cell {
+                    role Axis;
+                    operation Move on Axis
+                        intent "Move"
+                        resource "Axis"
+                        payload "Target=10";
+                }
+                """);
+
+        var operation =
+            Assert.Single(
+                result.Projection!.Operations);
+
+        var runtime =
+            new ReferenceRuntime(
+                result.Network!);
+
+        var root =
+            runtime.InjectExternalSpike(
+                operation.InvocationSourceNeuronId,
+                1m,
+                NcsTime.Zero);
+
+        runtime.RunUntilIdle();
+
+        var generated =
+            Assert.Single(
+                runtime.GeneratedSpikes,
+                spike =>
+                    spike.SourceId ==
+                    operation.ActionSourceNeuronId);
+
+        Assert.Equal(
+            root.Sequence,
+            generated.CauseSequence);
+
+        var projector =
+            new ActionIntentProjector(
+                result.Network!.Version,
+                result.ActionBindings);
+
+        var intent =
+            Assert.Single(
+                projector.Project(
+                    generated));
+
+        Assert.Equal(
+            "Move",
+            intent.IntentType);
+        Assert.Equal(
+            new ResourceId(
+                "Axis"),
+            intent.TargetResourceId);
+        Assert.Equal(
+            generated.Sequence,
+            intent.SourceSpikeSequence);
+    }
+
+    [Fact]
+    public void M21J_EquipmentExecutableLoweringIsDeclarationOrderIndependent()
+    {
+        var first =
+            CompileEquipmentExecutable(
+                """
+                ganglion 2;
+                equipment Cell {
+                    role Axis;
+                    observation edge Start on Axis;
+                    condition Requested from Start;
+                    operation Move on Axis
+                        intent "Move"
+                        resource "Axis"
+                        payload "P";
+                }
+                """);
+
+        var second =
+            CompileEquipmentExecutable(
+                """
+                ganglion 2;
+                equipment Cell {
+                    operation Move on Axis
+                        intent "Move"
+                        resource "Axis"
+                        payload "P";
+                    condition Requested from Start;
+                    observation edge Start on Axis;
+                    role Axis;
+                }
+                """);
+
+        Assert.Equal(
+            first.DefinitionVersion,
+            second.DefinitionVersion);
+        Assert.Equal(
+            first.Network!.Version,
+            second.Network!.Version);
+        Assert.Equal(
+            EquipmentProjectionSignature(
+                first.Projection!),
+            EquipmentProjectionSignature(
+                second.Projection!));
+    }
+
+    [Fact]
     public void M5N_QualifiedCrossModuleReferenceIsOrderIndependent()
     {
         var producer = new SourceText(
@@ -744,6 +1115,64 @@ public sealed class CompilerAcceptanceTests
             static diagnostic =>
                 diagnostic.Code ==
                 CompilerDiagnosticCodes.UnknownSymbol);
+    }
+
+    private static EquipmentExecutableCompilationResult CompileEquipmentExecutable(
+        string source)
+    {
+        var result =
+            GanglionCompiler.CompileEquipmentExecutable(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "equipment.ganglion",
+                            source),
+                    ]));
+
+        Assert.True(
+            result.Success,
+            string.Join(
+                Environment.NewLine,
+                result.Diagnostics.Select(static diagnostic =>
+                    $"{diagnostic.Code}: {diagnostic.Message}")));
+
+        return result;
+    }
+
+    private static string EquipmentProjectionSignature(
+        EquipmentProjection projection) =>
+        string.Join(
+            "|",
+            projection.Observations.Select(static item =>
+                $"O:{item.ObservationId.Value}:{item.BindingId.Value}:{item.TrueSourceNeuronId.Value}:{item.FalseSourceNeuronId.Value}:{item.UnknownQualitySourceNeuronId.Value}")
+            .Concat(
+                projection.Conditions.Select(static item =>
+                    $"C:{item.ConditionId.Value}:{item.SourceObservationId.Value}:{item.PositiveEvidenceNeuronId.Value}:{item.NegativeEvidenceNeuronId.Value}:{item.UnknownEvidenceNeuronId.Value}"))
+            .Concat(
+                projection.Operations.Select(static item =>
+                    $"P:{item.OperationId.Value}:{item.InvocationBindingId.Value}:{item.InvocationSourceNeuronId.Value}:{item.ActionSourceNeuronId.Value}:{string.Join(",", item.ActionBindingIds.Select(static id => id.Value))}")));
+
+    private static EquipmentDefinitionVersion CompileEquipmentVersion(
+        string source)
+    {
+        var result =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "equipment.ganglion",
+                            source),
+                    ]));
+
+        Assert.True(
+            result.Success,
+            string.Join(
+                Environment.NewLine,
+                result.Diagnostics.Select(static diagnostic =>
+                    $"{diagnostic.Code}: {diagnostic.Message}")));
+
+        return Assert.IsType<EquipmentDefinitionVersion>(
+            result.DefinitionVersion);
     }
 
     private static CompiledGanglionArtifact CompileText(

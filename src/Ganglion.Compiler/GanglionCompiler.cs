@@ -9,7 +9,9 @@ namespace Ganglion.Compiler;
 public static partial class GanglionCompiler
 {
     public const string AuthoringLanguageVersion = "1";
+    public const string EquipmentAuthoringLanguageVersion = "2";
     public const string CompilerVersion = "1.2.0";
+    public const string EquipmentCompilerVersion = "1.3.0";
     public const string StandardLibraryVersion = "1";
     public const string SupportedRuntimeSemanticVersion = "0.4";
 
@@ -42,6 +44,25 @@ public static partial class GanglionCompiler
 
         diagnostics.AddRange(parsedUnits.SelectMany(
             static unit => unit.Syntax.Diagnostics));
+
+        foreach (var unit in parsedUnits
+                     .Where(static unit =>
+                         unit.Syntax.LanguageVersion != 1))
+        {
+            if (unit.Syntax.Diagnostics.Any(static diagnostic =>
+                    diagnostic.Code ==
+                    AuthoringDiagnosticCodes.UnsupportedLanguageVersion))
+            {
+                continue;
+            }
+
+            diagnostics.Add(new AuthoringDiagnostic(
+                AuthoringDiagnosticCodes.UnsupportedLanguageVersion,
+                DiagnosticSeverity.Error,
+                $"Compiler {CompilerVersion} does not compile Ganglion authoring language version '{unit.Syntax.LanguageVersion}'.",
+                unit.Source.NormalizedPath,
+                new SourceSpan(0, 0)));
+        }
 
         if (HasErrors(diagnostics))
         {

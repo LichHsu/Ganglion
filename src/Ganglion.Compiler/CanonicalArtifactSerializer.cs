@@ -4,12 +4,14 @@ using System.Text.Json;
 using Ganglion.Adapters;
 using Ganglion.Authoring;
 using Ganglion.Core;
+using Ganglion.Equipment;
 
 namespace Ganglion.Compiler;
 
-public static class CanonicalArtifactSerializer
+public static partial class CanonicalArtifactSerializer
 {
     public const int SchemaVersion = 2;
+    public const int EquipmentSchemaVersion = 3;
 
     public static string Serialize(CompiledGanglionArtifact artifact)
     {
@@ -26,13 +28,27 @@ public static class CanonicalArtifactSerializer
                    }))
         {
             writer.WriteStartObject();
-            writer.WriteNumber("schemaVersion", SchemaVersion);
+            ValidateSchemaContract(artifact);
+            writer.WriteNumber("schemaVersion", artifact.SchemaVersion);
             writer.WriteString("authoringLanguageVersion", artifact.AuthoringLanguageVersion);
             writer.WriteString("compilerVersion", artifact.CompilerVersion);
             writer.WriteString("standardLibraryVersion", artifact.StandardLibraryVersion);
             writer.WriteString("runtimeSemanticVersion", artifact.RuntimeSemanticVersion);
             writer.WriteString("artifactVersion", artifact.ArtifactVersion.Value);
             writer.WriteString("networkVersion", artifact.Network.Version.Value);
+
+            if (artifact.SchemaVersion == EquipmentSchemaVersion)
+            {
+                writer.WriteString(
+                    "equipmentDefinitionVersion",
+                    artifact.EquipmentDefinitionVersion!.Value.Value);
+                CanonicalHashing.WriteEquipmentDefinition(
+                    writer,
+                    artifact.EquipmentDefinition!);
+                CanonicalHashing.WriteEquipmentProjection(
+                    writer,
+                    artifact.EquipmentProjection!);
+            }
 
             CanonicalHashing.WriteNetworkContent(
                 writer,
@@ -80,7 +96,10 @@ public static class CanonicalArtifactSerializer
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
 
-        if (root.GetProperty("schemaVersion").GetInt32() != SchemaVersion)
+        var schemaVersion =
+            root.GetProperty("schemaVersion").GetInt32();
+
+        if (schemaVersion is not (SchemaVersion or EquipmentSchemaVersion))
         {
             throw new InvalidOperationException(
                 "Unsupported compiled artifact schema version.");
@@ -120,6 +139,36 @@ public static class CanonicalArtifactSerializer
             .Select(ReadSymbolMapEntry)
             .ToArray();
 
+        EquipmentDefinition? equipmentDefinition = null;
+        EquipmentDefinitionVersion? equipmentDefinitionVersion = null;
+        EquipmentProjection? equipmentProjection = null;
+
+        if (schemaVersion == EquipmentSchemaVersion)
+        {
+            equipmentDefinition =
+                ReadEquipmentDefinition(
+                    root.GetProperty("equipmentDefinition"));
+            equipmentDefinitionVersion =
+                new EquipmentDefinitionVersion(
+                    RequiredString(
+                        root,
+                        "equipmentDefinitionVersion"));
+            equipmentProjection =
+                ReadEquipmentProjection(
+                    root.GetProperty("equipmentProjection"));
+
+            var computedDefinitionVersion =
+                CanonicalHashing.ComputeEquipmentDefinitionVersion(
+                    equipmentDefinition);
+
+            if (computedDefinitionVersion !=
+                equipmentDefinitionVersion.Value)
+            {
+                throw new InvalidOperationException(
+                    "Compiled artifact Equipment definition hash does not match its content.");
+            }
+        }
+
         var computedNetworkVersion = CanonicalHashing.ComputeNetworkVersion(
             neurons,
             synapses,
@@ -131,14 +180,27 @@ public static class CanonicalArtifactSerializer
                 "Compiled artifact network hash does not match its content.");
         }
 
-        var computedArtifactVersion = CanonicalHashing.ComputeArtifactVersion(
-            authoringLanguageVersion,
-            compilerVersion,
-            standardLibraryVersion,
-            runtimeSemanticVersion,
-            network,
-            sensoryBindings,
-            actionBindings);
+        var computedArtifactVersion =
+            schemaVersion == EquipmentSchemaVersion
+                ? CanonicalHashing.ComputeEquipmentArtifactVersion(
+                    authoringLanguageVersion,
+                    compilerVersion,
+                    standardLibraryVersion,
+                    runtimeSemanticVersion,
+                    equipmentDefinitionVersion!.Value,
+                    equipmentDefinition!,
+                    equipmentProjection!,
+                    network,
+                    sensoryBindings,
+                    actionBindings)
+                : CanonicalHashing.ComputeArtifactVersion(
+                    authoringLanguageVersion,
+                    compilerVersion,
+                    standardLibraryVersion,
+                    runtimeSemanticVersion,
+                    network,
+                    sensoryBindings,
+                    actionBindings);
 
         if (computedArtifactVersion != artifactVersion)
         {
@@ -146,16 +208,26 @@ public static class CanonicalArtifactSerializer
                 "Compiled artifact hash does not match its content.");
         }
 
-        return new CompiledGanglionArtifact(
-            authoringLanguageVersion,
-            compilerVersion,
-            standardLibraryVersion,
-            runtimeSemanticVersion,
-            artifactVersion,
-            network,
-            sensoryBindings,
-            actionBindings,
-            symbolMap);
+        var artifact =
+            new CompiledGanglionArtifact(
+                authoringLanguageVersion,
+                compilerVersion,
+                standardLibraryVersion,
+                runtimeSemanticVersion,
+                artifactVersion,
+                network,
+                sensoryBindings,
+                actionBindings,
+                symbolMap,
+                schemaVersion,
+                equipmentDefinition,
+                equipmentDefinitionVersion,
+                equipmentProjection);
+
+        ValidateSchemaContract(
+            artifact);
+
+        return artifact;
     }
 
     private static NeuronDefinition ReadNeuron(JsonElement element)
