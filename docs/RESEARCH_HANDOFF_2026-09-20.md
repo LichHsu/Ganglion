@@ -3454,3 +3454,60 @@ with M21 Acceptance as the hard gate
 ~~~
 
 Do not reopen broad research unless implementation evidence hits an explicit SDD stop condition.
+
+---
+
+## 71. M21 Implementation Sequence 1 — 2026-09-22
+
+Implementation has started under SDD 28 / M21 Acceptance.
+
+Completed:
+
+~~~text
+Ganglion.Equipment
+    BCL-only project
+
+typed identities:
+    EquipmentDefinitionVersion
+    EquipmentRoleId
+    ObservationId
+    ConditionId
+    OperationId
+    OperationInvocationId
+
+immutable subjects:
+    EquipmentRole
+    Observation
+    Condition
+    Operation
+
+explicit relations:
+    contains / observes / derives-from / requires / targets / composes
+~~~
+
+Identity encoding selected:
+
+~~~text
+OperationInvocationId.FromRootSpike(OperationId, rootSpikeSequence)
+    -> <OperationId>@<20-digit root Spike.Sequence>
+~~~
+
+`Ganglion.Equipment` currently has no Ganglion project dependency. `Ganglion.Runtime` remains unaware of it.
+
+Validation evidence:
+
+- PR #25 CI run `35674487807`
+- restore: PASS
+- full `dotnet test`: PASS
+- CLI compile/verify/manifest/deployment validate smoke: PASS
+- frozen release baseline smoke: PASS
+
+No Runtime / Control / Safety source was modified.
+
+Next M21 implementation sequence:
+
+~~~text
+Authoring v2 minimal Equipment syntax / AST
+~~~
+
+Do not start artifact schema 3 or compiler projection until the v2 syntax/AST boundary is implemented and tested.
