@@ -399,21 +399,22 @@ Authority decision: `docs/ADR/ADR-027-seed-and-ui-derived-surfaces.md`
 Implementation order:
 
 1. CLI Authoring v2 routing;
-2. LocalControl leaf Operation admission;
-3. Equipment Pilot Seed v1;
-4. deterministic seed -> real Ganglion project generation;
-5. 3-axis / 3-face / 8×4 stocker pilot with Virtual Vendor;
-6. deterministic unit/integration/E2E validation;
-7. independent Ganglion.Analysis + LogVerifier validation;
-8. read-only Equipment description over LocalControl;
-9. metadata-driven local operator UI;
-10. automated + manual UI validation;
-11. classified gap report;
-12. final regression/documentation closure.
+2. LocalControl v2 leaf Operation admission;
+3. Ganglion.LocalCore explicit Owner/Client startup placement;
+4. Equipment Pilot Seed v1;
+5. deterministic seed -> real Ganglion project generation;
+6. 3-axis / 3-face / 8×4 stocker pilot with Virtual Vendor;
+7. deterministic unit/integration/E2E validation across Owner/Client placements;
+8. independent Ganglion.Analysis + LogVerifier validation;
+9. read-only Equipment description through Ganglion.LocalCore;
+10. metadata-driven local operator UI;
+11. automated + manual UI validation;
+12. classified gap report;
+13. final regression/documentation closure.
 
-The seed and UI are derived surfaces, not semantic authority. Any semantic-model gap or hardware/deployment requirement stops M22 and returns to specification/research before implementation.
+The seed and UI are derived surfaces, not semantic authority. Ganglion Execution ownership is also independent from carrier process: M22 supports explicit startup Owner/Client placement through Ganglion.LocalCore, but not Auto election or live Owner transfer. Any semantic-model gap or hardware/deployment requirement stops M22 and returns to specification/research before implementation.
 
-Exit: M22-A through M22-BB pass with full M1-M21 regression green.
+Exit: M22-A through M22-BJ pass with full M1-M21 regression green.
 
 ## Paused deployment/product scope outside M22
 
