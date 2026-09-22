@@ -7,6 +7,60 @@ namespace Ganglion.Compiler;
 
 public static partial class GanglionCompiler
 {
+    public static CompilationResult CompileEquipmentArtifact(
+        GanglionCompilation compilation)
+    {
+        ArgumentNullException.ThrowIfNull(compilation);
+
+        var executable =
+            CompileEquipmentExecutable(
+                compilation);
+
+        if (!executable.Success)
+        {
+            return new CompilationResult(
+                executable.Diagnostics,
+                null,
+                null,
+                executable.Network?.Version);
+        }
+
+        var artifactVersion =
+            CanonicalHashing.ComputeEquipmentArtifactVersion(
+                EquipmentAuthoringLanguageVersion,
+                EquipmentCompilerVersion,
+                compilation.Options.StandardLibraryVersion,
+                compilation.Options.RuntimeSemanticVersion,
+                executable.DefinitionVersion!.Value,
+                executable.Definition!,
+                executable.Projection!,
+                executable.Network!,
+                executable.SensoryBindings,
+                executable.ActionBindings);
+
+        var artifact =
+            new CompiledGanglionArtifact(
+                EquipmentAuthoringLanguageVersion,
+                EquipmentCompilerVersion,
+                compilation.Options.StandardLibraryVersion,
+                compilation.Options.RuntimeSemanticVersion,
+                artifactVersion,
+                executable.Network!,
+                executable.SensoryBindings,
+                executable.ActionBindings,
+                [],
+                CanonicalArtifactSerializer.EquipmentSchemaVersion,
+                executable.Definition,
+                executable.DefinitionVersion,
+                executable.Projection);
+
+        return new CompilationResult(
+            executable.Diagnostics,
+            artifact,
+            null,
+            artifact.Network.Version);
+    }
+
     public static EquipmentExecutableCompilationResult CompileEquipmentExecutable(
         GanglionCompilation compilation)
     {
