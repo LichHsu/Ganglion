@@ -1,3 +1,5 @@
+using Ganglion.Compiler;
+
 using Ganglion.Deployment;
 
 namespace Ganglion.Hosting;
@@ -26,6 +28,40 @@ public static class RuntimeArtifactLoader
         return FromInspection(inspection);
     }
 
+    private static EquipmentProjection? FreezeEquipmentProjection(
+        EquipmentProjection? projection)
+    {
+        if (projection is null)
+        {
+            return null;
+        }
+
+        return new EquipmentProjection(
+            Array.AsReadOnly(
+                projection.Roles
+                    .Select(static role =>
+                        new EquipmentRoleProjection(
+                            role.RoleId,
+                            Array.AsReadOnly(
+                                role.OwnedSubjects.ToArray())))
+                    .ToArray()),
+            Array.AsReadOnly(
+                projection.Observations.ToArray()),
+            Array.AsReadOnly(
+                projection.Conditions.ToArray()),
+            Array.AsReadOnly(
+                projection.Operations
+                    .Select(static operation =>
+                        new EquipmentOperationProjection(
+                            operation.OperationId,
+                            operation.InvocationBindingId,
+                            operation.InvocationSourceNeuronId,
+                            operation.ActionSourceNeuronId,
+                            Array.AsReadOnly(
+                                operation.ActionBindingIds.ToArray())))
+                    .ToArray()));
+    }
+
     private static ValidatedRuntimeArtifact FromInspection(
         ArtifactInspectionResult inspection)
     {
@@ -46,7 +82,8 @@ public static class RuntimeArtifactLoader
             artifact.ActionBindings,
             artifact.EquipmentDefinition,
             artifact.EquipmentDefinitionVersion,
-            artifact.EquipmentProjection,
+            FreezeEquipmentProjection(
+                artifact.EquipmentProjection),
             inspection.Manifest);
     }
 }
