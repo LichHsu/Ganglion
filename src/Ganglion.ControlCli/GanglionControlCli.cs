@@ -90,7 +90,7 @@ public static class GanglionControlCli
         }
 
         return new LocalControlRequest(
-            LocalControlContract.Version,
+            LocalControlContract.CurrentVersion,
             "ganglionctl",
             command,
             arguments);
