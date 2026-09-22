@@ -151,7 +151,11 @@ public sealed record CompiledGanglionArtifact(
     NetworkDefinition Network,
     IReadOnlyList<BooleanSensoryBinding> SensoryBindings,
     IReadOnlyList<ActionBinding> ActionBindings,
-    IReadOnlyList<SymbolMapEntry> SymbolMap);
+    IReadOnlyList<SymbolMapEntry> SymbolMap,
+    int SchemaVersion = 2,
+    EquipmentDefinition? EquipmentDefinition = null,
+    EquipmentDefinitionVersion? EquipmentDefinitionVersion = null,
+    EquipmentProjection? EquipmentProjection = null);
 
 public sealed record CompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,
