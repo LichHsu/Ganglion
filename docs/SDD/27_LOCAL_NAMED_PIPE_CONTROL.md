@@ -270,3 +270,43 @@ ganglionctl -> named pipe -> LocalHost
 ## 13. Acceptance
 
 Implementation must satisfy `docs/M20_ACCEPTANCE.md` before M20 is marked complete.
+
+## M22 LocalControl v2 extension
+
+M22 advances the local-control wire contract to version `2` for Equipment usability while preserving support for M20 version `1` requests.
+
+Version 1 remains exactly the M20 command set.
+
+Version 2 adds:
+
+~~~text
+operation
+describe
+~~~
+
+`operation` required arguments:
+
+~~~text
+operationId
+logicalTimestampNanoseconds
+~~~
+
+Optional:
+
+~~~text
+correlationSequence
+~~~
+
+A successful operation response returns at least:
+
+~~~text
+operationId
+operationInvocationId
+rootSpikeSequence
+~~~
+
+plus current health fields.
+
+`describe` is read-only and accepts no arguments. Before implementation of M22 Sequence 8, its exact canonical response DTO/encoding MUST be committed to SDD 29 or this document; code MUST NOT invent that shape during UI implementation.
+
+Both CLI and UI use the same v2 LocalControl protocol. Version 2 remains local named-pipe only and does not add remote transport, authentication service, background scheduling, or semantic identity from request IDs.
