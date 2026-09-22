@@ -41,6 +41,65 @@ public sealed partial class GanglionRuntimeSession
         };
     }
 
+    public IReadOnlyList<EquipmentSubjectRef> FindEquipmentSubjects(
+        NeuronId generatedNeuronId)
+    {
+        if (string.IsNullOrWhiteSpace(
+                generatedNeuronId.Value))
+        {
+            throw new ArgumentException(
+                "Generated neuron ID must be non-empty.",
+                nameof(generatedNeuronId));
+        }
+
+        var projection =
+            artifact.EquipmentProjection
+            ?? throw new InvalidOperationException(
+                "The active artifact does not contain Equipment projection metadata.");
+
+        var subjects =
+            new List<EquipmentSubjectRef>();
+
+        subjects.AddRange(
+            projection.Observations
+                .Where(item =>
+                    item.TrueSourceNeuronId == generatedNeuronId ||
+                    item.FalseSourceNeuronId == generatedNeuronId ||
+                    item.UnknownQualitySourceNeuronId == generatedNeuronId)
+                .Select(item =>
+                    EquipmentSubjectRef.From(
+                        item.ObservationId)));
+
+        subjects.AddRange(
+            projection.Conditions
+                .Where(item =>
+                    item.PositiveEvidenceNeuronId == generatedNeuronId ||
+                    item.NegativeEvidenceNeuronId == generatedNeuronId ||
+                    item.UnknownEvidenceNeuronId == generatedNeuronId)
+                .Select(item =>
+                    EquipmentSubjectRef.From(
+                        item.ConditionId)));
+
+        subjects.AddRange(
+            projection.Operations
+                .Where(item =>
+                    item.InvocationSourceNeuronId == generatedNeuronId ||
+                    item.ActionSourceNeuronId == generatedNeuronId)
+                .Select(item =>
+                    EquipmentSubjectRef.From(
+                        item.OperationId)));
+
+        return Array.AsReadOnly(
+            subjects
+                .Distinct()
+                .OrderBy(static subject =>
+                    subject.Kind)
+                .ThenBy(static subject =>
+                    subject.Value,
+                    StringComparer.Ordinal)
+                .ToArray());
+    }
+
     public OperationInvocationCorrespondence ExplainOperationInvocation(
         OperationInvocationAdmission admission)
     {
