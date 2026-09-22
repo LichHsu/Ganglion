@@ -22,6 +22,11 @@ public static class CompilerDiagnosticCodes
     public const string PotentialZeroDelayCycle = "GNG5001";
     public const string UnreachableNeuron = "GNG5002";
     public const string UnreachableActionSource = "GNG5003";
+    public const string DuplicateEquipmentDefinition = "GNG6001";
+    public const string DuplicateEquipmentSubject = "GNG6002";
+    public const string UnknownEquipmentRole = "GNG6003";
+    public const string UnknownEquipmentObservation = "GNG6004";
+    public const string InvalidEquipmentOperation = "GNG6005";
 }
 
 public enum VerificationMode
