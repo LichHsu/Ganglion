@@ -10,7 +10,7 @@ description: Deterministic neuromorphic control system documentation
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
 >
-> Current lifecycle: **M0-M21 complete; maintenance-by-default**.
+> Current lifecycle: **M0-M21 complete; M22 specified/documentation-first; implementation not started**.
 
 ## System overview / 系統總覽
 
@@ -43,6 +43,7 @@ flowchart LR
 | --- | --- |
 | 專案定位與快速開始 | [README](../README.md#繁體中文) |
 | 系統架構 | [ARCHITECTURE](ARCHITECTURE.md) |
+| Owner/Client process-placement 架構 | [PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE](PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md) |
 | 架構／流程／狀態圖 | [DIAGRAMS](DIAGRAMS.md) |
 | GitHub 文件／發布策略 | [DOCUMENTATION_STRATEGY](DOCUMENTATION_STRATEGY.md) |
 | 執行語意 | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
@@ -106,6 +107,7 @@ flowchart LR
 | --- | --- |
 | Project overview and quick start | [README](../README.md#english) |
 | System architecture | [ARCHITECTURE](ARCHITECTURE.md) |
+| Owner/Client process-placement architecture | [PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE](PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md) |
 | Architecture / flow / state diagrams | [DIAGRAMS](DIAGRAMS.md) |
 | GitHub documentation / publishing strategy | [DOCUMENTATION_STRATEGY](DOCUMENTATION_STRATEGY.md) |
 | Execution semantics | [EXECUTION_SEMANTICS](EXECUTION_SEMANTICS.md) |
