@@ -65,7 +65,7 @@ public static class Program
                 new NcsTime(configuration.InitialLogicalTimeNanoseconds));
         }
 
-        var core = GanglionLocalCore.OpenOwner(
+        using var core = GanglionLocalCore.OpenOwner(
             session,
             vendor,
             configuration.ControlPipeName);
