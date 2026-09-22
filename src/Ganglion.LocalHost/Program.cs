@@ -1,5 +1,5 @@
 using Ganglion.Core;
-using Ganglion.LocalControl;
+using Ganglion.LocalCore;
 using Ganglion.Production;
 
 namespace Ganglion.LocalHost;
@@ -65,18 +65,20 @@ public static class Program
                 new NcsTime(configuration.InitialLogicalTimeNanoseconds));
         }
 
-        var handler = new LocalControlCommandHandler(session, vendor);
-        var server = new NamedPipeLocalControlServer(configuration.ControlPipeName);
+        var core = GanglionLocalCore.OpenOwner(
+            session,
+            vendor,
+            configuration.ControlPipeName);
 
         Console.WriteLine($"controlPipe={configuration.ControlPipeName}");
+        Console.WriteLine("localCoreMode=Owner");
 
         try
         {
             while (!session.IsStopped &&
                    !cancellation.IsCancellationRequested)
             {
-                server.ServeOnce(
-                    handler.Handle,
+                core.ServeOnce(
                     cancellation.Token);
             }
         }
