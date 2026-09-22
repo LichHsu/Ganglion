@@ -46,15 +46,16 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成規劃中的 **M0–M20** 開發生命週期。
+Ganglion 已完成規劃中的 **M0–M21** 開發生命週期。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
 - **M18**：local executable + immutable execution log。
 - **M19**：self-contained analysis pattern + independent offline LogVerifier。
 - **M20**：LocalHost process separation + named-pipe local control + `ganglionctl`。
+- **M21**：Equipment-first Authoring v2、canonical Equipment semantics、deterministic lowering/projection、schema-3 artifact 與 leaf Operation admission。
 
-目前 repository 進入 **feature-complete / maintenance mode**。任何 M20 之後的新 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
+目前 repository 已回到 **maintenance-by-default**。任何 M21 之後的新 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -64,8 +65,9 @@ Ganglion 已完成規劃中的 **M0–M20** 開發生命週期。
 | --- | --- |
 | Runtime | Logical time、deterministic scheduler、same-time batching、zero-delay microsteps、snapshot/replay |
 | Neural semantics | Accumulator、LeakyAccumulator、Timeout、Latch、temporal circuits |
-| Authoring | Ganglion Authoring Language v1、deterministic lexer/parser、source diagnostics |
-| Compiler | Stable symbolic IDs、canonical `.gngc`、content-addressed versions、static verification |
+| Equipment semantics | Canonical Equipment Definition / Role / Observation / Condition / leaf Operation、typed identities、semantic projection |
+| Authoring | Ganglion Authoring Language v1 low-level substrate + v2 Equipment-first surface、deterministic lexer/parser、source diagnostics |
+| Compiler | Stable symbolic IDs、canonical `.gngc`、schema-2 legacy + schema-3 Equipment artifacts、content-addressed versions、static verification |
 | Deployment | Artifact integrity、SHA-256 identity、`.gngm` manifest、compatibility validation |
 | Hosting / Control | Runtime session、ActionIntent projection、arbitration、Safety Kernel、async action lifecycle |
 | Recovery | Checkpoint、reconciliation、idempotent dispatch/recover、restart-safe execution lifecycle |
@@ -110,9 +112,9 @@ LogVerifier 僅在執行完成後讀取 frozen log 與 `.gngp`，也不會啟動
 dotnet test Ganglion.slnx
 ```
 
-目前 M19 closure baseline 的完整 CI 包含：
+M21 closure CI（2026-09-22）包含：
 
-- 298 automated tests
+- 387 automated tests
 - CLI compile smoke
 - CLI verify smoke
 - deployment manifest smoke
@@ -239,15 +241,16 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed its planned **M0-M20** implementation lifecycle.
+Ganglion has completed its planned **M0-M21** implementation lifecycle.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
 - **M18**: local executable + immutable execution log.
 - **M19**: self-contained analysis pattern + independent offline LogVerifier.
 - **M20**: LocalHost process separation + named-pipe local control + `ganglionctl`.
+- **M21**: Equipment-first Authoring v2, canonical Equipment semantics, deterministic lowering/projection, schema-3 artifacts, and leaf Operation admission.
 
-The repository is now in **feature-complete / maintenance mode**. Any feature milestone after M20 requires a new specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
+The repository is now **maintenance-by-default**. Any feature milestone after M21 requires a new specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
@@ -257,8 +260,9 @@ See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 | --- | --- |
 | Runtime | Logical time, deterministic scheduler, same-time batching, zero-delay microsteps, snapshot/replay |
 | Neural semantics | Accumulator, LeakyAccumulator, Timeout, Latch, temporal circuits |
-| Authoring | Ganglion Authoring Language v1, deterministic lexer/parser, source diagnostics |
-| Compiler | Stable symbolic IDs, canonical `.gngc`, content-addressed versions, static verification |
+| Equipment semantics | Canonical Equipment Definition / Role / Observation / Condition / leaf Operation, typed identities, semantic projection |
+| Authoring | Ganglion Authoring Language v1 low-level substrate + v2 Equipment-first surface, deterministic lexer/parser, source diagnostics |
+| Compiler | Stable symbolic IDs, canonical `.gngc`, schema-2 legacy + schema-3 Equipment artifacts, content-addressed versions, static verification |
 | Deployment | Artifact integrity, SHA-256 identity, `.gngm` manifest, compatibility validation |
 | Hosting / Control | Runtime session, ActionIntent projection, arbitration, Safety Kernel, asynchronous action lifecycle |
 | Recovery | Checkpoint, reconciliation, idempotent dispatch/recover, restart-safe execution lifecycle |
@@ -304,9 +308,9 @@ Requires **.NET 10 SDK**.
 dotnet test Ganglion.slnx
 ```
 
-The M19 closure baseline CI includes:
+The M21 closure CI (2026-09-22) includes:
 
-- 298 automated tests
+- 387 automated tests
 - CLI compile smoke
 - CLI verify smoke
 - deployment manifest smoke
