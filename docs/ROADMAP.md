@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M21 Equipment semantic slice specified; deployment/hardware remains PAUSED
+## Current planning status — M21 complete; deployment/hardware remains PAUSED
 
-**Status:** M20 local named-pipe control is complete. M21 Equipment Semantic Slice is the only explicitly resumed new feature scope; implementation is in progress and sequence 1 (`Ganglion.Equipment` contracts/typed IDs) is complete. Deployment/hardware work remains PAUSED.
+**Status:** M21 Equipment Semantic Slice is complete. The repository has returned to maintenance-by-default. Deployment/hardware work remains PAUSED.
 
 M21 is a pure-software architecture evolution derived from the accepted research framework. It adds canonical Equipment semantics and deterministic lowering onto the existing Runtime/Control/Safety stack. It does not resume graphical Studio, remote management, service deployment, real hardware integration, HA, or target-specific performance work.
 
@@ -21,7 +21,7 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold includes maintenance/pure-software validation plus the explicitly bounded M21 Equipment semantic implementation.
+Work that remains active during this hold is maintenance and pure-software validation of completed contracts.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
@@ -372,7 +372,7 @@ Exit: M19-A through M19-T, full M1-M18 regressions, CLI deployment smoke, and re
 Detailed design: `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md`  
 Acceptance gate: `docs/M20_ACCEPTANCE.md`
 
-## M21 — Equipment semantic slice — Implementation in progress
+## M21 — Equipment semantic slice — Complete
 
 - Add canonical Equipment Definition / Role / Observation / Condition / leaf Operation semantics.
 - Add `Ganglion.Equipment` as a high-level semantic contract layer without Runtime dependency.
@@ -406,8 +406,8 @@ The following items are not part of M21. They remain paused and require a separa
 
 ## Project lifecycle posture
 
-M0-M20 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M21 is an explicitly promoted post-v1 feature slice with committed SDD/Acceptance contracts and is not yet complete.
+M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M21 is a completed post-v1 Equipment semantic slice.
 
-The default repository posture remains maintenance unless a feature slice is explicitly promoted through the specification lifecycle. M21 is currently the sole promoted slice. Deferred deployment/hardware/Product/Studio work does not become active merely because M21 implementation proceeds.
+The default repository posture is maintenance unless a new feature slice is explicitly promoted through the specification lifecycle. No post-M21 feature slice is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
 
 See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.
