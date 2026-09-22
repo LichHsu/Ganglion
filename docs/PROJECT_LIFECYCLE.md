@@ -1,6 +1,6 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M20 complete; M21 Equipment Semantic Slice specified  
+**Status:** M0-M20 complete; M21 Equipment Semantic Slice implementation in progress  
 **Lifecycle state:** Maintenance by default, with explicit M21 Equipment semantic scope promoted  
 **Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M20 are completed post-v1 extensions.
 
@@ -16,7 +16,7 @@ Ganglion's planned implementation lifecycle is complete through M19. This docume
 | Production baseline | M14-M16 | Vendor-neutral hardware boundary, production host kernel, production hardening, and frozen v1.0.0 compatibility baseline |
 | Post-v1 completion | M17-M19 | Replaceable vendor adapter, Virtual Vendor, local executable, immutable execution evidence, and independent offline verification |
 | Focused local control | M20 | Local named-pipe process separation and thin `ganglionctl` client |
-| Equipment semantic evolution | M21 | Approved Equipment-first semantic/lowering slice; implementation pending |
+| Equipment semantic evolution | M21 | Equipment-first semantic/lowering slice; sequence 1 contracts implemented, remaining compiler/artifact/admission work pending |
 
 ## M19 closure gate
 
