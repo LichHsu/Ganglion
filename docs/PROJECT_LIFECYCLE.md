@@ -48,7 +48,7 @@ The following rules remain authoritative:
 
 ## Maintenance mode
 
-After M19, ordinary work is limited to:
+Outside an explicitly promoted milestone such as M22, ordinary work is limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;
