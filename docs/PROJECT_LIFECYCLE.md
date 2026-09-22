@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M20 complete; M21 Equipment Semantic Slice implementation in progress  
-**Lifecycle state:** Maintenance by default, with explicit M21 Equipment semantic scope promoted  
+**Status:** M0-M21 complete  
+**Lifecycle state:** Maintenance by default; no post-M21 feature slice currently promoted  
 **Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M20 are completed post-v1 extensions.
 
-Ganglion's planned implementation lifecycle is complete through M19. This document records the closure boundary so future maintenance does not silently become a new feature milestone.
+Ganglion's explicitly promoted implementation lifecycle is complete through M21. This document records the closure boundary so future maintenance does not silently become a new feature milestone.
 
 ## Lifecycle summary
 
@@ -16,7 +16,7 @@ Ganglion's planned implementation lifecycle is complete through M19. This docume
 | Production baseline | M14-M16 | Vendor-neutral hardware boundary, production host kernel, production hardening, and frozen v1.0.0 compatibility baseline |
 | Post-v1 completion | M17-M19 | Replaceable vendor adapter, Virtual Vendor, local executable, immutable execution evidence, and independent offline verification |
 | Focused local control | M20 | Local named-pipe process separation and thin `ganglionctl` client |
-| Equipment semantic evolution | M21 | Equipment-first semantic/lowering slice; sequence 1 contracts implemented, remaining compiler/artifact/admission work pending |
+| Equipment semantic evolution | M21 | Equipment-first Authoring v2, canonical semantics, deterministic lowering/projection, schema-3 artifacts, leaf Operation admission, live correspondence, and Safety-gated vertical slice complete |
 
 ## M19 closure gate
 
@@ -55,7 +55,7 @@ After M19, ordinary work is limited to:
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit next milestone. M20 is complete. M21 exists only because accepted research was explicitly promoted through RN-064 and its owning SDD/acceptance contract were committed before implementation.
+There is no implicit next milestone. M21 is complete because accepted research was explicitly promoted through RN-064 and implemented under its owning SDD/acceptance contract.
 
 Any additional feature milestone or expansion beyond the bounded M21 scope must first commit:
 
@@ -85,8 +85,8 @@ These are not unfinished M19/M20/M21 work. They require a separate future specif
 
 ## Closure definition
 
-M0-M20 are completed implementation milestones. M21 is the only currently promoted feature slice and remains incomplete until `docs/M21_ACCEPTANCE.md` passes.
+M0-M21 are completed implementation milestones. No post-M21 feature slice is currently promoted.
 
 Outside an explicitly promoted slice, the default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
 
-Completion of M21 returns the repository to maintenance-by-default unless another feature is separately promoted.
+The repository is maintenance-by-default unless another feature is separately promoted through the specification lifecycle.
