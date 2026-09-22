@@ -32,6 +32,9 @@ public sealed record GanglionLocalCoreResult(
 
 public sealed class GanglionLocalCore
 {
+    public const string DefaultPipeName =
+        LocalControlContract.DefaultPipeName;
+
     private const string FacadeRequestId =
         "ganglion-localcore";
 
@@ -101,7 +104,7 @@ public sealed class GanglionLocalCore
         GanglionLocalSession session,
         VirtualVendorAdapter vendor,
         string pipeName =
-            LocalControlContract.DefaultPipeName)
+            DefaultPipeName)
     {
         ArgumentNullException.ThrowIfNull(
             session);
@@ -119,7 +122,7 @@ public sealed class GanglionLocalCore
 
     public static GanglionLocalCore OpenClient(
         string pipeName =
-            LocalControlContract.DefaultPipeName) =>
+            DefaultPipeName) =>
         new(
             GanglionLocalCoreMode.Client,
             pipeName,
