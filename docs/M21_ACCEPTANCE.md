@@ -7,7 +7,7 @@ M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-6 are complete:
+Implementation sequences 1-7 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -35,7 +35,13 @@ Implementation sequences 1-6 are complete:
 - `ValidatedRuntimeArtifact` exposes defensive read-only EquipmentDefinition, EquipmentDefinitionVersion, and EquipmentProjection metadata for schema 3;
 - schema 2 validated artifacts expose no fabricated Equipment metadata;
 - `Ganglion.Runtime` remains free of any `Ganglion.Equipment` dependency;
-- PR #25 CI run `35683185641` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- `SemanticInputKind.OperationInvocation` distinguishes admitted Operation requests while preserving the existing SemanticInput ingress contract;
+- `GanglionRuntimeSession.SubmitOperation` validates the compiled Operation projection before Runtime mutation, builds the projected SemanticInput, submits through the existing RuntimeInputGateway path, and returns the admitted Runtime root Spike;
+- `OperationInvocationAdmission` returns the deterministic `OperationInvocationId`, exact SemanticInput, and root Spike without adding a new persisted invocation store;
+- `OperationInvocationId` is derived only from `OperationId + root Spike.Sequence`; caller `CorrelationSequence` remains contextual only;
+- repeated invocations receive distinct identities, while equivalent replay/checkpoint restore reproduces the same next invocation identity;
+- unknown Operations and schema-2 artifacts fail before Runtime mutation;
+- PR #25 CI run `35687528637` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
 
 These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
 
