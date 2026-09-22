@@ -4,7 +4,8 @@ The implementation is organized by deterministic execution, safety, physical I/O
 
 ```text
 src/
-├─ Ganglion.Core/             # Pure semantic contracts and value types
+├─ Ganglion.Equipment/        # Canonical high-level Equipment semantic contracts
+├─ Ganglion.Core/             # Pure execution contracts and value types
 ├─ Ganglion.Runtime/          # Deterministic reference runtime
 ├─ Ganglion.Circuits/         # Reusable neural/temporal circuits
 ├─ Ganglion.Simulation/       # Virtual time and deterministic simulation
@@ -29,6 +30,6 @@ src/
 └─ Ganglion.Cli/              # Build/deployment CLI
 ```
 
-The repository has completed the planned M0-M20 lifecycle and is in feature-complete / maintenance mode. New feature milestones require an owning SDD and acceptance contract before implementation.
+The repository has completed M0-M21 and is maintenance-by-default. New feature milestones require an owning SDD and acceptance contract before implementation.
 
 See `docs/ARCHITECTURE.md` for dependency rules and `docs/PROJECT_LIFECYCLE.md` for lifecycle policy.
