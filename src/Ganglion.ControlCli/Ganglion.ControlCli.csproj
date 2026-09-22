@@ -5,6 +5,6 @@
     <RootNamespace>Ganglion.ControlCli</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Ganglion.LocalControl/Ganglion.LocalControl.csproj" />
+    <ProjectReference Include="../Ganglion.LocalCore/Ganglion.LocalCore.csproj" />
   </ItemGroup>
 </Project>
