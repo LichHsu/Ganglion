@@ -98,7 +98,58 @@ Runtime must not depend on concrete hardware adapters or UI. Safety must not rea
 
 ## Execution topology
 
-Version 0.1 is in-process and single logical thread. Process separation, remote synapses, network transports, or distributed ownership are future concerns and must not leak into the core semantic model.
+Runtime semantic execution remains single logical-threaded and deterministic. Process placement is an outer hosting concern and MUST NOT leak into Runtime semantics.
+
+The reusable placement model is defined in [Process-Independent Owner / Client Architecture](PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md).
+
+Ganglion maps that model to a local **Execution Domain**:
+
+~~~text
+Ganglion Execution Domain
+    authoritative state:
+        ProductionHost
+        Control / Safety
+        Runtime / Recovery
+        active artifact
+        execution log ownership
+
+carrier process:
+        may vary by startup configuration
+~~~
+
+M20 implemented the first fixed placement:
+
+~~~text
+Ganglion.LocalHost.exe = Execution Owner
+ganglionctl             = Client
+~~~
+
+M22 may generalize placement without changing semantic authority:
+
+~~~text
+development:
+    Ganglion.LocalHost.exe   Owner
+    Ganglion.Operator.exe    Client
+    ganglionctl              Client
+    Ganglion.Monitor         Client
+
+compact deployment:
+    Ganglion.Operator.exe    Owner
+    ganglionctl              Client
+    Ganglion.Monitor         Client
+~~~
+
+The process carrying the Owner may change between launches. The authoritative path does not:
+
+~~~text
+application facade
+ -> Production
+ -> Control
+ -> Safety
+ -> Vendor boundary
+~~~
+
+M22 authorizes startup-time Owner/Client placement only. Live ownership transfer, owner-generation fencing, crash takeover between carriers, network transports, distributed runtime, and remote synapses remain separately specified future work.
 
 ## Configuration philosophy
 
