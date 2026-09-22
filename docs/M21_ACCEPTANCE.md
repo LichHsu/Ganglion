@@ -7,7 +7,7 @@ M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-8 are complete:
+Implementation sequences 1-9 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -47,7 +47,13 @@ Implementation sequences 1-8 are complete:
 - `GetOperationProjection` exposes the executable identities implementing a canonical Operation;
 - shared `CorrelationSequence` values across distinct Operations do not affect causal attribution;
 - correspondence reconstructs after checkpoint restore from existing snapshot/causal evidence;
-- PR #25 CI run `35690415123` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- TransferCell-equivalent v2 Equipment source compiles and activates as schema 3 without hand-authored neuron/synapse topology;
+- `GanglionControlSession.SubmitOperation` forwards Operation admission into its existing RuntimeSession so the vertical slice does not bypass Control;
+- the representative Move Operation produces the expected ActionIntent and traverses existing arbitration + fresh Safety evaluation;
+- Safety allow invokes the executor and records the ActionOutcome; Safety deny produces no executor invocation/outcome;
+- equivalent runs reproduce OperationInvocationId, root Spike sequence, ActionIntentId, SafetyDecisionId, and ActionOutcome identity;
+- generated execution identities can be mapped back to canonical Operation, Observation, and direct Condition subjects through read-only projection diagnostics;
+- PR #25 CI run `35692930151` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
 
 These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
 
