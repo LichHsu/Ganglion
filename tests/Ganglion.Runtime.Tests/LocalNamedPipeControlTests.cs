@@ -8,6 +8,7 @@ using Ganglion.Core;
 using Ganglion.Deployment;
 using Ganglion.Hardware;
 using Ganglion.LocalControl;
+using Ganglion.LocalCore;
 using Ganglion.LocalHost;
 using Ganglion.LogSchema;
 using Ganglion.Production;
@@ -46,7 +47,8 @@ public sealed class LocalNamedPipeControlTests
             .Select(static item => item.Name)
             .ToArray();
 
-        Assert.Contains("Ganglion.LocalControl", controlCliReferences);
+        Assert.Contains("Ganglion.LocalCore", controlCliReferences);
+        Assert.DoesNotContain("Ganglion.LocalControl", controlCliReferences);
         Assert.DoesNotContain("Ganglion.LocalHost", controlCliReferences);
     }
 
