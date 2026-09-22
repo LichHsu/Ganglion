@@ -2,6 +2,7 @@ using System.Globalization;
 using Ganglion.Adapters;
 using Ganglion.Core;
 using Ganglion.Hardware;
+using Ganglion.Equipment;
 using Ganglion.LocalControl;
 using Ganglion.Production;
 using Ganglion.Vendors.Virtual;
@@ -25,8 +26,26 @@ public sealed class LocalControlCommandHandler
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (!string.Equals(request.ContractVersion, LocalControlContract.Version, StringComparison.Ordinal))
-            return Failure(request, $"Unsupported local-control contract version '{request.ContractVersion}'.");
+        if (!LocalControlContract.IsSupportedVersion(
+                request.ContractVersion))
+        {
+            return Failure(
+                request,
+                $"Unsupported local-control contract version '{request.ContractVersion}'.");
+        }
+
+        if (string.Equals(
+                request.ContractVersion,
+                LocalControlContract.Version1,
+                StringComparison.Ordinal) &&
+            request.Command is
+                LocalControlCommands.Operation or
+                LocalControlCommands.Describe)
+        {
+            return Failure(
+                request,
+                $"Local-control command '{request.Command}' requires contract version '{LocalControlContract.Version2}'.");
+        }
 
         if (string.IsNullOrWhiteSpace(request.RequestId))
             return Failure(request, "Local-control request ID must be non-empty.");
@@ -43,6 +62,10 @@ public sealed class LocalControlCommandHandler
                 LocalControlCommands.Connect => Connect(request),
                 LocalControlCommands.Disconnect => Disconnect(request),
                 LocalControlCommands.Stop => Stop(request),
+                LocalControlCommands.Operation => Operation(request),
+                LocalControlCommands.Describe => Failure(
+                    request,
+                    "Local-control describe is reserved for M22 Sequence 9 and is not available yet."),
                 _ => Failure(request, $"Unknown local-control command '{request.Command}'."),
             };
         }
@@ -168,6 +191,52 @@ public sealed class LocalControlCommandHandler
         return Success(request);
     }
 
+    private LocalControlResponse Operation(
+        LocalControlRequest request)
+    {
+        RequireArguments(
+            request.Arguments,
+            ["operationId", "logicalTimestampNanoseconds"],
+            ["correlationSequence"]);
+
+        var operationId =
+            new OperationId(
+                Require(
+                    request.Arguments,
+                    "operationId"));
+
+        var timestamp =
+            new NcsTime(
+                ParseLong(
+                    request.Arguments,
+                    "logicalTimestampNanoseconds"));
+
+        ulong? correlationSequence =
+            request.Arguments.TryGetValue(
+                "correlationSequence",
+                out _)
+                ? ParseUlong(
+                    request.Arguments,
+                    "correlationSequence")
+                : null;
+
+        var admission =
+            session.SubmitOperation(
+                operationId,
+                timestamp,
+                correlationSequence);
+
+        return Success(
+            request,
+            ("operationId",
+                admission.OperationId.Value),
+            ("operationInvocationId",
+                admission.InvocationId.Value),
+            ("rootSpikeSequence",
+                admission.RootSpike.Sequence.ToString(
+                    CultureInfo.InvariantCulture)));
+    }
+
     private LocalControlResponse Success(
         LocalControlRequest request,
         params (string Key, string Value)[] values)
@@ -177,7 +246,7 @@ public sealed class LocalControlCommandHandler
             result[pair.Key] = pair.Value;
 
         return new LocalControlResponse(
-            LocalControlContract.Version,
+            request.ContractVersion,
             request.RequestId,
             true,
             result,
@@ -189,7 +258,7 @@ public sealed class LocalControlCommandHandler
         string error,
         bool includeHealth = false) =>
         new(
-            LocalControlContract.Version,
+            request.ContractVersion,
             request.RequestId,
             false,
             includeHealth

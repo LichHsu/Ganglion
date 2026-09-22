@@ -1,5 +1,6 @@
 using Ganglion.Adapters;
 using Ganglion.Core;
+using Ganglion.Equipment;
 using Ganglion.Hosting;
 using Ganglion.Safety;
 
@@ -214,6 +215,19 @@ public sealed partial class GanglionLifecycleControlSession
 
         return runtimeSession.Submit(
             input);
+    }
+
+    public OperationInvocationAdmission SubmitOperation(
+        OperationId operationId,
+        NcsTime logicalTimestamp,
+        ulong? correlationSequence = null)
+    {
+        EnsureActive();
+
+        return runtimeSession.SubmitOperation(
+            operationId,
+            logicalTimestamp,
+            correlationSequence);
     }
 
     public bool TryGetNextScheduledTime(

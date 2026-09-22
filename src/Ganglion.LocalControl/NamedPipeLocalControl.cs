@@ -31,8 +31,14 @@ public sealed class NamedPipeLocalControlClient
         writer.WriteLine(LocalControlJson.SerializeRequest(request));
         var line = reader.ReadLine() ?? throw new IOException("Local-control server closed without a response.");
         var response = LocalControlJson.DeserializeResponse(line);
-        if (!string.Equals(response.ContractVersion, LocalControlContract.Version, StringComparison.Ordinal))
-            throw new InvalidOperationException($"Unsupported local-control response version '{response.ContractVersion}'.");
+        if (!string.Equals(
+                response.ContractVersion,
+                request.ContractVersion,
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Local-control response version '{response.ContractVersion}' does not match request version '{request.ContractVersion}'.");
+        }
         if (!string.Equals(response.RequestId, request.RequestId, StringComparison.Ordinal))
             throw new InvalidOperationException("Local-control response request ID does not match the request.");
         return response;
@@ -79,7 +85,7 @@ public sealed class NamedPipeLocalControlServer
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             response = new LocalControlResponse(
-                LocalControlContract.Version,
+                LocalControlContract.CurrentVersion,
                 string.Empty,
                 false,
                 new SortedDictionary<string, string>(StringComparer.Ordinal),

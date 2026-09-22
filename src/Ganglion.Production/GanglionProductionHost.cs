@@ -1,6 +1,7 @@
 using Ganglion.Adapters;
 using Ganglion.Control;
 using Ganglion.Core;
+using Ganglion.Equipment;
 using Ganglion.Hardware;
 using Ganglion.Hosting;
 using Ganglion.Recovery;
@@ -323,6 +324,29 @@ public sealed class GanglionProductionHost
 
         return CompleteHardwareIngress(
             result);
+    }
+
+    public OperationInvocationAdmission SubmitOperation(
+        OperationId operationId,
+        NcsTime logicalTimestamp,
+        ulong? correlationSequence = null)
+    {
+        RequireState(
+            ProductionHostState.Ready);
+
+        var admission =
+            controlSession!.SubmitOperation(
+                operationId,
+                logicalTimestamp,
+                correlationSequence);
+
+        if (!PersistCheckpoint())
+        {
+            throw new InvalidOperationException(
+                "Production checkpoint persistence failed.");
+        }
+
+        return admission;
     }
 
     public LifecycleControlRunResult RunUntilQuiescent(

@@ -21,7 +21,12 @@ public sealed class LocalNamedPipeControlTests
     [Fact]
     public void M20A_D_ContractsAndDependenciesStaySeparated()
     {
+        Assert.Equal("1", LocalControlContract.Version1);
+        Assert.Equal("2", LocalControlContract.Version2);
         Assert.Equal("1", LocalControlContract.Version);
+        Assert.Equal(
+            LocalControlContract.Version2,
+            LocalControlContract.CurrentVersion);
         Assert.Equal("1.1.0", Ganglion.Cli.GanglionCli.ToolVersion);
 
         var localControlReferences = typeof(LocalControlContract)
@@ -49,7 +54,7 @@ public sealed class LocalNamedPipeControlTests
     public void M20E_F_CanonicalRequestAndResponseRoundTrip()
     {
         var request = new LocalControlRequest(
-            LocalControlContract.Version,
+            LocalControlContract.Version1,
             "request-1",
             LocalControlCommands.Set,
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -70,7 +75,7 @@ public sealed class LocalNamedPipeControlTests
             requestJson.IndexOf("\"z\":\"2\"", StringComparison.Ordinal));
 
         var response = new LocalControlResponse(
-            LocalControlContract.Version,
+            LocalControlContract.Version1,
             "request-1",
             true,
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -521,7 +526,7 @@ public sealed class LocalNamedPipeControlTests
         Request(
             requestId,
             command,
-            LocalControlContract.Version,
+            LocalControlContract.Version1,
             arguments);
 
     private static LocalControlRequest Request(

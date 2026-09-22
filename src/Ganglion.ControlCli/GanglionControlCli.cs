@@ -78,12 +78,19 @@ public static class GanglionControlCli
                 arguments["generation"] = args[0];
                 arguments["logicalTimestampNanoseconds"] = args[1];
                 break;
+            case LocalControlCommands.Operation:
+                RequireCount(args, 2, 3);
+                arguments["operationId"] = args[0];
+                arguments["logicalTimestampNanoseconds"] = args[1];
+                if (args.Length == 3)
+                    arguments["correlationSequence"] = args[2];
+                break;
             default:
                 throw new ArgumentException($"Unknown local-control command '{command}'.");
         }
 
         return new LocalControlRequest(
-            LocalControlContract.Version,
+            LocalControlContract.CurrentVersion,
             "ganglionctl",
             command,
             arguments);
@@ -96,5 +103,5 @@ public static class GanglionControlCli
     }
 
     private static void WriteUsage(TextWriter writer) =>
-        writer.WriteLine("Usage: ganglionctl [--pipe <name>] <status|set|run|outcome|reconcile|connect|disconnect|stop> [arguments]");
+        writer.WriteLine("Usage: ganglionctl [--pipe <name>] <status|set|run|outcome|reconcile|connect|disconnect|stop|operation> [arguments]");
 }

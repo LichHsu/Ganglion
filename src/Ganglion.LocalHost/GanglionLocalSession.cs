@@ -4,6 +4,8 @@ using Ganglion.Adapters;
 using Ganglion.Control;
 using Ganglion.Core;
 using Ganglion.Hardware;
+using Ganglion.Equipment;
+using Ganglion.Hosting;
 using Ganglion.LogSchema;
 using Ganglion.Production;
 using Ganglion.Safety;
@@ -278,6 +280,43 @@ public sealed partial class GanglionLocalSession
         }
 
         return results;
+    }
+
+    public OperationInvocationAdmission SubmitOperation(
+        OperationId operationId,
+        NcsTime logicalTimestamp,
+        ulong? correlationSequence = null)
+    {
+        EnsureStartedAndOpen();
+
+        OperationInvocationAdmission admission;
+
+        try
+        {
+            admission =
+                production.SubmitOperation(
+                    operationId,
+                    logicalTimestamp,
+                    correlationSequence);
+        }
+        catch
+        {
+            if (production.State ==
+                ProductionHostState.Faulted)
+            {
+                AppendHostFault();
+            }
+
+            throw;
+        }
+
+        AppendSemanticInput(
+            admission.Input,
+            ExecutionLogRecordType.SemanticInputAccepted);
+
+        AppendCheckpointEvidence();
+
+        return admission;
     }
 
     public LifecycleControlRunResult
