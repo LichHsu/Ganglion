@@ -86,6 +86,14 @@ public sealed record OperationInvocationAdmission(
     SemanticInput Input,
     Spike RootSpike);
 
+public sealed record OperationInvocationCorrespondence(
+    OperationInvocationId InvocationId,
+    OperationId OperationId,
+    EquipmentOperationProjection OperationProjection,
+    Spike RootSpike,
+    IReadOnlyList<Spike> GeneratedActionSpikes,
+    IReadOnlyList<ActionIntent> ActionIntents);
+
 public sealed record RuntimeSessionStep(
     RuntimeSessionState State,
     NcsTime CurrentTime,
