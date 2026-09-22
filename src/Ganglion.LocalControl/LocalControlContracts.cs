@@ -2,8 +2,21 @@ namespace Ganglion.LocalControl;
 
 public static class LocalControlContract
 {
-    public const string Version = "1";
+    public const string Version1 = "1";
+    public const string Version2 = "2";
+    public const string Version = Version2;
     public const string DefaultPipeName = "ganglion-local";
+
+    public static bool IsSupportedVersion(
+        string version) =>
+        string.Equals(
+            version,
+            Version1,
+            StringComparison.Ordinal) ||
+        string.Equals(
+            version,
+            Version2,
+            StringComparison.Ordinal);
 }
 
 public static class LocalControlCommands
@@ -16,6 +29,8 @@ public static class LocalControlCommands
     public const string Connect = "connect";
     public const string Disconnect = "disconnect";
     public const string Stop = "stop";
+    public const string Operation = "operation";
+    public const string Describe = "describe";
 }
 
 public sealed record LocalControlRequest(
