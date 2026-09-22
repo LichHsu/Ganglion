@@ -112,3 +112,31 @@ To reduce assembly-per-concept overhead without changing public semantics:
 Compiler lowering may consume Equipment contracts and project them onto existing Core/Circuits/Adapters contracts. Hosting/Production may consume immutable compiled projection metadata, but Runtime behavior remains defined only by the existing executable substrate.
 
 Do not move Equipment/Product/Studio concepts into `Ganglion.Core` merely to make them widely referenceable.
+
+## M22 planned project boundary
+
+M22 may introduce one local operator application project:
+
+~~~text
+src/Ganglion.Operator/
+~~~
+
+Ownership:
+
+| Path | Owns | Must not own |
+| --- | --- | --- |
+| src/Ganglion.Operator | local metadata-driven operator presentation and user command composition over `Ganglion.LocalControl` | Runtime/Hosting/Control/Safety/Hardware/Production semantics, direct artifact mutation, semantic authority, remote management |
+
+Dependency rule:
+
+~~~text
+Ganglion.Operator
+    -> Ganglion.LocalControl
+    -> BCL / selected UI framework only
+~~~
+
+The exact UI framework is not semantic. Any framework dependency must remain above LocalControl and must not introduce a reverse dependency into Ganglion execution assemblies.
+
+M22 Equipment Seed parsing/generation remains build/tooling behavior owned by `Ganglion.Cli` plus existing Authoring/Compiler/Deployment APIs unless implementation evidence justifies a separate project and updates this SDD first.
+
+Generated pilot material belongs under `examples/` (or test fixtures under `tests/`) and is never a runtime authority.
