@@ -3759,3 +3759,52 @@ OperationInvocation
     -> generated Spike
     -> ActionIntent
 ~~~
+
+
+---
+
+## 78. M21 Implementation Sequence 8 — 2026-09-22
+
+Completed:
+
+~~~text
+OperationInvocation
+    -> root Spike
+    -> retained Spike causality
+    -> generated action Spike
+    -> ActionIntent
+~~~
+
+Live/read-only Hosting diagnostics now provide:
+
+- `GetOperationProjection(OperationId)`;
+- `ExplainOperationInvocation(...)`;
+- `ExplainActionIntent(...)`;
+- deterministic reverse attribution to the owning Operation invocation;
+- explicit rejection when a unique Operation root cannot be established.
+
+The diagnostics are reconstructed from validated EquipmentProjection plus existing Runtime Spike/cause evidence. No new Runtime state, invocation history store, checkpoint field, or immutable-log schema field was added.
+
+Shared CorrelationSequence values do not participate in semantic attribution.
+
+Validation:
+
+- CI run `35690415123`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- frozen release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 9
+TransferCell-equivalent vertical acceptance slice
+
+v2 Equipment source
+    -> schema 3 artifact
+    -> validated activation
+    -> Operation admission
+    -> Runtime / ActionIntent
+    -> existing Control / Safety allow + deny
+    -> deterministic semantic correspondence
+~~~
