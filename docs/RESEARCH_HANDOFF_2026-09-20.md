@@ -4088,3 +4088,144 @@ then begin Sequence 1 only
 ~~~
 
 No M22 product code should be written before the specification PR is merged.
+
+
+---
+
+## 83. Process-Independent Owner / Client Architecture — 2026-09-22
+
+The user clarified an existing architecture pattern used in another project:
+
+~~~text
+multiple applications statically reference one shared core facade
+
+startup role:
+    Owner  -> host authoritative state + IPC endpoint
+    Client -> use same facade through IPC proxy
+~~~
+
+Primary motivation:
+
+- UI development can run as Client while a separate CoreHost remains Owner;
+- CLI / desktop agent can modify the same live state;
+- monitor applications can observe the same authoritative state;
+- deployment may instead host the Owner inside the Operator/UI process;
+- process placement changes without rewriting application/domain calls.
+
+A reusable technical architecture document was added:
+
+- `docs/PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md`
+
+Core terminology:
+
+~~~text
+Process    = carrier
+Domain     = state + authority
+Owner      = writable authority
+Client     = proxy
+Facade     = stable application API
+IPC        = location bridge
+Checkpoint = process-lifetime bridge
+Generation/Fence = future ownership-mobility bridge
+~~~
+
+The architecture also identifies a future extension:
+
+~~~text
+live Owner transfer
+    -> prepare
+    -> snapshot
+    -> restore
+    -> fence
+    -> commit next owner generation
+    -> resume
+~~~
+
+Live transfer is NOT authorized in M22 because it requires split-brain prevention, fencing, recovery, reconciliation, and continuity evidence.
+
+Ganglion adoption is recorded by:
+
+- `docs/ADR/ADR-028-execution-domain-carrier-independent-placement.md`
+
+Ganglion shared placement facade selected for M22:
+
+~~~text
+Ganglion.LocalCore
+~~~
+
+M22 supports explicit startup modes only:
+
+~~~text
+Owner
+Client
+~~~
+
+M22 deliberately does not implement `Auto` ownership.
+
+Development placement:
+
+~~~text
+Ganglion.LocalHost.exe   Execution Owner
+Ganglion.Operator.exe    Client
+ganglionctl              Client
+future Monitor           Client
+~~~
+
+Compact deployment placement:
+
+~~~text
+Ganglion.Operator.exe    Execution Owner
+ganglionctl              Client
+future Monitor           Client
+~~~
+
+The standalone LocalHost is therefore a carrier, not semantic authority.
+
+In Owner mode, Ganglion.LocalCore hosts the existing authoritative path:
+
+~~~text
+Production
+ -> Control
+ -> Safety
+ -> Runtime / Recovery / Vendor boundary
+~~~
+
+In Client mode, Ganglion.LocalCore uses LocalControl v2 internally.
+
+UI/CLI/Monitor code MUST NOT build LocalControl framing/serialization directly.
+
+Updated M22 sequence:
+
+~~~text
+1. CLI Authoring v2 routing
+2. LocalControl v2 leaf Operation admission
+3. Ganglion.LocalCore Owner/Client startup placement
+4. Equipment Pilot Seed v1
+5. deterministic project generation
+6. Stocker + Virtual Vendor pilot
+7. deterministic Owner/Client E2E validation
+8. Analysis + LogVerifier
+9. LocalCore read model
+10. Operator UI
+11. automated + manual UI validation
+12. classified gap report
+13. M22 closure
+~~~
+
+M22 acceptance now extends through:
+
+~~~text
+M22-BJ
+~~~
+
+Critical invariant:
+
+~~~text
+process placement may change
+semantic authority may not
+
+Owner-in-UI does not permit:
+    UI -> direct Runtime/Safety/Vendor mutation
+~~~
+
+Any requirement for Auto election, live Owner transfer, carrier failover, OwnerGeneration fencing, or crash takeover between carriers is a new specification trigger, not an M22 implementation detail.
