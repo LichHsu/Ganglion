@@ -110,12 +110,12 @@ public static partial class GanglionCompiler
                 diagnostics);
         }
 
-        var unit = equipmentUnits[0];
-        var syntax = unit.Syntax.Equipment!;
+        var selectedUnit = equipmentUnits[0];
+        var syntax = selectedUnit.Syntax.Equipment!;
 
         var definition =
             BindEquipmentDefinition(
-                unit.Source,
+                selectedUnit.Source,
                 syntax,
                 diagnostics);
 
