@@ -400,3 +400,19 @@ These are host-environment integrations, not semantic control behavior.
 12. M15 acceptance
 13. docs synchronization
 ```
+
+## M22 additive Equipment Operation admission
+
+M22 may add `GanglionProductionHost.SubmitOperation(OperationId, NcsTime, ulong?)` as the Production-owned path for a local Equipment leaf Operation request.
+
+Normative rules:
+
+1. ProductionHost MUST be `Ready`.
+2. The request delegates to the lifecycle-control M22 Operation admission path.
+3. Unknown/incompatible Operation admission fails before dispatch.
+4. After successful admission, ProductionHost MUST persist the ordinary recovery checkpoint before returning caller-visible success.
+5. Checkpoint serialization/size/write failure uses the existing fail-stop Production fault boundary.
+6. No Safety evaluation or physical dispatch occurs during admission itself; those remain part of the later existing `RunUntilQuiescent` control path.
+7. No new checkpoint field, Runtime semantic version, or ProductionHostContract v1 historical-baseline rewrite is introduced.
+
+LocalHost/UI code MUST NOT bypass this Production fence by calling Control/Hosting directly.
