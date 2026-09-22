@@ -4396,3 +4396,104 @@ Sequence 2 complete
 next allowed work = Sequence 3
 Ganglion.LocalCore explicit Owner / Client startup placement facade
 ~~~
+
+
+---
+
+## 86. M22 Sequence 3 — LocalCore Owner / Client Placement — 2026-09-22
+
+Completed the M22 process-placement facade.
+
+New assembly:
+
+~~~text
+src/Ganglion.LocalCore/Ganglion.LocalCore.csproj
+~~~
+
+Reusable local execution/session infrastructure was moved from the LocalHost executable assembly into Ganglion.LocalCore while preserving existing public `Ganglion.LocalHost.*` namespaces for compatibility:
+
+- `GanglionLocalSession`
+- `AppendOnlyExecutionLogWriter`
+- `IExecutionLogSink` / file sink
+- `LocalSessionDefinition`
+- `LocalControlCommandHandler`
+
+`Ganglion.LocalHost.exe` is now a thin standalone Owner carrier.
+
+New application-facing facade:
+
+~~~text
+GanglionLocalCore
+~~~
+
+Explicit startup modes implemented:
+
+~~~text
+Owner
+Client
+~~~
+
+No `Auto` mode and no live ownership transfer are implemented.
+
+Owner mode:
+
+- hosts the existing authoritative LocalHost/Production/Control/Safety/Recovery path in-process;
+- exposes LocalControl v2 through the existing local named pipe;
+- acquires one exclusive local Owner lease per pipe/domain at startup.
+
+Client mode:
+
+- owns no writable execution state;
+- uses the same facade and forwards through LocalControl v2;
+- may be disposed/recreated/reconnected without changing authoritative execution state.
+
+Owner exclusivity originally used a named Semaphore, but Linux CI showed named Semaphore is unsupported there. The implementation was corrected to a cross-platform exclusive file-handle lease under the OS temp directory. Lease-file name is derived from SHA-256(pipeName); the file path/lease metadata never enters semantic identity.
+
+`ganglionctl` now references Ganglion.LocalCore instead of directly referencing Ganglion.LocalControl. LocalControl remains internal transport plumbing for Client mode.
+
+Validated equivalent placement:
+
+~~~text
+development:
+    Ganglion.LocalHost.exe   Owner
+    Ganglion.Operator.exe    future Client
+    ganglionctl              Client
+
+compact deployment:
+    Ganglion.Operator.exe    future Owner
+    ganglionctl              Client
+~~~
+
+Equivalent direct-Owner and Client/IPC Operation admission preserves:
+
+- OperationId;
+- OperationInvocationId;
+- root Spike.Sequence;
+- recovery-checkpoint bytes.
+
+Client reconnect does not mutate the authoritative checkpoint.
+
+PR:
+
+~~~text
+#30 feat: add LocalCore owner client placement
+merge SHA: 00186dd75f81dd1b7641e80abcad429221b59549
+~~~
+
+Final validation on head `5ab5835afcc15c14df68b533cc95cbd14f4f2ab4`:
+
+~~~text
+CI run 35724956306: PASS
+Cross-run Determinism run 35724956288: PASS
+Performance Characterization run 35724956300: PASS
+~~~
+
+Current M22 position:
+
+~~~text
+Sequence 1 complete
+Sequence 2 complete
+Sequence 3 complete
+next allowed work = Sequence 4
+Equipment Pilot Seed v1 tooling contract
+~~~
