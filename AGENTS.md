@@ -56,9 +56,9 @@ For M6 maintenance, use `docs/SDD/13_ADVANCED_NEURAL_SEMANTICS.md` and `docs/M6_
 
 For M7 maintenance, use `docs/SDD/14_STATIC_VERIFICATION.md` and `docs/M7_ACCEPTANCE.md` as the owning contracts. M7 remains compiler analysis only: do not change Runtime SemanticVersion 0.4, scheduler behavior, or the Safety Kernel boundary.
 
-For M8 maintenance, use `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md` as the owning contracts. The CLI remains a thin shell: do not duplicate compiler semantics, add remote deployment, or change Runtime SemanticVersion 0.4 / CompilerVersion 1.2.0.
+For M8 maintenance, use `docs/SDD/15_BUILD_AND_DEPLOYMENT_TOOLING.md` and `docs/M8_ACCEPTANCE.md` as the owning contracts. The CLI remains a thin shell: do not duplicate compiler semantics or add remote deployment. The legacy Authoring v1 compiler path remains CompilerVersion 1.2.0; M21 separately defines the Equipment v2 compiler contract.
 
-For M9 maintenance, use `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` and `docs/M9_ACCEPTANCE.md` as the owning contracts. Keep artifact integrity/compatibility separate from runtime execution. Do not add remote deployment, signatures/key management, or change Runtime 0.4 / Compiler 1.2.0 / artifact schema 2.
+For M9 maintenance, use `docs/SDD/16_DEPLOYMENT_INTEGRITY_AND_COMPATIBILITY.md` and `docs/M9_ACCEPTANCE.md` as the owning contracts. Keep artifact integrity/compatibility separate from runtime execution. Do not add remote deployment or signatures/key management. Legacy Authoring v1 artifacts remain compiler 1.2.0 / schema 2; M21 separately adds deterministic Equipment v2 schema-3 compatibility.
 
 For M10 maintenance, use `docs/SDD/17_RUNTIME_SESSION_AND_LOCAL_ACTIVATION.md` and `docs/M10_ACCEPTANCE.md` as the owning contracts. Ganglion.Hosting must stop at ActionIntent, encapsulate mutable ReferenceRuntime, use RuntimeInputGateway for SemanticInput, and must not reference Ganglion.Safety, Ganglion.Simulation, or executor/hardware implementations.
 
@@ -86,6 +86,6 @@ For M19 maintenance, use `docs/SDD/26_INDEPENDENT_ANALYSIS_PATTERN_AND_STATIC_LO
 
 M20 is complete under `docs/SDD/27_LOCAL_NAMED_PIPE_CONTROL.md` and `docs/M20_ACCEPTANCE.md`.
 
-For M21 implementation, use `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.md` and `docs/M21_ACCEPTANCE.md` as the owning contracts. M21 may add canonical Equipment semantics, Authoring v2 Equipment syntax, deterministic compiler projection, artifact schema evolution, and leaf Operation admission. It MUST NOT add a second execution engine, Procedure/Job/Alarm/Studio runtime state, overload `CorrelationSequence` as Operation identity, change Runtime SemanticVersion 0.4, or weaken Safety/recovery boundaries.
+M21 is complete. For M21 maintenance, use `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.md` and `docs/M21_ACCEPTANCE.md` as the owning contracts. Preserve canonical Equipment semantics, Authoring v2 lowering/projection, schema-3 compatibility, leaf Operation admission, Runtime SemanticVersion 0.4, and existing Safety/recovery boundaries. Do not expand M21 into Procedure/Job/Alarm/Studio runtime state or overload `CorrelationSequence` as Operation identity.
 
 No post-M21 feature expansion is authorized without its own owning SDD and acceptance contract.
