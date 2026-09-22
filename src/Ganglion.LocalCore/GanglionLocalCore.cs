@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Ganglion.LocalControl;
 using Ganglion.LocalHost;
 using Ganglion.Vendors.Virtual;
@@ -31,6 +33,7 @@ public sealed record GanglionLocalCoreResult(
     string? Error);
 
 public sealed class GanglionLocalCore
+    : IDisposable
 {
     public const string DefaultPipeName =
         LocalControlContract.DefaultPipeName;
@@ -47,10 +50,16 @@ public sealed class GanglionLocalCore
     private readonly NamedPipeLocalControlServer?
         server;
 
+    private readonly Semaphore?
+        ownerLease;
+
+    private bool disposed;
+
     private GanglionLocalCore(
         GanglionLocalCoreMode mode,
         string pipeName,
-        LocalControlCommandHandler? ownerHandler)
+        LocalControlCommandHandler? ownerHandler,
+        Semaphore? ownerLease)
     {
         if (string.IsNullOrWhiteSpace(
                 pipeName))
@@ -69,13 +78,17 @@ public sealed class GanglionLocalCore
         this.ownerHandler =
             ownerHandler;
 
+        this.ownerLease =
+            ownerLease;
+
         if (mode ==
             GanglionLocalCoreMode.Owner)
         {
-            if (ownerHandler is null)
+            if (ownerHandler is null ||
+                ownerLease is null)
             {
-                throw new ArgumentNullException(
-                    nameof(ownerHandler));
+                throw new ArgumentException(
+                    "Owner mode requires an owner handler and lease.");
             }
 
             server =
@@ -112,12 +125,26 @@ public sealed class GanglionLocalCore
         ArgumentNullException.ThrowIfNull(
             vendor);
 
-        return new GanglionLocalCore(
-            GanglionLocalCoreMode.Owner,
-            pipeName,
-            new LocalControlCommandHandler(
-                session,
-                vendor));
+        var lease =
+            AcquireOwnerLease(
+                pipeName);
+
+        try
+        {
+            return new GanglionLocalCore(
+                GanglionLocalCoreMode.Owner,
+                pipeName,
+                new LocalControlCommandHandler(
+                    session,
+                    vendor),
+                lease);
+        }
+        catch
+        {
+            lease.Release();
+            lease.Dispose();
+            throw;
+        }
     }
 
     public static GanglionLocalCore OpenClient(
@@ -126,13 +153,16 @@ public sealed class GanglionLocalCore
         new(
             GanglionLocalCoreMode.Client,
             pipeName,
-            ownerHandler: null);
+            ownerHandler: null,
+            ownerLease: null);
 
     public GanglionLocalCoreResult Execute(
         GanglionLocalCoreCommand command,
         IReadOnlyDictionary<string, string>?
             arguments = null)
     {
+        EnsureOpen();
+
         var request =
             new LocalControlRequest(
                 LocalControlContract
@@ -179,6 +209,8 @@ public sealed class GanglionLocalCore
         CancellationToken cancellationToken =
             default)
     {
+        EnsureOpen();
+
         if (Mode !=
             GanglionLocalCoreMode.Owner)
         {
@@ -189,6 +221,65 @@ public sealed class GanglionLocalCore
         server!.ServeOnce(
             ownerHandler!.Handle,
             cancellationToken);
+    }
+
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+
+        if (ownerLease is not null)
+        {
+            ownerLease.Release();
+            ownerLease.Dispose();
+        }
+    }
+
+    private void EnsureOpen()
+    {
+        if (disposed)
+        {
+            throw new ObjectDisposedException(
+                nameof(GanglionLocalCore));
+        }
+    }
+
+    private static Semaphore AcquireOwnerLease(
+        string pipeName)
+    {
+        var semaphore =
+            new Semaphore(
+                1,
+                1,
+                OwnerLeaseName(
+                    pipeName));
+
+        if (!semaphore.WaitOne(0))
+        {
+            semaphore.Dispose();
+
+            throw new InvalidOperationException(
+                $"Ganglion LocalCore domain '{pipeName}' already has an Owner.");
+        }
+
+        return semaphore;
+    }
+
+    private static string OwnerLeaseName(
+        string pipeName)
+    {
+        var hash =
+            Convert.ToHexString(
+                    SHA256.HashData(
+                        Encoding.UTF8.GetBytes(
+                            pipeName)))
+                .ToLowerInvariant();
+
+        return $"ganglion-localcore-{hash}";
     }
 
     public static string SerializeResult(
