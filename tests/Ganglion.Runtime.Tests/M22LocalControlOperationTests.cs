@@ -6,6 +6,7 @@ using Ganglion.Compiler;
 using Ganglion.Core;
 using Ganglion.Deployment;
 using Ganglion.LocalControl;
+using Ganglion.LocalCore;
 using Ganglion.LocalHost;
 using Ganglion.LogSchema;
 using Ganglion.Production;
@@ -16,6 +17,183 @@ namespace Ganglion.Runtime.Tests;
 
 public sealed class M22LocalControlOperationTests
 {
+    [Fact]
+    public void M22BC_BD_BE_BJ_LocalCoreUsesExplicitOwnerClientRoles()
+    {
+        using var fixture =
+            Fixture();
+
+        fixture.Session.Start();
+
+        var pipeName =
+            $"ganglion-m22-localcore-{Guid.NewGuid():N}";
+
+        using var owner =
+            GanglionLocalCore.OpenOwner(
+                fixture.Session,
+                fixture.Vendor,
+                pipeName);
+
+        using var client =
+            GanglionLocalCore.OpenClient(
+                pipeName);
+
+        Assert.Equal(
+            GanglionLocalCoreMode.Owner,
+            owner.Mode);
+        Assert.Equal(
+            GanglionLocalCoreMode.Client,
+            client.Mode);
+
+        Assert.Equal(
+            ["Owner", "Client"],
+            Enum.GetNames<GanglionLocalCoreMode>());
+
+        Assert.Throws<InvalidOperationException>(
+            () =>
+                GanglionLocalCore.OpenOwner(
+                    fixture.Session,
+                    fixture.Vendor,
+                    pipeName));
+
+        var publicNames =
+            typeof(GanglionLocalCore)
+                .GetMembers()
+                .Select(
+                    static member =>
+                        member.Name)
+                .ToArray();
+
+        Assert.DoesNotContain(
+            publicNames,
+            static name =>
+                name.Contains(
+                    "Transfer",
+                    StringComparison.OrdinalIgnoreCase) ||
+                name.Contains(
+                    "Failover",
+                    StringComparison.OrdinalIgnoreCase) ||
+                name.Contains(
+                    "Auto",
+                    StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task M22BF_BH_BI_OwnerAndClientPlacementsAreEquivalent()
+    {
+        using var directFixture =
+            Fixture();
+
+        using var clientFixture =
+            Fixture();
+
+        directFixture.Session.Start();
+        clientFixture.Session.Start();
+
+        var directPipe =
+            $"ganglion-m22-direct-{Guid.NewGuid():N}";
+
+        var clientPipe =
+            $"ganglion-m22-client-{Guid.NewGuid():N}";
+
+        using var directOwner =
+            GanglionLocalCore.OpenOwner(
+                directFixture.Session,
+                directFixture.Vendor,
+                directPipe);
+
+        using var clientOwner =
+            GanglionLocalCore.OpenOwner(
+                clientFixture.Session,
+                clientFixture.Vendor,
+                clientPipe);
+
+        var arguments =
+            new SortedDictionary<string, string>(
+                StringComparer.Ordinal)
+            {
+                ["operationId"] =
+                    "TransferCell::Move",
+                ["logicalTimestampNanoseconds"] =
+                    "1",
+                ["correlationSequence"] =
+                    "91",
+            };
+
+        var direct =
+            directOwner.Execute(
+                GanglionLocalCoreCommand.Operation,
+                arguments);
+
+        var serveOperation =
+            Task.Run(
+                () =>
+                    clientOwner.ServeOnce(
+                        TestContext.Current.CancellationToken),
+                TestContext.Current.CancellationToken);
+
+        using (var firstClient =
+               GanglionLocalCore.OpenClient(
+                   clientPipe))
+        {
+            var proxied =
+                firstClient.Execute(
+                    GanglionLocalCoreCommand.Operation,
+                    arguments);
+
+            await serveOperation;
+
+            Assert.True(
+                direct.Success);
+            Assert.True(
+                proxied.Success);
+
+            Assert.Equal(
+                direct.Result["operationId"],
+                proxied.Result["operationId"]);
+            Assert.Equal(
+                direct.Result["operationInvocationId"],
+                proxied.Result["operationInvocationId"]);
+            Assert.Equal(
+                direct.Result["rootSpikeSequence"],
+                proxied.Result["rootSpikeSequence"]);
+        }
+
+        Assert.Equal(
+            directFixture.Store.Bytes,
+            clientFixture.Store.Bytes);
+
+        var checkpointBeforeReconnect =
+            clientFixture.Store.Bytes!.ToArray();
+
+        var serveStatus =
+            Task.Run(
+                () =>
+                    clientOwner.ServeOnce(
+                        TestContext.Current.CancellationToken),
+                TestContext.Current.CancellationToken);
+
+        using (var reconnected =
+               GanglionLocalCore.OpenClient(
+                   clientPipe))
+        {
+            var status =
+                reconnected.Status();
+
+            await serveStatus;
+
+            Assert.True(
+                status.Success);
+            Assert.Equal(
+                ProductionHostState.Ready.ToString(),
+                status.Result["state"]);
+        }
+
+        Assert.Equal(
+            checkpointBeforeReconnect,
+            clientFixture.Store.Bytes);
+    }
+
     [Fact]
     public void M22H_V1RequestsRemainSupportedAndV1CannotInvokeOperation()
     {
