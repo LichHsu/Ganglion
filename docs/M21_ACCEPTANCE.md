@@ -1,13 +1,13 @@
 # M21 Acceptance — Equipment Semantic Slice
 
-**Status:** Approved contract — implementation in progress
+**Status:** Complete — M21-A through M21-AP accepted
 **Owning design:** `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.md`
 
 M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-9 are complete:
+Implementation sequences 1-10 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -53,9 +53,28 @@ Implementation sequences 1-9 are complete:
 - Safety allow invokes the executor and records the ActionOutcome; Safety deny produces no executor invocation/outcome;
 - equivalent runs reproduce OperationInvocationId, root Spike sequence, ActionIntentId, SafetyDecisionId, and ActionOutcome identity;
 - generated execution identities can be mapped back to canonical Operation, Observation, and direct Condition subjects through read-only projection diagnostics;
-- PR #25 CI run `35692930151` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- PR #25 CI run `35692930151` passed the representative vertical slice gate;
+- final identity/regression gates explicitly verify M21-Z, M21-O, and M21-AP;
+- final PR #25 CI run `35695603063` passed 387/387 tests plus all CLI/deployment smoke checks and the frozen v1.0.0 release-baseline smoke.
 
-These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
+These results close M21. All M21-A through M21-AP acceptance items are satisfied; no M21 stop condition was triggered.
+
+### Final acceptance audit — 2026-09-22
+
+| Acceptance | Evidence |
+| --- | --- |
+| M21-A–D | Equipment dependency contract tests, Runtime dependency audit, Runtime SemanticVersion 0.4, single existing Runtime/Control/Safety execution path |
+| M21-E–H | `EquipmentSemanticContractTests`, canonical semantic binding/hash tests |
+| M21-I–L | Authoring v2 parser tests, deterministic compiler validation/lowering tests |
+| M21-M–O | explicit `EquipmentProjection`, generated-identity reverse mapping, final path/comment/whitespace/order regression gate |
+| M21-P–R | schema-3 canonical round-trip/integrity tests, schema-2 compatibility tests, artifact/version tests |
+| M21-S–W | `EquipmentOperationAdmissionTests` including replay/checkpoint identity reproduction |
+| M21-X–Z | live correspondence tests plus explicit OperationInvocation/ActionIntent/ActionExecution identity-distinction gate |
+| M21-AA–AD | TransferCell Safety allow/deny acceptance plus unchanged M13/M16 recovery/checkpoint regression suite |
+| M21-AE–AG | existing SemanticInput/Hardware quality authority tests, including M14 Unknown/Bad-quality explicit-evidence coverage |
+| M21-AH–AJ | scope/dependency audit: no Procedure/Job/Alarm/Studio/Explorer/hardware expansion and no ExecutionLog schema reinterpretation |
+| M21-AK–AM | `EquipmentVerticalSliceTests` |
+| M21-AN–AP | CI `35695603063`: 387/387 tests, all CLI/deployment smoke checks, frozen v1.0.0 release baseline, explicit cross-run Equipment byte/identity determinism |
 
 ## Architecture boundary
 
