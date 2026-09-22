@@ -3897,3 +3897,47 @@ no post-M21 feature scope authorized
 Deferred RFC-004 and RFC-011 remain deferred. RFC-010 remains untriggered. Procedure / Job / Alarm / Studio / Explorer / target-specific optimization are not implicitly activated by M21 completion.
 
 Next repository action is review/merge of PR #25; further feature work requires a new explicit SDD + acceptance promotion.
+
+
+---
+
+## 81. Post-M21 Repository Hygiene Audit — 2026-09-22
+
+M21 is merged to `main` through PR #25.
+
+Post-merge maintenance cleanup completed:
+
+- root README now reflects M0-M21 completion, Authoring v2 / Equipment semantics, schema-3 artifacts, and the 387-test M21 closure baseline;
+- `src/README.md` includes `Ganglion.Equipment` and M0-M21 lifecycle status;
+- `docs/index.md` links the M21 Equipment SDD/acceptance contract and records maintenance-by-default;
+- `docs/DIAGRAMS.md` lifecycle now includes M20 and M21;
+- `docs/SDD/10_VERIFICATION_AND_ACCEPTANCE.md` now includes M20/M21 release gates;
+- `docs/POST_V1_DIRECTION.md` is explicitly marked as a historical M17-M19 focused direction;
+- `docs/MAINTENANCE_VALIDATION.md` baseline is M0-M21 with no implicit M22 and includes M21 compatibility guardrails;
+- `docs/ARCHITECTURE.md` now describes current modules rather than planned modules and records M21 Hosting/Control admission boundaries.
+
+Repository queue cleanup:
+
+- stale PR #14 closed as superseded by merged PR #15;
+- research PR #26 closed because RN-001 findings/limits/reopening conditions are already recorded on `main`;
+- open PR count: 0;
+- open issue count: 0.
+
+Branch hygiene:
+
+- 24 non-main branches correspond to merged PR history and are safe candidates for branch deletion;
+- `test/add-vendor-conformance-kit` is superseded by the merged conformance-suite work;
+- `research/sparse-event-benchmarks` remains useful as RN-001 validation evidence even though PR #26 is closed;
+- the available GitHub connector has no branch-delete operation, so no branch refs were deleted automatically.
+
+Current repository posture:
+
+~~~text
+M0-M21 complete
+maintenance-by-default
+deployment/hardware paused
+no open PRs/issues
+no M22 authorized
+~~~
+
+Do not treat surviving historical branch refs as active work or continuity authority. `main` repository documentation remains the source of truth.
