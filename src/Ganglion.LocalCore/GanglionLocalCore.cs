@@ -50,7 +50,7 @@ public sealed class GanglionLocalCore
     private readonly NamedPipeLocalControlServer?
         server;
 
-    private readonly Semaphore?
+    private readonly FileStream?
         ownerLease;
 
     private bool disposed;
@@ -59,7 +59,7 @@ public sealed class GanglionLocalCore
         GanglionLocalCoreMode mode,
         string pipeName,
         LocalControlCommandHandler? ownerHandler,
-        Semaphore? ownerLease)
+        FileStream? ownerLease)
     {
         if (string.IsNullOrWhiteSpace(
                 pipeName))
@@ -141,7 +141,6 @@ public sealed class GanglionLocalCore
         }
         catch
         {
-            lease.Release();
             lease.Dispose();
             throw;
         }
@@ -232,11 +231,7 @@ public sealed class GanglionLocalCore
 
         disposed = true;
 
-        if (ownerLease is not null)
-        {
-            ownerLease.Release();
-            ownerLease.Dispose();
-        }
+        ownerLease?.Dispose();
     }
 
     private void EnsureOpen()
@@ -248,25 +243,40 @@ public sealed class GanglionLocalCore
         }
     }
 
-    private static Semaphore AcquireOwnerLease(
+    private static FileStream AcquireOwnerLease(
         string pipeName)
     {
-        var semaphore =
-            new Semaphore(
-                1,
-                1,
+        var directory =
+            Path.Combine(
+                Path.GetTempPath(),
+                "ganglion-localcore");
+
+        Directory.CreateDirectory(
+            directory);
+
+        var path =
+            Path.Combine(
+                directory,
                 OwnerLeaseName(
-                    pipeName));
+                    pipeName) +
+                ".owner");
 
-        if (!semaphore.WaitOne(0))
+        try
         {
-            semaphore.Dispose();
-
-            throw new InvalidOperationException(
-                $"Ganglion LocalCore domain '{pipeName}' already has an Owner.");
+            return new FileStream(
+                path,
+                FileMode.OpenOrCreate,
+                FileAccess.ReadWrite,
+                FileShare.None,
+                1,
+                FileOptions.None);
         }
-
-        return semaphore;
+        catch (IOException exception)
+        {
+            throw new InvalidOperationException(
+                $"Ganglion LocalCore domain '{pipeName}' already has an Owner.",
+                exception);
+        }
     }
 
     private static string OwnerLeaseName(
