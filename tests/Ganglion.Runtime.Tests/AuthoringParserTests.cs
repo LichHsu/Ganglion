@@ -134,12 +134,156 @@ public sealed class AuthoringParserTests
     }
 
     [Fact]
+    public void ParsesEquipmentLanguageV2()
+    {
+        var syntax = GanglionParser.Parse(new SourceText(
+            "equipment.ganglion",
+            """
+            ganglion 2;
+
+            equipment TransferCell {
+                role Axis;
+                observation level DoorClosed on Axis;
+                observation edge StartRequested on Axis;
+                condition Ready from DoorClosed;
+                operation Move on Axis
+                    intent "MoveAxis"
+                    resource "TransferAxis"
+                    payload "Target=Process"
+                    priority -1;
+            }
+            """));
+
+        Assert.Empty(syntax.Diagnostics);
+        Assert.Equal(2, syntax.LanguageVersion);
+        Assert.Null(syntax.Module);
+
+        var equipment =
+            Assert.IsType<EquipmentSyntax>(
+                syntax.Equipment);
+
+        Assert.Equal(
+            "TransferCell",
+            equipment.Name);
+
+        Assert.Collection(
+            equipment.Declarations,
+            declaration =>
+                Assert.IsType<EquipmentRoleDeclarationSyntax>(
+                    declaration),
+            declaration =>
+            {
+                var observation =
+                    Assert.IsType<EquipmentObservationDeclarationSyntax>(
+                        declaration);
+                Assert.Equal(
+                    EquipmentObservationModeSyntax.Level,
+                    observation.Mode);
+                Assert.Equal(
+                    "Axis",
+                    observation.RoleName);
+            },
+            declaration =>
+            {
+                var observation =
+                    Assert.IsType<EquipmentObservationDeclarationSyntax>(
+                        declaration);
+                Assert.Equal(
+                    EquipmentObservationModeSyntax.Edge,
+                    observation.Mode);
+            },
+            declaration =>
+            {
+                var condition =
+                    Assert.IsType<EquipmentConditionDeclarationSyntax>(
+                        declaration);
+                Assert.Equal(
+                    "DoorClosed",
+                    condition.ObservationName);
+            },
+            declaration =>
+            {
+                var operation =
+                    Assert.IsType<EquipmentOperationDeclarationSyntax>(
+                        declaration);
+                Assert.Equal(
+                    "Axis",
+                    operation.RoleName);
+                Assert.Equal(
+                    "MoveAxis",
+                    operation.IntentType);
+                Assert.Equal(
+                    "TransferAxis",
+                    operation.Resource);
+                Assert.Equal(
+                    "Target=Process",
+                    operation.Payload);
+                Assert.Equal(
+                    "-1",
+                    operation.PriorityText);
+            });
+    }
+
+    [Fact]
+    public void EquipmentLanguageV2SyntaxIsWhitespaceAndPathIndependent()
+    {
+        const string compact =
+            """
+            ganglion 2;
+            equipment Cell {
+                role Axis;
+                observation level Ready on Axis;
+                condition CanMove from Ready;
+                operation Move on Axis intent "Move" resource "Axis" payload "P";
+            }
+            """;
+
+        const string decorated =
+            """
+            // v2 equipment source
+            ganglion 2;
+
+            equipment Cell
+            {
+                role Axis;
+
+                observation level Ready on Axis;
+
+                condition CanMove
+                    from Ready;
+
+                operation Move on Axis
+                    intent "Move"
+                    resource "Axis"
+                    payload "P";
+            }
+            """;
+
+        var left =
+            GanglionParser.Parse(
+                new SourceText(
+                    "one/equipment.ganglion",
+                    compact));
+        var right =
+            GanglionParser.Parse(
+                new SourceText(
+                    "other/equipment.ganglion",
+                    decorated));
+
+        Assert.Empty(left.Diagnostics);
+        Assert.Empty(right.Diagnostics);
+        Assert.Equal(
+            Normalize(left.Equipment!),
+            Normalize(right.Equipment!));
+    }
+
+    [Fact]
     public void ReportsUnsupportedLanguageVersion()
     {
         var syntax = GanglionParser.Parse(new SourceText(
             "version.ganglion",
             """
-            ganglion 2;
+            ganglion 3;
             module Demo {
             }
             """));
@@ -215,5 +359,26 @@ public sealed class AuthoringParserTests
                     $"connect:{connect.Name}:{connect.Source.DisplayName}:{connect.Target.DisplayName}:{connect.WeightText}:{connect.DelayText}",
 
                 _ => $"{declaration.GetType().Name}:{declaration.Name}",
+            }));
+
+    private static string Normalize(EquipmentSyntax equipment) =>
+        string.Join(
+            "|",
+            equipment.Declarations.Select(static declaration => declaration switch
+            {
+                EquipmentRoleDeclarationSyntax role =>
+                    $"role:{role.Name}",
+
+                EquipmentObservationDeclarationSyntax observation =>
+                    $"observation:{observation.Mode}:{observation.Name}:{observation.RoleName}",
+
+                EquipmentConditionDeclarationSyntax condition =>
+                    $"condition:{condition.Name}:{condition.ObservationName}",
+
+                EquipmentOperationDeclarationSyntax operation =>
+                    $"operation:{operation.Name}:{operation.RoleName}:{operation.IntentType}:{operation.Resource}:{operation.Payload}:{operation.PriorityText}",
+
+                _ =>
+                    $"{declaration.GetType().Name}:{declaration.Name}",
             }));
 }
