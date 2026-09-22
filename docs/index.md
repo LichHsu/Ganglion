@@ -49,6 +49,7 @@ flowchart LR
 | 安全邊界 | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
+| M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | 測試策略 | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
@@ -111,6 +112,7 @@ flowchart LR
 | Safety boundary | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
+| M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | Testing strategy | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
