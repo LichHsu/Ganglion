@@ -8,9 +8,8 @@
     <ProjectReference Include="../Ganglion.Safety/Ganglion.Safety.csproj" />
     <ProjectReference Include="../Ganglion.Hardware/Ganglion.Hardware.csproj" />
     <ProjectReference Include="../Ganglion.Production/Ganglion.Production.csproj" />
-    <ProjectReference Include="../Ganglion.Control/Ganglion.Control.csproj" />
     <ProjectReference Include="../Ganglion.Vendors.Virtual/Ganglion.Vendors.Virtual.csproj" />
-    <ProjectReference Include="../Ganglion.LogSchema/Ganglion.LogSchema.csproj" />
     <ProjectReference Include="../Ganglion.LocalControl/Ganglion.LocalControl.csproj" />
+    <ProjectReference Include="../Ganglion.LocalCore/Ganglion.LocalCore.csproj" />
   </ItemGroup>
 </Project>
