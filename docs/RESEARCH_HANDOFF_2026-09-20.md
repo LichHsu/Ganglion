@@ -3674,3 +3674,44 @@ validated artifact exposure
 + Deployment/Hosting schema-3 compatibility
 + read-only Equipment metadata
 ~~~
+
+
+---
+
+## 76. M21 Implementation Sequence 6 — 2026-09-22
+
+Completed:
+
+~~~text
+schema 3 .gngc
+    -> Deployment validation
+    -> optional manifest validation
+    -> RuntimeArtifactLoader
+    -> ValidatedRuntimeArtifact
+         read-only Equipment metadata
+~~~
+
+Rules:
+
+- schema 2 remains authoring v1 compatibility;
+- schema 3 is accepted with authoring v2 Equipment artifacts;
+- deployment manifests carry the artifact's actual compiled schema version;
+- validated schema 3 artifacts expose immutable EquipmentDefinition / EquipmentDefinitionVersion / EquipmentProjection;
+- schema 2 exposes no fabricated Equipment metadata;
+- Ganglion.Runtime still has no Ganglion.Equipment dependency.
+
+Validation:
+
+- CI run `35683185641`: PASS
+- full dotnet test: PASS
+- CLI/deployment smoke: PASS
+- frozen release baseline smoke: PASS
+
+Next:
+
+~~~text
+Sequence 7
+leaf Operation admission
++ SemanticInput ingress
++ deterministic OperationInvocationId
+~~~
