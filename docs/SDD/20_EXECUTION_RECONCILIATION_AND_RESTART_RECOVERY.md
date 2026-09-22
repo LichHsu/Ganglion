@@ -440,3 +440,19 @@ M13 does not implement:
 11. M13 acceptance tests
 12. docs synchronization
 ```
+
+## M22 additive leaf-Operation admission
+
+M22 may expose the already-defined M21 leaf Operation admission through `GanglionLifecycleControlSession`.
+
+Normative rules:
+
+- admission is permitted only while `ControlSessionState.Active`;
+- admission is rejected while Reconciling, Faulted, or Stopped;
+- the lifecycle session delegates to the existing hosted `SubmitOperation(OperationId, NcsTime, correlation?)`;
+- `CorrelationSequence` remains context only and never defines OperationInvocation identity;
+- the resulting root Spike is part of the ordinary RuntimeSession checkpoint;
+- M22 adds no Operation-invocation persistence table or new recovery-checkpoint field;
+- restored execution continues to derive deterministic next identities from existing Runtime state.
+
+This is an additive post-v1 control surface and does not change RecoveryContractVersion 1 or the frozen v1.0.0 matrix.
