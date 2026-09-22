@@ -111,11 +111,11 @@ If seed and compiled artifact disagree, the compiled canonical artifact is autho
 Existing commands remain:
 
 ~~~text
-ganglion compile
-ganglion verify
+ganglion compile <input...> --output <file.gngc>
+ganglion verify <input...>
 ~~~
 
-They MUST detect the parsed Authoring language version deterministically.
+They MUST detect the parsed Authoring language version deterministically before selecting a compiler path.
 
 Routing:
 
@@ -133,60 +133,160 @@ Mixed language-version compilation is unsupported in M22 and MUST fail determini
 
 The CLI MUST remain a thin shell over compiler contracts; it MUST NOT duplicate parser/binder/lowering semantics.
 
+M22 adds exactly these seed/generation commands:
+
+~~~text
+ganglion seed --equipment <EquipmentName> --output <file.seed.json>
+ganglion generate <file.seed.json> --output-dir <directory>
+~~~
+
+`seed` writes one deterministic UTF-8 Equipment Pilot Seed v1 template with the supplied Equipment name and empty role/observation/condition/operation collections.
+
+`generate` validates one seed and produces the outputs defined in section 8. It MUST invoke existing Authoring/Compiler/Deployment APIs rather than duplicate their semantics.
+
 ### 6.2 Local control Operation command
 
-`Ganglion.LocalControl` gains one explicit leaf-Operation command consumed by `ganglionctl` and the future operator UI.
+M22 advances the local-control wire contract to version `2`. Version 1 requests remain accepted with their M20 command set unchanged.
 
-Conceptual request:
+Version 2 adds:
 
 ~~~text
 operation
-    operationId
-    logicalTimestampNanoseconds
-    correlationSequence?   // context only
+describe
 ~~~
+
+`operation` arguments are exactly:
+
+~~~text
+operationId
+logicalTimestampNanoseconds
+correlationSequence?   // optional context only
+~~~
+
+A successful response includes:
+
+~~~text
+operationId
+operationInvocationId
+rootSpikeSequence
+~~~
+
+plus the existing health fields.
+
+`describe` accepts no arguments and is read-only. Its exact response DTO/encoding MUST be specified before Sequence 8 implementation if the existing string-map envelope is insufficient; implementation MUST NOT invent a representation ad hoc.
 
 Mapping:
 
 ~~~text
 LocalControl request
     -> LocalHost
-    -> existing GanglionLocalSession / Control
-    -> SubmitOperation(OperationId, logical time, correlation?)
-    -> existing M21 admission path
+    -> GanglionLocalSession.SubmitOperation
+    -> GanglionProductionHost.SubmitOperation
+    -> GanglionLifecycleControlSession.SubmitOperation
+    -> existing M21 RuntimeSession SubmitOperation
 ~~~
 
 The command MUST NOT construct ActionIntent directly.
 
+The lifecycle/production path is additive post-v1 composition:
+
+- lifecycle admission is allowed only while Control is Active, never while Reconciling/Faulted/Stopped;
+- Production admission is allowed only while ProductionHost is Ready;
+- Production MUST persist the ordinary recovery checkpoint after successful admission and before returning success;
+- checkpoint persistence failure is fail-stop under the existing Production fault boundary;
+- LocalHost records the admitted `SemanticInput(kind=OperationInvocation)` using existing immutable-log record semantics; M22 adds no new ExecutionLog record type;
+- OperationInvocationId remains reconstructible from OperationId + admitted root Spike.Sequence and does not add a new recovery store.
+
+These rules are also recorded as M22 addenda in the owning Control/Production/LocalHost SDDs.
+
 ## 7. Equipment Pilot Seed v1
 
-The seed is deterministic tooling input intended to describe one reproducible software pilot.
+The seed is deterministic UTF-8 JSON tooling input intended to describe one reproducible software pilot.
 
-Minimum conceptual content:
+The v1 top-level property set is fixed:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "equipment": {
+    "name": "Stocker",
+    "roles": [],
+    "observations": [],
+    "conditions": [],
+    "operations": []
+  },
+  "virtualSignals": [],
+  "safety": {
+    "policyVersion": "stocker-safety-1",
+    "requiredTrueFacts": [],
+    "contextVersion": "stocker-context-1",
+    "observedAtNanoseconds": 0,
+    "validUntilNanoseconds": 9223372036854775807,
+    "operatingMode": "Simulation",
+    "facts": {}
+  },
+  "localHost": {
+    "connectionGeneration": 1,
+    "initialLogicalTimeNanoseconds": 0,
+    "maxTimestampStepsPerRun": 4096,
+    "controlPipeName": "ganglion-local"
+  },
+  "analysis": {
+    "sourceVersion": 1,
+    "profileId": "Stocker.acceptance",
+    "rules": []
+  }
+}
+~~~
+
+Element contracts:
 
 ~~~text
-schemaVersion
-equipment
-roles[]
-observations[]
-conditions[]
-operations[]
-virtualSignals[]
-safety
-pilotScenarios[]
-analysisExpectations[]
+equipment.roles[]:
+    id
+
+equipment.observations[]:
+    id
+    roleId
+    mode                    // "level" | "edge"
+
+equipment.conditions[]:
+    id
+    sourceObservationId
+
+equipment.operations[]:
+    id
+    roleId
+    intentType
+    resource
+    payload
+    priority
+
+virtualSignals[]:
+    observationId
+    signalId
+    initialValue
+    initialQuality          // "Good" | "Unknown" | "Bad"
+    initialCorrelationSequence?  // UInt64 or null
 ~~~
+
+`analysis.rules` uses the existing M19 Analysis Source v1 rule object contract verbatim (`Forbid`, `RequireCount`, `Before`, `EventuallyAfter`, `MaxOpen`). M22 MUST NOT invent a second analysis-rule language. Generated `.gnga` is the canonical source-version/profile/rules projection of this seed section.
 
 Required rules:
 
 - `schemaVersion = 1`;
 - IDs are explicit and stable;
-- declaration order MUST NOT affect generated semantic identity;
+- unknown properties are rejected in v1 rather than silently ignored;
+- declaration order MUST NOT affect generated semantic/artifact identity;
 - no wall-clock values or random identifiers;
 - virtual signal entries refer to canonical Observation IDs, not generated neurons;
+- every Observation used by the Virtual Vendor has exactly one `virtualSignals` entry in the first pilot;
 - safety entries describe only existing Safety facts/policy inputs;
-- scenarios contain explicit logical timestamps;
+- `localHost.connectionGeneration` is non-zero;
+- all logical-time values are explicit signed Int64 nanoseconds;
 - unsupported M21 semantics fail generation.
+
+The seed intentionally contains no Procedure, Job, inventory-state machine, retry policy, generated neuron ID, compiled binding ID, artifact hash, or Runtime state.
 
 The first accepted seed represents the real stocker pilot:
 
@@ -204,7 +304,7 @@ The stocker physical inventory/layout may appear as tooling/presentation data, b
 
 Generation from the same normalized seed MUST produce byte-identical generated text/configuration outputs.
 
-The generated pilot directory contains, at minimum:
+The generated pilot directory contains exactly these required files in v1 (additional human documentation is allowed but is not generated identity):
 
 ~~~text
 <equipment>.ganglion
@@ -212,8 +312,10 @@ The generated pilot directory contains, at minimum:
 <equipment>.gngm
 local-host.json
 <equipment>.gnga
-pilot-scenarios.json
+operator-ui.json
 ~~~
+
+`operator-ui.json` is a derived presentation descriptor generated from the compiled EquipmentDefinition/EquipmentProjection and bound to the exact ArtifactVersion. It is not semantic authority.
 
 Generation sequence:
 
@@ -224,7 +326,8 @@ seed
  -> create manifest
  -> read EquipmentProjection
  -> derive Virtual Vendor / LocalHost bindings
- -> emit analysis source + pilot scenarios
+ -> emit Analysis Source v1 from seed.analysis
+ -> emit artifact-bound operator-ui.json from canonical Equipment metadata
 ~~~
 
 LocalHost signal configuration MUST be derived from Observation projection fields:
@@ -235,6 +338,18 @@ LocalHost signal configuration MUST be derived from Observation projection field
 - unknown-quality source neuron.
 
 A user MUST NOT need to type those generated identities manually.
+
+Generated filenames/paths are deterministic:
+
+~~~text
+artifactPath      = <equipment>.gngc
+manifestPath      = <equipment>.gngm
+checkpointPath    = <equipment>.checkpoint.json
+executionLogPath  = <equipment>.gnglog
+outcomeFeedback.bindingId = <EquipmentName>::$outcome-feedback
+~~~
+
+These path/default values are tooling configuration only and do not enter EquipmentDefinitionVersion, NetworkVersion, ArtifactVersion, Runtime identity, or OperationInvocationId.
 
 ## 9. Pilot validation layers
 
@@ -291,7 +406,9 @@ LocalHost
        -> Production / Control / Safety
 ~~~
 
-The UI is metadata-driven. It SHOULD render available Roles / Observations / Conditions / leaf Operations from canonical Equipment metadata instead of hard-coding the stocker UI as semantic authority.
+The UI is metadata-driven. It MUST render available Roles / Observations / Conditions / leaf Operations from the generated `operator-ui.json`, which itself is derived from canonical compiled Equipment metadata and bound to the exact ArtifactVersion.
+
+Before enabling mutating controls, the UI MUST compare the descriptor ArtifactVersion with the active LocalHost ArtifactVersion returned through LocalControl status/description. A mismatch disables operation/signal controls and is shown explicitly.
 
 Minimum UI capabilities:
 
