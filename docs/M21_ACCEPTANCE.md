@@ -7,7 +7,7 @@ M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-7 are complete:
+Implementation sequences 1-8 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -41,7 +41,13 @@ Implementation sequences 1-7 are complete:
 - `OperationInvocationId` is derived only from `OperationId + root Spike.Sequence`; caller `CorrelationSequence` remains contextual only;
 - repeated invocations receive distinct identities, while equivalent replay/checkpoint restore reproduces the same next invocation identity;
 - unknown Operations and schema-2 artifacts fail before Runtime mutation;
-- PR #25 CI run `35687528637` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- Hosting exposes read-only `OperationInvocationCorrespondence` diagnostics without adding a second history store;
+- `ExplainOperationInvocation` reconstructs Operation -> root Spike -> generated action Spike -> ActionIntent from validated projection plus retained Runtime causality;
+- `ExplainActionIntent` deterministically maps an ActionIntent back to one owning Operation invocation and rejects missing/ambiguous roots instead of guessing;
+- `GetOperationProjection` exposes the executable identities implementing a canonical Operation;
+- shared `CorrelationSequence` values across distinct Operations do not affect causal attribution;
+- correspondence reconstructs after checkpoint restore from existing snapshot/causal evidence;
+- PR #25 CI run `35690415123` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
 
 These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
 
