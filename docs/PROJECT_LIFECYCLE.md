@@ -17,7 +17,7 @@ Ganglion's implemented lifecycle is complete through M21. M22 is promoted only u
 | Post-v1 completion | M17-M19 | Replaceable vendor adapter, Virtual Vendor, local executable, immutable execution evidence, and independent offline verification |
 | Focused local control | M20 | Local named-pipe process separation and thin `ganglionctl` client |
 | Equipment semantic evolution | M21 | Equipment-first Authoring v2, canonical semantics, deterministic lowering/projection, schema-3 artifacts, leaf Operation admission, live correspondence, and Safety-gated vertical slice complete |
-| Equipment usability pilot | M22 | Documentation-first CLI/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot; implementation not started |
+| Equipment usability pilot | M22 | Documentation-first CLI/LocalCore Owner-Client placement/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot; implementation not started |
 
 ## M19 closure gate
 
