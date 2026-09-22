@@ -7,7 +7,7 @@ M21 is accepted only when all items below pass.
 
 ### Current implementation evidence
 
-Implementation sequences 1-2 are complete:
+Implementation sequences 1-3 are complete:
 
 - `Ganglion.Equipment` exists as a BCL-only project;
 - typed Equipment Definition/Role/Observation/Condition/Operation/OperationInvocation identities exist;
@@ -16,7 +16,11 @@ Implementation sequences 1-2 are complete:
 - contract tests cover M21-A, M21-B, M21-E, M21-F, and the identity portion of M21-T;
 - Authoring Language v2 parses the bounded Equipment-first Role/Observation/Condition/leaf Operation syntax while v1 remains compatible;
 - Compiler 1.2.0 rejects v2 deterministically until Equipment compilation is implemented;
-- PR #25 CI run `35676766794` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
+- v2 semantic binding validates duplicate subjects and unknown Role/Observation references;
+- canonical Equipment subjects/relations are deterministically ordered;
+- `EquipmentDefinitionVersion` is SHA-256 over canonical semantic content and ignores source path/whitespace/declaration order;
+- Operation intent/resource/payload/priority are included in canonical semantics;
+- PR #25 CI run `35677796388` passed restore, full `dotnet test`, all deployment/CLI smoke checks, and release-baseline smoke.
 
 These results do not mark M21 complete; compiler/artifact/admission/vertical-slice acceptance items remain open.
 
