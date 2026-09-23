@@ -6,6 +6,7 @@ using Ganglion.Cli;
 using Ganglion.Core;
 using Ganglion.Hardware;
 using Ganglion.LocalHost;
+using Ganglion.LogSchema;
 using Ganglion.Production;
 using Ganglion.Safety;
 using Ganglion.Vendors.Virtual;
@@ -315,6 +316,474 @@ public sealed class M22StockerPilotTests : IDisposable
         }
     }
 
+    [Fact]
+    public void M22AB_AC_AllowedStockerObservationConditionAndOperationUseExistingPaths()
+    {
+        var generated =
+            EquipmentProjectGenerator.Generate(
+                LoadCommittedSeed());
+
+        WriteGeneratedProject(
+            generated);
+
+        var configuration =
+            LoadLocalHostConfiguration();
+
+        var vendor =
+            Assert.IsType<VirtualVendorAdapter>(
+                Invoke(
+                    configuration,
+                    "CreateVirtualVendor"));
+
+        var safetyKernel =
+            Assert.IsAssignableFrom<ISafetyKernel>(
+                Invoke(
+                    configuration,
+                    "CreateSafetyKernel"));
+
+        var safetyContext =
+            Assert.IsType<SafetyContextSnapshot>(
+                Invoke(
+                    configuration,
+                    "CreateSafetyContext"));
+
+        var outcomeFeedback =
+            Assert.IsType<OutcomeFeedbackBinding>(
+                Invoke(
+                    configuration,
+                    "CreateOutcomeFeedback"));
+
+        var maxSteps =
+            (int)GetProperty(
+                configuration,
+                "MaxTimestampStepsPerRun");
+
+        var sink =
+            new MemoryLogSink();
+
+        using var log =
+            new AppendOnlyExecutionLogWriter(
+                sink);
+
+        using var session =
+            new GanglionLocalSession(
+                new LocalSessionDefinition(
+                    Encoding.UTF8.GetBytes(
+                        GeneratedFile(
+                            generated,
+                            "Stocker.gngc")),
+                    Encoding.UTF8.GetBytes(
+                        GeneratedFile(
+                            generated,
+                            "Stocker.gngm")),
+                    outcomeFeedback,
+                    safetyContext,
+                    maxSteps),
+                safetyKernel,
+                vendor,
+                new FileRecoveryCheckpointStore(
+                    Path.Combine(
+                        root,
+                        "allowed.checkpoint.json")),
+                log);
+
+        Assert.Equal(
+            ProductionHostState.Ready,
+            session.Start().State);
+
+        Assert.Equal(
+            HardwareIngressStatus.Accepted,
+            session.ConnectVendor(
+                1,
+                NcsTime.Zero).Status);
+
+        vendor.SetBoolean(
+            new HardwareSignalId(
+                "x-axis-ready"),
+            false,
+            ObservationQuality.Good,
+            new NcsTime(1),
+            101);
+
+        var frame =
+            Assert.Single(
+                session.DrainVendorFrames());
+
+        Assert.Equal(
+            HardwareIngressStatus.Accepted,
+            frame.Status);
+
+        var projection =
+            generated.Artifact
+                .EquipmentProjection!;
+
+        var observation =
+            Assert.Single(
+                projection.Observations,
+                item =>
+                    item.ObservationId.Value ==
+                    "Stocker::XAxisReady");
+
+        var condition =
+            Assert.Single(
+                projection.Conditions,
+                item =>
+                    item.ConditionId.Value ==
+                    "Stocker::XAxisReadyCondition");
+
+        Assert.Equal(
+            observation.ObservationId,
+            condition.SourceObservationId);
+        Assert.Equal(
+            observation.TrueSourceNeuronId,
+            condition.PositiveEvidenceNeuronId);
+        Assert.Equal(
+            observation.FalseSourceNeuronId,
+            condition.NegativeEvidenceNeuronId);
+        Assert.Equal(
+            observation.UnknownQualitySourceNeuronId,
+            condition.UnknownEvidenceNeuronId);
+
+        var admission =
+            session.SubmitOperation(
+                new Ganglion.Equipment.OperationId(
+                    "Stocker::MoveX"),
+                new NcsTime(2),
+                102);
+
+        var run =
+            session.RunUntilQuiescent();
+
+        Assert.Equal(
+            "Stocker::MoveX",
+            admission.OperationId.Value);
+        Assert.NotEmpty(
+            run.Steps);
+        Assert.Equal(
+            1,
+            vendor.ExternalCreateCount);
+
+        var records =
+            ParseRecords(
+                sink.Bytes);
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.SemanticInputAccepted &&
+                record.Attributes.TryGetValue(
+                    "bindingId",
+                    out var bindingId) &&
+                bindingId ==
+                    "Stocker::XAxisReady::$observation:input");
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.SafetyDecision &&
+                record.Attributes["allowed"] ==
+                    "true");
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.ActionDispatched);
+    }
+
+    [Fact]
+    public void M22AC_DeniedStockerOperationCannotDispatch()
+    {
+        var seed =
+            LoadCommittedSeed();
+
+        var deniedSeed =
+            seed with
+            {
+                Safety =
+                    seed.Safety with
+                    {
+                        ContextVersion =
+                            "stocker-context-denied",
+                        Facts =
+                            new Dictionary<string, bool>(
+                                StringComparer.Ordinal)
+                            {
+                                ["EmergencyStopHealthy"] =
+                                    true,
+                                ["PermitMotion"] =
+                                    false,
+                            },
+                    },
+            };
+
+        var generated =
+            EquipmentProjectGenerator.Generate(
+                deniedSeed);
+
+        WriteGeneratedProject(
+            generated);
+
+        var configuration =
+            LoadLocalHostConfiguration();
+
+        var vendor =
+            Assert.IsType<VirtualVendorAdapter>(
+                Invoke(
+                    configuration,
+                    "CreateVirtualVendor"));
+
+        var sink =
+            new MemoryLogSink();
+
+        using var log =
+            new AppendOnlyExecutionLogWriter(
+                sink);
+
+        using var session =
+            new GanglionLocalSession(
+                new LocalSessionDefinition(
+                    Encoding.UTF8.GetBytes(
+                        GeneratedFile(
+                            generated,
+                            "Stocker.gngc")),
+                    Encoding.UTF8.GetBytes(
+                        GeneratedFile(
+                            generated,
+                            "Stocker.gngm")),
+                    Assert.IsType<OutcomeFeedbackBinding>(
+                        Invoke(
+                            configuration,
+                            "CreateOutcomeFeedback")),
+                    Assert.IsType<SafetyContextSnapshot>(
+                        Invoke(
+                            configuration,
+                            "CreateSafetyContext")),
+                    (int)GetProperty(
+                        configuration,
+                        "MaxTimestampStepsPerRun")),
+                Assert.IsAssignableFrom<ISafetyKernel>(
+                    Invoke(
+                        configuration,
+                        "CreateSafetyKernel")),
+                vendor,
+                new FileRecoveryCheckpointStore(
+                    Path.Combine(
+                        root,
+                        "denied.checkpoint.json")),
+                log);
+
+        session.Start();
+        session.ConnectVendor(
+            1,
+            NcsTime.Zero);
+
+        session.SubmitOperation(
+            new Ganglion.Equipment.OperationId(
+                "Stocker::MoveY"),
+            new NcsTime(1),
+            201);
+
+        session.RunUntilQuiescent();
+
+        Assert.Equal(
+            0,
+            vendor.ExternalCreateCount);
+
+        var records =
+            ParseRecords(
+                sink.Bytes);
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.SafetyDecision &&
+                record.Attributes["allowed"] ==
+                    "false");
+
+        Assert.DoesNotContain(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.ActionDispatched);
+    }
+
+    [Fact]
+    public void M22AD_RestartRecoveryPreservesExecutionIdentityWithoutDuplicateDispatch()
+    {
+        var generated =
+            EquipmentProjectGenerator.Generate(
+                LoadCommittedSeed());
+
+        WriteGeneratedProject(
+            generated);
+
+        var configuration =
+            LoadLocalHostConfiguration();
+
+        var vendor =
+            Assert.IsType<VirtualVendorAdapter>(
+                Invoke(
+                    configuration,
+                    "CreateVirtualVendor"));
+
+        var checkpointPath =
+            Path.Combine(
+                root,
+                "recovery.checkpoint.json");
+
+        var firstSink =
+            new MemoryLogSink();
+
+        using (var firstLog =
+               new AppendOnlyExecutionLogWriter(
+                   firstSink))
+        using (var first =
+               CreateSession(
+                   generated,
+                   configuration,
+                   vendor,
+                   checkpointPath,
+                   firstLog))
+        {
+            Assert.Equal(
+                ProductionHostState.Ready,
+                first.Start().State);
+
+            first.ConnectVendor(
+                1,
+                NcsTime.Zero);
+
+            first.SubmitOperation(
+                new Ganglion.Equipment.OperationId(
+                    "Stocker::MoveZ"),
+                new NcsTime(1),
+                301);
+
+            first.RunUntilQuiescent();
+
+            Assert.Equal(
+                1,
+                vendor.ExternalCreateCount);
+            Assert.Single(
+                vendor.Executions);
+
+            first.Stop();
+        }
+
+        var receiptBefore =
+            Assert.Single(
+                vendor.Executions);
+
+        var secondSink =
+            new MemoryLogSink();
+
+        using var secondLog =
+            new AppendOnlyExecutionLogWriter(
+                secondSink);
+
+        using var restarted =
+            CreateSession(
+                generated,
+                configuration,
+                vendor,
+                checkpointPath,
+                secondLog);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Start().State);
+
+        var reconciliation =
+            restarted.Reconcile();
+
+        Assert.Equal(
+            Ganglion.Control.ActionLifecycleReconciliationStatus.Pending,
+            reconciliation.Status);
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Health.State);
+        Assert.Equal(
+            1,
+            vendor.ExternalCreateCount);
+
+        var receiptAfter =
+            Assert.Single(
+                vendor.Executions);
+
+        Assert.Equal(
+            receiptBefore.ExecutionId,
+            receiptAfter.ExecutionId);
+        Assert.Equal(
+            receiptBefore.IntentId,
+            receiptAfter.IntentId);
+        Assert.Equal(
+            receiptBefore.CorrelationSequence,
+            receiptAfter.CorrelationSequence);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Health.State);
+        Assert.Equal(
+            1,
+            vendor.ExternalCreateCount);
+        Assert.Single(
+            reconciliation.QueriedExecutionIds);
+        Assert.Equal(
+            receiptBefore.ExecutionId,
+            reconciliation.QueriedExecutionIds[0]);
+    }
+
+    private GanglionLocalSession CreateSession(
+        GeneratedEquipmentProject generated,
+        object configuration,
+        VirtualVendorAdapter vendor,
+        string checkpointPath,
+        AppendOnlyExecutionLogWriter log) =>
+        new(
+            new LocalSessionDefinition(
+                Encoding.UTF8.GetBytes(
+                    GeneratedFile(
+                        generated,
+                        "Stocker.gngc")),
+                Encoding.UTF8.GetBytes(
+                    GeneratedFile(
+                        generated,
+                        "Stocker.gngm")),
+                Assert.IsType<OutcomeFeedbackBinding>(
+                    Invoke(
+                        configuration,
+                        "CreateOutcomeFeedback")),
+                Assert.IsType<SafetyContextSnapshot>(
+                    Invoke(
+                        configuration,
+                        "CreateSafetyContext")),
+                (int)GetProperty(
+                    configuration,
+                    "MaxTimestampStepsPerRun")),
+            Assert.IsAssignableFrom<ISafetyKernel>(
+                Invoke(
+                    configuration,
+                    "CreateSafetyKernel")),
+            vendor,
+            new FileRecoveryCheckpointStore(
+                checkpointPath),
+            log);
+
+    private static ExecutionLogRecord[] ParseRecords(
+        byte[] bytes) =>
+        Encoding.UTF8.GetString(
+                bytes)
+            .Split(
+                '\n',
+                StringSplitOptions.RemoveEmptyEntries)
+            .Select(
+                ExecutionLogCanonical.Deserialize)
+            .ToArray();
+
     private static EquipmentPilotSeedDocument LoadCommittedSeed()
     {
         var path =
@@ -425,9 +894,19 @@ public sealed class M22StockerPilotTests : IDisposable
     private sealed class MemoryLogSink
         : IExecutionLogSink
     {
+        private readonly List<byte>
+            bytes = [];
+
+        public byte[] Bytes =>
+            bytes.ToArray();
+
         public void Append(
-            ReadOnlySpan<byte> bytes)
+            ReadOnlySpan<byte> value)
         {
+            foreach (var item in value)
+            {
+                bytes.Add(item);
+            }
         }
 
         public void Dispose()
