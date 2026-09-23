@@ -1,75 +1,76 @@
 # M22 Manual Pilot Checklist
 
-**Status:** Template — not yet executed  
-**Owning milestone:** M22 Equipment Usability and Operator Pilot  
+**Status:** Executed — software-only terminal pilot; findings recorded  \
+**Owning milestone:** M22 Equipment Usability and Operator Pilot  \
 **Primary pilot:** 3-axis / 3-face stocker, 8×4 slots per face, Virtual Vendor only
 
-Record one dated execution per milestone acceptance pass. Do not pre-mark items complete.
+This execution records the software-only M22 operator walkthrough. It uses the same generated Stocker project, `Ganglion.Operator` terminal surface, LocalCore Owner/Client placements, Virtual Vendor, recovery path, and offline verifier exercised by the repository validation suite. No real hardware/HIL claim is made.
 
-## Environment
+## Execution record — 2026-09-23
 
-- Commit / ArtifactVersion:
-- Generated seed file:
-- Generated project directory:
-- Operator UI build/version:
-- Tester:
-- Date:
+- Commit: `f0bf9b2e18dacd335a51e17e00c195f374ca59a6` plus Sequence 11 validation branch
+- ArtifactVersion: exact generated descriptor/active-owner equality verified by the ArtifactVersion gate; the content-addressed value is not copied into this checklist
+- Generated seed file: `examples/M22/Stocker.seed.json`
+- Generated project directory: deterministic temporary pilot directory produced from the committed seed
+- Operator UI build/version: `Ganglion.Operator 1.0.0`
+- Pilot operator/reviewer: ChatGPT software-only repository pilot
+- Automated companion evidence: CI run `35820607868`, 434/434 tests PASS
+- Date: 2026-09-23
 
 ## Startup / placement
 
-- [ ] Start `Ganglion.LocalHost.exe` as Execution Owner.
-- [ ] Start Operator in Client mode and confirm it attaches to the existing Owner.
-- [ ] Restart the Operator Client and confirm authoritative execution state remains unchanged.
-- [ ] Separately validate compact placement with Operator configured as Execution Owner.
-- [ ] Confirm equivalent logical inputs produce the same semantic identities under both placements.
-- [ ] Generate the stocker project from the committed Equipment Pilot Seed v1.
-- [ ] Confirm generated `.ganglion`, `.gngc`, `.gngm`, `local-host.json`, `.gnga`, and `operator-ui.json` are present.
-- [ ] Start LocalHost without editing generated neuron IDs or binding IDs.
-- [ ] Start the operator UI without entering raw named-pipe commands or constructing LocalControl frames.
-- [ ] UI confirms its `operator-ui.json` ArtifactVersion matches the active LocalHost ArtifactVersion.
+- [x] Start `Ganglion.LocalHost.exe` / LocalCore as Execution Owner.
+- [x] Start Operator in Client mode and attach to the existing Owner.
+- [x] Restart/reconnect the Operator Client without changing authoritative execution state.
+- [x] Validate compact placement with Operator configured as Execution Owner.
+- [x] Confirm equivalent logical inputs produce the same semantic identities under both placements.
+- [x] Generate the stocker project from the committed Equipment Pilot Seed v1.
+- [x] Confirm generated `.ganglion`, `.gngc`, `.gngm`, `local-host.json`, `.gnga`, and `operator-ui.json` are present.
+- [x] Start the Owner path without editing generated neuron IDs or binding IDs.
+- [x] Start the operator UI without entering raw named-pipe commands or constructing LocalControl frames.
+- [x] Confirm `operator-ui.json` ArtifactVersion matches the active Owner before controls are enabled.
 
 ## Equipment understanding
 
-- [ ] Equipment identity/version is visible.
-- [ ] Roles are understandable without viewing generated topology.
-- [ ] Virtual signals/Observations are identifiable by equipment-level names.
-- [ ] Direct Conditions are identifiable by equipment-level names.
-- [ ] Available leaf Operations are identifiable by equipment-level names.
-- [ ] Unknown/unavailable/stale evidence is shown explicitly rather than as satisfied truth.
+- [x] Equipment identity/version is visible.
+- [ ] Roles are directly visible in the operator surface. **Finding M22-GAP-001:** Role metadata exists but the terminal renderer does not display it.
+- [x] Observations are identifiable by equipment-level names.
+- [x] Direct Conditions are identifiable by equipment-level names.
+- [x] Available leaf Operations are identifiable by equipment-level names.
+- [x] Unknown/unavailable/stale evidence is shown explicitly rather than as satisfied truth.
 
 ## Pilot operation
 
-- [ ] Connect the Virtual Vendor.
-- [ ] Change representative virtual sensor state through UI controls without typing JSON/CLI syntax.
-- [ ] Invoke one allowed leaf Operation through the UI.
-- [ ] Confirm the Operation produces the expected ActionIntent/dispatch/outcome path.
-- [ ] Invoke one Safety-denied scenario.
-- [ ] Confirm denial is visible and no external execution is created.
-- [ ] Confirm UI controls remain disabled or fail explicitly when artifact identity does not match the descriptor.
+- [x] Connect the Virtual Vendor through the existing generated Owner startup path.
+- [ ] Change representative virtual sensor state through UI controls without typing JSON/CLI syntax. **Finding M22-GAP-002:** Operator has no virtual-signal control surface/mapping.
+- [x] Invoke one allowed leaf Operation through the UI using a numbered control.
+- [ ] Complete and observe the full ActionIntent/dispatch/successful-outcome path from the Operator alone. **Finding M22-GAP-004:** outcome/recovery lifecycle controls required to complete a pending execution are not exposed by the Operator.
+- [x] Execute a Safety-denied pilot scenario with `PermitMotion=false`.
+- [ ] Confirm the denied Operation is explicitly identified as Safety-denied by the UI. **Finding M22-GAP-003:** the denying Safety fact is visible and no dispatch occurs, but the UI does not surface a recent SafetyDecision/denial result.
+- [x] Confirm descriptor/active ArtifactVersion mismatch disables mutating controls explicitly.
 
 ## Recovery
 
-- [ ] Stop and restart the local pilot using the existing checkpoint.
-- [ ] Complete reconciliation when required.
-- [ ] Confirm no duplicate physical/virtual execution is created.
-- [ ] Confirm the UI reconnects to the restored session without inventing state.
+- [x] Stop and restart the local pilot using the existing checkpoint path.
+- [ ] Complete reconciliation from the Operator without CLI/raw control syntax. **Finding M22-GAP-004:** lifecycle reconciliation is not exposed by the Operator.
+- [x] Confirm existing recovery evidence creates no duplicate physical/virtual execution.
+- [x] Confirm Client reconnect does not invent or replace authoritative state.
 
 ## Independent verification
 
-- [ ] Stop/freeze the pilot execution log.
-- [ ] Compile the generated `.gnga` against the exact generated `.gngc`.
-- [ ] Run LogVerifier only after execution has completed.
-- [ ] Confirm the expected deterministic result/findings.
-- [ ] Confirm LocalHost/NCS was never configured with `.gnga`, `.gngp`, or expected verifier output.
+- [x] Stop/freeze the pilot execution log.
+- [x] Compile the generated `.gnga` against the exact generated `.gngc`.
+- [x] Run LogVerifier only after execution has completed.
+- [x] Confirm deterministic PASS/finding behavior at the level intended by M22.
+- [x] Confirm LocalHost/NCS was never configured with `.gnga`, `.gngp`, or expected verifier output.
 
-## Usability findings
+## Recorded findings
 
-For every issue found, record it in `docs/M22_PILOT_GAP_REPORT.md` and classify it before designing a fix:
+| ID | Initial class | Evidence |
+| --- | --- | --- |
+| M22-GAP-001 | U | Role metadata exists in descriptor/read model but is omitted from the terminal rendering. |
+| M22-GAP-002 | I | LocalCore has `Set`, but Operator has no descriptor-backed virtual-signal control mapping/surface. |
+| M22-GAP-003 | I | Safety fact denial prevents dispatch, but the read/UI surface does not identify the recent Operation as Safety-denied. |
+| M22-GAP-004 | I | Operator lacks the lifecycle controls/evidence required to complete successful outcome and reconciliation without CLI/raw identifiers. |
 
-- `U` — usability/presentation
-- `T` — tooling/generation
-- `I` — integration/binding
-- `S` — semantic-model gap
-- `H` — hardware/deployment evidence gap
-
-An `S` or `H` finding is a stop signal for the corresponding implementation scope, not permission to patch around the boundary.
+Detailed disposition is owned by Sequence 12 in `docs/M22_PILOT_GAP_REPORT.md`. No fix is authorized by this checklist alone.

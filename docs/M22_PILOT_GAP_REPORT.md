@@ -1,6 +1,6 @@
 # M22 Pilot Gap Report
 
-**Status:** Open evidence template — no findings recorded yet  
+**Status:** Pilot findings recorded — Sequence 12 disposition pending  
 **Owning milestone:** M22 Equipment Usability and Operator Pilot
 
 This document records gaps discovered by the real-use software pilot. It is evidence, not a feature backlog by itself.
@@ -19,8 +19,12 @@ This document records gaps discovered by the real-use software pilot. It is evid
 
 | ID | Class | Date | Surface | Reproduction | Expected | Observed | Decision / owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M22-GAP-001 | U | 2026-09-23 | Operator rendering | Open generated Stocker UI and inspect Equipment metadata sections. | Roles from generated metadata are visible. | Roles exist in descriptor/read model but are not rendered. | Sequence 12 disposition | Open |
+| M22-GAP-002 | I | 2026-09-23 | Operator / Virtual Vendor | Attempt to change `XAxisReady` from the Operator without CLI/JSON. | Representative virtual sensor state can be changed through UI controls. | No descriptor-backed signal control exists; LocalCore `Set` is only reachable outside the Operator UI. | Sequence 12 disposition | Open |
+| M22-GAP-003 | I | 2026-09-23 | Operator / Safety | Run `MoveX` with `PermitMotion=false`. | UI identifies the admitted Operation as Safety-denied and no dispatch occurs. | No dispatch occurs and the false Safety fact is visible, but no recent SafetyDecision/denial result is exposed. | Sequence 12 disposition | Open |
+| M22-GAP-004 | I | 2026-09-23 | Operator lifecycle / recovery | Dispatch an Operation, then attempt successful outcome completion and restart reconciliation using Operator controls only. | Pilot can complete outcome and required reconciliation without CLI/raw IDs. | Operator exposes Operation + Run only; outcome completion/reconciliation require surfaces not currently present. | Sequence 12 disposition | Open |
 
-No finding should be implemented before its class is assigned.
+No finding should be implemented before its class is assigned. These findings are classified for triage only; implementation response is deferred to Sequence 12.
 
 ## Closure summary
 
