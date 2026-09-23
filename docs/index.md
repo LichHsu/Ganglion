@@ -10,7 +10,7 @@ description: Deterministic neuromorphic control system documentation
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
 >
-> Current lifecycle: **M0-M21 complete; M22 implementation in progress; Sequences 1-12 complete**.
+> Current lifecycle: **M0-M22 complete; maintenance-by-default; no next milestone promoted**.
 
 ## System overview / 系統總覽
 
@@ -50,7 +50,7 @@ flowchart LR
 | 安全邊界 | [SAFETY_BOUNDARY](SAFETY_BOUNDARY.md) |
 | Domain model | [DOMAIN_MODEL](DOMAIN_MODEL.md) |
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
-| M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) |
+| M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) · [Final Evidence](M22_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | 測試策略 | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
