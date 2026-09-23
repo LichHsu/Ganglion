@@ -100,6 +100,11 @@ public static class GanglionCli
                 stdout,
                 workingDirectory),
 
+            "seed" => RunSeedCommand(
+                args[1..],
+                stdout,
+                workingDirectory),
+
             "version" => RunVersion(
                 args[1..],
                 stdout),
@@ -446,6 +451,46 @@ public static class GanglionCli
             format);
     }
 
+    private static int RunSeedCommand(
+        string[] args,
+        TextWriter stdout,
+        string workingDirectory)
+    {
+        var parsed =
+            ParseSeedArguments(
+                args);
+
+        EquipmentPilotSeedDocument seed;
+
+        try
+        {
+            seed =
+                EquipmentPilotSeedSerializer
+                    .CreateTemplate(
+                        parsed.EquipmentName);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new UsageException(
+                exception.Message);
+        }
+
+        var outputPath =
+            ResolveOutputPath(
+                workingDirectory,
+                parsed.OutputPath);
+
+        WriteUtf8(
+            outputPath,
+            EquipmentPilotSeedSerializer
+                .Serialize(seed));
+
+        stdout.WriteLine(
+            $"Equipment Pilot Seed v1 written: {ToDisplayPath(workingDirectory, outputPath)}");
+
+        return 0;
+    }
+
     private static int RunVersion(
         string[] args,
         TextWriter stdout)
@@ -591,6 +636,71 @@ public static class GanglionCli
             reportPath,
             strict,
             format);
+    }
+
+    private static SeedArguments ParseSeedArguments(
+        string[] args)
+    {
+        string? equipmentName = null;
+        string? outputPath = null;
+
+        for (var index = 0;
+             index < args.Length;
+             index++)
+        {
+            var argument =
+                args[index];
+
+            switch (argument)
+            {
+                case "--equipment":
+                    equipmentName =
+                        ReadOptionValue(
+                            args,
+                            ref index,
+                            argument);
+                    break;
+
+                case "--output":
+                case "-o":
+                    outputPath =
+                        ReadOptionValue(
+                            args,
+                            ref index,
+                            argument);
+                    break;
+
+                default:
+                    throw new UsageException(
+                        $"Unknown seed option '{argument}'.");
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(
+                equipmentName))
+        {
+            throw new UsageException(
+                "seed requires --equipment <name>.");
+        }
+
+        if (string.IsNullOrWhiteSpace(
+                outputPath))
+        {
+            throw new UsageException(
+                "seed requires --output <file.seed.json>.");
+        }
+
+        if (!outputPath.EndsWith(
+                ".seed.json",
+                StringComparison.Ordinal))
+        {
+            throw new UsageException(
+                "seed output must use the .seed.json extension.");
+        }
+
+        return new SeedArguments(
+            equipmentName,
+            outputPath);
     }
 
     private static string ReadOptionValue(
@@ -785,6 +895,7 @@ public static class GanglionCli
         "Usage:\n" +
         "  ganglion compile <input>... --output <file.gngc> [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]\n" +
+        "  ganglion seed --equipment <name> --output <file.seed.json>\n" +
         "  ganglion version";
 
     private sealed record ArtifactCommandArguments(
@@ -806,6 +917,10 @@ public static class GanglionCli
         string? ReportPath,
         bool Strict,
         ConsoleFormat Format);
+
+    private sealed record SeedArguments(
+        string EquipmentName,
+        string OutputPath);
 
     private enum ConsoleFormat
     {
