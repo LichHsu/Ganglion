@@ -24,12 +24,14 @@ src/
 ├─ Ganglion.LogSchema/        # Immutable execution-log schema
 ├─ Ganglion.LocalControl/     # LocalHost control protocol/client contracts
 ├─ Ganglion.ControlCli/       # ganglionctl local control CLI
-├─ Ganglion.LocalHost/        # Local executable NCS host
+├─ Ganglion.LocalCore/        # Application-facing Owner/Client placement facade
+├─ Ganglion.LocalHost/        # Thin standalone Owner carrier
+├─ Ganglion.Operator/         # Local metadata-driven operator surface
 ├─ Ganglion.Analysis/         # Offline .gnga -> .gngp compiler
 ├─ Ganglion.LogVerifier/      # Independent frozen-log verifier
 └─ Ganglion.Cli/              # Build/deployment CLI
 ```
 
-The repository has completed M0-M21 and is maintenance-by-default. New feature milestones require an owning SDD and acceptance contract before implementation.
+The repository has completed M0-M22 and is maintenance-by-default. New feature milestones require an owning SDD and acceptance contract before implementation.
 
 See `docs/ARCHITECTURE.md` for dependency rules and `docs/PROJECT_LIFECYCLE.md` for lifecycle policy.
