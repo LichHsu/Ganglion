@@ -48,8 +48,8 @@ Service managers, remote deployment/management, HA/distributed execution, Studio
 
 ## Lifecycle closure
 
-M17-M19 completed this focused post-v1 sequence. M20 and M21 were later promoted through their own specification/acceptance cycles and are also complete.
+M17-M19 completed this focused post-v1 sequence. M20, M21, and M22 were later promoted through their own specification/acceptance cycles and are also complete.
 
-The repository is maintenance-by-default after M21. Deferred capabilities are not unfinished M19/M20/M21 work and require a new specification cycle before implementation.
+The repository is maintenance-by-default after M22. Deferred capabilities are not unfinished M19/M20/M21/M22 work and require a new specification cycle before implementation.
 
 See `docs/PROJECT_LIFECYCLE.md` for the current repository-wide closure and reopening rules.

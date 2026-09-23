@@ -51,8 +51,8 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M21 are completed post-v1 extensions.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M22 are completed post-v1 extensions.
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22 is the only currently promoted post-M21 slice. Its owning design is `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md` with acceptance in `../M22_ACCEPTANCE.md`; the documentation gate is committed and implementation is complete through Sequence 12.
+M22 is complete. Its owning design is `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`, acceptance is `../M22_ACCEPTANCE.md`, and final evidence is `../M22_FINAL_ACCEPTANCE_EVIDENCE.md`. No post-M22 milestone is currently promoted; repository posture is maintenance-by-default.

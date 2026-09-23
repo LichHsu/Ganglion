@@ -1,6 +1,6 @@
 # Equipment Usability and Operator Pilot — M22
 
-**Status:** Approved design — implementation in progress; Sequences 1-12 complete  
+**Status:** COMPLETE — accepted implementation; Sequences 1-13 complete  
 **Baseline:** M0-M21 complete  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M22_ACCEPTANCE.md`  
@@ -153,12 +153,15 @@ ganglion generate <file.seed.json> --output-dir <directory>
 
 M22 advances the local-control wire contract to version `2`. Version 1 requests remain accepted with their M20 command set unchanged.
 
-Version 2 adds:
+Version 2 M22 Equipment usability surface is:
 
 ~~~text
 operation
 describe
+set-observation
 ~~~
+
+`operation` and `describe` were introduced in the initial M22 LocalControl v2 slice. `set-observation` was added by the classified Sequence 12 integration closure and is restricted to the Virtual Vendor pilot path defined in section 11.
 
 `operation` arguments are exactly:
 
@@ -730,6 +733,6 @@ Stop M22 implementation and update design first if any task requires:
 
 ## 17. Exit
 
-M22 is complete only when every item in `docs/M22_ACCEPTANCE.md` passes and the final gap report distinguishes usability/tooling/integration gaps from semantic/hardware gaps.
+M22 is complete: every item in `docs/M22_ACCEPTANCE.md` passes, final evidence is indexed in `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md`, and the gap report distinguishes and closes the software-pilot usability/integration findings without semantic/hardware expansion.
 
 M22 completion does not automatically authorize a semantic M23.

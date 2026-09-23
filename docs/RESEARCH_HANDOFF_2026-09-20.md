@@ -4835,3 +4835,51 @@ final M22 regression / documentation closure
 - close lifecycle/docs without authorizing semantic M23 automatically
 ~~~
 
+---
+
+## 96. M22 Sequence 13 — Final Regression / Documentation Closure — 2026-09-23
+
+Completed:
+
+- performed the final M22-A through M22-BJ acceptance review;
+- reconciled the final LocalControl v2 contract after Sequence 12:
+  - `operation`;
+  - `describe`;
+  - `set-observation`;
+- added a final compatibility regression proving LocalControl v1 still accepts legacy requests while rejecting all M22-only Equipment usability commands;
+- added `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md` as the final A-through-BJ evidence index;
+- final regression CI run `35827741605` passed:
+  - 439/439 tests;
+  - CLI compile smoke;
+  - CLI verify smoke;
+  - CLI manifest smoke;
+  - CLI deployment validate smoke;
+  - frozen release-baseline smoke;
+- M22 owning acceptance/design documents are closed as Sequences 1-13 complete;
+- roadmap, lifecycle, documentation index, architecture, diagrams, maintenance baseline, agent guidance, root/source READMEs, and pilot-gap disposition are synchronized to closure;
+- Runtime SemanticVersion remains `0.4`;
+- Safety authority and recovery authority are unchanged;
+- no artifact/checkpoint/immutable-log schema changed;
+- deployment/hardware work remains paused;
+- M22 closure does not automatically promote M23.
+
+Repository posture after M22 closure:
+
+~~~text
+M0-M22 complete
+maintenance-by-default
+no post-M22 milestone currently promoted
+deployment/hardware remains PAUSED
+~~~
+
+PR #50 owns the final closure; its squash-merge commit is the Git-history closure identity.
+
+Next repository work:
+
+~~~text
+maintenance-by-default
+
+future feature work begins only after
+a separately promoted owning SDD + acceptance contract
+~~~
+
