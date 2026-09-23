@@ -4564,3 +4564,38 @@ M22 Sequence 6
 stocker seed + generated real configuration / Virtual Vendor config
 ~~~
 
+---
+
+## 89. M22 Sequence 6 — Stocker Pilot — 2026-09-23
+
+Completed:
+
+- committed the M22 Stocker Equipment Pilot Seed v1 under `examples/M22/Stocker.seed.json`;
+- seed represents 3 axes, 3 faces, 8×4 slots per face (96 slots), Virtual Vendor signals, and leaf MoveX/MoveY/MoveZ operations;
+- generated Stocker project starts through the existing LocalHost/Production path with Virtual Vendor only;
+- generated Virtual Vendor bindings remain derived from compiled `EquipmentProjection`;
+- representative X-axis Observation and direct Condition evidence are validated against the compiled projection;
+- leaf Operation execution crosses existing Runtime/Control/Safety/Production dispatch;
+- Safety allow and deny paths are both covered; denied motion creates no external execution;
+- restart restores the pending execution through the existing recovery checkpoint and reconciliation path;
+- recovery preserves execution/intent/correlation identity and does not increase `ExternalCreateCount`;
+- pending physical execution correctly keeps Production in `Recovering` until terminal evidence exists;
+- PR #36 merged as `2db785d0c47c1e1ced79bb7b45ddfcfd7ed44a3f`;
+- CI run `35807125249`: PASS;
+- full test suite: 417/417 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-6 complete
+Sequence 7 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 7
+unit + integration + deterministic E2E validation across Owner/Client placements
+~~~
+
