@@ -203,6 +203,9 @@ public sealed partial class GanglionLocalSession
         foreach (var input in
                  result.SemanticInputs)
         {
+            TrackObservationEvidence(
+                input);
+
             AppendSemanticInput(
                 input,
                 ExecutionLogRecordType.SemanticInputAccepted);
@@ -270,6 +273,9 @@ public sealed partial class GanglionLocalSession
                 foreach (var input in
                          result.SemanticInputs)
                 {
+                    TrackObservationEvidence(
+                        input);
+
                     AppendSemanticInput(
                         input,
                         ExecutionLogRecordType.SemanticInputAccepted);
@@ -309,6 +315,9 @@ public sealed partial class GanglionLocalSession
 
             throw;
         }
+
+        recentOperation =
+            admission;
 
         AppendSemanticInput(
             admission.Input,
@@ -380,6 +389,9 @@ public sealed partial class GanglionLocalSession
         if (result.Status ==
             ActionOutcomeIngressStatus.Accepted)
         {
+            recentOutcome =
+                outcome;
+
             AppendOutcome(
                 outcome);
 
@@ -423,6 +435,9 @@ public sealed partial class GanglionLocalSession
         foreach (var outcome in
                  result.AcceptedOutcomes)
         {
+            recentOutcome =
+                outcome;
+
             AppendOutcome(
                 outcome);
         }
