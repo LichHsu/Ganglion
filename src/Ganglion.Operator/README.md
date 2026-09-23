@@ -32,8 +32,12 @@ Owner mode resolves generated artifact/manifest/checkpoint/log paths relative to
 
 The M22 pilot uses a BCL-only terminal UI.
 
+- Roles, Observations, Conditions, and leaf Operations are rendered from the generated descriptor plus active LocalCore read model;
 - numbered entries select leaf Operations without typing canonical IDs;
-- `r` runs the admitted deterministic control work;
+- `s<number>=true|false` changes the corresponding canonical Observation through LocalCore's Virtual Vendor pilot control without exposing hardware/binding/neuron IDs;
+- `r` runs the admitted deterministic control work and reports existing SafetyDecision evidence; denied work is shown as `result=safety-denied`;
+- `o` completes the most recently dispatched execution through the existing LocalCore outcome command without asking for an ActionExecutionId;
+- `c` invokes the existing reconciliation command while recovering;
 - `q` exits the operator;
 - mutating controls are disabled when the active ArtifactVersion/EquipmentDefinitionVersion does not match `operator-ui.json`, when the Owner is unavailable/not Ready, or when Client state is stale;
 - Observation/Condition Unknown, Unavailable, Historical, and Stale evidence is rendered explicitly;
