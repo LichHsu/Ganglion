@@ -5,6 +5,7 @@ using Ganglion.Analysis;
 using Ganglion.Cli;
 using Ganglion.Core;
 using Ganglion.Deployment;
+using Ganglion.Hardware;
 using Ganglion.LocalHost;
 using Ganglion.LogSchema;
 using Ganglion.LogVerifier;
