@@ -399,7 +399,7 @@
     ],
     "contextVersion": "stocker-context-1",
     "observedAtNanoseconds": 0,
-    "validUntilNanoseconds": 9223372036854776000,
+    "validUntilNanoseconds": 9223372036854775807,
     "operatingMode": "Simulation",
     "facts": {
       "EmergencyStopHealthy": true,
