@@ -23,6 +23,7 @@ public enum GanglionLocalCoreCommand
     Disconnect = 6,
     Stop = 7,
     Operation = 8,
+    Describe = 9,
 }
 
 public sealed record GanglionLocalCoreResult(
@@ -52,6 +53,9 @@ public sealed class GanglionLocalCore
 
     private readonly FileStream?
         ownerLease;
+
+    private GanglionEquipmentDescription?
+        cachedDescription;
 
     private bool disposed;
 
@@ -182,6 +186,106 @@ public sealed class GanglionLocalCore
 
         return ToResult(
             response);
+    }
+
+    public GanglionEquipmentReadModel Describe(
+        int connectTimeoutMilliseconds = 500)
+    {
+        EnsureOpen();
+
+        if (connectTimeoutMilliseconds <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(connectTimeoutMilliseconds));
+        }
+
+        var request =
+            new LocalControlRequest(
+                LocalControlContract
+                    .CurrentVersion,
+                FacadeRequestId,
+                LocalControlCommands.Describe,
+                EmptyArguments());
+
+        LocalControlResponse response;
+
+        if (Mode ==
+            GanglionLocalCoreMode.Owner)
+        {
+            response =
+                ownerHandler!.Handle(
+                    request);
+        }
+        else
+        {
+            try
+            {
+                response =
+                    client!.Send(
+                        request,
+                        connectTimeoutMilliseconds);
+            }
+            catch (Exception exception)
+                when (exception is
+                    IOException or
+                    TimeoutException)
+            {
+                if (cachedDescription is not null)
+                {
+                    return new GanglionEquipmentReadModel(
+                        GanglionLocalReadConnectionState
+                            .Stale,
+                        true,
+                        cachedDescription);
+                }
+
+                return new GanglionEquipmentReadModel(
+                    GanglionLocalReadConnectionState
+                        .Disconnected,
+                    false,
+                    null);
+            }
+        }
+
+        if (!response.Success)
+        {
+            throw new InvalidOperationException(
+                response.Error ??
+                "LocalCore describe failed.");
+        }
+
+        if (response.Result.Count != 1 ||
+            !response.Result.TryGetValue(
+                "description",
+                out var json))
+        {
+            throw new InvalidDataException(
+                "LocalCore describe response must contain exactly one description payload.");
+        }
+
+        var description =
+            GanglionEquipmentReadModelJson
+                .Deserialize(
+                    json);
+
+        if (Mode ==
+            GanglionLocalCoreMode.Client)
+        {
+            cachedDescription =
+                description;
+
+            return new GanglionEquipmentReadModel(
+                GanglionLocalReadConnectionState
+                    .Connected,
+                false,
+                description);
+        }
+
+        return new GanglionEquipmentReadModel(
+            GanglionLocalReadConnectionState
+                .Owner,
+            false,
+            description);
     }
 
     public GanglionLocalCoreResult Status() =>
@@ -343,6 +447,8 @@ public sealed class GanglionLocalCore
                 LocalControlCommands.Stop,
             GanglionLocalCoreCommand.Operation =>
                 LocalControlCommands.Operation,
+            GanglionLocalCoreCommand.Describe =>
+                LocalControlCommands.Describe,
             _ => throw new ArgumentOutOfRangeException(
                 nameof(command)),
         };
