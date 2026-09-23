@@ -1,6 +1,6 @@
 # M22 Acceptance — Equipment Usability and Operator Pilot
 
-**Status:** Approved contract — implementation in progress; Sequences 1-5 complete  
+**Status:** Approved contract — implementation in progress; Sequences 1-6 complete  
 **Owning design:** `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`
 
 M22 is accepted only when all items below pass.

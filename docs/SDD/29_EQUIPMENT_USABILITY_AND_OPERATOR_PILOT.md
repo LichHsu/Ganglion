@@ -1,6 +1,6 @@
 # Equipment Usability and Operator Pilot — M22
 
-**Status:** Approved design — implementation in progress; Sequences 1-5 complete  
+**Status:** Approved design — implementation in progress; Sequences 1-6 complete  
 **Baseline:** M0-M21 complete  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M22_ACCEPTANCE.md`  
