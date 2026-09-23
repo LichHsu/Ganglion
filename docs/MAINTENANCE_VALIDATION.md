@@ -1,8 +1,8 @@
 # Maintenance Validation Track
 
 **Status:** Active maintenance validation  
-**Baseline:** M0-M21 complete; M22 explicitly promoted through documentation-first gate  
-**Product contracts:** unchanged until M22 owning SDD/Acceptance are merged and an implementation sequence begins
+**Baseline:** M0-M22 complete; no post-M22 milestone currently promoted  
+**Product contracts:** completed through M22; future feature changes require a new owning SDD/Acceptance before implementation
 
 This track strengthens evidence for the completed Ganglion architecture without adding product features or silently changing Runtime, Equipment, vendor, recovery, deployment, log, or verifier contracts.
 
