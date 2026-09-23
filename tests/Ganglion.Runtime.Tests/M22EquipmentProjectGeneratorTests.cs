@@ -410,7 +410,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
             StringComparison.Ordinal);
 
         var localHost =
-            File(
+            GeneratedFile(
                 EquipmentProjectGenerator.Generate(
                     ValidSeed()),
                 "local-host.json");
