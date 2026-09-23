@@ -4,6 +4,7 @@ using System.Text.Json;
 using Ganglion.Adapters;
 using Ganglion.Cli;
 using Ganglion.Core;
+using Ganglion.Hardware;
 using Ganglion.LocalHost;
 using Ganglion.Production;
 using Ganglion.Safety;
