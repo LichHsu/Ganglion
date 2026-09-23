@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "equipment": {
+    "name": "Stocker",
+    "roles": [
+      {
+        "id": "Stocker::Face1"
+      },
+      {
+        "id": "Stocker::Face1_R1_C1"
+      },
+      {
+        "id": "Stocker::Face1_R1_C2"
+      },
+      {
+        "id": "Stocker::Face1_R1_C3"
+      },
+      {
+        "id": "Stocker::Face1_R1_C4"
+      },
+      {
+        "id": "Stocker::Face1_R2_C1"
+      },
+      {
+        "id": "Stocker::Face1_R2_C2"
+      },
+      {
+        "id": "Stocker::Face1_R2_C3"
+      },
+      {
+        "id": "Stocker::Face1_R2_C4"
+      },
+      {
+        "id": "Stocker::Face1_R3_C1"
+      },
+      {
+        "id": "Stocker::Face1_R3_C2"
+      },
+      {
+        "id": "Stocker::Face1_R3_C3"
+      },
+      {
+        "id": "Stocker::Face1_R3_C4"
+      },
+      {
+        "id": "Stocker::Face1_R4_C1"
+      },
+      {
+        "id": "Stocker::Face1_R4_C2"
+      },
+      {
+        "id": "Stocker::Face1_R4_C3"
+      },
+      {
+        "id": "Stocker::Face1_R4_C4"
+      },
+      {
+        "id": "Stocker::Face1_R5_C1"
+      },
+      {
+        "id": "Stocker::Face1_R5_C2"
+      },
+      {
+        "id": "Stocker::Face1_R5_C3"
+      },
+      {
+        "id": "Stocker::Face1_R5_C4"
+      },
+      {
+        "id": "Stocker::Face1_R6_C1"
+      },
+      {
+        "id": "Stocker::Face1_R6_C2"
+      },
+      {
+        "id": "Stocker::Face1_R6_C3"
+      },
+      {
+        "id": "Stocker::Face1_R6_C4"
+      },
+      {
+        "id": "Stocker::Face1_R7_C1"
+      },
+      {
+        "id": "Stocker::Face1_R7_C2"
+      },
+      {
+        "id": "Stocker::Face1_R7_C3"
+      },
+      {
+        "id": "Stocker::Face1_R7_C4"
+      },
+      {
+        "id": "Stocker::Face1_R8_C1"
+      },
+      {
+        "id": "Stocker::Face1_R8_C2"
+      },
+      {
+        "id": "Stocker::Face1_R8_C3"
+      },
+      {
+        "id": "Stocker::Face1_R8_C4"
+      },
+      {
+        "id": "Stocker::Face2"
+      },
+      {
+        "id": "Stocker::Face2_R1_C1"
+      },
+      {
+        "id": "Stocker::Face2_R1_C2"
+      },
+      {
+        "id": "Stocker::Face2_R1_C3"
+      },
+      {
+        "id": "Stocker::Face2_R1_C4"
+      },
+      {
+        "id": "Stocker::Face2_R2_C1"
+      },
+      {
+        "id": "Stocker::Face2_R2_C2"
+      },
+      {
+        "id": "Stocker::Face2_R2_C3"
+      },
+      {
+        "id": "Stocker::Face2_R2_C4"
+      },
+      {
+        "id": "Stocker::Face2_R3_C1"
+      },
+      {
+        "id": "Stocker::Face2_R3_C2"
+      },
+      {
+        "id": "Stocker::Face2_R3_C3"
+      },
+      {
+        "id": "Stocker::Face2_R3_C4"
+      },
+      {
+        "id": "Stocker::Face2_R4_C1"
+      },
+      {
+        "id": "Stocker::Face2_R4_C2"
+      },
+      {
+        "id": "Stocker::Face2_R4_C3"
+      },
+      {
+        "id": "Stocker::Face2_R4_C4"
+      },
+      {
+        "id": "Stocker::Face2_R5_C1"
+      },
+      {
+        "id": "Stocker::Face2_R5_C2"
+      },
+      {
+        "id": "Stocker::Face2_R5_C3"
+      },
+      {
+        "id": "Stocker::Face2_R5_C4"
+      },
+      {
+        "id": "Stocker::Face2_R6_C1"
+      },
+      {
+        "id": "Stocker::Face2_R6_C2"
+      },
+      {
+        "id": "Stocker::Face2_R6_C3"
+      },
+      {
+        "id": "Stocker::Face2_R6_C4"
+      },
+      {
+        "id": "Stocker::Face2_R7_C1"
+      },
+      {
+        "id": "Stocker::Face2_R7_C2"
+      },
+      {
+        "id": "Stocker::Face2_R7_C3"
+      },
+      {
+        "id": "Stocker::Face2_R7_C4"
+      },
+      {
+        "id": "Stocker::Face2_R8_C1"
+      },
+      {
+        "id": "Stocker::Face2_R8_C2"
+      },
+      {
+        "id": "Stocker::Face2_R8_C3"
+      },
+      {
+        "id": "Stocker::Face2_R8_C4"
+      },
+      {
+        "id": "Stocker::Face3"
+      },
+      {
+        "id": "Stocker::Face3_R1_C1"
+      },
+      {
+        "id": "Stocker::Face3_R1_C2"
+      },
+      {
+        "id": "Stocker::Face3_R1_C3"
+      },
+      {
+        "id": "Stocker::Face3_R1_C4"
+      },
+      {
+        "id": "Stocker::Face3_R2_C1"
+      },
+      {
+        "id": "Stocker::Face3_R2_C2"
+      },
+      {
+        "id": "Stocker::Face3_R2_C3"
+      },
+      {
+        "id": "Stocker::Face3_R2_C4"
+      },
+      {
+        "id": "Stocker::Face3_R3_C1"
+      },
+      {
+        "id": "Stocker::Face3_R3_C2"
+      },
+      {
+        "id": "Stocker::Face3_R3_C3"
+      },
+      {
+        "id": "Stocker::Face3_R3_C4"
+      },
+      {
+        "id": "Stocker::Face3_R4_C1"
+      },
+      {
+        "id": "Stocker::Face3_R4_C2"
+      },
+      {
+        "id": "Stocker::Face3_R4_C3"
+      },
+      {
+        "id": "Stocker::Face3_R4_C4"
+      },
+      {
+        "id": "Stocker::Face3_R5_C1"
+      },
+      {
+        "id": "Stocker::Face3_R5_C2"
+      },
+      {
+        "id": "Stocker::Face3_R5_C3"
+      },
+      {
+        "id": "Stocker::Face3_R5_C4"
+      },
+      {
+        "id": "Stocker::Face3_R6_C1"
+      },
+      {
+        "id": "Stocker::Face3_R6_C2"
+      },
+      {
+        "id": "Stocker::Face3_R6_C3"
+      },
+      {
+        "id": "Stocker::Face3_R6_C4"
+      },
+      {
+        "id": "Stocker::Face3_R7_C1"
+      },
+      {
+        "id": "Stocker::Face3_R7_C2"
+      },
+      {
+        "id": "Stocker::Face3_R7_C3"
+      },
+      {
+        "id": "Stocker::Face3_R7_C4"
+      },
+      {
+        "id": "Stocker::Face3_R8_C1"
+      },
+      {
+        "id": "Stocker::Face3_R8_C2"
+      },
+      {
+        "id": "Stocker::Face3_R8_C3"
+      },
+      {
+        "id": "Stocker::Face3_R8_C4"
+      },
+      {
+        "id": "Stocker::XAxis"
+      },
+      {
+        "id": "Stocker::YAxis"
+      },
+      {
+        "id": "Stocker::ZAxis"
+      }
+    ],
+    "observations": [
+      {
+        "id": "Stocker::XAxisReady",
+        "roleId": "Stocker::XAxis",
+        "mode": "level"
+      },
+      {
+        "id": "Stocker::YAxisReady",
+        "roleId": "Stocker::YAxis",
+        "mode": "level"
+      },
+      {
+        "id": "Stocker::ZAxisReady",
+        "roleId": "Stocker::ZAxis",
+        "mode": "level"
+      }
+    ],
+    "conditions": [
+      {
+        "id": "Stocker::XAxisReadyCondition",
+        "sourceObservationId": "Stocker::XAxisReady"
+      },
+      {
+        "id": "Stocker::YAxisReadyCondition",
+        "sourceObservationId": "Stocker::YAxisReady"
+      },
+      {
+        "id": "Stocker::ZAxisReadyCondition",
+        "sourceObservationId": "Stocker::ZAxisReady"
+      }
+    ],
+    "operations": [
+      {
+        "id": "Stocker::MoveX",
+        "roleId": "Stocker::XAxis",
+        "intentType": "MoveAxis",
+        "resource": "XAxis",
+        "payload": "PilotMove",
+        "priority": 0
+      },
+      {
+        "id": "Stocker::MoveY",
+        "roleId": "Stocker::YAxis",
+        "intentType": "MoveAxis",
+        "resource": "YAxis",
+        "payload": "PilotMove",
+        "priority": 0
+      },
+      {
+        "id": "Stocker::MoveZ",
+        "roleId": "Stocker::ZAxis",
+        "intentType": "MoveAxis",
+        "resource": "ZAxis",
+        "payload": "PilotMove",
+        "priority": 0
+      }
+    ]
+  },
+  "virtualSignals": [
+    {
+      "observationId": "Stocker::XAxisReady",
+      "signalId": "x-axis-ready",
+      "initialValue": true,
+      "initialQuality": "Good",
+      "initialCorrelationSequence": null
+    },
+    {
+      "observationId": "Stocker::YAxisReady",
+      "signalId": "y-axis-ready",
+      "initialValue": true,
+      "initialQuality": "Good",
+      "initialCorrelationSequence": null
+    },
+    {
+      "observationId": "Stocker::ZAxisReady",
+      "signalId": "z-axis-ready",
+      "initialValue": true,
+      "initialQuality": "Good",
+      "initialCorrelationSequence": null
+    }
+  ],
+  "safety": {
+    "policyVersion": "stocker-safety-1",
+    "requiredTrueFacts": [
+      "EmergencyStopHealthy",
+      "PermitMotion"
+    ],
+    "contextVersion": "stocker-context-1",
+    "observedAtNanoseconds": 0,
+    "validUntilNanoseconds": 9223372036854776000,
+    "operatingMode": "Simulation",
+    "facts": {
+      "EmergencyStopHealthy": true,
+      "PermitMotion": true
+    }
+  },
+  "localHost": {
+    "connectionGeneration": 1,
+    "initialLogicalTimeNanoseconds": 0,
+    "maxTimestampStepsPerRun": 4096,
+    "controlPipeName": "ganglion-stocker-pilot"
+  },
+  "analysis": {
+    "sourceVersion": 1,
+    "profileId": "Stocker.acceptance",
+    "rules": []
+  }
+}
