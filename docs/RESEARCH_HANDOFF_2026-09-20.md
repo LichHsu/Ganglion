@@ -4783,3 +4783,55 @@ classified pilot gap report
 - preserve S/H stop rules
 ~~~
 
+---
+
+## 95. M22 Sequence 12 — Classified Pilot Gap Closure — 2026-09-23
+
+Completed:
+
+- formally classified and closed all four findings discovered by the Sequence 11 software pilot;
+- `M22-GAP-001` U:
+  - canonical Equipment Roles are now rendered by Ganglion.Operator;
+- `M22-GAP-002` I:
+  - added LocalControl v2 `set-observation`;
+  - Operator sends canonical ObservationId only;
+  - Owner resolves active EquipmentProjection binding -> existing Virtual Vendor hardware channel;
+  - mutation still enters through existing Hardware ingress and accepted SemanticInput;
+  - UI never requires HardwareSignalId, SemanticInputBindingId, or generated NeuronId;
+- `M22-GAP-003` I:
+  - LocalCore `run` returns the existing latest SafetyDecision evidence;
+  - Operator renders denied work as `result=safety-denied` with the existing Safety reason code;
+  - Safety authority and dispatch gating are unchanged;
+- `M22-GAP-004` I:
+  - LocalCore `run` returns the existing latest ActionDispatchReceipt evidence;
+  - Operator `o` submits the existing outcome command using the authoritative returned ActionExecutionId;
+  - Operator `c` invokes the existing reconcile command while Recovering;
+  - recovery/owner lifecycle validation remains authoritative;
+- added Owner/Client observation-control coverage, explicit Safety-denial coverage, outcome completion, and restart reconciliation coverage;
+- no T, S, or H finding remains open;
+- Semantic stop condition: No;
+- hardware/deployment stop condition: No;
+- Runtime SemanticVersion remains `0.4`;
+- no artifact/checkpoint/log schema change;
+- PR #48 merged as `8fffe5f9176b47865f02edb0c0948b4b72dad2dc`;
+- CI run `35824978892`: PASS;
+- full test suite: 439/439 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-12 complete
+Sequence 13 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 13
+final M22 regression / documentation closure
+- run final acceptance/regression review
+- verify every M22 acceptance item has evidence
+- close lifecycle/docs without authorizing semantic M23 automatically
+~~~
+

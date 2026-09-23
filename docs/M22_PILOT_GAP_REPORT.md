@@ -77,4 +77,4 @@ Sequence 12 automated acceptance covers:
 - restart reconciliation through the existing LocalCore reconcile command;
 - no duplicate external execution during reconciliation.
 
-PR #48 owns the implementation and validation of these dispositions.
+PR #48 merged as `8fffe5f9176b47865f02edb0c0948b4b72dad2dc`; CI run `35824978892` passed 439/439 tests plus all smoke gates.

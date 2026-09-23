@@ -88,3 +88,5 @@ The original unchecked items above are retained as discovery evidence. The same 
 
 Final classification/disposition is recorded in `docs/M22_PILOT_GAP_REPORT.md`.
 
+Sequence 12 validation evidence: PR #48 merged as `8fffe5f9176b47865f02edb0c0948b4b72dad2dc`; CI run `35824978892`, 439/439 tests PASS plus all smoke gates.
+
