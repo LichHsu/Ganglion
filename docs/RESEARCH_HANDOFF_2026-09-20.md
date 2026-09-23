@@ -4634,3 +4634,37 @@ M22 Sequence 8
 Analysis / LogVerifier pilot validation
 ~~~
 
+---
+
+## 91. M22 Sequence 8 — Analysis / LogVerifier Pilot — 2026-09-23
+
+Completed:
+
+- Stocker seed now carries existing M19 Analysis Source v1 rules: `no-faults` and `one-dispatch`;
+- generated Stocker execution produces an ordinary immutable `Stocker.gnglog` before any analysis pattern artifact exists;
+- generated `Stocker.gnga` compiles independently against the exact generated `Stocker.gngc`;
+- compiled `.gngp` binds exact ArtifactFileDigest, ArtifactVersion, NetworkVersion, and embedded canonical target bytes;
+- LogVerifier consumes only frozen `.gnglog` + compiled `.gngp`;
+- normal Stocker pilot verification returns Integrity/Generic/Pattern PASS with no findings;
+- a valid frozen trace missing ActionDispatched deterministically returns the `one-dispatch` pattern finding;
+- repeated verification serializes to byte-identical deterministic reports;
+- LocalHost/Production/LocalCore execution assemblies and generated `local-host.json` remain blind to `.gnga`, `.gngp`, Ganglion.Analysis, and Ganglion.LogVerifier;
+- PR #40 merged as `66930ba60ebb5c3448fb3197bfdd93e16179b8bc`;
+- CI run `35810080297`: PASS;
+- full test suite: 422/422 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-8 complete
+Sequence 9 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 9
+LocalCore read-only Equipment description
+~~~
+
