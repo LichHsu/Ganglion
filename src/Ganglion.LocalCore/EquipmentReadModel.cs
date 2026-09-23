@@ -156,6 +156,19 @@ internal static class GanglionEquipmentReadModelJson
                     $"Unsupported Equipment read-model schema '{result.SchemaVersion}'.");
             }
 
+            var canonical =
+                Serialize(
+                    result);
+
+            if (!string.Equals(
+                    json,
+                    canonical,
+                    StringComparison.Ordinal))
+            {
+                throw new InvalidDataException(
+                    "Equipment description JSON is not canonical.");
+            }
+
             return result;
         }
         catch (JsonException exception)
