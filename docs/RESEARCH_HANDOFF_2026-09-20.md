@@ -4599,3 +4599,38 @@ M22 Sequence 7
 unit + integration + deterministic E2E validation across Owner/Client placements
 ~~~
 
+---
+
+## 90. M22 Sequence 7 — Owner/Client Deterministic E2E — 2026-09-23
+
+Completed:
+
+- added deterministic E2E coverage using the committed generated Stocker pilot;
+- direct Owner placement and Owner + Client IPC placement run the same explicit logical inputs;
+- generated project files and Artifact/Network identities remain identical;
+- Operation invocation/root Spike identities are placement-equivalent;
+- dispatched ActionExecution/ActionIntent/correlation identities are placement-equivalent;
+- recovery checkpoint bytes are byte-identical across placements;
+- immutable execution-log bytes and final log root are byte-identical across placements;
+- Client reconnect/status does not mutate authoritative checkpoint or immutable-log evidence;
+- all semantic test inputs use explicit logical nanosecond timestamps; no wall-clock sleep is used for assertions;
+- existing deterministic generator/CLI/LocalControl/LocalCore unit coverage remains green;
+- PR #38 merged as `1a73266ef0a8ffd2d4e3161c45b8f284d6e3a0d5`;
+- CI run `35808494857`: PASS;
+- full test suite: 419/419 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-7 complete
+Sequence 8 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 8
+Analysis / LogVerifier pilot validation
+~~~
+
