@@ -93,7 +93,7 @@ public static class GanglionOperator
                 output);
 
             output.WriteLine(
-                "controls: <number>=Operation r=Run q=Quit");
+                "controls: <number>=Operation s<number>=true|false r=Run o=Complete c=Reconcile q=Quit");
             output.Write(
                 "> ");
 
@@ -120,6 +120,41 @@ public static class GanglionOperator
                 continue;
             }
 
+            if (string.Equals(
+                    command.Trim(),
+                    "o",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                WriteResult(
+                    controller.CompleteRecentExecution(),
+                    output);
+                continue;
+            }
+
+            if (string.Equals(
+                    command.Trim(),
+                    "c",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                WriteResult(
+                    controller.Reconcile(),
+                    output);
+                continue;
+            }
+
+            if (TryParseSignalSelection(
+                    command,
+                    out var signalNumber,
+                    out var signalValue))
+            {
+                WriteResult(
+                    controller.SetObservation(
+                        signalNumber,
+                        signalValue),
+                    output);
+                continue;
+            }
+
             if (int.TryParse(
                     command.Trim(),
                     out var selection))
@@ -140,10 +175,101 @@ public static class GanglionOperator
         GanglionLocalCoreResult result,
         TextWriter output)
     {
+        if (!result.Success)
+        {
+            output.WriteLine(
+                $"result=rejected error={result.Error}");
+            return;
+        }
+
+        if (result.Result.TryGetValue(
+                "safetyAllowed",
+                out var allowed) &&
+            string.Equals(
+                allowed,
+                "false",
+                StringComparison.Ordinal))
+        {
+            result.Result.TryGetValue(
+                "safetyReasons",
+                out var reasons);
+
+            output.WriteLine(
+                $"result=safety-denied reasons={reasons ?? string.Empty}");
+            return;
+        }
+
+        if (result.Result.TryGetValue(
+                "outcomeIngressStatus",
+                out var outcomeStatus))
+        {
+            output.WriteLine(
+                $"result=outcome status={outcomeStatus}");
+            return;
+        }
+
+        if (result.Result.TryGetValue(
+                "reconciliationStatus",
+                out var reconciliationStatus))
+        {
+            output.WriteLine(
+                $"result=reconcile status={reconciliationStatus}");
+            return;
+        }
+
+        if (result.Result.TryGetValue(
+                "observationId",
+                out var observationId))
+        {
+            output.WriteLine(
+                $"result=signal accepted observation={observationId}");
+            return;
+        }
+
         output.WriteLine(
-            result.Success
-                ? "result=accepted"
-                : $"result=rejected error={result.Error}");
+            "result=accepted");
+    }
+
+    private static bool TryParseSignalSelection(
+        string command,
+        out int signalNumber,
+        out bool value)
+    {
+        signalNumber = 0;
+        value = false;
+
+        var trimmed =
+            command.Trim();
+
+        if (!trimmed.StartsWith(
+                "s",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var separator =
+            trimmed.IndexOf(
+                '=');
+
+        if (separator <= 1 ||
+            separator ==
+                trimmed.Length - 1)
+        {
+            return false;
+        }
+
+        if (!int.TryParse(
+                trimmed[1..separator],
+                out signalNumber) ||
+            signalNumber <= 0)
+        {
+            return false;
+        }
+
+        return bool.TryParse(
+            trimmed[(separator + 1)..],
+            out value);
     }
 
     private static void WriteUsage(
