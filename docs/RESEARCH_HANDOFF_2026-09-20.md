@@ -4705,3 +4705,40 @@ M22 Sequence 10
 metadata-driven local operator UI
 ~~~
 
+---
+
+## 93. M22 Sequence 10 — Metadata-driven Local Operator UI — 2026-09-23
+
+Completed:
+
+- added `src/Ganglion.Operator` as the M22 local operator surface;
+- Operator directly references only `Ganglion.LocalCore`;
+- UI consumes generated `operator-ui.json` for presentation metadata and LocalCore `Describe()` for live authoritative read data;
+- exact ArtifactVersion, EquipmentDefinitionVersion, Equipment identity, live Operation set, and Owner Ready state gate mutating controls;
+- Client Stale/Disconnected and Observation/Condition Unknown/Unavailable/Historical/Stale states render explicitly;
+- Safety context/facts and recent Operation/outcome evidence render read-only;
+- leaf Operations are selected by numbered UI controls; the user does not type canonical Operation IDs, JSON, or CLI command syntax;
+- Operation selection invokes the existing `GanglionLocalCoreCommand.Operation` contract; `Run` remains a separate explicit control;
+- UI does not synthesize Safety authorization; a denied pilot remains undispatched while the denying Safety fact stays visible;
+- added BCL-only terminal presentation with no third-party GUI framework and no remote management transport;
+- added `GanglionLocalCoreOwnerHost` so compact Operator Owner placement can consume generated `local-host.json` without the UI referencing Production/Safety/Hardware internals;
+- Client placement and compact Owner placement both start the same Operator controller;
+- PR #44 merged as `af1f9d5ce89f138491a631c760ed68fa4299ab08`;
+- CI run `35819839966`: PASS;
+- full test suite: 431/431 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-10 complete
+Sequence 11 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 11
+automated + manual UI validation
+~~~
+
