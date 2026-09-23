@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M22 specified; implementation not started; deployment/hardware remains PAUSED
+## Current planning status — M22 implementation in progress; Sequences 1-4 complete; deployment/hardware remains PAUSED
 
-**Status:** M21 is complete. M22 Equipment Usability and Operator Pilot is the only explicitly promoted slice and is currently documentation-only. Product implementation MUST NOT begin until the M22 owning SDD and acceptance contract are merged. Deployment/hardware work remains PAUSED.
+**Status:** M21 is complete. M22 Equipment Usability and Operator Pilot is the only explicitly promoted slice. Its documentation gate is committed and implementation is in progress through Sequence 4. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -21,7 +21,7 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance plus the explicitly bounded M22 pure-software usability/pilot slice after its documentation gate is merged.
+Work that remains active during this hold is maintenance plus the explicitly bounded M22 pure-software usability/pilot slice.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
@@ -390,7 +390,7 @@ Architecture decision: `docs/ADR/ADR-026-equipment-semantics-above-runtime.md`
 
 Exit: M21-A through M21-AP pass with full M1-M20 regression green.
 
-## M22 — Equipment usability and operator pilot — Specified, implementation not started
+## M22 — Equipment usability and operator pilot — Implementation in progress; Sequences 1-4 complete
 
 Detailed design: `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`  
 Acceptance gate: `docs/M22_ACCEPTANCE.md`  
@@ -432,7 +432,7 @@ The following items are not part of M21. They remain paused and require a separa
 
 ## Project lifecycle posture
 
-M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 is explicitly promoted as a bounded usability/pilot slice but is not yet implemented.
+M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 is explicitly promoted as a bounded usability/pilot slice and is implemented through Sequence 4.
 
 Outside M22, the repository posture remains maintenance-by-default. Deferred deployment/hardware/Product/Studio work remains inactive.
 
