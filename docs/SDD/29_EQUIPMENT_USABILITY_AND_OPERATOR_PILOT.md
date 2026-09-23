@@ -613,6 +613,20 @@ Rules:
 
 M22 uses LocalControl contract version 2 for the new Equipment usability commands while preserving version 1 request behavior unchanged.
 
+Sequence 12 closes the software-pilot integration gaps with additive LocalControl v2 evidence/control surfaces only:
+
+- `set-observation` accepts canonical `observationId`, boolean value, explicit logical nanoseconds, and optional ObservationQuality;
+- the Owner resolves the canonical Observation through the active Equipment projection to its existing sensory binding, then to the exactly matching Virtual Vendor hardware channel;
+- the application never supplies or displays HardwareSignalId, SemanticInputBindingId, or generated NeuronId for this control;
+- the mutation still enters through Virtual Vendor -> Hardware ingress -> accepted SemanticInput; it does not create a new Runtime input path;
+- `run` may return the latest SafetyDecision fields and latest dispatch receipt fields already produced by the existing lifecycle step;
+- these returned fields are readback evidence only and never authorize dispatch;
+- Operator may use the returned ActionExecutionId to submit the existing `outcome` command without asking the user to type that identity;
+- Operator may invoke the existing `reconcile` command while the Owner is Recovering;
+- Safety and Recovery remain authoritative exactly as specified by their owning contracts.
+
+LocalControl v1 rejects `set-observation` just as it rejects the other M22-only Equipment usability commands.
+
 ## 12. UI validation
 
 Two complementary evidence layers are required.

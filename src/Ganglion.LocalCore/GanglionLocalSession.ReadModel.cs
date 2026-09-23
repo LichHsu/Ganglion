@@ -398,6 +398,31 @@ public sealed partial class GanglionLocalSession
             recentOutcome.CorrelationSequence);
     }
 
+    internal SemanticInputBindingId
+        ResolveObservationBindingId(
+            ObservationId observationId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(
+            observationId.Value);
+
+        var metadata =
+            production.ActiveArtifact?
+                .EquipmentMetadata
+            ?? throw new InvalidOperationException(
+                "No active Equipment metadata is available.");
+
+        var observation =
+            metadata.Observations.SingleOrDefault(
+                item =>
+                    item.ObservationId ==
+                    observationId)
+            ?? throw new ArgumentException(
+                $"Unknown Equipment observation '{observationId.Value}'.",
+                nameof(observationId));
+
+        return observation.BindingId;
+    }
+
     private void TrackObservationEvidence(
         SemanticInput input)
     {

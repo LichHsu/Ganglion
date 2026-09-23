@@ -13,6 +13,13 @@ public sealed record OperatorOperationControl(
     int Priority,
     bool Enabled);
 
+public sealed record OperatorSignalControl(
+    int Number,
+    string ObservationId,
+    string RoleId,
+    string Semantics,
+    bool Enabled);
+
 public sealed record OperatorViewState(
     GanglionLocalReadConnectionState ConnectionState,
     bool IsStale,
@@ -20,6 +27,7 @@ public sealed record OperatorViewState(
     string ControlBlockReason,
     string DescriptorArtifactVersion,
     GanglionEquipmentDescription? Description,
+    IReadOnlyList<OperatorSignalControl> Signals,
     IReadOnlyList<OperatorOperationControl> Operations);
 
 public sealed class OperatorController
@@ -28,6 +36,7 @@ public sealed class OperatorController
     private readonly OperatorUiDescriptor descriptor;
 
     private OperatorViewState? current;
+    private string? recentExecutionId;
 
     public OperatorController(
         GanglionLocalCore core,
@@ -73,6 +82,21 @@ public sealed class OperatorController
                 descriptor.ArtifactVersion,
                 read.Description,
                 descriptor.Equipment
+                    .Observations
+                    .OrderBy(
+                        static item =>
+                            item.Id,
+                        StringComparer.Ordinal)
+                    .Select(
+                        (item, index) =>
+                            new OperatorSignalControl(
+                                index + 1,
+                                item.Id,
+                                item.RoleId,
+                                item.Semantics,
+                                enabled))
+                    .ToArray(),
+                descriptor.Equipment
                     .Operations
                     .OrderBy(
                         static item =>
@@ -92,6 +116,47 @@ public sealed class OperatorController
                     .ToArray());
 
         return current;
+    }
+
+    public GanglionLocalCoreResult SetObservation(
+        int signalNumber,
+        bool value,
+        string quality = "Good")
+    {
+        var state =
+            Current;
+
+        EnsureControlsEnabled(
+            state);
+
+        var signal =
+            state.Signals.SingleOrDefault(
+                item =>
+                    item.Number ==
+                    signalNumber)
+            ?? throw new ArgumentOutOfRangeException(
+                nameof(signalNumber),
+                "Unknown operator signal selection.");
+
+        return core.Execute(
+            GanglionLocalCoreCommand.SetObservation,
+            new SortedDictionary<string, string>(
+                StringComparer.Ordinal)
+            {
+                ["observationId"] =
+                    signal.ObservationId,
+                ["value"] =
+                    value
+                        ? "true"
+                        : "false",
+                ["logicalTimestampNanoseconds"] =
+                    NextLogicalTimestamp(
+                        state)
+                    .ToString(
+                        CultureInfo.InvariantCulture),
+                ["quality"] =
+                    quality,
+            });
     }
 
     public GanglionLocalCoreResult InvokeOperation(
@@ -136,7 +201,66 @@ public sealed class OperatorController
         EnsureControlsEnabled(
             Current);
 
-        return core.Run();
+        recentExecutionId = null;
+
+        var result =
+            core.Run();
+
+        if (result.Success &&
+            result.Result.TryGetValue(
+                "lastExecutionId",
+                out var executionId) &&
+            !string.IsNullOrWhiteSpace(
+                executionId))
+        {
+            recentExecutionId =
+                executionId;
+        }
+
+        return result;
+    }
+
+    public GanglionLocalCoreResult CompleteRecentExecution()
+    {
+        var state =
+            Current;
+
+        EnsureControlsEnabled(
+            state);
+
+        if (string.IsNullOrWhiteSpace(
+                recentExecutionId))
+        {
+            throw new InvalidOperationException(
+                "No dispatched execution is available for outcome completion. Run an allowed Operation first.");
+        }
+
+        return core.Execute(
+            GanglionLocalCoreCommand.Outcome,
+            new SortedDictionary<string, string>(
+                StringComparer.Ordinal)
+            {
+                ["executionId"] =
+                    recentExecutionId,
+                ["status"] =
+                    "Completed",
+                ["logicalTimestampNanoseconds"] =
+                    NextLogicalTimestamp(
+                        state)
+                    .ToString(
+                        CultureInfo.InvariantCulture),
+            });
+    }
+
+    public GanglionLocalCoreResult Reconcile()
+    {
+        var state =
+            Current;
+
+        EnsureCurrentOwnerAvailable(
+            state);
+
+        return core.Reconcile();
     }
 
     private string ControlBlockReason(
@@ -216,7 +340,37 @@ public sealed class OperatorController
             return "operator-ui.json Operations do not match the active Equipment description.";
         }
 
+        var liveObservations =
+            description.Equipment
+                .Observations
+                .Select(
+                    static item => item.Id)
+                .ToHashSet(
+                    StringComparer.Ordinal);
+
+        if (descriptor.Equipment.Observations
+            .Any(
+                observation =>
+                    !liveObservations.Contains(
+                        observation.Id)))
+        {
+            return "operator-ui.json Observations do not match the active Equipment description.";
+        }
+
         return string.Empty;
+    }
+
+    private static long NextLogicalTimestamp(
+        OperatorViewState state)
+    {
+        var currentLogicalTimestamp =
+            state.Description?
+                .Host
+                .LogicalTimeNanoseconds ??
+            0;
+
+        return checked(
+            currentLogicalTimestamp + 1);
     }
 
     private static void EnsureControlsEnabled(
@@ -226,6 +380,23 @@ public sealed class OperatorController
         {
             throw new InvalidOperationException(
                 $"Operator controls are disabled: {state.ControlBlockReason}");
+        }
+    }
+
+    private static void EnsureCurrentOwnerAvailable(
+        OperatorViewState state)
+    {
+        if (state.ConnectionState ==
+                GanglionLocalReadConnectionState
+                    .Disconnected ||
+            state.ConnectionState ==
+                GanglionLocalReadConnectionState
+                    .Stale ||
+            state.IsStale ||
+            state.Description is null)
+        {
+            throw new InvalidOperationException(
+                "Reconciliation requires a current Execution Owner connection.");
         }
     }
 }

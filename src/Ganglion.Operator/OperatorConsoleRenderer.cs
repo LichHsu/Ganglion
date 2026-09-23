@@ -67,6 +67,17 @@ public static class OperatorConsoleRenderer
             writer);
 
         writer.WriteLine(
+            "roles:");
+
+        foreach (var role in
+                 description.Equipment
+                     .Roles)
+        {
+            writer.WriteLine(
+                $"  {role.Id}");
+        }
+
+        writer.WriteLine(
             "observations:");
 
         foreach (var observation in
@@ -86,6 +97,16 @@ public static class OperatorConsoleRenderer
         {
             writer.WriteLine(
                 $"  {condition.Id} evidence={condition.EvidenceState} value={Value(condition.Value)} quality={condition.Quality?.ToString() ?? "Unavailable"}");
+        }
+
+        writer.WriteLine(
+            "signalControls:");
+
+        foreach (var signal in
+                 state.Signals)
+        {
+            writer.WriteLine(
+                $"  [s{signal.Number}] {signal.ObservationId} semantics={signal.Semantics} {(signal.Enabled ? "enabled" : "disabled")}");
         }
 
         writer.WriteLine(

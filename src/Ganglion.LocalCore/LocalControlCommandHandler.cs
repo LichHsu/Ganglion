@@ -41,7 +41,8 @@ public sealed class LocalControlCommandHandler
                 StringComparison.Ordinal) &&
             request.Command is
                 LocalControlCommands.Operation or
-                LocalControlCommands.Describe)
+                LocalControlCommands.Describe or
+                LocalControlCommands.SetObservation)
         {
             return Failure(
                 request,
@@ -57,6 +58,7 @@ public sealed class LocalControlCommandHandler
             {
                 LocalControlCommands.Status => Status(request),
                 LocalControlCommands.Set => Set(request),
+                LocalControlCommands.SetObservation => SetObservation(request),
                 LocalControlCommands.Run => Run(request),
                 LocalControlCommands.Outcome => Outcome(request),
                 LocalControlCommands.Reconcile => Reconcile(request),
@@ -109,14 +111,150 @@ public sealed class LocalControlCommandHandler
             ("drainedFrameCount", drained.Count.ToString(CultureInfo.InvariantCulture)));
     }
 
-    private LocalControlResponse Run(LocalControlRequest request)
+    private LocalControlResponse SetObservation(
+        LocalControlRequest request)
     {
-        RequireArguments(request.Arguments, [], []);
-        var result = session.RunUntilQuiescent();
+        RequireArguments(
+            request.Arguments,
+            ["observationId", "value", "logicalTimestampNanoseconds"],
+            ["quality"]);
+
+        var observationId =
+            new ObservationId(
+                Require(
+                    request.Arguments,
+                    "observationId"));
+
+        if (!bool.TryParse(
+                Require(
+                    request.Arguments,
+                    "value"),
+                out var value))
+        {
+            throw new ArgumentException(
+                "Local-control set-observation value must be true or false.");
+        }
+
+        var timestamp =
+            ParseLong(
+                request.Arguments,
+                "logicalTimestampNanoseconds");
+
+        var quality =
+            request.Arguments.TryGetValue(
+                "quality",
+                out var qualityText)
+                ? Enum.Parse<ObservationQuality>(
+                    qualityText,
+                    ignoreCase: true)
+                : ObservationQuality.Good;
+
+        var bindingId =
+            session.ResolveObservationBindingId(
+                observationId);
+
+        var channel =
+            vendor.HardwareBindings.SingleOrDefault(
+                item =>
+                    item.SemanticBinding.Id ==
+                    bindingId)
+            ?? throw new ArgumentException(
+                $"Equipment observation '{observationId.Value}' is not bound to the active Virtual Vendor.");
+
+        vendor.SetBoolean(
+            channel.SignalId,
+            value,
+            quality,
+            new NcsTime(
+                timestamp));
+
+        var drained =
+            session.DrainVendorFrames();
+
         return Success(
             request,
-            ("controlState", result.State.ToString()),
-            ("stepCount", result.Steps.Count.ToString(CultureInfo.InvariantCulture)));
+            ("observationId",
+                observationId.Value),
+            ("drainedFrameCount",
+                drained.Count.ToString(
+                    CultureInfo.InvariantCulture)));
+    }
+
+    private LocalControlResponse Run(LocalControlRequest request)
+    {
+        RequireArguments(
+            request.Arguments,
+            [],
+            []);
+
+        var result =
+            session.RunUntilQuiescent();
+
+        var values =
+            new List<(string Key, string Value)>
+            {
+                ("controlState",
+                    result.State.ToString()),
+                ("stepCount",
+                    result.Steps.Count.ToString(
+                        CultureInfo.InvariantCulture)),
+            };
+
+        var safetyDecision =
+            result.Steps
+                .SelectMany(
+                    static step =>
+                        step.SafetyDecisions)
+                .LastOrDefault();
+
+        if (safetyDecision is not null)
+        {
+            values.Add(
+                ("safetyDecisionId",
+                    safetyDecision.Id.Value));
+            values.Add(
+                ("safetyAllowed",
+                    safetyDecision.Allowed
+                        ? "true"
+                        : "false"));
+            values.Add(
+                ("safetyIntentId",
+                    safetyDecision.IntentId.Value));
+            values.Add(
+                ("safetyReasons",
+                    string.Join(
+                        ",",
+                        safetyDecision.Reasons.Select(
+                            static reason =>
+                                reason.FactName is null
+                                    ? reason.Code
+                                    : $"{reason.Code}:{reason.FactName}"))));
+        }
+
+        var dispatch =
+            result.Steps
+                .SelectMany(
+                    static step =>
+                        step.DispatchReceipts)
+                .LastOrDefault();
+
+        if (dispatch is not null)
+        {
+            values.Add(
+                ("lastExecutionId",
+                    dispatch.ExecutionId.Value));
+            values.Add(
+                ("lastIntentId",
+                    dispatch.IntentId.Value));
+            values.Add(
+                ("lastCorrelationSequence",
+                    dispatch.CorrelationSequence.ToString(
+                        CultureInfo.InvariantCulture)));
+        }
+
+        return Success(
+            request,
+            values.ToArray());
     }
 
     private LocalControlResponse Outcome(LocalControlRequest request)
