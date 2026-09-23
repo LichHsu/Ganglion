@@ -4742,3 +4742,44 @@ M22 Sequence 11
 automated + manual UI validation
 ~~~
 
+---
+
+## 94. M22 Sequence 11 — Automated + Manual UI Validation — 2026-09-23
+
+Completed:
+
+- added automated Operator UI/E2E coverage for M22-AU;
+- Operator and `ganglionctl` Operation calls were exercised through separate equivalent Stocker sessions and produced equivalent authoritative Operation admission/checkpoint/log evidence;
+- repeated equivalent Operator pilot runs produce identical OperationInvocation, ActionExecution/ActionIntent/correlation identities, checkpoint bytes, immutable-log bytes, and final log root;
+- pre-activation/unavailable Equipment state renders explicitly with controls disabled and no guessed truth;
+- rendered Observation/Condition/Operation identities come from the generated descriptor + active LocalCore read model;
+- semantic assertions use explicit logical time; no wall-clock sleep is used;
+- executed and recorded the software-only terminal pilot checklist in `docs/M22_MANUAL_PILOT_CHECKLIST.md`;
+- pilot validation recorded four findings in `docs/M22_PILOT_GAP_REPORT.md`:
+  - `M22-GAP-001` U — Role metadata is not rendered;
+  - `M22-GAP-002` I — no Operator virtual-signal control mapping/surface;
+  - `M22-GAP-003` I — Safety denial prevents dispatch but is not surfaced as a recent denial result;
+  - `M22-GAP-004` I — successful outcome/reconciliation cannot be completed from Operator controls alone;
+- no S-class semantic gap or H-class hardware/deployment implementation was introduced during Sequence 11;
+- PR #46 merged as `7ca3c1f7c9b31404cb2c24555a537cc23adb3e34`;
+- CI run `35820886746`: PASS;
+- full test suite: 434/434 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-11 complete
+Sequence 12 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 12
+classified pilot gap report
+- decide disposition for M22-GAP-001..004
+- fix only U/T/I gaps that remain inside existing semantic/safety/recovery boundaries
+- preserve S/H stop rules
+~~~
+
