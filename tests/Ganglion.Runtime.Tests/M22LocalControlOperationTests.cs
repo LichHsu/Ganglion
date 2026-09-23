@@ -195,7 +195,7 @@ public sealed class M22LocalControlOperationTests
     }
 
     [Fact]
-    public void M22H_V1RequestsRemainSupportedAndV1CannotInvokeOperation()
+    public void M22H_V1RequestsRemainSupportedAndCannotInvokeM22OnlyEquipmentCommands()
     {
         using var fixture =
             Fixture();
@@ -206,6 +206,10 @@ public sealed class M22LocalControlOperationTests
             new LocalControlCommandHandler(
                 fixture.Session,
                 fixture.Vendor);
+
+        Assert.Equal(
+            LocalControlContract.Version2,
+            LocalControlContract.CurrentVersion);
 
         var status =
             handler.Handle(
@@ -223,8 +227,9 @@ public sealed class M22LocalControlOperationTests
         var checkpointBefore =
             fixture.Store.Bytes!.ToArray();
 
-        var operation =
-            handler.Handle(
+        var m22OnlyRequests =
+            new[]
+            {
                 Request(
                     LocalControlContract.Version1,
                     "legacy-operation",
@@ -232,13 +237,41 @@ public sealed class M22LocalControlOperationTests
                     ("operationId",
                         "TransferCell::Move"),
                     ("logicalTimestampNanoseconds",
-                        "1")));
+                        "1")),
+                Request(
+                    LocalControlContract.Version1,
+                    "legacy-describe",
+                    LocalControlCommands.Describe),
+                Request(
+                    LocalControlContract.Version1,
+                    "legacy-set-observation",
+                    LocalControlCommands.SetObservation,
+                    ("observationId",
+                        "TransferCell::Ready"),
+                    ("value",
+                        "true"),
+                    ("logicalTimestampNanoseconds",
+                        "1")),
+            };
 
-        Assert.False(
-            operation.Success);
-        Assert.Equal(
-            LocalControlContract.Version1,
-            operation.ContractVersion);
+        foreach (var request in
+                 m22OnlyRequests)
+        {
+            var response =
+                handler.Handle(
+                    request);
+
+            Assert.False(
+                response.Success);
+            Assert.Equal(
+                LocalControlContract.Version1,
+                response.ContractVersion);
+            Assert.Contains(
+                "requires contract version '2'",
+                response.Error,
+                StringComparison.Ordinal);
+        }
+
         Assert.Equal(
             checkpointBefore,
             fixture.Store.Bytes);
