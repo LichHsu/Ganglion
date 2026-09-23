@@ -4,6 +4,7 @@ using Ganglion.Core;
 using Ganglion.Hardware;
 using Ganglion.Equipment;
 using Ganglion.LocalControl;
+using Ganglion.LocalCore;
 using Ganglion.Production;
 using Ganglion.Vendors.Virtual;
 
@@ -63,9 +64,7 @@ public sealed class LocalControlCommandHandler
                 LocalControlCommands.Disconnect => Disconnect(request),
                 LocalControlCommands.Stop => Stop(request),
                 LocalControlCommands.Operation => Operation(request),
-                LocalControlCommands.Describe => Failure(
-                    request,
-                    "Local-control describe is reserved for M22 Sequence 9 and is not available yet."),
+                LocalControlCommands.Describe => Describe(request),
                 _ => Failure(request, $"Unknown local-control command '{request.Command}'."),
             };
         }
@@ -189,6 +188,31 @@ public sealed class LocalControlCommandHandler
         RequireArguments(request.Arguments, [], []);
         session.Stop();
         return Success(request);
+    }
+
+    private LocalControlResponse Describe(
+        LocalControlRequest request)
+    {
+        RequireArguments(
+            request.Arguments,
+            [],
+            []);
+
+        var description =
+            session.DescribeEquipment();
+
+        return new LocalControlResponse(
+            request.ContractVersion,
+            request.RequestId,
+            true,
+            new SortedDictionary<string, string>(
+                StringComparer.Ordinal)
+            {
+                ["description"] =
+                    GanglionEquipmentReadModelJson.Serialize(
+                        description),
+            },
+            null);
     }
 
     private LocalControlResponse Operation(

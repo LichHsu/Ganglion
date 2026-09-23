@@ -538,6 +538,79 @@ The model MUST:
 
 LocalControl remains the wire/transport contract behind Client mode. Application projects MUST NOT duplicate its request/serialization plumbing.
 
+For M22 Sequence 9, LocalControl v2 `describe` accepts no arguments and returns exactly one result-map entry named `description`. Its value is canonical UTF-8 JSON serialized into the existing string-map envelope with this additive schema:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "available": true,
+  "artifactVersion": "sha256:...",
+  "equipmentDefinitionVersion": "sha256:...",
+  "equipment": {
+    "name": "Stocker",
+    "roles": [{ "id": "Stocker::XAxis" }],
+    "observations": [{
+      "id": "Stocker::XAxisReady",
+      "roleId": "Stocker::XAxis",
+      "semantics": "Level",
+      "evidenceState": "Current",
+      "value": true,
+      "quality": "Good",
+      "logicalTimestampNanoseconds": 0,
+      "connectionGeneration": 1,
+      "correlationSequence": null
+    }],
+    "conditions": [{
+      "id": "Stocker::XAxisReadyCondition",
+      "sourceObservationId": "Stocker::XAxisReady",
+      "evidenceState": "Current",
+      "value": true,
+      "quality": "Good"
+    }],
+    "operations": [{
+      "id": "Stocker::MoveX",
+      "roleId": "Stocker::XAxis",
+      "intentType": "MoveAxis",
+      "resource": "XAxis",
+      "payload": "PilotMove",
+      "priority": 0
+    }]
+  },
+  "host": {
+    "state": "Ready",
+    "controlState": "Active",
+    "hardwareState": "Ready",
+    "logicalTimeNanoseconds": 0,
+    "pendingExecutionCount": 0,
+    "faultKind": null,
+    "logRootHash": "sha256:..."
+  },
+  "safety": {
+    "contextVersion": "stocker-context-1",
+    "observedAtNanoseconds": 0,
+    "validUntilNanoseconds": 9223372036854775807,
+    "operatingMode": "Simulation",
+    "facts": { "EmergencyStopHealthy": true, "PermitMotion": true }
+  },
+  "recentOperation": null,
+  "recentOutcome": null
+}
+~~~
+
+Rules:
+
+- arrays and map keys use deterministic ordinal ordering;
+- no generated NeuronId / binding ID is exposed in the application read model;
+- Observation evidence comes only from SemanticInput already accepted by the existing hardware ingress path;
+- level Observation evidence is `Current` only while the hardware gateway is Ready; otherwise last accepted evidence is `Stale`;
+- edge Observation evidence is occurrence evidence and is represented as `Historical`, never persistent level truth;
+- a direct Condition may project current/stale value only from a level source Observation; edge-source Condition state is `Unavailable`;
+- missing accepted evidence is `Unavailable`; Unknown/Bad quality is preserved and does not become false;
+- when no active schema-3 Equipment artifact exists, `available=false` and Equipment identity/body are null rather than fabricated;
+- Owner mode returns this authoritative payload directly;
+- Client mode obtains the same payload through LocalControl v2 and Ganglion.LocalCore adds only placement state: `Connected`, `Stale`, or `Disconnected`;
+- a Client with a previously successful description may expose that cached payload only as `Stale` after transport loss; a Client with no prior successful payload is `Disconnected` with no Equipment description.
+
 M22 uses LocalControl contract version 2 for the new Equipment usability commands while preserving version 1 request behavior unchanged.
 
 ## 12. UI validation

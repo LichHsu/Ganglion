@@ -84,6 +84,9 @@ public sealed class GanglionProductionHost
                     !entry.Terminal) ?? 0,
             fault);
 
+    public ValidatedRuntimeArtifact? ActiveArtifact =>
+        artifact;
+
     public ProductionHostHealth Start()
     {
         RequireState(
