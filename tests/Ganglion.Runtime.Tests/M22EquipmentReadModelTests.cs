@@ -478,9 +478,8 @@ public sealed class M22EquipmentReadModelTests
             first.Success,
             first.Error);
 
-        Assert.Equal(
-            1,
-            first.Result.Count);
+        Assert.Single(
+            first.Result);
 
         Assert.Equal(
             first.Result["description"],
