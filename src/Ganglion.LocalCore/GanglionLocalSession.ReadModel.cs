@@ -44,18 +44,17 @@ public sealed partial class GanglionLocalSession
         var activeArtifact =
             production.ActiveArtifact;
 
+        var equipmentMetadata =
+            activeArtifact?.EquipmentMetadata;
+
         var equipmentDefinition =
-            activeArtifact?.EquipmentDefinition;
+            equipmentMetadata?.Definition;
 
         var equipmentVersion =
-            activeArtifact?.EquipmentDefinitionVersion;
-
-        var projection =
-            activeArtifact?.EquipmentProjection;
+            equipmentMetadata?.DefinitionVersion;
 
         if (equipmentDefinition is null ||
-            equipmentVersion is null ||
-            projection is null ||
+            equipmentMetadata is null ||
             string.IsNullOrWhiteSpace(
                 health.ArtifactVersion))
         {
@@ -73,7 +72,7 @@ public sealed partial class GanglionLocalSession
         }
 
         var projectionByObservation =
-            projection.Observations
+            equipmentMetadata.Observations
                 .ToDictionary(
                     static item =>
                         item.ObservationId.Value,
@@ -162,7 +161,7 @@ public sealed partial class GanglionLocalSession
                 .SchemaVersion,
             true,
             health.ArtifactVersion,
-            equipmentVersion.Value.Value,
+            equipmentVersion!.Value,
             equipment,
             host,
             safety,
@@ -174,7 +173,7 @@ public sealed partial class GanglionLocalSession
         Observation observation,
         IReadOnlyDictionary<
             string,
-            Ganglion.Compiler.EquipmentObservationProjection>
+            ValidatedEquipmentObservationMetadata>
             projectionByObservation,
         Ganglion.Hardware.HardwareConnectionState?
             hardwareState)
@@ -273,7 +272,7 @@ public sealed partial class GanglionLocalSession
 
     private static bool? ObservationValue(
         SemanticInput input,
-        Ganglion.Compiler.EquipmentObservationProjection
+        ValidatedEquipmentObservationMetadata
             projection)
     {
         if (input.Quality !=
