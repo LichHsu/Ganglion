@@ -4872,7 +4872,7 @@ no post-M22 milestone currently promoted
 deployment/hardware remains PAUSED
 ~~~
 
-PR #50 owns the final closure. Its merge SHA is recorded after merge.
+PR #50 owns the final closure; its squash-merge commit is the Git-history closure identity.
 
 Next repository work:
 
