@@ -9,7 +9,7 @@ M22 is accepted only when all items below pass.
 
 - **M22-A** — owning SDD and this acceptance contract are committed before product implementation begins.
 - **M22-B** — M22 changes remain inside usability/tooling/local-control/UI scope and preserve all M1-M21 semantic/safety/recovery contracts.
-- **M22-C** — repository handoff/roadmap/lifecycle documents identify M22 as the only promoted slice and define stop conditions without requiring conversation context.
+- **M22-C** — repository handoff/roadmap/lifecycle documents identify M22 as the only promoted slice during implementation, define stop conditions without requiring conversation context, and return the repository to maintenance-by-default after M22 closure.
 
 ## CLI completion
 
@@ -20,7 +20,7 @@ M22 is accepted only when all items below pass.
 
 ## Local Operation control
 
-- **M22-H** — LocalControl v2 adds exactly `operation` and `describe` while version-1 M20 requests remain supported unchanged.
+- **M22-H** — LocalControl v2 M22 Equipment usability commands are `operation`, `describe`, and `set-observation`; version-1 M20 requests remain supported unchanged and reject these M22-only commands.
 - **M22-I** — `ganglionctl operation` and UI Operation submission use the same Ganglion.LocalCore operation contract; Client mode encodes that contract as the same LocalControl v2 request: OperationId + logical timestamp + optional correlation context.
 - **M22-J** — LocalHost maps Operation through `GanglionLocalSession -> GanglionProductionHost -> GanglionLifecycleControlSession -> existing M21 SubmitOperation`; no IPC/UI layer constructs ActionIntent directly.
 - **M22-K** — Production admits Operation only while Ready, Control admits only while Active, and successful admission crosses the existing recovery-checkpoint persistence fence before success returns.
