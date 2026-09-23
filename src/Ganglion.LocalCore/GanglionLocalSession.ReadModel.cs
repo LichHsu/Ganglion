@@ -39,17 +39,17 @@ public sealed partial class GanglionLocalSession
             SafetyStatus(
                 definition.SafetyContext);
 
+        var activeArtifact =
+            production.ActiveArtifact;
+
         var equipmentDefinition =
-            production
-                .ActiveEquipmentDefinition;
+            activeArtifact?.EquipmentDefinition;
 
         var equipmentVersion =
-            production
-                .ActiveEquipmentDefinitionVersion;
+            activeArtifact?.EquipmentDefinitionVersion;
 
         var projection =
-            production
-                .ActiveEquipmentProjection;
+            activeArtifact?.EquipmentProjection;
 
         if (equipmentDefinition is null ||
             equipmentVersion is null ||
