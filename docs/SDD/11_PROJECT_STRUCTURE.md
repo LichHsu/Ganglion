@@ -41,7 +41,8 @@
 │  ├─ Ganglion.LogSchema/
 │  ├─ Ganglion.LocalHost/
 │  ├─ Ganglion.LocalControl/
-│  ├─ Ganglion.LocalCore/          # M22 planned placement facade
+│  ├─ Ganglion.LocalCore/
+│  ├─ Ganglion.Operator/
 │  ├─ Ganglion.ControlCli/
 │  ├─ Ganglion.Analysis/
 │  ├─ Ganglion.LogVerifier/
@@ -77,6 +78,7 @@
 | src/Ganglion.LocalHost | thin standalone process carrier for the Ganglion Execution Domain; under M22 it opens Ganglion.LocalCore in Owner mode and owns only executable/file-lifecycle composition | semantic shortcuts, UI logic, alternate execution state, `.gngp`/analysis knowledge, service/remote deployment |
 | src/Ganglion.LocalControl | BCL-only local wire contract plus named-pipe transport primitives used internally by the Client path | Runtime/Control/Safety semantics, Owner placement policy, remote transport, semantic identity |
 | src/Ganglion.LocalCore | M22 shared process-placement facade; explicit Owner/Client startup mode, authoritative Owner composition over existing Production/Control/Safety/Recovery path, and Client proxy over LocalControl | new Runtime semantics, Safety bypass, UI presentation, remote transport, live ownership transfer |
+| src/Ganglion.Operator | local metadata-driven terminal operator presentation and user interaction over Ganglion.LocalCore | Runtime/Hosting/Control/Safety/Hardware/Production semantics, direct IPC framing, semantic authority |
 | src/Ganglion.ControlCli | thin `ganglionctl` shell over Ganglion.LocalCore in Client mode | LocalHost internals, Runtime/Control/Safety semantics, duplicated IPC protocol logic |
 | src/Ganglion.Analysis | offline `.gnga` validation/compilation, exact target `.gngc` embedding/identity binding, canonical `.gngp` serialization and PatternArtifactVersion | runtime execution, log production, verifier result evaluation, vendor/control mutation |
 | src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
@@ -150,7 +152,7 @@ future Monitor -----------+         |
                                           -> current Execution Owner
 ~~~
 
-M22 may introduce:
+M22 introduces:
 
 ~~~text
 src/Ganglion.Operator/
