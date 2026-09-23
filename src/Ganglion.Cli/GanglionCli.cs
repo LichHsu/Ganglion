@@ -40,6 +40,12 @@ public static class GanglionCli
             stderr.WriteLine(UsageText);
             return 2;
         }
+        catch (InvalidDataException exception)
+        {
+            stderr.WriteLine(
+                $"error: {exception.Message}");
+            return 1;
+        }
         catch (Exception exception)
             when (exception is IOException or
                   UnauthorizedAccessException or
@@ -101,6 +107,11 @@ public static class GanglionCli
                 workingDirectory),
 
             "seed" => RunSeedCommand(
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "generate" => RunGenerateCommand(
                 args[1..],
                 stdout,
                 workingDirectory),
@@ -491,6 +502,80 @@ public static class GanglionCli
         return 0;
     }
 
+    private static int RunGenerateCommand(
+        string[] args,
+        TextWriter stdout,
+        string workingDirectory)
+    {
+        var parsed =
+            ParseGenerateArguments(
+                args);
+
+        var seedPath =
+            Path.GetFullPath(
+                parsed.SeedPath,
+                workingDirectory);
+
+        if (!parsed.SeedPath.EndsWith(
+                ".seed.json",
+                StringComparison.Ordinal))
+        {
+            throw new UsageException(
+                "generate input must use the .seed.json extension.");
+        }
+
+        if (!File.Exists(seedPath))
+        {
+            throw new FileNotFoundException(
+                $"Seed path '{parsed.SeedPath}' does not exist.",
+                seedPath);
+        }
+
+        var outputDirectory =
+            Path.GetFullPath(
+                parsed.OutputDirectory,
+                workingDirectory);
+
+        if (!Directory.Exists(
+                outputDirectory))
+        {
+            throw new DirectoryNotFoundException(
+                $"Output directory does not exist for '{parsed.OutputDirectory}'.");
+        }
+
+        var seed =
+            EquipmentPilotSeedSerializer
+                .Deserialize(
+                    ReadStrictUtf8(
+                        seedPath));
+
+        var generated =
+            EquipmentProjectGenerator
+                .Generate(seed);
+
+        foreach (var file in
+                 generated.Files)
+        {
+            WriteUtf8(
+                Path.Combine(
+                    outputDirectory,
+                    file.FileName),
+                file.Content);
+        }
+
+        stdout.WriteLine(
+            $"Generated Equipment project: {generated.EquipmentName}");
+
+        foreach (var file in
+                 generated.Files)
+        {
+            stdout.WriteLine(
+                $"  {file.FileName}");
+        }
+
+        return 0;
+    }
+
     private static int RunVersion(
         string[] args,
         TextWriter stdout)
@@ -703,6 +788,68 @@ public static class GanglionCli
             outputPath);
     }
 
+    private static GenerateArguments ParseGenerateArguments(
+        string[] args)
+    {
+        string? seedPath = null;
+        string? outputDirectory = null;
+
+        for (var index = 0;
+             index < args.Length;
+             index++)
+        {
+            var argument =
+                args[index];
+
+            switch (argument)
+            {
+                case "--output-dir":
+                    outputDirectory =
+                        ReadOptionValue(
+                            args,
+                            ref index,
+                            argument);
+                    break;
+
+                default:
+                    if (argument.StartsWith(
+                            "-",
+                            StringComparison.Ordinal))
+                    {
+                        throw new UsageException(
+                            $"Unknown generate option '{argument}'.");
+                    }
+
+                    if (seedPath is not null)
+                    {
+                        throw new UsageException(
+                            "generate accepts exactly one seed input.");
+                    }
+
+                    seedPath = argument;
+                    break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(
+                seedPath))
+        {
+            throw new UsageException(
+                "generate requires <file.seed.json>.");
+        }
+
+        if (string.IsNullOrWhiteSpace(
+                outputDirectory))
+        {
+            throw new UsageException(
+                "generate requires --output-dir <directory>.");
+        }
+
+        return new GenerateArguments(
+            seedPath,
+            outputDirectory);
+    }
+
     private static string ReadOptionValue(
         string[] args,
         ref int index,
@@ -896,6 +1043,7 @@ public static class GanglionCli
         "  ganglion compile <input>... --output <file.gngc> [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion seed --equipment <name> --output <file.seed.json>\n" +
+        "  ganglion generate <file.seed.json> --output-dir <directory>\n" +
         "  ganglion version";
 
     private sealed record ArtifactCommandArguments(
@@ -921,6 +1069,10 @@ public static class GanglionCli
     private sealed record SeedArguments(
         string EquipmentName,
         string OutputPath);
+
+    private sealed record GenerateArguments(
+        string SeedPath,
+        string OutputDirectory);
 
     private enum ConsoleFormat
     {
