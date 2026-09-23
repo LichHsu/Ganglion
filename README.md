@@ -46,7 +46,7 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成規劃中的 **M0–M21** 開發生命週期。
+Ganglion 已完成規劃中的 **M0–M22** 開發生命週期。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
@@ -54,8 +54,9 @@ Ganglion 已完成規劃中的 **M0–M21** 開發生命週期。
 - **M19**：self-contained analysis pattern + independent offline LogVerifier。
 - **M20**：LocalHost process separation + named-pipe local control + `ganglionctl`。
 - **M21**：Equipment-first Authoring v2、canonical Equipment semantics、deterministic lowering/projection、schema-3 artifact 與 leaf Operation admission。
+- **M22**：deterministic Equipment seed/project generation、LocalCore Owner/Client placement、Virtual Vendor stocker pilot、offline self-analysis、metadata-driven local Operator 與完整 usability/E2E gap closure。
 
-目前 repository 已回到 **maintenance-by-default**。任何 M21 之後的新 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
+目前 repository 已回到 **maintenance-by-default**，且沒有自動晉升的 post-M22 milestone。任何新的 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -112,9 +113,9 @@ LogVerifier 僅在執行完成後讀取 frozen log 與 `.gngp`，也不會啟動
 dotnet test Ganglion.slnx
 ```
 
-M21 closure CI（2026-09-22）包含：
+M22 final regression CI（2026-09-23）包含：
 
-- 387 automated tests
+- 439 automated tests
 - CLI compile smoke
 - CLI verify smoke
 - deployment manifest smoke
@@ -241,7 +242,7 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed its planned **M0-M21** implementation lifecycle.
+Ganglion has completed its planned **M0-M22** implementation lifecycle.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
@@ -249,8 +250,9 @@ Ganglion has completed its planned **M0-M21** implementation lifecycle.
 - **M19**: self-contained analysis pattern + independent offline LogVerifier.
 - **M20**: LocalHost process separation + named-pipe local control + `ganglionctl`.
 - **M21**: Equipment-first Authoring v2, canonical Equipment semantics, deterministic lowering/projection, schema-3 artifacts, and leaf Operation admission.
+- **M22**: deterministic Equipment seed/project generation, LocalCore Owner/Client placement, Virtual Vendor stocker pilot, offline self-analysis, metadata-driven local Operator, and closed usability/E2E pilot gaps.
 
-The repository is now **maintenance-by-default**. Any feature milestone after M21 requires a new specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
+The repository is now **maintenance-by-default** with no automatically promoted post-M22 milestone. Any new feature milestone requires a specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
@@ -308,9 +310,9 @@ Requires **.NET 10 SDK**.
 dotnet test Ganglion.slnx
 ```
 
-The M21 closure CI (2026-09-22) includes:
+The M22 final regression CI (2026-09-23) includes:
 
-- 387 automated tests
+- 439 automated tests
 - CLI compile smoke
 - CLI verify smoke
 - deployment manifest smoke
