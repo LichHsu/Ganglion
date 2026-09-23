@@ -1,7 +1,8 @@
 # M22 Acceptance — Equipment Usability and Operator Pilot
 
-**Status:** Approved contract — implementation in progress; Sequences 1-12 complete  
-**Owning design:** `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`
+**Status:** COMPLETE — M22-A through M22-BJ PASS; Sequences 1-13 complete  
+**Owning design:** `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`  
+**Final evidence:** `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md`
 
 M22 is accepted only when all items below pass.
 
@@ -105,6 +106,6 @@ M22 is accepted only when all items below pass.
 
 ## Completion
 
-M22 is complete only when M22-A through M22-BJ pass.
+M22 is complete: M22-A through M22-BJ pass. Final evidence is indexed in `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md`.
 
 If implementation requires an undefined semantic choice, coding stops and the owning specification is updated before implementation resumes.
