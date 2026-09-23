@@ -24,6 +24,7 @@ public enum GanglionLocalCoreCommand
     Stop = 7,
     Operation = 8,
     Describe = 9,
+    SetObservation = 10,
 }
 
 public sealed record GanglionLocalCoreResult(
@@ -433,6 +434,8 @@ public sealed class GanglionLocalCore
                 LocalControlCommands.Status,
             GanglionLocalCoreCommand.Set =>
                 LocalControlCommands.Set,
+            GanglionLocalCoreCommand.SetObservation =>
+                LocalControlCommands.SetObservation,
             GanglionLocalCoreCommand.Run =>
                 LocalControlCommands.Run,
             GanglionLocalCoreCommand.Outcome =>
