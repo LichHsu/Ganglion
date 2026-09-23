@@ -27,6 +27,7 @@ public static class LocalControlCommands
 {
     public const string Status = "status";
     public const string Set = "set";
+    public const string SetObservation = "set-observation";
     public const string Run = "run";
     public const string Outcome = "outcome";
     public const string Reconcile = "reconcile";
