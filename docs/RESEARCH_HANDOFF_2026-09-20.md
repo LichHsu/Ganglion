@@ -4497,3 +4497,36 @@ Sequence 3 complete
 next allowed work = Sequence 4
 Equipment Pilot Seed v1 tooling contract
 ~~~
+
+---
+
+## 87. M22 Sequence 4 — Equipment Pilot Seed v1 — 2026-09-23
+
+Completed:
+
+- added the typed Equipment Pilot Seed v1 tooling contract in `Ganglion.Cli`;
+- added `ganglion seed --equipment <name> --output <file.seed.json>`;
+- seed output is deterministic UTF-8 JSON with canonical property/order normalization;
+- validation rejects unsupported schema/value combinations and requires canonical `<Equipment>::<Subject>` IDs for Equipment subjects;
+- Virtual Signal references remain Equipment Observation IDs rather than generated neuron/binding IDs;
+- no new project/assembly or Runtime/Safety/Production semantic dependency was introduced;
+- added deterministic M22 seed acceptance coverage;
+- PR #31 merged as `8e0e04b01a14ffc37de185cb9f10c50a01a06eda`;
+- CI run `35801850423`: PASS;
+- full test suite: 404/404 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-4 complete
+Sequence 5 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 5
+deterministic seed -> real Ganglion project generator
+~~~
+
