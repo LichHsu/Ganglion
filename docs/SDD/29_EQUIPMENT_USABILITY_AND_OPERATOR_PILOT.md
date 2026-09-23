@@ -153,12 +153,15 @@ ganglion generate <file.seed.json> --output-dir <directory>
 
 M22 advances the local-control wire contract to version `2`. Version 1 requests remain accepted with their M20 command set unchanged.
 
-Version 2 adds:
+Version 2 M22 Equipment usability surface is:
 
 ~~~text
 operation
 describe
+set-observation
 ~~~
+
+`operation` and `describe` were introduced in the initial M22 LocalControl v2 slice. `set-observation` was added by the classified Sequence 12 integration closure and is restricted to the Virtual Vendor pilot path defined in section 11.
 
 `operation` arguments are exactly:
 
