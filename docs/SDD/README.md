@@ -55,4 +55,4 @@ M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M21 are complet
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22 is the only currently promoted post-M21 slice. Its owning design is `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md` with acceptance in `../M22_ACCEPTANCE.md`; the documentation gate is committed and implementation is complete through Sequence 5.
+M22 is the only currently promoted post-M21 slice. Its owning design is `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md` with acceptance in `../M22_ACCEPTANCE.md`; the documentation gate is committed and implementation is complete through Sequence 6.
