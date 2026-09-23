@@ -260,6 +260,29 @@ public sealed class GanglionLocalCoreOwnerHost
                     "Local host paths and controlPipeName must be non-empty.");
             }
 
+            var directory =
+                Path.GetDirectoryName(
+                    Path.GetFullPath(
+                        path))
+                ?? Directory.GetCurrentDirectory();
+
+            result.ArtifactPath =
+                ResolvePath(
+                    directory,
+                    result.ArtifactPath);
+            result.ManifestPath =
+                ResolvePath(
+                    directory,
+                    result.ManifestPath);
+            result.CheckpointPath =
+                ResolvePath(
+                    directory,
+                    result.CheckpointPath);
+            result.ExecutionLogPath =
+                ResolvePath(
+                    directory,
+                    result.ExecutionLogPath);
+
             return result;
         }
 
@@ -339,6 +362,17 @@ public sealed class GanglionLocalCoreOwnerHost
                                 pair.Key,
                                 pair.Value)),
                 Safety.OperatingMode);
+
+        private static string ResolvePath(
+            string directory,
+            string value) =>
+            Path.IsPathRooted(
+                value)
+                ? value
+                : Path.GetFullPath(
+                    Path.Combine(
+                        directory,
+                        value));
 
         private static NeuronId? Neuron(
             string? value) =>
