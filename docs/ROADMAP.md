@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M22 implementation in progress; Sequences 1-8 complete; deployment/hardware remains PAUSED
+## Current planning status — M22 implementation in progress; Sequences 1-9 complete; deployment/hardware remains PAUSED
 
-**Status:** M21 is complete. M22 Equipment Usability and Operator Pilot is the only explicitly promoted slice. Its documentation gate is committed and implementation is in progress through Sequence 8. Deployment/hardware work remains PAUSED.
+**Status:** M21 is complete. M22 Equipment Usability and Operator Pilot is the only explicitly promoted slice. Its documentation gate is committed and implementation is in progress through Sequence 9. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -390,7 +390,7 @@ Architecture decision: `docs/ADR/ADR-026-equipment-semantics-above-runtime.md`
 
 Exit: M21-A through M21-AP pass with full M1-M20 regression green.
 
-## M22 — Equipment usability and operator pilot — Implementation in progress; Sequences 1-8 complete
+## M22 — Equipment usability and operator pilot — Implementation in progress; Sequences 1-9 complete
 
 Detailed design: `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`  
 Acceptance gate: `docs/M22_ACCEPTANCE.md`  
@@ -432,7 +432,7 @@ The following items are not part of M21. They remain paused and require a separa
 
 ## Project lifecycle posture
 
-M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 is explicitly promoted as a bounded usability/pilot slice and is implemented through Sequence 8.
+M0-M21 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 is explicitly promoted as a bounded usability/pilot slice and is implemented through Sequence 9.
 
 Outside M22, the repository posture remains maintenance-by-default. Deferred deployment/hardware/Product/Studio work remains inactive.
 
