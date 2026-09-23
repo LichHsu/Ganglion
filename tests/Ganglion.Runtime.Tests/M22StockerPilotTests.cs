@@ -701,10 +701,10 @@ public sealed class M22StockerPilotTests : IDisposable
             restarted.Reconcile();
 
         Assert.Equal(
-            Ganglion.Control.ActionLifecycleReconciliationStatus.Completed,
+            Ganglion.Control.ActionLifecycleReconciliationStatus.Pending,
             reconciliation.Status);
         Assert.Equal(
-            ProductionHostState.Ready,
+            ProductionHostState.Recovering,
             restarted.Health.State);
         Assert.Equal(
             1,
@@ -724,8 +724,15 @@ public sealed class M22StockerPilotTests : IDisposable
             receiptBefore.CorrelationSequence,
             receiptAfter.CorrelationSequence);
 
-        restarted.RunUntilQuiescent();
+        var replay =
+            restarted.RunUntilQuiescent();
 
+        Assert.Equal(
+            Ganglion.Control.ControlSessionState.Reconciling,
+            replay.State);
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Health.State);
         Assert.Equal(
             1,
             vendor.ExternalCreateCount);
