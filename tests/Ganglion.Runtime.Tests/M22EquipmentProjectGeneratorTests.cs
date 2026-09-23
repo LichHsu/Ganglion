@@ -176,9 +176,11 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
         var artifact =
             generated.Artifact;
 
+        Assert.NotNull(
+            artifact.EquipmentProjection);
+
         var projection =
-            Assert.NotNull(
-                artifact.EquipmentProjection);
+            artifact.EquipmentProjection!;
 
         using var localHost =
             JsonDocument.Parse(
@@ -430,37 +432,44 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
     [Fact]
     public void M22Q_InvalidSeedProducesNoGeneratedFiles()
     {
-        var seed =
-            ValidSeed() with
-            {
-                Equipment =
-                    ValidSeed().Equipment with
-                    {
-                        Operations =
-                        [
-                            new EquipmentPilotSeedOperation(
-                                "Stocker::MoveX",
-                                "Stocker::MissingAxis",
-                                "MoveAxis",
-                                "XAxis",
-                                "Target=1",
-                                0),
-                        ],
-                    },
-            };
+        var valid =
+            EquipmentPilotSeedSerializer.Serialize(
+                ValidSeed());
 
-        var seedPath =
+        var invalid =
+            valid.Replace(
+                "\"roleId\": \"Stocker::XAxis\"",
+                "\"roleId\": \"Stocker::MissingAxis\"",
+                StringComparison.Ordinal);
+
+        System.IO.File.WriteAllText(
             Path.Combine(
                 root,
-                "invalid.seed.json");
+                "invalid.seed.json"),
+            invalid,
+            new UTF8Encoding(false));
 
-        Assert.Throws<InvalidDataException>(
-            () =>
-                System.IO.File.WriteAllText(
-                    seedPath,
-                    EquipmentPilotSeedSerializer.Serialize(
-                        seed),
-                    new UTF8Encoding(false)));
+        var output =
+            Path.Combine(
+                root,
+                "invalid-output");
+
+        Directory.CreateDirectory(
+            output);
+
+        var run =
+            Run(
+                "generate",
+                "invalid.seed.json",
+                "--output-dir",
+                "invalid-output");
+
+        Assert.Equal(
+            1,
+            run.ExitCode);
+        Assert.Empty(
+            Directory.EnumerateFiles(
+                output));
     }
 
     private CliRun Run(
