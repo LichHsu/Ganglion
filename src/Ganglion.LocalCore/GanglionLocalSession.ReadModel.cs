@@ -161,7 +161,7 @@ public sealed partial class GanglionLocalSession
                 .SchemaVersion,
             true,
             health.ArtifactVersion,
-            equipmentVersion!.Value,
+            equipmentVersion!.Value.Value,
             equipment,
             host,
             safety,
