@@ -724,18 +724,17 @@ public sealed class M22StockerPilotTests : IDisposable
             receiptBefore.CorrelationSequence,
             receiptAfter.CorrelationSequence);
 
-        var replay =
-            restarted.RunUntilQuiescent();
-
-        Assert.Equal(
-            Ganglion.Control.ControlSessionState.Reconciling,
-            replay.State);
         Assert.Equal(
             ProductionHostState.Recovering,
             restarted.Health.State);
         Assert.Equal(
             1,
             vendor.ExternalCreateCount);
+        Assert.Single(
+            reconciliation.QueriedExecutionIds);
+        Assert.Equal(
+            receiptBefore.ExecutionId,
+            reconciliation.QueriedExecutionIds[0]);
     }
 
     private GanglionLocalSession CreateSession(
