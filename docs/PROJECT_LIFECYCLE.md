@@ -1,6 +1,6 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M21 complete; M22 implementation in progress; Sequences 1-6 complete  
+**Status:** M0-M21 complete; M22 implementation in progress; Sequences 1-7 complete  
 **Lifecycle state:** Maintenance by default, with one explicitly promoted bounded M22 slice  
 **Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M21 are completed post-v1 extensions.
 
@@ -17,7 +17,7 @@ Ganglion's implemented lifecycle is complete through M21. M22 is promoted only u
 | Post-v1 completion | M17-M19 | Replaceable vendor adapter, Virtual Vendor, local executable, immutable execution evidence, and independent offline verification |
 | Focused local control | M20 | Local named-pipe process separation and thin `ganglionctl` client |
 | Equipment semantic evolution | M21 | Equipment-first Authoring v2, canonical semantics, deterministic lowering/projection, schema-3 artifacts, leaf Operation admission, live correspondence, and Safety-gated vertical slice complete |
-| Equipment usability pilot | M22 | Bounded CLI/LocalCore Owner-Client placement/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot; implementation in progress through Sequence 6 |
+| Equipment usability pilot | M22 | Bounded CLI/LocalCore Owner-Client placement/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot; implementation in progress through Sequence 7 |
 
 ## M19 closure gate
 
@@ -86,7 +86,7 @@ These are not unfinished M19/M20/M21 work. They require a separate future specif
 
 ## Closure definition
 
-M0-M21 are completed implementation milestones. M22 is the only currently promoted slice; its owning SDD/Acceptance are committed and implementation is complete through Sequence 6.
+M0-M21 are completed implementation milestones. M22 is the only currently promoted slice; its owning SDD/Acceptance are committed and implementation is complete through Sequence 7.
 
 Outside the explicitly bounded M22 slice, the default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
 
