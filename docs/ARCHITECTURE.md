@@ -124,7 +124,7 @@ Ganglion.LocalHost.exe = Execution Owner
 ganglionctl             = Client
 ~~~
 
-M22 may generalize placement without changing semantic authority:
+M22 completed the generalized startup placement without changing semantic authority:
 
 ~~~text
 development:
@@ -149,7 +149,7 @@ application facade
  -> Vendor boundary
 ~~~
 
-M22 authorizes startup-time Owner/Client placement only. Live ownership transfer, owner-generation fencing, crash takeover between carriers, network transports, distributed runtime, and remote synapses remain separately specified future work.
+M22 completed startup-time Owner/Client placement only. Live ownership transfer, owner-generation fencing, crash takeover between carriers, network transports, distributed runtime, and remote synapses remain separately specified future work.
 
 ## Configuration philosophy
 
