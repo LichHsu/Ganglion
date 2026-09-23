@@ -46,6 +46,8 @@ public static class OperatorUiDescriptorLoader
     private static readonly JsonSerializerOptions Options =
         new()
         {
+            PropertyNamingPolicy =
+                JsonNamingPolicy.CamelCase,
             PropertyNameCaseInsensitive = false,
             UnmappedMemberHandling =
                 JsonUnmappedMemberHandling.Disallow,
