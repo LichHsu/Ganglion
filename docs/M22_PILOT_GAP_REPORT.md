@@ -63,7 +63,7 @@ It is not a second Runtime ingress path.
 - Safety authority impact: **None**
 - Recovery authority impact: **None**
 - Hardware/deployment scope resumed: **No**
-- Recommended next lifecycle action: **M22 Sequence 13 — final regression / documentation closure**
+- Recommended next lifecycle action: **maintenance-by-default after Sequence 13 closure; no post-M22 milestone is currently promoted**
 
 ## Validation evidence
 
