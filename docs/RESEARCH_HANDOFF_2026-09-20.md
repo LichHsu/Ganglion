@@ -4668,3 +4668,40 @@ M22 Sequence 9
 LocalCore read-only Equipment description
 ~~~
 
+---
+
+## 92. M22 Sequence 9 — LocalCore Equipment Read Model — 2026-09-23
+
+Completed:
+
+- added canonical read-only Equipment description/status contract under `Ganglion.LocalCore`;
+- LocalControl v2 `describe` returns one canonical read-model payload;
+- Owner mode derives description from the active validated schema-3 Equipment artifact and accepted host/control evidence;
+- Client mode receives the same logical model through LocalControl v2;
+- canonical Equipment Role / Observation / Condition / Operation IDs are preserved;
+- active ArtifactVersion and EquipmentDefinitionVersion are exposed explicitly;
+- Observation evidence distinguishes Current / Historical / Stale / Unavailable and preserves Good / Unknown / Bad quality;
+- direct Condition display is derived only from accepted level Observation evidence;
+- host status, Safety context/facts, recent Operation admission, and recent outcome evidence are exposed read-only;
+- generated neuron IDs and binding IDs are excluded from the application read model;
+- Client connection state is explicit: Connected / Stale / Disconnected; stale cache is never presented as current truth;
+- pre-activation or non-Equipment state returns available=false rather than fabricated Equipment metadata;
+- PR #42 merged as `2b13c926daabe574b4f336b730ab7cef16b122c3`;
+- CI run `35813554860`: PASS;
+- full test suite: 426/426 PASS;
+- CLI compile/verify, manifest, deployment validation, and frozen release-baseline smoke: PASS.
+
+Current M22 position:
+
+~~~text
+Sequences 1-9 complete
+Sequence 10 next
+~~~
+
+Next:
+
+~~~text
+M22 Sequence 10
+metadata-driven local operator UI
+~~~
+
