@@ -21,6 +21,7 @@
   <Project Path="src/Ganglion.LocalCore/Ganglion.LocalCore.csproj" />
   <Project Path="src/Ganglion.ControlCli/Ganglion.ControlCli.csproj" />
   <Project Path="src/Ganglion.LocalHost/Ganglion.LocalHost.csproj" />
+  <Project Path="src/Ganglion.Operator/Ganglion.Operator.csproj" />
   <Project Path="src/Ganglion.Analysis/Ganglion.Analysis.csproj" />
   <Project Path="src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj" />
   <Project Path="src/Ganglion.Cli/Ganglion.Cli.csproj" />
