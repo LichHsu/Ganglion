@@ -110,7 +110,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
                 .ToArray());
 
         var source =
-            File(
+            GeneratedFile(
                 generated,
                 "Stocker.ganglion");
 
@@ -125,7 +125,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
 
         var artifact =
             CanonicalArtifactSerializer.Deserialize(
-                File(
+                GeneratedFile(
                     generated,
                     "Stocker.gngc"));
 
@@ -140,7 +140,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
 
         using var analysis =
             JsonDocument.Parse(
-                File(
+                GeneratedFile(
                     generated,
                     "Stocker.gnga"));
 
@@ -154,7 +154,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
 
         using var descriptor =
             JsonDocument.Parse(
-                File(
+                GeneratedFile(
                     generated,
                     "operator-ui.json"));
 
@@ -184,7 +184,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
 
         using var localHost =
             JsonDocument.Parse(
-                File(
+                GeneratedFile(
                     generated,
                     "local-host.json"));
 
@@ -245,13 +245,13 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
 
         var artifactBytes =
             Encoding.UTF8.GetBytes(
-                File(
+                GeneratedFile(
                     generated,
                     "Stocker.gngc"));
 
         var manifestBytes =
             Encoding.UTF8.GetBytes(
-                File(
+                GeneratedFile(
                     generated,
                     "Stocker.gngm"));
 
@@ -359,23 +359,23 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
             first.Artifact.Network.Version,
             second.Artifact.Network.Version);
         Assert.Equal(
-            File(
+            GeneratedFile(
                 first,
                 "Stocker.ganglion"),
-            File(
+            GeneratedFile(
                 second,
                 "Stocker.ganglion"));
         Assert.NotEqual(
-            File(
+            GeneratedFile(
                 first,
                 "local-host.json"),
-            File(
+            GeneratedFile(
                 second,
                 "local-host.json"));
 
         using var localHost =
             JsonDocument.Parse(
-                File(
+                GeneratedFile(
                     first,
                     "local-host.json"));
 
@@ -506,7 +506,7 @@ public sealed class M22EquipmentProjectGeneratorTests : IDisposable
             new UTF8Encoding(false));
     }
 
-    private static string File(
+    private static string GeneratedFile(
         GeneratedEquipmentProject project,
         string fileName) =>
         Assert.Single(
