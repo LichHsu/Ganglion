@@ -1,6 +1,6 @@
 # M22 Manual Pilot Checklist
 
-**Status:** Executed — software-only terminal pilot; findings recorded  \
+**Status:** Executed — software-only terminal pilot; Sequence 12 gap closure revalidated  \
 **Owning milestone:** M22 Equipment Usability and Operator Pilot  \
 **Primary pilot:** 3-axis / 3-face stocker, 8×4 slots per face, Virtual Vendor only
 
@@ -74,3 +74,17 @@ This execution records the software-only M22 operator walkthrough. It uses the s
 | M22-GAP-004 | I | Operator lacks the lifecycle controls/evidence required to complete successful outcome and reconciliation without CLI/raw identifiers. |
 
 Detailed disposition is owned by Sequence 12 in `docs/M22_PILOT_GAP_REPORT.md`. No fix is authorized by this checklist alone.
+
+## Sequence 12 gap-closure revalidation — 2026-09-23
+
+The original unchecked items above are retained as discovery evidence. The same software-only terminal pilot surfaces were revalidated after the classified U/I fixes:
+
+- [x] **M22-GAP-001:** Roles are now rendered from canonical active Equipment metadata.
+- [x] **M22-GAP-002:** `s<number>=true|false` mutates the selected canonical Observation through LocalCore v2 `set-observation`; no raw signal/binding/neuron ID is typed or displayed.
+- [x] **M22-GAP-003:** a denied `Run` now reports `result=safety-denied` with the existing Safety reason code, while external dispatch remains zero.
+- [x] **M22-GAP-004 / outcome:** after an allowed dispatch, `o` submits a Completed outcome using the authoritative ActionExecutionId returned by the existing run path; the user does not type the ID.
+- [x] **M22-GAP-004 / recovery:** while Recovering, `c` invokes the existing reconciliation path; completed external evidence is accepted without duplicate dispatch.
+- [x] The fixes do not change Runtime SemanticVersion, Safety authority, recovery authority, artifact schema, checkpoint format, or immutable-log schema.
+
+Final classification/disposition is recorded in `docs/M22_PILOT_GAP_REPORT.md`.
+
