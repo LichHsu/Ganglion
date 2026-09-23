@@ -14,6 +14,56 @@ public enum RuntimeSessionState
     Stopped = 2,
 }
 
+public sealed record ValidatedEquipmentObservationMetadata(
+    ObservationId ObservationId,
+    SemanticInputBindingId BindingId,
+    NeuronId TrueSourceNeuronId,
+    NeuronId FalseSourceNeuronId,
+    NeuronId UnknownQualitySourceNeuronId);
+
+public sealed class ValidatedEquipmentMetadata
+{
+    internal ValidatedEquipmentMetadata(
+        EquipmentDefinition definition,
+        EquipmentDefinitionVersion definitionVersion,
+        IEnumerable<ValidatedEquipmentObservationMetadata>
+            observations)
+    {
+        Definition =
+            definition ??
+            throw new ArgumentNullException(
+                nameof(definition));
+
+        DefinitionVersion =
+            definitionVersion;
+
+        Observations =
+            Array.AsReadOnly(
+                observations
+                    .OrderBy(
+                        static item =>
+                            item.ObservationId.Value,
+                        StringComparer.Ordinal)
+                    .ToArray());
+    }
+
+    public EquipmentDefinition Definition
+    {
+        get;
+    }
+
+    public EquipmentDefinitionVersion DefinitionVersion
+    {
+        get;
+    }
+
+    public IReadOnlyList<ValidatedEquipmentObservationMetadata>
+        Observations
+    {
+        get;
+    }
+}
+
 public sealed class ValidatedRuntimeArtifact
 {
     internal ValidatedRuntimeArtifact(
@@ -37,6 +87,26 @@ public sealed class ValidatedRuntimeArtifact
         EquipmentDefinition = equipmentDefinition;
         EquipmentDefinitionVersion = equipmentDefinitionVersion;
         EquipmentProjection = equipmentProjection;
+
+        if (equipmentDefinition is not null &&
+            equipmentDefinitionVersion is not null &&
+            equipmentProjection is not null)
+        {
+            EquipmentMetadata =
+                new ValidatedEquipmentMetadata(
+                    equipmentDefinition,
+                    equipmentDefinitionVersion.Value,
+                    equipmentProjection.Observations
+                        .Select(
+                            static item =>
+                                new ValidatedEquipmentObservationMetadata(
+                                    item.ObservationId,
+                                    item.BindingId,
+                                    item.TrueSourceNeuronId,
+                                    item.FalseSourceNeuronId,
+                                    item.UnknownQualitySourceNeuronId)));
+        }
+
         Manifest = manifest;
     }
 
@@ -49,6 +119,7 @@ public sealed class ValidatedRuntimeArtifact
     public EquipmentDefinition? EquipmentDefinition { get; }
     public EquipmentDefinitionVersion? EquipmentDefinitionVersion { get; }
     public EquipmentProjection? EquipmentProjection { get; }
+    public ValidatedEquipmentMetadata? EquipmentMetadata { get; }
     public DeploymentManifest? Manifest { get; }
 }
 
