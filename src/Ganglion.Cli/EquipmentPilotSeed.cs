@@ -367,14 +367,13 @@ public static class EquipmentPilotSeedSerializer
             }
         }
 
-        if (safety.Facts is null)
-        {
-            Invalid(
+        var safetyFacts =
+            safety.Facts ??
+            throw new InvalidDataException(
                 "safety.facts is required.");
-        }
 
         foreach (var fact in
-                 safety.Facts.Keys)
+                 safetyFacts.Keys)
         {
             RequireNonEmpty(
                 fact,
