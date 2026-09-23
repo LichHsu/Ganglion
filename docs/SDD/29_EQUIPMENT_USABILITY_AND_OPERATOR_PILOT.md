@@ -1,6 +1,6 @@
 # Equipment Usability and Operator Pilot — M22
 
-**Status:** Approved design — implementation in progress; Sequences 1-12 complete  
+**Status:** COMPLETE — accepted implementation; Sequences 1-13 complete  
 **Baseline:** M0-M21 complete  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M22_ACCEPTANCE.md`  
@@ -733,6 +733,6 @@ Stop M22 implementation and update design first if any task requires:
 
 ## 17. Exit
 
-M22 is complete only when every item in `docs/M22_ACCEPTANCE.md` passes and the final gap report distinguishes usability/tooling/integration gaps from semantic/hardware gaps.
+M22 is complete: every item in `docs/M22_ACCEPTANCE.md` passes, final evidence is indexed in `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md`, and the gap report distinguishes and closes the software-pilot usability/integration findings without semantic/hardware expansion.
 
 M22 completion does not automatically authorize a semantic M23.
