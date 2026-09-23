@@ -415,6 +415,25 @@
   "analysis": {
     "sourceVersion": 1,
     "profileId": "Stocker.acceptance",
-    "rules": []
+    "rules": [
+      {
+        "id": "no-faults",
+        "kind": "Forbid",
+        "match": {
+          "recordType": "FaultRaised",
+          "attributes": {}
+        }
+      },
+      {
+        "id": "one-dispatch",
+        "kind": "RequireCount",
+        "match": {
+          "recordType": "ActionDispatched",
+          "attributes": {}
+        },
+        "minimum": 1,
+        "maximumCount": 1
+      }
+    ]
   }
 }
