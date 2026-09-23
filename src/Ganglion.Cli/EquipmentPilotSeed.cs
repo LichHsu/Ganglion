@@ -490,11 +490,27 @@ public static class EquipmentPilotSeedSerializer
                                 StringComparer.Ordinal)
                             .ToArray(),
                     Facts =
-                        new SortedDictionary<string, bool>(
-                            seed.Safety.Facts,
-                            StringComparer.Ordinal),
+                        NormalizeFacts(
+                            seed.Safety.Facts),
                 },
         };
+
+    private static IReadOnlyDictionary<string, bool> NormalizeFacts(
+        IReadOnlyDictionary<string, bool> facts)
+    {
+        var normalized =
+            new SortedDictionary<string, bool>(
+                StringComparer.Ordinal);
+
+        foreach (var pair in facts)
+        {
+            normalized.Add(
+                pair.Key,
+                pair.Value);
+        }
+
+        return normalized;
+    }
 
     private static HashSet<string> ValidateIds<T>(
         IReadOnlyList<T> values,
