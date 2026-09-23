@@ -84,6 +84,15 @@ public sealed class GanglionProductionHost
                     !entry.Terminal) ?? 0,
             fault);
 
+    public EquipmentDefinition? ActiveEquipmentDefinition =>
+        artifact?.EquipmentDefinition;
+
+    public EquipmentDefinitionVersion? ActiveEquipmentDefinitionVersion =>
+        artifact?.EquipmentDefinitionVersion;
+
+    public Ganglion.Compiler.EquipmentProjection? ActiveEquipmentProjection =>
+        artifact?.EquipmentProjection;
+
     public ProductionHostHealth Start()
     {
         RequireState(
