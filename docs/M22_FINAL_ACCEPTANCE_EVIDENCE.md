@@ -5,7 +5,7 @@
 **Closure date:** 2026-09-23  
 **Owning contract:** `docs/M22_ACCEPTANCE.md`  
 **Owning design:** `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`  
-**Final regression:** PR #50, CI run `35827741605` — 439/439 tests PASS; all standard smoke gates PASS
+**Final regression:** PR #50 — CI run `35828582078`: 439/439 tests PASS and all standard smoke gates PASS; Cross-run Determinism `35828582138`: PASS; Performance Characterization `35828582093`: PASS
 
 This file is the final evidence index for M22 Sequence 13. It does not create new requirements; it maps the accepted M22 contract to committed implementation/test/document evidence.
 
@@ -24,7 +24,7 @@ This file is the final evidence index for M22 Sequence 13. It does not create ne
 
 ## Local Operation control
 
-- **M22-H — PASS.** LocalControl v2 M22 Equipment commands are `operation`, `describe`, and `set-observation`; `M22H_V1RequestsRemainSupportedAndCannotInvokeM22OnlyEquipmentCommands` locks v1 compatibility. Final CI `35827741605`.
+- **M22-H — PASS.** LocalControl v2 M22 Equipment commands are `operation`, `describe`, and `set-observation`; `M22H_V1RequestsRemainSupportedAndCannotInvokeM22OnlyEquipmentCommands` locks v1 compatibility. Final CI `35828582078`.
 - **M22-I — PASS.** `M22I_GanglionCtlOperationUsesV2Contract`, `M22AP_OperatorClientSelectionUsesSameLocalCoreOperationContract`, and `M22AU_OperatorAndGanglionCtlProduceEquivalentOperationAdmission`.
 - **M22-J — PASS.** `M22I_J_K_V2OperationPersistsBeforeRunAndRemainsSafetyGated` verifies admission through LocalHost -> Production -> lifecycle Control -> M21 SubmitOperation; no IPC/UI ActionIntent construction.
 - **M22-K — PASS.** Same test verifies durability before run; `M22K_UnknownOperationFailsBeforeCheckpointOrDispatch` verifies fail-closed rejection.
@@ -64,7 +64,7 @@ This file is the final evidence index for M22 Sequence 13. It does not create ne
 - **M22-AE — PASS.** Deterministic unit coverage exists across CLI, seed, generator, LocalControl, LocalCore, read model, Operator, and gap closure suites.
 - **M22-AF — PASS.** `M22AE_AF_AG_GeneratedStockerOwnerAndClientPlacementsProduceIdenticalEvidence` and `M22AF_AG_ClientReconnectDoesNotChangeGeneratedStockerAuthorityOrEvidence`; logical time only.
 - **M22-AG — PASS.** Same placement tests plus `M22AU_RepeatedOperatorPilotProducesIdenticalSemanticAndEvidenceBoundaries` verify byte/identity equivalence.
-- **M22-AH — PASS.** Final PR #50 CI run `35827741605`: 439/439 tests, zero failed/skipped, all standard smoke gates PASS.
+- **M22-AH — PASS.** Final PR #50 CI run `35828582078`: 439/439 tests, zero failed/skipped, all standard smoke gates PASS.
 - Sequence 7 implementation: PR #38 / CI `35808494857`.
 
 ## Ganglion self-analysis
