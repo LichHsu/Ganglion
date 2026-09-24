@@ -4848,7 +4848,7 @@ Completed:
   - `set-observation`;
 - added a final compatibility regression proving LocalControl v1 still accepts legacy requests while rejecting all M22-only Equipment usability commands;
 - added `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md` as the final A-through-BJ evidence index;
-- final regression CI run `35827741605` passed:
+- final regression CI run `35828582078` passed:
   - 439/439 tests;
   - CLI compile smoke;
   - CLI verify smoke;
