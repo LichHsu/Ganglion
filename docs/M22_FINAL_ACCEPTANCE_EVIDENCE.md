@@ -5,7 +5,7 @@
 **Closure date:** 2026-09-23  
 **Owning contract:** `docs/M22_ACCEPTANCE.md`  
 **Owning design:** `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`  
-**Final regression:** PR #50, CI run `35828582078` — 439/439 tests PASS; all standard smoke gates PASS
+**Final regression:** PR #50 — CI run `35828582078`: 439/439 tests PASS and all standard smoke gates PASS; Cross-run Determinism `35828582138`: PASS; Performance Characterization `35828582093`: PASS
 
 This file is the final evidence index for M22 Sequence 13. It does not create new requirements; it maps the accepted M22 contract to committed implementation/test/document evidence.
 
