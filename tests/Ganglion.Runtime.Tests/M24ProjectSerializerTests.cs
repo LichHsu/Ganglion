@@ -130,4 +130,149 @@ public sealed class M24ProjectSerializerTests
             "{\"speed\":1}",
             operation.Payload);
     }
+
+    [Fact]
+    public void M24CanonicalSerializationIgnoresNonSemanticCollectionOrder()
+    {
+        var span = new SourceSpan(0, 0);
+
+        var first =
+            new GanglionProjectSyntax(
+                1,
+                string.Empty,
+                new EquipmentSyntax(
+                    "Machine",
+                    [
+                        new EquipmentOperationDeclarationSyntax(
+                            "Move",
+                            "Axis",
+                            "MoveAxis",
+                            "Axis",
+                            "{}",
+                            "0",
+                            span),
+                        new EquipmentRoleDeclarationSyntax(
+                            "Axis",
+                            span),
+                        new EquipmentObservationDeclarationSyntax(
+                            "Ready",
+                            EquipmentObservationModeSyntax.Level,
+                            "Axis",
+                            span),
+                    ],
+                    span),
+                new ProjectDeploymentSyntax(
+                    "virtual",
+                    [
+                        new ProjectObservationBindingSyntax(
+                            "Ready",
+                            "ready-signal",
+                            true,
+                            "Good",
+                            null,
+                            span),
+                    ],
+                    new ProjectSafetySyntax(
+                        "safety",
+                        ["B", "A"],
+                        new ProjectSafetyContextSyntax(
+                            "context",
+                            0,
+                            10,
+                            "Simulation",
+                            new Dictionary<string, bool>
+                            {
+                                ["Z"] = true,
+                                ["A"] = false,
+                            },
+                            span),
+                        span),
+                    new ProjectLocalHostSyntax(
+                        1,
+                        0,
+                        10,
+                        "pipe",
+                        span),
+                    span),
+                new ProjectAnalysisSyntax(
+                    1,
+                    "profile",
+                    [
+                        new ProjectAnalysisRuleSyntax(
+                            "z",
+                            "Forbid",
+                            new ProjectAnalysisMatchSyntax(
+                                "FaultRaised",
+                                new Dictionary<string, string>(),
+                                span),
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            span),
+                        new ProjectAnalysisRuleSyntax(
+                            "a",
+                            "Forbid",
+                            new ProjectAnalysisMatchSyntax(
+                                "FaultRaised",
+                                new Dictionary<string, string>(),
+                                span),
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            span),
+                    ],
+                    span),
+                []);
+
+        var second =
+            first with
+            {
+                Equipment =
+                    first.Equipment! with
+                    {
+                        Declarations =
+                            first.Equipment.Declarations
+                                .Reverse()
+                                .ToArray(),
+                    },
+                Deployment =
+                    first.Deployment! with
+                    {
+                        Safety =
+                            first.Deployment.Safety! with
+                            {
+                                RequiredTrueFacts =
+                                    first.Deployment.Safety.RequiredTrueFacts
+                                        .Reverse()
+                                        .ToArray(),
+                            },
+                    },
+                Analysis =
+                    first.Analysis! with
+                    {
+                        Rules =
+                            first.Analysis.Rules
+                                .Reverse()
+                                .ToArray(),
+                    },
+            };
+
+        Assert.Equal(
+            GanglionProjectSerializer.Serialize(first),
+            GanglionProjectSerializer.Serialize(second));
+    }
 }
