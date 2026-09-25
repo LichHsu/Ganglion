@@ -35,6 +35,10 @@ public sealed class M24WebEngineeringTests
             options.Port);
 
         Assert.Equal(
+            "http://127.0.0.1:5080",
+            options.ListenUrl);
+
+        Assert.Equal(
             Ganglion.LocalCore
                 .GanglionLocalCore
                 .DefaultPipeName,
@@ -248,6 +252,29 @@ public sealed class M24WebEngineeringTests
             "vue",
             live,
             StringComparison.OrdinalIgnoreCase);
+    }
+
+
+    [Fact]
+    public void M24WebApiDependsOnLocalCoreNotLocalControl()
+    {
+        var references =
+            typeof(GanglionLiveGateway)
+                .Assembly
+                .GetReferencedAssemblies()
+                .Select(
+                    static item =>
+                        item.Name ??
+                        string.Empty)
+                .ToArray();
+
+        Assert.Contains(
+            "Ganglion.LocalCore",
+            references);
+
+        Assert.DoesNotContain(
+            "Ganglion.LocalControl",
+            references);
     }
 
     private string CopyProject()
