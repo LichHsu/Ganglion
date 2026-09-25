@@ -366,12 +366,30 @@ public sealed class M24WebEngineeringTests
                      "live.html",
                  })
         {
+            var pagePath =
+                Path.Combine(
+                    webRoot,
+                    name);
+
             Assert.True(
                 File.Exists(
-                    Path.Combine(
-                        webRoot,
-                        name)),
+                    pagePath),
                 name);
+
+            var page =
+                File.ReadAllText(
+                    pagePath,
+                    Encoding.UTF8);
+
+            Assert.Equal(
+                1,
+                System.Text.RegularExpressions.Regex
+                    .Matches(
+                        page,
+                        "<body(?:\\s|>)",
+                        System.Text.RegularExpressions.RegexOptions
+                            .IgnoreCase)
+                    .Count);
         }
 
         var design =
