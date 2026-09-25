@@ -47,7 +47,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:5080/design.html | grep -q "/api/project/equipment"
           curl --fail --silent http://127.0.0.1:5080/api/project | grep -q '"equipmentName":"Stocker"'
           curl --fail --silent http://127.0.0.1:5080/api/project/equipment | grep -q '"name":"Stocker"'
-          curl --fail --silent -X POST -H 'If-Match: 1' http://127.0.0.1:5080/api/build | grep -q '"buildState":"Current"'
+          curl --fail --silent -X POST -H 'Content-Type: application/json' -H 'If-Match: 1' -d '{}' http://127.0.0.1:5080/api/build | grep -q '"buildState":"Current"'
           curl --fail --silent http://127.0.0.1:5080/api/live/describe | grep -q '"connectionState":"Disconnected"'
           kill "$WEB_PID"
           wait "$WEB_PID" || true
