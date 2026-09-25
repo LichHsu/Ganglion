@@ -381,15 +381,13 @@ public sealed class M24WebEngineeringTests
                     pagePath,
                     Encoding.UTF8);
 
-            Assert.Equal(
-                1,
+            Assert.Single(
                 System.Text.RegularExpressions.Regex
                     .Matches(
                         page,
                         "<body(?:\\s|>)",
                         System.Text.RegularExpressions.RegexOptions
-                            .IgnoreCase)
-                    .Count);
+                            .IgnoreCase));
         }
 
         var design =
