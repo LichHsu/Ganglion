@@ -204,6 +204,103 @@ public sealed class M24WebEngineeringTests
             afterAnalysis.Dirty);
     }
 
+
+    [Fact]
+    public void M24WorkingDraftCanResolveCrossSectionEditsAcrossRevisions()
+    {
+        var session =
+            ProjectSession.Open(
+                CopyProject());
+
+        var equipment =
+            session.Equipment();
+
+        var renamedEquipment =
+            equipment with
+            {
+                Observations =
+                    equipment.Observations
+                        .Select(
+                            static item =>
+                                item.Name ==
+                                    "XAxisReady"
+                                    ? item with
+                                    {
+                                        Name =
+                                            "XAxisReadyWeb",
+                                    }
+                                    : item)
+                        .ToArray(),
+                Conditions =
+                    equipment.Conditions
+                        .Select(
+                            static item =>
+                                item.ObservationName ==
+                                    "XAxisReady"
+                                    ? item with
+                                    {
+                                        ObservationName =
+                                            "XAxisReadyWeb",
+                                    }
+                                    : item)
+                        .ToArray(),
+            };
+
+        var draft =
+            session.ReplaceEquipment(
+                renamedEquipment,
+                session.Status().Revision);
+
+        Assert.False(
+            draft.Valid);
+        Assert.Contains(
+            draft.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                    "GNGW2401");
+
+        Assert.Throws<InvalidDataException>(
+            () =>
+                session.Save(
+                    draft.Revision));
+
+        var deployment =
+            Assert.IsType<DeploymentSectionDto>(
+                session.Deployment());
+
+        var repaired =
+            session.ReplaceDeployment(
+                deployment with
+                {
+                    Observations =
+                        deployment.Observations
+                            .Select(
+                                static item =>
+                                    item.ObservationName ==
+                                        "XAxisReady"
+                                        ? item with
+                                        {
+                                            ObservationName =
+                                                "XAxisReadyWeb",
+                                        }
+                                        : item)
+                            .ToArray(),
+                },
+                draft.Revision);
+
+        Assert.True(
+            repaired.Valid);
+
+        var saved =
+            session.Save(
+                repaired.Revision);
+
+        Assert.False(
+            saved.Dirty);
+        Assert.True(
+            saved.Valid);
+    }
+
     [Fact]
     public void M24SaveAsChangesPathOnlyAfterSuccessfulWrite()
     {
