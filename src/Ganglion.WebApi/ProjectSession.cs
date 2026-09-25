@@ -43,6 +43,8 @@ public sealed class ProjectSession
     private long revision;
     private GeneratedEquipmentProject? build;
     private long? buildRevision;
+    private IReadOnlyList<ProjectDiagnosticDto>
+        validationDiagnostics = [];
 
     private ProjectSession(
         string path,
@@ -94,6 +96,10 @@ public sealed class ProjectSession
         var canonical =
             GanglionProjectSerializer.Serialize(
                 parsed);
+
+        EnsureBuildValid(
+            fullPath,
+            canonical);
 
         return new ProjectSession(
             fullPath,
@@ -222,9 +228,13 @@ public sealed class ProjectSession
                 expectedRevision);
 
             var canonical =
-                ValidateAndCanonicalize(
+                CanonicalizeStructure(
                     project,
                     Path);
+
+            EnsureBuildValid(
+                Path,
+                canonical);
 
             WriteAtomic(
                 Path,
@@ -237,6 +247,8 @@ public sealed class ProjectSession
                 ParseValid(
                     Path,
                     canonical);
+
+            validationDiagnostics = [];
 
             return StatusCore();
         }
@@ -259,9 +271,13 @@ public sealed class ProjectSession
                     path);
 
             var canonical =
-                ValidateAndCanonicalize(
+                CanonicalizeStructure(
                     project,
                     targetPath);
+
+            EnsureBuildValid(
+                targetPath,
+                canonical);
 
             WriteAtomic(
                 targetPath,
@@ -278,6 +294,8 @@ public sealed class ProjectSession
                     targetPath,
                     canonical);
 
+            validationDiagnostics = [];
+
             return StatusCore();
         }
     }
@@ -291,7 +309,7 @@ public sealed class ProjectSession
                 expectedRevision);
 
             var canonical =
-                ValidateAndCanonicalize(
+                CanonicalizeStructure(
                     project,
                     Path);
 
@@ -303,6 +321,8 @@ public sealed class ProjectSession
 
             buildRevision =
                 revision;
+
+            validationDiagnostics = [];
 
             return StatusCore();
         }
@@ -322,7 +342,7 @@ public sealed class ProjectSession
         GanglionProjectSyntax candidate)
     {
         var canonical =
-            ValidateAndCanonicalize(
+            CanonicalizeStructure(
                 candidate,
                 Path);
 
@@ -331,12 +351,17 @@ public sealed class ProjectSession
                 Path,
                 canonical);
 
+        validationDiagnostics =
+            BuildDiagnostics(
+                Path,
+                canonical);
+
         revision =
             checked(
                 revision + 1);
     }
 
-    private static string ValidateAndCanonicalize(
+    private static string CanonicalizeStructure(
         GanglionProjectSyntax candidate,
         string sourcePath)
     {
@@ -349,13 +374,45 @@ public sealed class ProjectSession
                 sourcePath,
                 canonical);
 
+        return GanglionProjectSerializer.Serialize(
+            parsed);
+    }
+
+    private static void EnsureBuildValid(
+        string sourcePath,
+        string canonical)
+    {
         GanglionProjectGenerator.Generate(
             new SourceText(
                 sourcePath,
                 canonical));
+    }
 
-        return GanglionProjectSerializer.Serialize(
-            parsed);
+    private static IReadOnlyList<ProjectDiagnosticDto>
+        BuildDiagnostics(
+            string sourcePath,
+            string canonical)
+    {
+        try
+        {
+            EnsureBuildValid(
+                sourcePath,
+                canonical);
+
+            return [];
+        }
+        catch (InvalidDataException exception)
+        {
+            return
+            [
+                new ProjectDiagnosticDto(
+                    "GNGW2401",
+                    "Error",
+                    exception.Message,
+                    0,
+                    0),
+            ];
+        }
     }
 
     private static GanglionProjectSyntax ParseValid(
@@ -411,12 +468,7 @@ public sealed class ProjectSession
                     ? ProjectBuildState.Current
                     : ProjectBuildState.Outdated;
 
-        return new ProjectStatusDto(
-            Path,
-            revision,
-            dirty,
-            buildState.ToString(),
-            project.Equipment!.Name,
+        var diagnostics =
             project.Diagnostics.Select(
                 static diagnostic =>
                     new ProjectDiagnosticDto(
@@ -425,7 +477,23 @@ public sealed class ProjectSession
                         diagnostic.Message,
                         diagnostic.Span.Start,
                         diagnostic.Span.Length))
-                .ToArray(),
+                .Concat(
+                    validationDiagnostics)
+                .ToArray();
+
+        return new ProjectStatusDto(
+            Path,
+            revision,
+            dirty,
+            diagnostics.All(
+                static diagnostic =>
+                    !string.Equals(
+                        diagnostic.Severity,
+                        "Error",
+                        StringComparison.Ordinal)),
+            buildState.ToString(),
+            project.Equipment!.Name,
+            diagnostics,
             build is null ||
                 buildRevision is null
                 ? null
