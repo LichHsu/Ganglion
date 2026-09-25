@@ -30,3 +30,25 @@ jobs:
         run: dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj --configuration Release --no-restore -- validate "$RUNNER_TEMP/TransferCell.gngc" --manifest "$RUNNER_TEMP/TransferCell.gngm" --format json
       - name: Release baseline smoke
         run: dotnet run --project src/Ganglion.Release/Ganglion.Release.csproj --configuration Release --no-restore
+      - name: WebApi local smoke
+        shell: bash
+        run: |
+          cp examples/M23/Stocker.dev.ganglion "$RUNNER_TEMP/Stocker.dev.ganglion"
+          dotnet run --project src/Ganglion.WebApi/Ganglion.WebApi.csproj --configuration Release --no-restore -- --project "$RUNNER_TEMP/Stocker.dev.ganglion" --port 5080 >"$RUNNER_TEMP/webapi.log" 2>&1 &
+          WEB_PID=$!
+          trap 'kill "$WEB_PID" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:5080/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:5080/ | grep -q "Ganglion"
+          curl --fail --silent http://127.0.0.1:5080/design.html | grep -q "/api/project/equipment"
+          curl --fail --silent http://127.0.0.1:5080/api/project | grep -q '"equipmentName":"Stocker"'
+          curl --fail --silent http://127.0.0.1:5080/api/project/equipment | grep -q '"name":"Stocker"'
+          curl --fail --silent -X POST -H 'If-Match: 1' http://127.0.0.1:5080/api/build | grep -q '"buildState":"Current"'
+          curl --fail --silent http://127.0.0.1:5080/api/live/describe | grep -q '"connectionState":"Disconnected"'
+          kill "$WEB_PID"
+          wait "$WEB_PID" || true
+          trap - EXIT
