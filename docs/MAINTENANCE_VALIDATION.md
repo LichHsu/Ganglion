@@ -1,8 +1,8 @@
 # Maintenance Validation Track
 
 **Status:** Active maintenance validation  
-**Baseline:** M0-M23 complete; maintenance-by-default  
-**Product contracts:** completed through M23; future feature changes require a new owning SDD/Acceptance; deployment/hardware remains paused
+**Baseline:** M0-M24 complete; maintenance-by-default  
+**Product contracts:** completed through M24; future feature changes require a new owning SDD/Acceptance; deployment/hardware remains paused
 
 This track strengthens evidence for the completed Ganglion architecture without adding product features or silently changing Runtime, Equipment, vendor, recovery, deployment, log, or verifier contracts.
 
@@ -175,3 +175,24 @@ Validation requires:
 - M22 Seed to remain compatibility/test tooling rather than Project authority.
 
 Cross-run determinism and performance characterization remain observational regression evidence; M23 does not change their runtime workloads or thresholds.
+
+
+## M24 local web engineering validation
+
+M24 adds a loopback-only engineering application surface above the completed M23 Project Document and M22 LocalCore contracts.
+
+Validation requires:
+
+- `Ganglion.WebApi` to bind only to loopback and expose no M24 LAN/WAN mode;
+- static multi-page HTML/CSS/vanilla-JavaScript assets with no Node/npm build dependency;
+- browser code to consume typed JSON only and never parse or serialize `.ganglion`;
+- canonical Project serialization to remain deterministic and accepted by the existing M23 parser/builder;
+- one server-owned ProjectSession with monotonic revision, explicit Dirty/Valid/BuildState, stale-write rejection, and atomic Save/Save As;
+- coordinated working drafts to expose cross-section/compiler errors as diagnostics while Save/Build remain blocked until full M23 validation passes;
+- M24 Build to reuse the existing `GanglionProjectGenerator` entirely in memory and never activate/deploy generated outputs;
+- Live read/commands to pass only through `Ganglion.LocalCore` Client mode, with no direct LocalControl framing or Owner election;
+- disconnected/stale/unknown/bad evidence states to remain explicit at the web boundary;
+- mutating HTTP APIs to require JSON plus the current Project revision;
+- Runtime SemanticVersion 0.4 and all existing Safety/recovery/checkpoint/log contracts to remain unchanged.
+
+The existing cross-run determinism and performance workloads remain unchanged. Their M24 PR runs are regression evidence that the new application/presentation layer did not alter the execution substrate.

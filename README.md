@@ -46,7 +46,7 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成 **M0–M23** 開發生命週期。
+Ganglion 已完成 **M0–M24** 開發生命週期。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
@@ -56,8 +56,9 @@ Ganglion 已完成 **M0–M23** 開發生命週期。
 - **M21**：Equipment-first Authoring v2、canonical Equipment semantics、deterministic lowering/projection、schema-3 artifact 與 leaf Operation admission。
 - **M22**：deterministic Equipment seed/project generation、LocalCore Owner/Client placement、Virtual Vendor stocker pilot、offline self-analysis、metadata-driven local Operator 與完整 usability/E2E gap closure。
 - **M23**：單一 `.ganglion` Equipment Project Document、deployment/analysis 內嵌設定與 deterministic project-build。
+- **M24**：loopback-only `Ganglion.WebApi`、multi-page HTML、ProjectSession、typed Project/Build API 與 LocalCore-backed Live surface。
 
-M23 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M23 milestone。deployment/hardware 工作仍維持暫停。
+M24 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M24 milestone。deployment/hardware 工作仍維持暫停。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -164,6 +165,15 @@ dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- \
   --output-dir ./out
 ```
 
+啟動本機 Web Engineering Surface：
+
+```bash
+dotnet run --project src/Ganglion.WebApi/Ganglion.WebApi.csproj -- \
+  --project examples/M23/Stocker.dev.ganglion
+```
+
+預設只監聽 `http://127.0.0.1:5080`。
+
 顯示版本矩陣：
 
 ```bash
@@ -251,7 +261,7 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed its **M0-M23** implementation lifecycle.
+Ganglion has completed its **M0-M24** implementation lifecycle.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
@@ -261,8 +271,9 @@ Ganglion has completed its **M0-M23** implementation lifecycle.
 - **M21**: Equipment-first Authoring v2, canonical Equipment semantics, deterministic lowering/projection, schema-3 artifacts, and leaf Operation admission.
 - **M22**: deterministic Equipment seed/project generation, LocalCore Owner/Client placement, Virtual Vendor stocker pilot, offline self-analysis, metadata-driven local Operator, and closed usability/E2E pilot gaps.
 - **M23**: single-file `.ganglion` Equipment Project Document with embedded deployment/analysis configuration and deterministic project build.
+- **M24**: loopback-only `Ganglion.WebApi`, multi-page HTML, ProjectSession, typed Project/Build APIs, and a LocalCore-backed Live surface.
 
-M23 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M23 milestone; deployment/hardware work remains paused.
+M24 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M24 milestone; deployment/hardware work remains paused.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
@@ -369,6 +380,15 @@ dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- \
   project-build examples/M23/Stocker.dev.ganglion \
   --output-dir ./out
 ```
+
+Start the local Web Engineering Surface:
+
+```bash
+dotnet run --project src/Ganglion.WebApi/Ganglion.WebApi.csproj -- \
+  --project examples/M23/Stocker.dev.ganglion
+```
+
+It listens only on `http://127.0.0.1:5080` by default.
 
 Show the compatibility matrix:
 

@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M23 complete; maintenance-by-default; deployment/hardware remains PAUSED
+## Current planning status — M24 complete; maintenance-by-default; deployment/hardware remains PAUSED
 
-**Status:** M23 Equipment Project Document v1 is complete. M23-A through M23-AH pass. No post-M23 milestone is currently promoted. Deployment/hardware work remains PAUSED.
+**Status:** M24 Local Web Engineering Surface is complete. M24-A through M24-AD pass. No post-M24 milestone is currently promoted. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -111,7 +111,7 @@ Exit: M6-A through M6-M, causal-expiry coverage, and M1-M5 regressions pass with
 
 - Distributed runtime and remote synapses.
 - GPU acceleration.
-- Graphical design studio.
+- Full visual/graphical Studio authoring beyond the completed M24 typed local web surface.
 - Real hardware vendor adapters.
 - Persistent configuration/database.
 - Functional-safety certification program.
@@ -435,7 +435,7 @@ The following items are not part of M21. They remain paused and require a separa
 
 M0-M22 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 completed the bounded pure-software Equipment usability/operator pilot without changing Runtime SemanticVersion 0.4, Safety authority, or recovery authority.
 
-The repository posture is maintenance-by-default. No post-M23 feature milestone is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
+The repository posture is maintenance-by-default. No post-M24 feature milestone is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
 
 See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.
 
@@ -453,3 +453,19 @@ Architecture decision: `docs/ADR/ADR-029-single-file-equipment-project-document.
 - Keep Runtime SemanticVersion 0.4, Safety authority, recovery, artifact schemas, and hardware pause unchanged.
 
 Exit: M23-A through M23-AH pass with full M1-M22 regression, cross-run determinism, and performance characterization green.
+
+
+## M24 — Local Web Engineering Surface — Complete
+
+Detailed design: `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md`  
+Acceptance gate: `docs/M24_ACCEPTANCE.md`  
+Architecture decision: `docs/ADR/ADR-030-local-web-engineering-surface.md`
+
+- Add loopback-only `Ganglion.WebApi`.
+- Use static multi-page HTML/CSS/vanilla JavaScript.
+- Keep one active M23 ProjectSession in the server.
+- Add canonical Project serialization, typed section editing, explicit Save/Save As, and in-memory M23 build.
+- Expose Live read/operation endpoints only through Ganglion.LocalCore Client mode.
+- Keep Runtime SemanticVersion 0.4, Safety/recovery authority, and deployment/hardware pause unchanged.
+
+Exit: M24-A through M24-AD PASS with full regression, WebApi local smoke, cross-run determinism, and performance characterization green.

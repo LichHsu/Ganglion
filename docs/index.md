@@ -10,7 +10,7 @@ description: Deterministic neuromorphic control system documentation
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
 >
-> Current lifecycle: **M0-M23 complete; maintenance-by-default; no next milestone promoted**.
+> Current lifecycle: **M0-M24 complete; maintenance-by-default; no next milestone promoted**.
 
 ## System overview / 系統總覽
 
@@ -52,6 +52,7 @@ flowchart LR
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
 | M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) · [Final Evidence](M22_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | M23 Equipment Project Document v1 | [SDD 30](SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md) · [M23 Acceptance](M23_ACCEPTANCE.md) · [Final Evidence](M23_FINAL_ACCEPTANCE_EVIDENCE.md) |
+| M24 Local Web Engineering Surface | [SDD 31](SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md) · [M24 Acceptance](M24_ACCEPTANCE.md) · [Final Evidence](M24_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | 測試策略 | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
@@ -117,6 +118,7 @@ flowchart LR
 | M21 Equipment semantic slice | [SDD 28](SDD/28_EQUIPMENT_SEMANTIC_SLICE.md) · [M21 Acceptance](M21_ACCEPTANCE.md) |
 | M22 Equipment usability pilot | [SDD 29](SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md) · [M22 Acceptance](M22_ACCEPTANCE.md) |
 | M23 Equipment Project Document v1 | [SDD 30](SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md) · [M23 Acceptance](M23_ACCEPTANCE.md) |
+| M24 Local Web Engineering Surface | [SDD 31](SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md) · [M24 Acceptance](M24_ACCEPTANCE.md) · [Final Evidence](M24_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | Testing strategy | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |

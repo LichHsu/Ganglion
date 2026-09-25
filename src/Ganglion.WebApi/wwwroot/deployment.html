@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deployment · Ganglion</title>
+<link rel="stylesheet" href="/css/ganglion.css">
+<script src="/js/app.js" defer></script>
+</head>
+<body data-api-endpoint="/api/project/deployment">
+<header>
+<strong>Ganglion · <span data-project-name>Project</span></strong>
+<nav>
+<a href="/">Home</a>
+<a href="/design.html">Design</a>
+<a href="/deployment.html">Deployment</a>
+<a href="/analysis.html">Analysis</a>
+<a href="/live.html">Live</a>
+</nav>
+</header>
+<main>
+<h1>Deployment</h1>
+<p class="muted">Existing M23 deployment configuration only. This page does not activate or deploy Equipment.</p>
+<div class="toolbar">
+<button id="apply-section">Apply Section</button>
+<button data-action="save">Save Project</button>
+<button data-action="build">Build</button>
+<span>Revision <strong data-project-revision></strong></span>
+<span data-project-dirty></span>
+<span>Build <strong data-build-state></strong></span>
+</div>
+<textarea id="section-editor" spellcheck="false"></textarea>
+<p class="error" data-error></p>
+<script src="/js/editor.js" defer></script>
+</main></body></html>

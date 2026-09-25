@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live · Ganglion</title>
+<link rel="stylesheet" href="/css/ganglion.css">
+<script src="/js/app.js" defer></script>
+</head>
+<body>
+<header>
+<strong>Ganglion · <span data-project-name>Project</span></strong>
+<nav>
+<a href="/">Home</a>
+<a href="/design.html">Design</a>
+<a href="/deployment.html">Deployment</a>
+<a href="/analysis.html">Analysis</a>
+<a href="/live.html">Live</a>
+</nav>
+</header>
+<main>
+<h1>Live</h1>
+<div class="toolbar">
+<button id="run">Run</button>
+<button id="complete">Complete Recent Execution</button>
+<button id="reconcile">Reconcile</button>
+<span>Revision <strong data-project-revision></strong></span>
+</div>
+<p class="muted">Live state comes only from Ganglion.LocalCore Client. Unknown, stale, and unavailable state remains explicit.</p>
+<div id="live-state"></div>
+<p class="error" data-error></p>
+<script src="/js/live.js" defer></script>
+</main></body></html>
