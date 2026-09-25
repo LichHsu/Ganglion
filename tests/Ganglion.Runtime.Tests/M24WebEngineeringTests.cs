@@ -397,11 +397,33 @@ public sealed class M24WebEngineeringTests
                     "design.html"),
                 Encoding.UTF8);
 
+        var deployment =
+            File.ReadAllText(
+                Path.Combine(
+                    webRoot,
+                    "deployment.html"),
+                Encoding.UTF8);
+
+        var analysis =
+            File.ReadAllText(
+                Path.Combine(
+                    webRoot,
+                    "analysis.html"),
+                Encoding.UTF8);
+
         var live =
             File.ReadAllText(
                 Path.Combine(
                     webRoot,
                     "live.html"),
+                Encoding.UTF8);
+
+        var liveScript =
+            File.ReadAllText(
+                Path.Combine(
+                    webRoot,
+                    "js",
+                    "live.js"),
                 Encoding.UTF8);
 
         Assert.Contains(
@@ -410,13 +432,40 @@ public sealed class M24WebEngineeringTests
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "/api/live/describe",
-            File.ReadAllText(
-                Path.Combine(
-                    webRoot,
-                    "js",
-                    "live.js"),
-                Encoding.UTF8),
+            "/api/project/deployment",
+            deployment,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/api/project/analysis",
+            analysis,
+            StringComparison.Ordinal);
+
+        foreach (var endpoint in
+                 new[]
+                 {
+                     "/api/live/describe",
+                     "/api/live/observation",
+                     "/api/live/operation",
+                     "/api/live/run",
+                     "/api/live/outcome",
+                     "/api/live/reconcile",
+                 })
+        {
+            Assert.Contains(
+                endpoint,
+                liveScript,
+                StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain(
+            "ganglion project",
+            liveScript,
+            StringComparison.OrdinalIgnoreCase);
+
+        Assert.DoesNotContain(
+            "LocalControl",
+            liveScript,
             StringComparison.Ordinal);
 
         Assert.DoesNotContain(
@@ -530,6 +579,56 @@ public sealed class M24WebEngineeringTests
             read.Description!
                 .Equipment!
                 .Name);
+
+        var activeArtifactVersion =
+            read.Description.ArtifactVersion;
+
+        var editor =
+            ProjectSession.Open(
+                CopyProject());
+
+        var editorEquipment =
+            editor.Equipment();
+
+        var edited =
+            editor.ReplaceEquipment(
+                editorEquipment with
+                {
+                    Operations =
+                        editorEquipment.Operations
+                            .Select(
+                                static item =>
+                                    item.Name ==
+                                        "MoveX"
+                                        ? item with
+                                        {
+                                            Priority =
+                                                item.Priority + 10,
+                                        }
+                                        : item)
+                            .ToArray(),
+                },
+                editor.Status().Revision);
+
+        Assert.True(
+            edited.Valid);
+        Assert.True(
+            edited.Dirty);
+
+        var afterEditServe =
+            Serve(
+                owner,
+                1);
+
+        var afterEdit =
+            live.Describe();
+
+        await afterEditServe;
+
+        Assert.Equal(
+            activeArtifactVersion,
+            afterEdit.Description!
+                .ArtifactVersion);
 
         var observationServe =
             Serve(
