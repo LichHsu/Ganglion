@@ -198,6 +198,14 @@ public static class M24Endpoints
         ProjectSession session,
         Func<long, ProjectStatusDto> mutation)
     {
+        if (!request.HasJsonContentType())
+        {
+            return Error(
+                StatusCodes.Status415UnsupportedMediaType,
+                "json-required",
+                "Mutating requests require application/json.");
+        }
+
         if (!TryRevision(
                 request,
                 out var revision))
@@ -241,6 +249,14 @@ public static class M24Endpoints
         ProjectSession session,
         Func<object> action)
     {
+        if (!request.HasJsonContentType())
+        {
+            return Error(
+                StatusCodes.Status415UnsupportedMediaType,
+                "json-required",
+                "Mutating requests require application/json.");
+        }
+
         if (!TryRevision(
                 request,
                 out var revision))
