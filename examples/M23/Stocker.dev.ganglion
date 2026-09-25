@@ -1,0 +1,181 @@
+ganglion project 1;
+
+equipment Stocker {
+    role Face1;
+    role Face1_R1_C1;
+    role Face1_R1_C2;
+    role Face1_R1_C3;
+    role Face1_R1_C4;
+    role Face1_R2_C1;
+    role Face1_R2_C2;
+    role Face1_R2_C3;
+    role Face1_R2_C4;
+    role Face1_R3_C1;
+    role Face1_R3_C2;
+    role Face1_R3_C3;
+    role Face1_R3_C4;
+    role Face1_R4_C1;
+    role Face1_R4_C2;
+    role Face1_R4_C3;
+    role Face1_R4_C4;
+    role Face1_R5_C1;
+    role Face1_R5_C2;
+    role Face1_R5_C3;
+    role Face1_R5_C4;
+    role Face1_R6_C1;
+    role Face1_R6_C2;
+    role Face1_R6_C3;
+    role Face1_R6_C4;
+    role Face1_R7_C1;
+    role Face1_R7_C2;
+    role Face1_R7_C3;
+    role Face1_R7_C4;
+    role Face1_R8_C1;
+    role Face1_R8_C2;
+    role Face1_R8_C3;
+    role Face1_R8_C4;
+    role Face2;
+    role Face2_R1_C1;
+    role Face2_R1_C2;
+    role Face2_R1_C3;
+    role Face2_R1_C4;
+    role Face2_R2_C1;
+    role Face2_R2_C2;
+    role Face2_R2_C3;
+    role Face2_R2_C4;
+    role Face2_R3_C1;
+    role Face2_R3_C2;
+    role Face2_R3_C3;
+    role Face2_R3_C4;
+    role Face2_R4_C1;
+    role Face2_R4_C2;
+    role Face2_R4_C3;
+    role Face2_R4_C4;
+    role Face2_R5_C1;
+    role Face2_R5_C2;
+    role Face2_R5_C3;
+    role Face2_R5_C4;
+    role Face2_R6_C1;
+    role Face2_R6_C2;
+    role Face2_R6_C3;
+    role Face2_R6_C4;
+    role Face2_R7_C1;
+    role Face2_R7_C2;
+    role Face2_R7_C3;
+    role Face2_R7_C4;
+    role Face2_R8_C1;
+    role Face2_R8_C2;
+    role Face2_R8_C3;
+    role Face2_R8_C4;
+    role Face3;
+    role Face3_R1_C1;
+    role Face3_R1_C2;
+    role Face3_R1_C3;
+    role Face3_R1_C4;
+    role Face3_R2_C1;
+    role Face3_R2_C2;
+    role Face3_R2_C3;
+    role Face3_R2_C4;
+    role Face3_R3_C1;
+    role Face3_R3_C2;
+    role Face3_R3_C3;
+    role Face3_R3_C4;
+    role Face3_R4_C1;
+    role Face3_R4_C2;
+    role Face3_R4_C3;
+    role Face3_R4_C4;
+    role Face3_R5_C1;
+    role Face3_R5_C2;
+    role Face3_R5_C3;
+    role Face3_R5_C4;
+    role Face3_R6_C1;
+    role Face3_R6_C2;
+    role Face3_R6_C3;
+    role Face3_R6_C4;
+    role Face3_R7_C1;
+    role Face3_R7_C2;
+    role Face3_R7_C3;
+    role Face3_R7_C4;
+    role Face3_R8_C1;
+    role Face3_R8_C2;
+    role Face3_R8_C3;
+    role Face3_R8_C4;
+    role XAxis;
+    role YAxis;
+    role ZAxis;
+    observation level XAxisReady on XAxis;
+    observation level YAxisReady on YAxis;
+    observation level ZAxisReady on ZAxis;
+    condition XAxisReadyCondition from XAxisReady;
+    condition YAxisReadyCondition from YAxisReady;
+    condition ZAxisReadyCondition from ZAxisReady;
+    operation MoveX on XAxis
+        intent "MoveAxis"
+        resource "XAxis"
+        payload "PilotMove"
+        priority 0;
+    operation MoveY on YAxis
+        intent "MoveAxis"
+        resource "YAxis"
+        payload "PilotMove"
+        priority 0;
+    operation MoveZ on ZAxis
+        intent "MoveAxis"
+        resource "ZAxis"
+        payload "PilotMove"
+        priority 0;
+}
+
+deployment {
+    vendor "virtual";
+
+    observation XAxisReady -> "x-axis-ready" {
+        initial true;
+        quality Good;
+    }
+
+    observation YAxisReady -> "y-axis-ready" {
+        initial true;
+        quality Good;
+    }
+
+    observation ZAxisReady -> "z-axis-ready" {
+        initial true;
+        quality Good;
+    }
+
+    safety "stocker-safety-1" {
+        require "EmergencyStopHealthy";
+        require "PermitMotion";
+
+        context "stocker-context-1" {
+            observed_at 0;
+            valid_until 9223372036854775807;
+            mode "Simulation";
+            fact "EmergencyStopHealthy" true;
+            fact "PermitMotion" true;
+        }
+    }
+
+    local {
+        connection_generation 1;
+        initial_logical_time 0;
+        max_steps 4096;
+        pipe "ganglion-stocker-pilot";
+    }
+}
+
+analysis 1 "Stocker.acceptance" {
+    rule "no-faults" Forbid {
+        match FaultRaised {
+        }
+    }
+
+    rule "one-dispatch" RequireCount {
+        match ActionDispatched {
+        }
+        minimum 1;
+        maximum_count 1;
+    }
+
+}

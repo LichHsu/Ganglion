@@ -116,6 +116,11 @@ public static class GanglionCli
                 stdout,
                 workingDirectory),
 
+            "project-build" => RunProjectBuildCommand(
+                args[1..],
+                stdout,
+                workingDirectory),
+
             "version" => RunVersion(
                 args[1..],
                 stdout),
@@ -574,6 +579,126 @@ public static class GanglionCli
         }
 
         return 0;
+    }
+
+
+    private static int RunProjectBuildCommand(
+        string[] args,
+        TextWriter stdout,
+        string workingDirectory)
+    {
+        var parsed =
+            ParseProjectBuildArguments(
+                args);
+
+        var projectPath =
+            ResolveInputPath(
+                workingDirectory,
+                parsed.ProjectPath,
+                ".ganglion",
+                "project");
+
+        var outputDirectory =
+            Path.GetFullPath(
+                parsed.OutputDirectory,
+                workingDirectory);
+
+        if (!Directory.Exists(
+                outputDirectory))
+        {
+            throw new DirectoryNotFoundException(
+                $"Output directory does not exist for '{parsed.OutputDirectory}'.");
+        }
+
+        var generated =
+            GanglionProjectGenerator.Generate(
+                new SourceText(
+                    ToDisplayPath(
+                        workingDirectory,
+                        projectPath),
+                    ReadStrictUtf8(
+                        projectPath)));
+
+        foreach (var file in
+                 generated.Files)
+        {
+            WriteUtf8(
+                Path.Combine(
+                    outputDirectory,
+                    file.FileName),
+                file.Content);
+        }
+
+        stdout.WriteLine(
+            $"Built Ganglion Project: {generated.EquipmentName}");
+
+        foreach (var file in
+                 generated.Files)
+        {
+            stdout.WriteLine(
+                $"  {file.FileName}");
+        }
+
+        return 0;
+    }
+
+    private static ProjectBuildArguments ParseProjectBuildArguments(
+        string[] args)
+    {
+        string? projectPath = null;
+        string? outputDirectory = null;
+
+        for (var index = 0;
+             index < args.Length;
+             index++)
+        {
+            var argument = args[index];
+
+            switch (argument)
+            {
+                case "--output-dir":
+                    outputDirectory =
+                        ReadOptionValue(
+                            args,
+                            ref index,
+                            argument);
+                    break;
+
+                default:
+                    if (argument.StartsWith(
+                            "-",
+                            StringComparison.Ordinal))
+                    {
+                        throw new UsageException(
+                            $"Unknown project-build option '{argument}'.");
+                    }
+
+                    if (projectPath is not null)
+                    {
+                        throw new UsageException(
+                            "project-build accepts exactly one Project Document.");
+                    }
+
+                    projectPath = argument;
+                    break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(projectPath))
+        {
+            throw new UsageException(
+                "project-build requires <file.ganglion>.");
+        }
+
+        if (string.IsNullOrWhiteSpace(outputDirectory))
+        {
+            throw new UsageException(
+                "project-build requires --output-dir <directory>.");
+        }
+
+        return new ProjectBuildArguments(
+            projectPath,
+            outputDirectory);
     }
 
     private static int RunVersion(
@@ -1044,6 +1169,7 @@ public static class GanglionCli
         "  ganglion verify <input>... [--strict] [--report <file.json>] [--format text|json]\n" +
         "  ganglion seed --equipment <name> --output <file.seed.json>\n" +
         "  ganglion generate <file.seed.json> --output-dir <directory>\n" +
+        "  ganglion project-build <file.ganglion> --output-dir <directory>\n" +
         "  ganglion version";
 
     private sealed record ArtifactCommandArguments(
@@ -1072,6 +1198,10 @@ public static class GanglionCli
 
     private sealed record GenerateArguments(
         string SeedPath,
+        string OutputDirectory);
+
+    private sealed record ProjectBuildArguments(
+        string ProjectPath,
         string OutputDirectory);
 
     private enum ConsoleFormat

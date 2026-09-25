@@ -617,7 +617,7 @@ public static class EquipmentProjectGenerator
                 writer.WriteEndObject();
             });
 
-    private static string GenerateOperatorUiDescriptor(
+    internal static string GenerateOperatorUiDescriptor(
         CompiledGanglionArtifact artifact)
     {
         var definition =

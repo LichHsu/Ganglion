@@ -38,6 +38,7 @@ This directory is the system-level design map. It does not duplicate the normati
 28. `27_LOCAL_NAMED_PIPE_CONTROL.md`
 29. `28_EQUIPMENT_SEMANTIC_SLICE.md`
 30. `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`
+31. `30_EQUIPMENT_PROJECT_DOCUMENT.md`
 
 ## Canonical normative documents
 
@@ -51,8 +52,8 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M22 are completed post-v1 extensions.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M23 are completed post-v1 extensions.
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22 is complete. Its owning design is `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`, acceptance is `../M22_ACCEPTANCE.md`, and final evidence is `../M22_FINAL_ACCEPTANCE_EVIDENCE.md`. No post-M22 milestone is currently promoted; repository posture is maintenance-by-default.
+M22 and M23 are complete. M23 is owned by `30_EQUIPMENT_PROJECT_DOCUMENT.md`, `../M23_ACCEPTANCE.md`, and `../M23_FINAL_ACCEPTANCE_EVIDENCE.md`. No post-M23 milestone is currently promoted; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.

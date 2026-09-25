@@ -63,9 +63,9 @@
 | src/Ganglion.Simulation | virtual time/replay/closed-loop test composition | production vendor drivers |
 | src/Ganglion.Adapters | external boundary contracts/encoding/execution interfaces | neuron internals |
 | src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
-| src/Ganglion.Authoring | source text, tokens, syntax trees, spans, parser diagnostics | runtime execution, hardware, safety decisions |
+| src/Ganglion.Authoring | source text, tokens, standalone Authoring v1/v2 syntax, Project Document v1 syntax/sections, spans, deterministic parser diagnostics | runtime execution, hardware, safety decisions |
 | src/Ganglion.Compiler | symbol binding, validation, deterministic lowering, artifacts, source maps, canonical hashing | mutable runtime state, safety authorization, UI/hardware |
-| src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, build artifact writes | parsing/lowering semantics, runtime hosting, safety, hardware/network deployment |
+| src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, Project Document build orchestration/cross-section validation, generated artifact/config writes | Equipment/Runtime semantic definition, runtime hosting, safety authorization, hardware/network deployment |
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
 | src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
 | src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition, plus M13 recovery state/reconciliation barrier | vendor drivers, remote transport, storage implementation, UI |
@@ -189,3 +189,31 @@ Changing placement MUST NOT change the authoritative execution path or semantic 
 M22 Equipment Seed parsing/generation remains build/tooling behavior owned by `Ganglion.Cli` plus existing Authoring/Compiler/Deployment APIs unless implementation evidence justifies another project and updates this SDD first.
 
 Generated pilot material belongs under `examples/` (or test fixtures under `tests/`) and is never runtime authority.
+
+
+## M23 Equipment Project Document boundary
+
+M23 keeps the single-file Project surface above the existing semantic authorities:
+
+~~~text
+.ganglion Project Document
+    |
+    +-- Ganglion.Authoring
+    |     Project syntax + deterministic parsing
+    |
+    +-- Equipment section
+    |     existing Authoring v2 -> Ganglion.Compiler
+    |
+    +-- Deployment section
+    |     Ganglion.Cli project-build orchestration
+    |     -> existing compiled EquipmentProjection
+    |     -> existing local-host/deployment contracts
+    |
+    +-- Analysis section
+          existing M19 Analysis Source v1 projection
+          -> Ganglion.Analysis
+~~~
+
+`Ganglion.Cli` may validate references between Project sections and orchestrate existing compilers/serializers, but it does not redefine Equipment semantics, Analysis rule semantics, Safety decisions, Runtime behavior, or recovery behavior.
+
+M23 Project build has no dependency on Equipment Pilot Seed input. The M22 seed/generate path remains compatibility/test tooling.
