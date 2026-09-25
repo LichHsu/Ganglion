@@ -1,7 +1,8 @@
 # M24 Acceptance — Local Web Engineering Surface
 
-**Status:** Active acceptance contract  
-**Owner:** `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md`
+**Status:** Complete — M24-A through M24-AD PASS  
+**Owner:** `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md`  
+**Final evidence:** `docs/M24_FINAL_ACCEPTANCE_EVIDENCE.md`
 
 - **M24-A** — `Ganglion.WebApi` is a .NET 10 ASP.NET Core application and is included in `Ganglion.slnx`.
 - **M24-B** — WebApi binds only to loopback and exposes no M24 LAN/WAN mode.
