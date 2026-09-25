@@ -1,7 +1,8 @@
 # M23 Acceptance — Equipment Project Document v1
 
-**Status:** Active acceptance contract  
-**Owner:** `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md`
+**Status:** Complete — M23-A through M23-AH PASS  
+**Owner:** `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md`  
+**Final evidence:** `docs/M23_FINAL_ACCEPTANCE_EVIDENCE.md`
 
 M23 is complete only when all items below pass.
 
