@@ -92,7 +92,4 @@ M22 is complete. For M22 maintenance, read `docs/SDD/29_EQUIPMENT_USABILITY_AND_
 
 M23 is complete. For M23 maintenance, read `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md`, `docs/M23_ACCEPTANCE.md`, `docs/M23_FINAL_ACCEPTANCE_EVIDENCE.md`, and ADR-029. Preserve the single-file Project Document boundary, existing Authoring v2 Equipment semantics, M19 analysis semantics, Runtime SemanticVersion 0.4, Safety/recovery authority, and the hardware/deployment pause.
 
-No post-M23 milestone is currently promoted. Any future feature expansion requires its own owning SDD and acceptance contract before implementation.
-
-
 M24 is explicitly promoted. For M24 implementation, read `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md`, `docs/M24_ACCEPTANCE.md`, and ADR-030. Keep Ganglion.WebApi loopback-only; keep Project syntax authority in Ganglion.Authoring, M23 build authority in the existing project generator, and live execution access through Ganglion.LocalCore Client only. Do not introduce browser-side DSL parsing, a SPA framework requirement, direct LocalControl framing, remote management/deployment, or Runtime/Safety semantic changes.
