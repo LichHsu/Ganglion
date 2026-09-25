@@ -439,7 +439,7 @@ public sealed class M24WebEngineeringTests
 
 
     [Fact]
-    public void M24LiveGatewayUsesExistingLocalCoreOwnerPath()
+    public async Task M24LiveGatewayUsesExistingLocalCoreOwnerPath()
     {
         var sourcePath =
             Path.Combine(
@@ -501,8 +501,7 @@ public sealed class M24WebEngineeringTests
         var read =
             live.Describe();
 
-        describeServe.GetAwaiter()
-            .GetResult();
+        await describeServe;
 
         Assert.Equal(
             Ganglion.LocalCore
@@ -527,8 +526,7 @@ public sealed class M24WebEngineeringTests
                     "Stocker::XAxisReady",
                     false));
 
-        observationServe.GetAwaiter()
-            .GetResult();
+        await observationServe;
 
         Assert.True(
             observation.Success);
@@ -543,8 +541,7 @@ public sealed class M24WebEngineeringTests
                 new LiveOperationRequest(
                     "Stocker::MoveX"));
 
-        operationServe.GetAwaiter()
-            .GetResult();
+        await operationServe;
 
         Assert.True(
             operation.Success);
@@ -557,8 +554,7 @@ public sealed class M24WebEngineeringTests
         var run =
             live.Run();
 
-        runServe.GetAwaiter()
-            .GetResult();
+        await runServe;
 
         Assert.True(
             run.Success);
@@ -581,8 +577,7 @@ public sealed class M24WebEngineeringTests
                     executionId,
                     "Completed"));
 
-        outcomeServe.GetAwaiter()
-            .GetResult();
+        await outcomeServe;
 
         Assert.True(
             outcome.Success);
