@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Ganglion.Adapters;
+using Ganglion.Authoring;
 using Ganglion.Cli;
 using Ganglion.Core;
 using Ganglion.Hardware;
