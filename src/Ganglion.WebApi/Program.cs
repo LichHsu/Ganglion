@@ -17,7 +17,7 @@ public static class Program
                 Array.Empty<string>());
 
         builder.WebHost.UseUrls(
-            $"http://127.0.0.1:{options.Port}");
+            options.ListenUrl);
 
         builder.Services.ConfigureHttpJsonOptions(
             json =>
@@ -52,6 +52,10 @@ public sealed record WebApiStartupOptions(
     int Port,
     string PipeName)
 {
+    public string ListenUrl =>
+        $"http://127.0.0.1:{Port}";
+
+
     public const int DefaultPort =
         5080;
 
