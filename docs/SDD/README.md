@@ -53,8 +53,8 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M23 are completed post-v1 extensions.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M24 are completed post-v1 extensions.
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22 and M23 are complete. M24 is explicitly promoted and in progress under `31_LOCAL_WEB_ENGINEERING_SURFACE.md` and `../M24_ACCEPTANCE.md`. M24 adds only a loopback local engineering presentation/application surface; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.
+M22-M24 are complete. M24 is owned by `31_LOCAL_WEB_ENGINEERING_SURFACE.md`, `../M24_ACCEPTANCE.md`, and `../M24_FINAL_ACCEPTANCE_EVIDENCE.md`. No post-M24 milestone is currently promoted; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.
