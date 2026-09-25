@@ -25,5 +25,6 @@
   <Project Path="src/Ganglion.Analysis/Ganglion.Analysis.csproj" />
   <Project Path="src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj" />
   <Project Path="src/Ganglion.Cli/Ganglion.Cli.csproj" />
+  <Project Path="src/Ganglion.WebApi/Ganglion.WebApi.csproj" />
   <Project Path="tests/Ganglion.Runtime.Tests/Ganglion.Runtime.Tests.csproj" />
 </Solution>

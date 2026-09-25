@@ -16,6 +16,11 @@
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../src/Ganglion.WebApi/wwwroot/**/*"
+          Link="Fixtures/M24/wwwroot/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Ganglion.Core/Ganglion.Core.csproj" />
     <ProjectReference Include="../../src/Ganglion.Equipment/Ganglion.Equipment.csproj" />
     <ProjectReference Include="../../src/Ganglion.Runtime/Ganglion.Runtime.csproj" />
@@ -42,5 +47,6 @@
     <ProjectReference Include="../../src/Ganglion.Analysis/Ganglion.Analysis.csproj" />
     <ProjectReference Include="../../src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj" />
     <ProjectReference Include="../../src/Ganglion.Cli/Ganglion.Cli.csproj" />
+    <ProjectReference Include="../../src/Ganglion.WebApi/Ganglion.WebApi.csproj" />
   </ItemGroup>
 </Project>
