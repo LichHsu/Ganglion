@@ -465,4 +465,131 @@ public sealed class M23ProjectDocumentTests
             "Stocker",
             generated.EquipmentName);
     }
+
+    [Fact]
+    public void M23DeploymentRejectsUnsupportedVendor()
+    {
+        var source =
+            new SourceText(
+                "Stocker.prod.ganglion",
+                """
+                ganglion project 1;
+                equipment Stocker {
+                    role XAxis;
+                }
+                deployment {
+                    vendor "vendor-a";
+                    safety "safety-1" {
+                        context "context-1" {
+                            observed_at 0;
+                            valid_until 1;
+                            mode "Production";
+                        }
+                    }
+                    local {
+                        connection_generation 1;
+                        initial_logical_time 0;
+                        max_steps 4096;
+                        pipe "ganglion-local";
+                    }
+                }
+                """);
+
+        var exception =
+            Assert.Throws<InvalidDataException>(
+                () =>
+                    Ganglion.Cli
+                        .GanglionProjectGenerator
+                        .Generate(source));
+
+        Assert.Contains(
+            "Unsupported M23 vendor adapter",
+            exception.Message,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void M23DeploymentRequiresEveryEquipmentObservationBinding()
+    {
+        var source =
+            new SourceText(
+                "Stocker.test.ganglion",
+                """
+                ganglion project 1;
+                equipment Stocker {
+                    role XAxis;
+                    observation level XAxisReady on XAxis;
+                }
+                deployment {
+                    vendor "virtual";
+                    safety "safety-1" {
+                        context "context-1" {
+                            observed_at 0;
+                            valid_until 1;
+                            mode "Simulation";
+                        }
+                    }
+                    local {
+                        connection_generation 1;
+                        initial_logical_time 0;
+                        max_steps 4096;
+                        pipe "ganglion-local";
+                    }
+                }
+                """);
+
+        var exception =
+            Assert.Throws<InvalidDataException>(
+                () =>
+                    Ganglion.Cli
+                        .GanglionProjectGenerator
+                        .Generate(source));
+
+        Assert.Contains(
+            "missing Observation bindings",
+            exception.Message,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void M23DeploymentRejectsInvalidSafetyValidityInterval()
+    {
+        var source =
+            new SourceText(
+                "Stocker.test.ganglion",
+                """
+                ganglion project 1;
+                equipment Stocker {
+                    role XAxis;
+                }
+                deployment {
+                    vendor "virtual";
+                    safety "safety-1" {
+                        context "context-1" {
+                            observed_at 2;
+                            valid_until 1;
+                            mode "Simulation";
+                        }
+                    }
+                    local {
+                        connection_generation 1;
+                        initial_logical_time 0;
+                        max_steps 4096;
+                        pipe "ganglion-local";
+                    }
+                }
+                """);
+
+        var exception =
+            Assert.Throws<InvalidDataException>(
+                () =>
+                    Ganglion.Cli
+                        .GanglionProjectGenerator
+                        .Generate(source));
+
+        Assert.Contains(
+            "valid_until",
+            exception.Message,
+            StringComparison.Ordinal);
+    }
 }
