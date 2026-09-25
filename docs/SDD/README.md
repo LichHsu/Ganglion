@@ -39,6 +39,7 @@ This directory is the system-level design map. It does not duplicate the normati
 29. `28_EQUIPMENT_SEMANTIC_SLICE.md`
 30. `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`
 31. `30_EQUIPMENT_PROJECT_DOCUMENT.md`
+32. `31_LOCAL_WEB_ENGINEERING_SURFACE.md`
 
 ## Canonical normative documents
 
@@ -56,4 +57,4 @@ M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M23 are complet
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22 and M23 are complete. M23 is owned by `30_EQUIPMENT_PROJECT_DOCUMENT.md`, `../M23_ACCEPTANCE.md`, and `../M23_FINAL_ACCEPTANCE_EVIDENCE.md`. No post-M23 milestone is currently promoted; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.
+M22 and M23 are complete. M24 is explicitly promoted and in progress under `31_LOCAL_WEB_ENGINEERING_SURFACE.md` and `../M24_ACCEPTANCE.md`. M24 adds only a loopback local engineering presentation/application surface; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.

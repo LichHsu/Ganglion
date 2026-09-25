@@ -46,7 +46,8 @@
 │  ├─ Ganglion.ControlCli/
 │  ├─ Ganglion.Analysis/
 │  ├─ Ganglion.LogVerifier/
-│  └─ Ganglion.Cli/
+│  ├─ Ganglion.Cli/
+│  └─ Ganglion.WebApi/
 ├─ tests/
 │  └─ Ganglion.Runtime.Tests/
 └─ examples/
@@ -66,6 +67,7 @@
 | src/Ganglion.Authoring | source text, tokens, standalone Authoring v1/v2 syntax, Project Document v1 syntax/sections, spans, deterministic parser diagnostics | runtime execution, hardware, safety decisions |
 | src/Ganglion.Compiler | symbol binding, validation, deterministic lowering, artifacts, source maps, canonical hashing | mutable runtime state, safety authorization, UI/hardware |
 | src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, Project Document build orchestration/cross-section validation, generated artifact/config writes | Equipment/Runtime semantic definition, runtime hosting, safety authorization, hardware/network deployment |
+| src/Ganglion.WebApi | loopback-only local engineering application host, one ProjectSession, typed HTTP DTOs, explicit save/build orchestration, static multi-page UI, LocalCore Client adapter | Equipment/Runtime/Safety/recovery semantics, direct LocalControl framing, remote management/deployment, browser-side Project parsing |
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
 | src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
 | src/Ganglion.Control | deterministic RuntimeSession -> arbitration -> safety -> synchronous executor or asynchronous dispatcher/outcome lifecycle -> feedback composition, plus M13 recovery state/reconciliation barrier | vendor drivers, remote transport, storage implementation, UI |
@@ -217,3 +219,21 @@ M23 keeps the single-file Project surface above the existing semantic authoritie
 `Ganglion.Cli` may validate references between Project sections and orchestrate existing compilers/serializers, but it does not redefine Equipment semantics, Analysis rule semantics, Safety decisions, Runtime behavior, or recovery behavior.
 
 M23 Project build has no dependency on Equipment Pilot Seed input. The M22 seed/generate path remains compatibility/test tooling.
+
+
+## M24 local web engineering boundary
+
+```text
+Browser HTML/JS
+      |
+      v
+Ganglion.WebApi
+  |       |
+  |       +--> Ganglion.LocalCore Client --> existing Owner
+  |
+  +--> Ganglion.Authoring Project parse/serialize
+  |
+  +--> existing M23 GanglionProjectGenerator
+```
+
+`Ganglion.WebApi` is an application/presentation host. It may hold editor session state and map typed HTTP DTOs, but it must not become a semantic compiler, Safety authority, Runtime host, direct LocalControl client, or remote deployment plane.

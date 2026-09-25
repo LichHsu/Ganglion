@@ -10,7 +10,7 @@ description: Deterministic neuromorphic control system documentation
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
 >
-> Current lifecycle: **M0-M23 complete; maintenance-by-default; no next milestone promoted**.
+> Current lifecycle: **M0-M23 complete; M24 Local Web Engineering Surface in progress**.
 
 ## System overview / 系統總覽
 

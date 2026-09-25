@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
 **Status:** M0-M23 complete  
-**Lifecycle state:** Maintenance by default; no post-M23 milestone currently promoted  
+**Lifecycle state:** M24 Local Web Engineering Surface explicitly promoted and in progress  
 **Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M23 are completed post-v1 extensions.
 
-Ganglion's implemented lifecycle is complete through M23. M23 closed under `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md` and `docs/M23_ACCEPTANCE.md`, with final evidence in `docs/M23_FINAL_ACCEPTANCE_EVIDENCE.md`; the repository has returned to maintenance-by-default and deployment/hardware work remains paused.
+Ganglion's implemented lifecycle is complete through M23. M24 is explicitly promoted under `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md` and `docs/M24_ACCEPTANCE.md` for a loopback-only local engineering UI; deployment/hardware work remains paused.
 
 ## Lifecycle summary
 
@@ -49,7 +49,7 @@ The following rules remain authoritative:
 
 ## Maintenance mode
 
-With no post-M23 milestone currently promoted, ordinary work is limited to:
+Outside the explicitly promoted M24 Local Web Engineering Surface work, ordinary work remains limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;
@@ -57,7 +57,7 @@ With no post-M23 milestone currently promoted, ordinary work is limited to:
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit milestone beyond explicitly promoted work. M23 completed under SDD 30 / M23 Acceptance; closure does not automatically promote M24.
+There is no implicit milestone beyond explicitly promoted work. M24 is explicitly promoted by SDD 31 / M24 Acceptance; it does not authorize deployment/hardware or Runtime semantic expansion.
 
 Any additional feature milestone or expansion beyond completed M23 must first commit:
 
