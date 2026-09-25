@@ -58,6 +58,7 @@ async function saveProject() {
     await ganglionRequest("/api/project/save", {
         method: "POST",
         headers: revisionHeaders(),
+        body: JSON.stringify({}),
     });
     await refreshProjectStatus();
 }
@@ -78,6 +79,7 @@ async function buildProject() {
     await ganglionRequest("/api/build", {
         method: "POST",
         headers: revisionHeaders(),
+        body: JSON.stringify({}),
     });
     await refreshProjectStatus();
 }
