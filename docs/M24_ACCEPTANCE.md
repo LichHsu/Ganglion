@@ -10,12 +10,12 @@
 - **M24-E** — `Ganglion.Authoring` provides deterministic canonical Project Document v1 serialization.
 - **M24-F** — parse -> canonical serialize -> parse preserves Equipment/deployment/analysis meaning and remains accepted by M23 build.
 - **M24-G** — ProjectSession opens exactly one valid M23 Project and exposes Path, Revision, Dirty, Diagnostics, and BuildState.
-- **M24-H** — successful whole-section Equipment replacement validates the resulting whole Project and increments revision once.
-- **M24-I** — successful whole-section Deployment replacement validates the resulting whole Project and increments revision once.
-- **M24-J** — successful whole-section Analysis replacement validates the resulting whole Project and increments revision once.
+- **M24-H** — syntactically valid whole-section Equipment replacement commits one working revision; any resulting cross-section/compiler errors are exposed as diagnostics instead of preventing coordinated follow-up edits.
+- **M24-I** — syntactically valid whole-section Deployment replacement commits one working revision and refreshes full Project validation diagnostics.
+- **M24-J** — syntactically valid whole-section Analysis replacement commits one working revision and refreshes full Project validation diagnostics.
 - **M24-K** — stale revision mutation is rejected without changing Project state.
-- **M24-L** — Save writes canonical Project bytes atomically to the active path and clears Dirty without changing Project semantics.
-- **M24-M** — Save As writes canonical bytes first, then changes the active path; failure preserves the original active path.
+- **M24-L** — Save requires the current working Project to pass full M23 project-build validation, then writes canonical Project bytes atomically to the active path and clears Dirty without changing Project semantics.
+- **M24-M** — Save As requires full M23 validation, writes canonical bytes first, then changes the active path; failure preserves the original active path.
 - **M24-N** — Build uses the existing M23 `GanglionProjectGenerator` and does not duplicate Project compile/build semantics.
 - **M24-O** — Build is in-memory only for M24 and records Current/Outdated state against the exact Project revision.
 - **M24-P** — Project edits after a successful build mark that build Outdated and do not affect any running Equipment.
