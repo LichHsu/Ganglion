@@ -135,6 +135,7 @@ ProjectSession
   Dirty
   Project
   Diagnostics
+  Valid
   BuildState
   BuildSnapshot?
 ```
@@ -218,7 +219,13 @@ POST /api/build
 
 Mutations require the current revision.
 
-A section PUT is whole-section replacement followed by whole-Project validation. It is not merge/patch/overlay behavior.
+A section PUT is whole-section replacement. The replacement must serialize and parse as a valid Project Document structure before it is committed to the working session.
+
+Cross-section/compiler/build validation is then evaluated and exposed as Project diagnostics. A working draft MAY temporarily contain cross-section or compiler errors so a user can complete coordinated edits across Equipment, Deployment, and Analysis in more than one step.
+
+Save and Build require the current working Project to pass the complete existing M23 project-build validation.
+
+Section PUT is not merge/patch/overlay behavior.
 
 `save-as` changes the active Project path only after the new file is successfully written.
 
@@ -333,7 +340,7 @@ M24 fails explicitly for:
 - invalid section replacement;
 - stale revision;
 - failed canonical round-trip;
-- failed save/save-as;
+- Save/Save As attempted while the working Project fails full M23 validation;
 - failed M23 build;
 - unavailable/stale LocalCore;
 - rejected/Safety-denied LocalCore commands.
