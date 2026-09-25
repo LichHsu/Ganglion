@@ -1,8 +1,8 @@
 # Maintenance Validation Track
 
 **Status:** Active maintenance validation  
-**Baseline:** M0-M22 complete; M23 Equipment Project Document v1 in progress  
-**Product contracts:** M23 is explicitly governed by SDD 30 / M23 Acceptance; deployment/hardware remains paused
+**Baseline:** M0-M23 complete; maintenance-by-default  
+**Product contracts:** completed through M23; future feature changes require a new owning SDD/Acceptance; deployment/hardware remains paused
 
 This track strengthens evidence for the completed Ganglion architecture without adding product features or silently changing Runtime, Equipment, vendor, recovery, deployment, log, or verifier contracts.
 
