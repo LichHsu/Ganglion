@@ -40,4 +40,6 @@ public static class AuthoringDiagnosticCodes
 {
     public const string UnsupportedLanguageVersion = "GNG1001";
     public const string SyntaxError = "GNG1002";
+    public const string UnsupportedProjectFormatVersion = "GNG1101";
+    public const string ProjectSyntaxError = "GNG1102";
 }
