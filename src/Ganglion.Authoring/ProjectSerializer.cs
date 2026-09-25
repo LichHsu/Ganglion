@@ -73,7 +73,15 @@ public static class GanglionProjectSerializer
             .AppendLine(" {");
 
         foreach (var declaration in
-                 equipment.Declarations)
+                 equipment.Declarations
+                     .OrderBy(
+                         static item =>
+                             DeclarationOrder(
+                                 item))
+                     .ThenBy(
+                         static item =>
+                             item.Name,
+                         StringComparer.Ordinal))
         {
             switch (declaration)
             {
@@ -149,7 +157,15 @@ public static class GanglionProjectSerializer
             .AppendLine(";");
 
         foreach (var observation in
-                 deployment.Observations)
+                 deployment.Observations
+                     .OrderBy(
+                         static item =>
+                             item.ObservationName,
+                         StringComparer.Ordinal)
+                     .ThenBy(
+                         static item =>
+                             item.SignalId,
+                         StringComparer.Ordinal))
         {
             builder.AppendLine()
                 .Append("    observation ")
@@ -210,7 +226,11 @@ public static class GanglionProjectSerializer
             .AppendLine(" {");
 
         foreach (var fact in
-                 safety.RequiredTrueFacts)
+                 safety.RequiredTrueFacts
+                     .OrderBy(
+                         static value =>
+                             value,
+                         StringComparer.Ordinal))
         {
             builder.Append("        require ")
                 .Append(Quote(fact))
@@ -308,8 +328,16 @@ public static class GanglionProjectSerializer
             .Append(Quote(analysis.ProfileId))
             .AppendLine(" {");
 
+        var rules =
+            analysis.Rules
+                .OrderBy(
+                    static rule =>
+                        rule.Id,
+                    StringComparer.Ordinal)
+                .ToArray();
+
         for (var index = 0;
-             index < analysis.Rules.Count;
+             index < rules.Length;
              index++)
         {
             if (index != 0)
@@ -319,7 +347,7 @@ public static class GanglionProjectSerializer
 
             WriteAnalysisRule(
                 builder,
-                analysis.Rules[index]);
+                rules[index]);
         }
 
         builder.AppendLine("}");
@@ -434,6 +462,22 @@ public static class GanglionProjectSerializer
                     CultureInfo.InvariantCulture))
             .AppendLine(";");
     }
+
+    private static int DeclarationOrder(
+        EquipmentDeclarationSyntax declaration) =>
+        declaration switch
+        {
+            EquipmentRoleDeclarationSyntax =>
+                0,
+            EquipmentObservationDeclarationSyntax =>
+                1,
+            EquipmentConditionDeclarationSyntax =>
+                2,
+            EquipmentOperationDeclarationSyntax =>
+                3,
+            _ =>
+                4,
+        };
 
     private static string Quote(
         string value) =>
