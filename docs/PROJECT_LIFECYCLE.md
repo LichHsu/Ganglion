@@ -91,4 +91,4 @@ M0-M23 are completed implementation milestones. M23-A through M23-AH pass; its o
 
 The default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
 
-After M23 closure, the repository returns to maintenance-by-default unless another feature is separately promoted through the specification lifecycle.
+After M23 closure, M24 was separately promoted through the specification lifecycle; outside M24 scope the repository remains maintenance-oriented.
