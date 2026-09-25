@@ -47,8 +47,7 @@ public static partial class GanglionProjectGenerator
                             project.EquipmentAuthoringSource),
                     ]));
 
-        if (!compilation.Success ||
-            compilation.Artifact is not { } artifact)
+        if (!compilation.Success)
         {
             Invalid(
                 "Project Equipment compilation failed: " +
@@ -57,6 +56,11 @@ public static partial class GanglionProjectGenerator
                     compilation.Diagnostics.Select(static diagnostic =>
                         $"{diagnostic.Code}: {diagnostic.Message}")));
         }
+
+        var artifact =
+            compilation.Artifact ??
+            throw new InvalidDataException(
+                "Project Equipment compilation succeeded without an artifact.");
 
         if (artifact.SchemaVersion !=
                 CanonicalArtifactSerializer.EquipmentSchemaVersion ||
@@ -115,8 +119,7 @@ public static partial class GanglionProjectGenerator
                     Encoding.UTF8.GetBytes(analysisSource),
                     artifactBytes);
 
-            if (!patternResult.Success ||
-                patternResult.Artifact is null)
+            if (!patternResult.Success)
             {
                 Invalid(
                     "Project Analysis compilation failed: " +
@@ -125,6 +128,11 @@ public static partial class GanglionProjectGenerator
                         patternResult.Diagnostics.Select(static diagnostic =>
                             $"{diagnostic.Code}: {diagnostic.Message}")));
             }
+
+            var patternArtifact =
+                patternResult.Artifact ??
+                throw new InvalidDataException(
+                    "Project Analysis compilation succeeded without an artifact.");
 
             files.Add(
                 new GeneratedEquipmentProjectFile(
@@ -135,7 +143,7 @@ public static partial class GanglionProjectGenerator
                 new GeneratedEquipmentProjectFile(
                     $"{equipmentName}.gngp",
                     AnalysisPatternArtifactSerializer.Serialize(
-                        patternResult.Artifact)));
+                        patternArtifact)));
         }
 
         files.Add(
