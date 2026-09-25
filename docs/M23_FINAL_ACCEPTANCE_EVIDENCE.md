@@ -31,11 +31,11 @@ The committed pilot is `examples/M23/Stocker.dev.ganglion` and builds without Eq
 
 ## Validation
 
-Implementation validation at PR head `a98e62af8dc612faea56885a84f37cc3f4318b59`:
+Final closure validation at commit `1b3da36ffe7e8279bd02967bc99094dec88007d6`:
 
-- CI run `36117645157` — PASS; 455/455 tests, 0 failed, 0 skipped; compile/verify/manifest/deployment-validation/release-baseline smokes PASS.
-- Cross-run Determinism run `36117645175` — PASS.
-- Performance Characterization run `36117645159` — PASS.
+- CI run `36118131273` — PASS; 455/455 tests, 0 failed, 0 skipped; compile/verify/manifest/deployment-validation/release-baseline smokes PASS.
+- Cross-run Determinism run `36118131144` — PASS.
+- Performance Characterization run `36118131307` — PASS.
 
 ## Compatibility result
 
