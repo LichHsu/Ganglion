@@ -33,6 +33,13 @@ async function refreshProjectStatus() {
         .forEach(node => node.textContent = ganglionStatus.dirty ? "Unsaved" : "Saved");
     document.querySelectorAll("[data-build-state]")
         .forEach(node => node.textContent = ganglionStatus.buildState);
+    document.querySelectorAll("[data-project-valid]")
+        .forEach(node => node.textContent = ganglionStatus.valid ? "Valid" : "Invalid");
+    document.querySelectorAll("[data-diagnostics]")
+        .forEach(node => node.textContent =
+            (ganglionStatus.diagnostics ?? [])
+                .map(item => `${item.code}: ${item.message}`)
+                .join("\n"));
     return ganglionStatus;
 }
 
