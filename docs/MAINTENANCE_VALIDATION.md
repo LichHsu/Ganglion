@@ -1,8 +1,8 @@
 # Maintenance Validation Track
 
 **Status:** Active maintenance validation  
-**Baseline:** M0-M22 complete; no post-M22 milestone currently promoted  
-**Product contracts:** completed through M22; future feature changes require a new owning SDD/Acceptance before implementation
+**Baseline:** M0-M22 complete; M23 Equipment Project Document v1 in progress  
+**Product contracts:** M23 is explicitly governed by SDD 30 / M23 Acceptance; deployment/hardware remains paused
 
 This track strengthens evidence for the completed Ganglion architecture without adding product features or silently changing Runtime, Equipment, vendor, recovery, deployment, log, or verifier contracts.
 
@@ -157,3 +157,21 @@ Validation requires:
 - generated execution identities to remain traceable back to canonical Equipment subjects through explicit projection rather than generated-name inference.
 
 These checks preserve M21 contracts; they do not authorize Procedure, Job, Alarm, Studio, Explorer, hardware-target optimization, or other post-M21 feature work.
+
+
+## M23 single-file Project validation
+
+M23 adds a tooling/authoring validation track for `ganglion project 1;` without changing Runtime SemanticVersion 0.4.
+
+Validation requires:
+
+- Project parsing to remain deterministic and separate from legacy Authoring v1/v2 routing;
+- the Project Equipment section to preserve canonical EquipmentDefinitionVersion and NetworkVersion for equivalent Authoring v2 semantics;
+- Project deployment bindings to resolve generated binding/neuron identities only from the compiled EquipmentProjection;
+- Project analysis to compile through the existing M19 Analysis Source v1 / AnalysisPatternCompiler path;
+- invalid Project input to fail before any generated file is written;
+- repeated build of identical Project bytes/toolchain to produce byte-identical outputs;
+- the committed Stocker Project to execute through the existing Virtual Vendor, Safety, LocalSession, and restart/reconciliation paths;
+- M22 Seed to remain compatibility/test tooling rather than Project authority.
+
+Cross-run determinism and performance characterization remain observational regression evidence; M23 does not change their runtime workloads or thresholds.

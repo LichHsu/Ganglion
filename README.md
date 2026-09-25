@@ -46,7 +46,7 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成規劃中的 **M0–M22** 開發生命週期。
+Ganglion 已完成 **M0–M22**；目前正在進行 **M23 Equipment Project Document v1**。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
@@ -55,8 +55,9 @@ Ganglion 已完成規劃中的 **M0–M22** 開發生命週期。
 - **M20**：LocalHost process separation + named-pipe local control + `ganglionctl`。
 - **M21**：Equipment-first Authoring v2、canonical Equipment semantics、deterministic lowering/projection、schema-3 artifact 與 leaf Operation admission。
 - **M22**：deterministic Equipment seed/project generation、LocalCore Owner/Client placement、Virtual Vendor stocker pilot、offline self-analysis、metadata-driven local Operator 與完整 usability/E2E gap closure。
+- **M23**：單一 `.ganglion` Equipment Project Document、deployment/analysis 內嵌設定與 deterministic project-build。
 
-目前 repository 已回到 **maintenance-by-default**，且沒有自動晉升的 post-M22 milestone。任何新的 feature milestone 都必須先建立新的 SDD、acceptance contract、版本影響與安全／確定性影響分析。
+M23 已由 SDD 30 / M23 Acceptance 明確晉升；deployment/hardware 工作仍維持暫停。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -67,7 +68,7 @@ Ganglion 已完成規劃中的 **M0–M22** 開發生命週期。
 | Runtime | Logical time、deterministic scheduler、same-time batching、zero-delay microsteps、snapshot/replay |
 | Neural semantics | Accumulator、LeakyAccumulator、Timeout、Latch、temporal circuits |
 | Equipment semantics | Canonical Equipment Definition / Role / Observation / Condition / leaf Operation、typed identities、semantic projection |
-| Authoring | Ganglion Authoring Language v1 low-level substrate + v2 Equipment-first surface、deterministic lexer/parser、source diagnostics |
+| Authoring | Ganglion Authoring Language v1 low-level substrate + v2 Equipment-first surface + Project Document v1、deterministic lexer/parser、source diagnostics |
 | Compiler | Stable symbolic IDs、canonical `.gngc`、schema-2 legacy + schema-3 Equipment artifacts、content-addressed versions、static verification |
 | Deployment | Artifact integrity、SHA-256 identity、`.gngm` manifest、compatibility validation |
 | Hosting / Control | Runtime session、ActionIntent projection、arbitration、Safety Kernel、async action lifecycle |
@@ -153,6 +154,14 @@ dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- \
   validate TransferCell.gngc \
   --manifest TransferCell.gngm \
   --format json
+```
+
+建置單一 Equipment Project Document：
+
+```bash
+dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- \
+  project-build examples/M23/Stocker.dev.ganglion \
+  --output-dir ./out
 ```
 
 顯示版本矩陣：
@@ -242,7 +251,7 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed its planned **M0-M22** implementation lifecycle.
+Ganglion has completed **M0-M22** and is currently implementing **M23 Equipment Project Document v1**.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
@@ -251,8 +260,9 @@ Ganglion has completed its planned **M0-M22** implementation lifecycle.
 - **M20**: LocalHost process separation + named-pipe local control + `ganglionctl`.
 - **M21**: Equipment-first Authoring v2, canonical Equipment semantics, deterministic lowering/projection, schema-3 artifacts, and leaf Operation admission.
 - **M22**: deterministic Equipment seed/project generation, LocalCore Owner/Client placement, Virtual Vendor stocker pilot, offline self-analysis, metadata-driven local Operator, and closed usability/E2E pilot gaps.
+- **M23**: single-file `.ganglion` Equipment Project Document with embedded deployment/analysis configuration and deterministic project build.
 
-The repository is now **maintenance-by-default** with no automatically promoted post-M22 milestone. Any new feature milestone requires a specification cycle with an owning SDD, acceptance contract, versioning impact, and safety/determinism impact analysis before implementation.
+M23 is explicitly promoted under SDD 30 / M23 Acceptance; deployment/hardware work remains paused.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
@@ -263,7 +273,7 @@ See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 | Runtime | Logical time, deterministic scheduler, same-time batching, zero-delay microsteps, snapshot/replay |
 | Neural semantics | Accumulator, LeakyAccumulator, Timeout, Latch, temporal circuits |
 | Equipment semantics | Canonical Equipment Definition / Role / Observation / Condition / leaf Operation, typed identities, semantic projection |
-| Authoring | Ganglion Authoring Language v1 low-level substrate + v2 Equipment-first surface, deterministic lexer/parser, source diagnostics |
+| Authoring | Ganglion Authoring Language v1 low-level substrate + v2 Equipment-first surface + Project Document v1, deterministic lexer/parser, source diagnostics |
 | Compiler | Stable symbolic IDs, canonical `.gngc`, schema-2 legacy + schema-3 Equipment artifacts, content-addressed versions, static verification |
 | Deployment | Artifact integrity, SHA-256 identity, `.gngm` manifest, compatibility validation |
 | Hosting / Control | Runtime session, ActionIntent projection, arbitration, Safety Kernel, asynchronous action lifecycle |
@@ -350,6 +360,14 @@ dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- \
   validate TransferCell.gngc \
   --manifest TransferCell.gngm \
   --format json
+```
+
+Build a single Equipment Project Document:
+
+```bash
+dotnet run --project src/Ganglion.Cli/Ganglion.Cli.csproj -- \
+  project-build examples/M23/Stocker.dev.ganglion \
+  --output-dir ./out
 ```
 
 Show the compatibility matrix:
