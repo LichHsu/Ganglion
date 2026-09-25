@@ -1,6 +1,6 @@
 # Local Web Engineering Surface — M24
 
-**Status:** Promoted — implementation in progress  
+**Status:** Implemented and accepted  
 **Date:** 2026-09-25  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M24_ACCEPTANCE.md`  
@@ -376,4 +376,4 @@ The web surface is operational/editor presentation only.
 
 ## 17. Exit
 
-M24 completes only when every item in `docs/M24_ACCEPTANCE.md` passes and final CI evidence is committed.
+M24 is implementation-complete. Every item in `docs/M24_ACCEPTANCE.md` passes; final evidence is recorded in `docs/M24_FINAL_ACCEPTANCE_EVIDENCE.md`. Runtime SemanticVersion remains `0.4`, and existing Safety/recovery/LocalCore authority is unchanged.
