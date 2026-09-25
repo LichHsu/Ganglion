@@ -593,9 +593,13 @@ public sealed class M24WebEngineeringTests
                      index < requestCount;
                      index++)
                 {
-                    owner.ServeOnce();
+                    owner.ServeOnce(
+                        TestContext.Current
+                            .CancellationToken);
                 }
-            });
+            },
+            TestContext.Current
+                .CancellationToken);
 
     private string CopyProject()
     {
