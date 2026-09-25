@@ -11,10 +11,8 @@ async function livePost(url, body) {
         headers: revisionHeaders(),
     };
 
-    if (body !== undefined) {
-        options.headers["Content-Type"] = "application/json";
-        options.body = JSON.stringify(body);
-    }
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body ?? {});
 
     return ganglionRequest(url, options);
 }
