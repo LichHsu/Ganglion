@@ -11,6 +11,9 @@
     <None Include="../../examples/M22/Stocker.seed.json"
           Link="Fixtures/M22/Stocker.seed.json"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/M23/Stocker.dev.ganglion"
+          Link="Fixtures/M23/Stocker.dev.ganglion"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Ganglion.Core/Ganglion.Core.csproj" />
