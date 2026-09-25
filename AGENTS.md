@@ -95,3 +95,6 @@ M23 is complete. For M23 maintenance, read `docs/SDD/30_EQUIPMENT_PROJECT_DOCUME
 M24 is complete. For M24 maintenance, read `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md`, `docs/M24_ACCEPTANCE.md`, `docs/M24_FINAL_ACCEPTANCE_EVIDENCE.md`, and ADR-030. Preserve Ganglion.WebApi as loopback-only; preserve Project syntax authority in Ganglion.Authoring, M23 build authority in the existing project generator, and live execution access through Ganglion.LocalCore Client only.
 
 No post-M24 milestone is currently promoted. Any future feature expansion requires its own owning SDD and acceptance contract before implementation.
+
+
+For any Ganglion.WebApi HTML/CSS/JavaScript UI change, read root `DESIGN.md` first. Treat it as the visual/interaction source of truth. Preserve its visual-first, read-first/edit-on-demand, semantic-state, relationship, density, and Project/Build/Live separation rules. Functional SDD/Acceptance contracts still own behavior when a visual rule and product contract intersect.
