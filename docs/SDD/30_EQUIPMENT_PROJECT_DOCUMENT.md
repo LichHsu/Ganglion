@@ -1,6 +1,6 @@
 # Equipment Project Document v1 — M23
 
-**Status:** Promoted — implementation in progress  
+**Status:** Implemented and accepted  
 **Date:** 2026-09-25  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M23_ACCEPTANCE.md`  
@@ -359,4 +359,4 @@ Recovery checkpoint and execution log remain runtime outputs and are never embed
 
 ## 15. Exit
 
-M23 completes only when every item in `docs/M23_ACCEPTANCE.md` passes and repository documentation is synchronized with the final implementation/CI evidence.
+M23 is implementation-complete. Every item in `docs/M23_ACCEPTANCE.md` passes; final evidence is recorded in `docs/M23_FINAL_ACCEPTANCE_EVIDENCE.md`. Runtime SemanticVersion remains `0.4`, and Safety/recovery authority is unchanged.
