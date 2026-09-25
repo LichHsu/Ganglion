@@ -150,7 +150,7 @@ deployment {
 
         context "stocker-context-1" {
             observed_at 0;
-            valid_until 9223372036854776000;
+            valid_until 9223372036854775807;
             mode "Simulation";
             fact "EmergencyStopHealthy" true;
             fact "PermitMotion" true;
