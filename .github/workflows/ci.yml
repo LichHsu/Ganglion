@@ -52,6 +52,8 @@ jobs:
           test "$STALE_STATUS" = "409"
           MEDIA_STATUS=$(curl --silent -o "$RUNNER_TEMP/media.json" -w '%{http_code}' -X POST -H 'If-Match: 1' -d '{}' http://127.0.0.1:5080/api/build)
           test "$MEDIA_STATUS" = "415"
+          curl --silent --dump-header "$RUNNER_TEMP/cors.headers" --output /dev/null -X OPTIONS -H 'Origin: https://example.invalid' -H 'Access-Control-Request-Method: POST' http://127.0.0.1:5080/api/build
+          ! grep -qi '^Access-Control-Allow-Origin:' "$RUNNER_TEMP/cors.headers"
           curl --fail --silent http://127.0.0.1:5080/api/live/describe | grep -q '"connectionState":"Disconnected"'
           kill "$WEB_PID"
           wait "$WEB_PID" || true
