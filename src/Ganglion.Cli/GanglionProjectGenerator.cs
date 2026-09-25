@@ -304,6 +304,7 @@ public static partial class GanglionProjectGenerator
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.DoesNotReturn]
     private static void Invalid(string message) =>
         throw new InvalidDataException(message);
 }
