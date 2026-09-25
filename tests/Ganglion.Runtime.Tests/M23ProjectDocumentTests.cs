@@ -417,4 +417,52 @@ public sealed class M23ProjectDocumentTests
             first.Files.Select(static file => file.Content),
             second.Files.Select(static file => file.Content));
     }
+
+    [Fact]
+    public void M23StockerProjectBuildsWithoutSeedAuthority()
+    {
+        var path =
+            Path.Combine(
+                AppContext.BaseDirectory,
+                "Fixtures",
+                "M23",
+                "Stocker.dev.ganglion");
+
+        var text =
+            File.ReadAllText(path);
+
+        var parsed =
+            GanglionProjectParser.Parse(
+                new SourceText(
+                    "Stocker.dev.ganglion",
+                    text));
+
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal("Stocker", parsed.Equipment!.Name);
+        Assert.Equal(102, parsed.Equipment.Declarations
+            .OfType<EquipmentRoleDeclarationSyntax>()
+            .Count());
+        Assert.Equal(3, parsed.Equipment.Declarations
+            .OfType<EquipmentObservationDeclarationSyntax>()
+            .Count());
+        Assert.Equal(3, parsed.Equipment.Declarations
+            .OfType<EquipmentConditionDeclarationSyntax>()
+            .Count());
+        Assert.Equal(3, parsed.Equipment.Declarations
+            .OfType<EquipmentOperationDeclarationSyntax>()
+            .Count());
+
+        var generated =
+            Ganglion.Cli.GanglionProjectGenerator.Generate(
+                new SourceText(
+                    "Stocker.dev.ganglion",
+                    text));
+
+        Assert.Equal(
+            6,
+            generated.Files.Count);
+        Assert.Equal(
+            "Stocker",
+            generated.EquipmentName);
+    }
 }
