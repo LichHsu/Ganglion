@@ -21,6 +21,7 @@ public sealed record ProjectStatusDto(
     string Path,
     long Revision,
     bool Dirty,
+    bool Valid,
     string BuildState,
     string EquipmentName,
     IReadOnlyList<ProjectDiagnosticDto> Diagnostics,
