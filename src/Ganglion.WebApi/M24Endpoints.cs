@@ -309,7 +309,7 @@ public static class M24Endpoints
         out long revision)
     {
         var value =
-            request.Headers.IfMatch
+            request.Headers["If-Match"]
                 .ToString()
                 .Trim();
 
