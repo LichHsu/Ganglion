@@ -249,9 +249,17 @@ internal static class ProjectDtoMapper
                     context.ObservedAtNanoseconds,
                     context.ValidUntilNanoseconds,
                     context.OperatingMode,
-                    new SortedDictionary<string, bool>(
-                        context.Facts,
-                        StringComparer.Ordinal))),
+                    context.Facts
+                        .OrderBy(
+                            static item =>
+                                item.Key,
+                            StringComparer.Ordinal)
+                        .ToDictionary(
+                            static item =>
+                                item.Key,
+                            static item =>
+                                item.Value,
+                            StringComparer.Ordinal))),
             new LocalHostDto(
                 local.ConnectionGeneration,
                 local.InitialLogicalTimeNanoseconds,
@@ -284,9 +292,17 @@ internal static class ProjectDtoMapper
                     dto.Safety.Context.ObservedAtNanoseconds,
                     dto.Safety.Context.ValidUntilNanoseconds,
                     dto.Safety.Context.OperatingMode,
-                    new SortedDictionary<string, bool>(
-                        dto.Safety.Context.Facts,
-                        StringComparer.Ordinal),
+                    dto.Safety.Context.Facts
+                        .OrderBy(
+                            static item =>
+                                item.Key,
+                            StringComparer.Ordinal)
+                        .ToDictionary(
+                            static item =>
+                                item.Key,
+                            static item =>
+                                item.Value,
+                            StringComparer.Ordinal),
                     EmptySpan),
                 EmptySpan),
             new ProjectLocalHostSyntax(
@@ -358,9 +374,17 @@ internal static class ProjectDtoMapper
             ? null
             : new AnalysisMatchDto(
                 match.RecordType,
-                new SortedDictionary<string, string>(
-                    match.Attributes,
-                    StringComparer.Ordinal));
+                match.Attributes
+                    .OrderBy(
+                        static item =>
+                            item.Key,
+                        StringComparer.Ordinal)
+                    .ToDictionary(
+                        static item =>
+                            item.Key,
+                        static item =>
+                            item.Value,
+                        StringComparer.Ordinal));
 
     private static ProjectAnalysisMatchSyntax? Match(
         AnalysisMatchDto? match) =>
@@ -368,9 +392,17 @@ internal static class ProjectDtoMapper
             ? null
             : new ProjectAnalysisMatchSyntax(
                 match.RecordType,
-                new SortedDictionary<string, string>(
-                    match.Attributes,
-                    StringComparer.Ordinal),
+                match.Attributes
+                    .OrderBy(
+                        static item =>
+                            item.Key,
+                        StringComparer.Ordinal)
+                    .ToDictionary(
+                        static item =>
+                            item.Key,
+                        static item =>
+                            item.Value,
+                        StringComparer.Ordinal),
                 EmptySpan);
 
     private static EquipmentObservationModeSyntax
