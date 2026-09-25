@@ -46,7 +46,7 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成 **M0–M22**；目前正在進行 **M23 Equipment Project Document v1**。
+Ganglion 已完成 **M0–M23** 開發生命週期。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
@@ -57,7 +57,7 @@ Ganglion 已完成 **M0–M22**；目前正在進行 **M23 Equipment Project Doc
 - **M22**：deterministic Equipment seed/project generation、LocalCore Owner/Client placement、Virtual Vendor stocker pilot、offline self-analysis、metadata-driven local Operator 與完整 usability/E2E gap closure。
 - **M23**：單一 `.ganglion` Equipment Project Document、deployment/analysis 內嵌設定與 deterministic project-build。
 
-M23 已由 SDD 30 / M23 Acceptance 明確晉升；deployment/hardware 工作仍維持暫停。
+M23 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M23 milestone。deployment/hardware 工作仍維持暫停。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -251,7 +251,7 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed **M0-M22** and is currently implementing **M23 Equipment Project Document v1**.
+Ganglion has completed its **M0-M23** implementation lifecycle.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
@@ -262,7 +262,7 @@ Ganglion has completed **M0-M22** and is currently implementing **M23 Equipment 
 - **M22**: deterministic Equipment seed/project generation, LocalCore Owner/Client placement, Virtual Vendor stocker pilot, offline self-analysis, metadata-driven local Operator, and closed usability/E2E pilot gaps.
 - **M23**: single-file `.ganglion` Equipment Project Document with embedded deployment/analysis configuration and deterministic project build.
 
-M23 is explicitly promoted under SDD 30 / M23 Acceptance; deployment/hardware work remains paused.
+M23 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M23 milestone; deployment/hardware work remains paused.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
