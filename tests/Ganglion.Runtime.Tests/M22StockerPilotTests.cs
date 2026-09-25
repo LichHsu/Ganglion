@@ -737,6 +737,319 @@ public sealed class M22StockerPilotTests : IDisposable
             reconciliation.QueriedExecutionIds[0]);
     }
 
+
+    [Fact]
+    public void M23ProjectStockerPreservesEquipmentAndNetworkIdentity()
+    {
+        var fromSeed =
+            EquipmentProjectGenerator.Generate(
+                LoadCommittedSeed());
+
+        var fromProject =
+            LoadCommittedProject();
+
+        Assert.Equal(
+            fromSeed.Artifact
+                .EquipmentDefinitionVersion,
+            fromProject.Artifact
+                .EquipmentDefinitionVersion);
+
+        Assert.Equal(
+            fromSeed.Artifact
+                .Network
+                .Version,
+            fromProject.Artifact
+                .Network
+                .Version);
+
+        Assert.Equal(
+            fromSeed.Artifact
+                .EquipmentDefinition!
+                .Operations
+                .Select(static operation =>
+                    operation.Id.Value)
+                .OrderBy(static value =>
+                    value,
+                    StringComparer.Ordinal),
+            fromProject.Artifact
+                .EquipmentDefinition!
+                .Operations
+                .Select(static operation =>
+                    operation.Id.Value)
+                .OrderBy(static value =>
+                    value,
+                    StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void M23ProjectStockerUsesExistingAllowedOperationPath()
+    {
+        var generated =
+            LoadCommittedProject();
+
+        WriteGeneratedProject(
+            generated);
+
+        var configuration =
+            LoadLocalHostConfiguration();
+
+        var vendor =
+            Assert.IsType<VirtualVendorAdapter>(
+                Invoke(
+                    configuration,
+                    "CreateVirtualVendor"));
+
+        var sink =
+            new MemoryLogSink();
+
+        using var log =
+            new AppendOnlyExecutionLogWriter(
+                sink);
+
+        using var session =
+            CreateSession(
+                generated,
+                configuration,
+                vendor,
+                Path.Combine(
+                    root,
+                    "m23-allowed.checkpoint.json"),
+                log);
+
+        Assert.Equal(
+            ProductionHostState.Ready,
+            session.Start().State);
+
+        Assert.Equal(
+            HardwareIngressStatus.Accepted,
+            session.ConnectVendor(
+                1,
+                NcsTime.Zero).Status);
+
+        session.SubmitOperation(
+            new Ganglion.Equipment.OperationId(
+                "Stocker::MoveX"),
+            new NcsTime(1),
+            401);
+
+        session.RunUntilQuiescent();
+
+        Assert.Equal(
+            1,
+            vendor.ExternalCreateCount);
+
+        var records =
+            ParseRecords(
+                sink.Bytes);
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.SafetyDecision &&
+                record.Attributes["allowed"] ==
+                    "true");
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.ActionDispatched);
+    }
+
+    [Fact]
+    public void M23ProjectSafetyDenialBlocksDispatch()
+    {
+        var path =
+            Path.Combine(
+                AppContext.BaseDirectory,
+                "Fixtures",
+                "M23",
+                "Stocker.dev.ganglion");
+
+        var source =
+            File.ReadAllText(
+                    path,
+                    Encoding.UTF8)
+                .Replace(
+                    "fact \"PermitMotion\" true;",
+                    "fact \"PermitMotion\" false;",
+                    StringComparison.Ordinal);
+
+        var generated =
+            GanglionProjectGenerator.Generate(
+                new SourceText(
+                    "Stocker.denied.ganglion",
+                    source));
+
+        WriteGeneratedProject(
+            generated);
+
+        var configuration =
+            LoadLocalHostConfiguration();
+
+        var vendor =
+            Assert.IsType<VirtualVendorAdapter>(
+                Invoke(
+                    configuration,
+                    "CreateVirtualVendor"));
+
+        var sink =
+            new MemoryLogSink();
+
+        using var log =
+            new AppendOnlyExecutionLogWriter(
+                sink);
+
+        using var session =
+            CreateSession(
+                generated,
+                configuration,
+                vendor,
+                Path.Combine(
+                    root,
+                    "m23-denied.checkpoint.json"),
+                log);
+
+        session.Start();
+        session.ConnectVendor(
+            1,
+            NcsTime.Zero);
+
+        session.SubmitOperation(
+            new Ganglion.Equipment.OperationId(
+                "Stocker::MoveY"),
+            new NcsTime(1),
+            402);
+
+        session.RunUntilQuiescent();
+
+        Assert.Equal(
+            0,
+            vendor.ExternalCreateCount);
+
+        var records =
+            ParseRecords(
+                sink.Bytes);
+
+        Assert.Contains(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.SafetyDecision &&
+                record.Attributes["allowed"] ==
+                    "false");
+
+        Assert.DoesNotContain(
+            records,
+            static record =>
+                record.RecordType ==
+                    ExecutionLogRecordType.ActionDispatched);
+    }
+
+    [Fact]
+    public void M23ProjectStockerRecoveryPreservesNoDuplicateDispatch()
+    {
+        var generated =
+            LoadCommittedProject();
+
+        WriteGeneratedProject(
+            generated);
+
+        var configuration =
+            LoadLocalHostConfiguration();
+
+        var vendor =
+            Assert.IsType<VirtualVendorAdapter>(
+                Invoke(
+                    configuration,
+                    "CreateVirtualVendor"));
+
+        var checkpointPath =
+            Path.Combine(
+                root,
+                "m23-recovery.checkpoint.json");
+
+        using (var firstLog =
+               new AppendOnlyExecutionLogWriter(
+                   new MemoryLogSink()))
+        using (var first =
+               CreateSession(
+                   generated,
+                   configuration,
+                   vendor,
+                   checkpointPath,
+                   firstLog))
+        {
+            Assert.Equal(
+                ProductionHostState.Ready,
+                first.Start().State);
+
+            first.ConnectVendor(
+                1,
+                NcsTime.Zero);
+
+            first.SubmitOperation(
+                new Ganglion.Equipment.OperationId(
+                    "Stocker::MoveZ"),
+                new NcsTime(1),
+                403);
+
+            first.RunUntilQuiescent();
+
+            Assert.Equal(
+                1,
+                vendor.ExternalCreateCount);
+
+            first.Stop();
+        }
+
+        var receiptBefore =
+            Assert.Single(
+                vendor.Executions);
+
+        using var secondLog =
+            new AppendOnlyExecutionLogWriter(
+                new MemoryLogSink());
+
+        using var restarted =
+            CreateSession(
+                generated,
+                configuration,
+                vendor,
+                checkpointPath,
+                secondLog);
+
+        Assert.Equal(
+            ProductionHostState.Recovering,
+            restarted.Start().State);
+
+        var reconciliation =
+            restarted.Reconcile();
+
+        Assert.Equal(
+            Ganglion.Control
+                .ActionLifecycleReconciliationStatus
+                .Pending,
+            reconciliation.Status);
+
+        Assert.Equal(
+            1,
+            vendor.ExternalCreateCount);
+
+        var receiptAfter =
+            Assert.Single(
+                vendor.Executions);
+
+        Assert.Equal(
+            receiptBefore.ExecutionId,
+            receiptAfter.ExecutionId);
+
+        Assert.Equal(
+            receiptBefore.IntentId,
+            receiptAfter.IntentId);
+    }
+
     private GanglionLocalSession CreateSession(
         GeneratedEquipmentProject generated,
         object configuration,
@@ -783,6 +1096,24 @@ public sealed class M22StockerPilotTests : IDisposable
             .Select(
                 ExecutionLogCanonical.Deserialize)
             .ToArray();
+
+
+    private static GeneratedEquipmentProject LoadCommittedProject()
+    {
+        var path =
+            Path.Combine(
+                AppContext.BaseDirectory,
+                "Fixtures",
+                "M23",
+                "Stocker.dev.ganglion");
+
+        return GanglionProjectGenerator.Generate(
+            new SourceText(
+                "Stocker.dev.ganglion",
+                File.ReadAllText(
+                    path,
+                    Encoding.UTF8)));
+    }
 
     private static EquipmentPilotSeedDocument LoadCommittedSeed()
     {
