@@ -46,7 +46,7 @@ Ganglion 的核心設計目標：
 
 ## 生命週期狀態
 
-Ganglion 已完成 **M0–M23**；目前正在進行 **M24 Local Web Engineering Surface**。
+Ganglion 已完成 **M0–M24** 開發生命週期。
 
 - **M1–M16**：凍結的 Ganglion **v1.0.0 compatibility baseline**。
 - **M17**：replaceable vendor adapter + Virtual Vendor。
@@ -58,7 +58,7 @@ Ganglion 已完成 **M0–M23**；目前正在進行 **M24 Local Web Engineering
 - **M23**：單一 `.ganglion` Equipment Project Document、deployment/analysis 內嵌設定與 deterministic project-build。
 - **M24**：loopback-only `Ganglion.WebApi`、multi-page HTML、ProjectSession、typed Project/Build API 與 LocalCore-backed Live surface。
 
-M24 已由 SDD 31 / M24 Acceptance 明確晉升；deployment/hardware 工作仍維持暫停。
+M24 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M24 milestone。deployment/hardware 工作仍維持暫停。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -261,7 +261,7 @@ Core design goals:
 
 ## Lifecycle status
 
-Ganglion has completed **M0-M23** and is currently implementing **M24 Local Web Engineering Surface**.
+Ganglion has completed its **M0-M24** implementation lifecycle.
 
 - **M1-M16**: frozen Ganglion **v1.0.0 compatibility baseline**.
 - **M17**: replaceable vendor adapter + Virtual Vendor.
@@ -273,7 +273,7 @@ Ganglion has completed **M0-M23** and is currently implementing **M24 Local Web 
 - **M23**: single-file `.ganglion` Equipment Project Document with embedded deployment/analysis configuration and deterministic project build.
 - **M24**: loopback-only `Ganglion.WebApi`, multi-page HTML, ProjectSession, typed Project/Build APIs, and a LocalCore-backed Live surface.
 
-M24 is explicitly promoted under SDD 31 / M24 Acceptance; deployment/hardware work remains paused.
+M24 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M24 milestone; deployment/hardware work remains paused.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
