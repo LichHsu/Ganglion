@@ -141,6 +141,69 @@ public sealed class M24WebEngineeringTests
             reopened.Status().EquipmentName);
     }
 
+
+    [Fact]
+    public void M24DeploymentAndAnalysisReplacementUseOneRevisionEach()
+    {
+        var session =
+            ProjectSession.Open(
+                CopyProject());
+
+        var initial =
+            session.Status();
+
+        var deployment =
+            Assert.IsType<DeploymentSectionDto>(
+                session.Deployment());
+
+        var observations =
+            deployment.Observations
+                .Select(
+                    static item =>
+                        item.ObservationName ==
+                            "XAxisReady"
+                            ? item with
+                            {
+                                InitialValue =
+                                    !item.InitialValue,
+                            }
+                            : item)
+                .ToArray();
+
+        var afterDeployment =
+            session.ReplaceDeployment(
+                deployment with
+                {
+                    Observations =
+                        observations,
+                },
+                initial.Revision);
+
+        Assert.Equal(
+            initial.Revision + 1,
+            afterDeployment.Revision);
+
+        var analysis =
+            Assert.IsType<AnalysisSectionDto>(
+                session.Analysis());
+
+        var afterAnalysis =
+            session.ReplaceAnalysis(
+                analysis with
+                {
+                    ProfileId =
+                        "Stocker.web",
+                },
+                afterDeployment.Revision);
+
+        Assert.Equal(
+            afterDeployment.Revision + 1,
+            afterAnalysis.Revision);
+
+        Assert.True(
+            afterAnalysis.Dirty);
+    }
+
     [Fact]
     public void M24SaveAsChangesPathOnlyAfterSuccessfulWrite()
     {
@@ -276,6 +339,171 @@ public sealed class M24WebEngineeringTests
             "Ganglion.LocalControl",
             references);
     }
+
+
+    [Fact]
+    public void M24LiveGatewayUsesExistingLocalCoreOwnerPath()
+    {
+        var sourcePath =
+            Path.Combine(
+                AppContext.BaseDirectory,
+                "Fixtures",
+                "M23",
+                "Stocker.dev.ganglion");
+
+        var pipeName =
+            "ganglion-m24-web-" +
+            Guid.NewGuid()
+                .ToString("N");
+
+        var source =
+            File.ReadAllText(
+                    sourcePath,
+                    Encoding.UTF8)
+                .Replace(
+                    "pipe \"ganglion-stocker-pilot\";",
+                    $"pipe \"{pipeName}\";",
+                    StringComparison.Ordinal);
+
+        var generated =
+            Ganglion.Cli
+                .GanglionProjectGenerator
+                .Generate(
+                    new Ganglion.Authoring.SourceText(
+                        "Stocker.dev.ganglion",
+                        source));
+
+        foreach (var file in
+                 generated.Files)
+        {
+            File.WriteAllText(
+                Path.Combine(
+                    root,
+                    file.FileName),
+                file.Content,
+                new UTF8Encoding(false));
+        }
+
+        using var owner =
+            Ganglion.LocalCore
+                .GanglionLocalCoreOwnerHost
+                .Open(
+                    Path.Combine(
+                        root,
+                        "local-host.json"));
+
+        using var live =
+            new GanglionLiveGateway(
+                pipeName);
+
+        var describeServe =
+            Serve(
+                owner,
+                1);
+
+        var read =
+            live.Describe();
+
+        describeServe.GetAwaiter()
+            .GetResult();
+
+        Assert.Equal(
+            Ganglion.LocalCore
+                .GanglionLocalReadConnectionState
+                .Connected,
+            read.ConnectionState);
+
+        Assert.Equal(
+            "Stocker",
+            read.Description!
+                .Equipment!
+                .Name);
+
+        var observationServe =
+            Serve(
+                owner,
+                2);
+
+        var observation =
+            live.SetObservation(
+                new LiveObservationRequest(
+                    "Stocker::XAxisReady",
+                    false));
+
+        observationServe.GetAwaiter()
+            .GetResult();
+
+        Assert.True(
+            observation.Success);
+
+        var operationServe =
+            Serve(
+                owner,
+                2);
+
+        var operation =
+            live.InvokeOperation(
+                new LiveOperationRequest(
+                    "Stocker::MoveX"));
+
+        operationServe.GetAwaiter()
+            .GetResult();
+
+        Assert.True(
+            operation.Success);
+
+        var runServe =
+            Serve(
+                owner,
+                1);
+
+        var run =
+            live.Run();
+
+        runServe.GetAwaiter()
+            .GetResult();
+
+        Assert.True(
+            run.Success);
+
+        Assert.Equal(
+            "true",
+            run.Result["safetyAllowed"]);
+
+        var executionId =
+            run.Result["lastExecutionId"];
+
+        var outcomeServe =
+            Serve(
+                owner,
+                2);
+
+        var outcome =
+            live.SubmitOutcome(
+                new LiveOutcomeRequest(
+                    executionId,
+                    "Completed"));
+
+        outcomeServe.GetAwaiter()
+            .GetResult();
+
+        Assert.True(
+            outcome.Success);
+    }
+
+    private static Task Serve(
+        Ganglion.LocalCore.GanglionLocalCoreOwnerHost owner,
+        int requestCount) =>
+        Task.Run(
+            () =>
+            {
+                for (var index = 0;
+                     index < requestCount;
+                     index++)
+                {
+                    owner.ServeOnce();
+                }
+            });
 
     private string CopyProject()
     {
