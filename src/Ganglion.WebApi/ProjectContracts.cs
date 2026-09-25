@@ -171,6 +171,10 @@ internal static class ProjectDtoMapper
         EquipmentSectionDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
+        ArgumentNullException.ThrowIfNull(dto.Roles);
+        ArgumentNullException.ThrowIfNull(dto.Observations);
+        ArgumentNullException.ThrowIfNull(dto.Conditions);
+        ArgumentNullException.ThrowIfNull(dto.Operations);
 
         var declarations =
             new List<EquipmentDeclarationSyntax>();
@@ -272,6 +276,12 @@ internal static class ProjectDtoMapper
         DeploymentSectionDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
+        ArgumentNullException.ThrowIfNull(dto.Observations);
+        ArgumentNullException.ThrowIfNull(dto.Safety);
+        ArgumentNullException.ThrowIfNull(dto.Safety.RequiredTrueFacts);
+        ArgumentNullException.ThrowIfNull(dto.Safety.Context);
+        ArgumentNullException.ThrowIfNull(dto.Safety.Context.Facts);
+        ArgumentNullException.ThrowIfNull(dto.Local);
 
         return new ProjectDeploymentSyntax(
             dto.VendorAdapterId,
@@ -344,6 +354,21 @@ internal static class ProjectDtoMapper
         AnalysisSectionDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
+        ArgumentNullException.ThrowIfNull(dto.Rules);
+
+        foreach (var rule in dto.Rules)
+        {
+            ArgumentNullException.ThrowIfNull(rule);
+            ArgumentNullException.ThrowIfNull(rule.Id);
+            ArgumentNullException.ThrowIfNull(rule.Kind);
+
+            ValidateMatch(rule.Match);
+            ValidateMatch(rule.Prerequisite);
+            ValidateMatch(rule.Target);
+            ValidateMatch(rule.Trigger);
+            ValidateMatch(rule.Begin);
+            ValidateMatch(rule.End);
+        }
 
         return new ProjectAnalysisSyntax(
             dto.SourceVersion,
@@ -405,6 +430,21 @@ internal static class ProjectDtoMapper
                             item.Value,
                         StringComparer.Ordinal),
                 EmptySpan);
+
+    private static void ValidateMatch(
+        AnalysisMatchDto? match)
+    {
+        if (match is null)
+        {
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(
+            match.RecordType);
+
+        ArgumentNullException.ThrowIfNull(
+            match.Attributes);
+    }
 
     private static EquipmentObservationModeSyntax
         ParseObservationMode(
