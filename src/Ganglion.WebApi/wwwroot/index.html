@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home · Ganglion</title>
+<link rel="stylesheet" href="/css/ganglion.css">
+<script src="/js/app.js" defer></script>
+</head>
+<body>
+<header>
+<strong>Ganglion · <span data-project-name>Project</span></strong>
+<nav>
+<a href="/">Home</a>
+<a href="/design.html">Design</a>
+<a href="/deployment.html">Deployment</a>
+<a href="/analysis.html">Analysis</a>
+<a href="/live.html">Live</a>
+</nav>
+</header>
+<main>
+<h1>Project</h1>
+<div class="toolbar">
+<button data-action="save">Save</button>
+<button data-action="save-as">Save As</button>
+<button data-action="build">Build</button>
+</div>
+<section class="card meta">
+<span>Path</span><strong data-project-path></strong>
+<span>Revision</span><strong data-project-revision></strong>
+<span>File</span><strong data-project-dirty></strong>
+<span>Build</span><strong data-build-state></strong>
+</section>
+<p class="muted">One .ganglion file is one Equipment project/configuration snapshot. Editing stays in this local WebApi process until Save.</p>
+<p class="error" data-error></p></main></body></html>
