@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M22 complete; maintenance-by-default; deployment/hardware remains PAUSED
+## Current planning status — M23 Equipment Project Document v1 in progress; deployment/hardware remains PAUSED
 
-**Status:** M22 Equipment Usability and Operator Pilot is complete. M22-A through M22-BJ pass. No post-M22 milestone is currently promoted. Deployment/hardware work remains PAUSED.
+**Status:** M22 is complete. M23 Equipment Project Document v1 is explicitly promoted for single-file Equipment project authoring/build work. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -438,3 +438,18 @@ M0-M22 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility base
 The repository posture is maintenance-by-default. No post-M22 feature milestone is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
 
 See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.
+
+## M23 — Equipment Project Document v1 — In progress
+
+Detailed design: `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md`  
+Acceptance gate: `docs/M23_ACCEPTANCE.md`  
+Architecture decision: `docs/ADR/ADR-029-single-file-equipment-project-document.md`
+
+- Make one `.ganglion` file the user-facing project/configuration snapshot for one Equipment.
+- Add `ganglion project 1;` without reinterpreting Authoring v1/v2.
+- Reuse Authoring v2 Equipment semantics inside the Project.
+- Embed the current Virtual Vendor/local deployment configuration and M19 Analysis Source v1 projection.
+- Deterministically rebuild existing generated artifacts/configuration from the Project.
+- Keep Runtime SemanticVersion 0.4, Safety authority, recovery, artifact schemas, and hardware pause unchanged.
+
+Exit: all M23 acceptance items pass with full M1-M22 regression, cross-run determinism, and performance characterization green.

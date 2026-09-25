@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
 **Status:** M0-M22 complete  
-**Lifecycle state:** Maintenance by default; no post-M22 milestone currently promoted  
+**Lifecycle state:** M23 Equipment Project Document v1 explicitly promoted and in progress  
 **Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M22 are completed post-v1 extensions.
 
-Ganglion's implemented lifecycle is complete through M22. M22 closed under its committed specification/acceptance gate with final evidence in `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md`; the repository has returned to maintenance-by-default.
+Ganglion's implemented lifecycle is complete through M22. M23 is an explicitly promoted authoring/tooling milestone governed by `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md` and `docs/M23_ACCEPTANCE.md`; deployment/hardware work remains paused.
 
 ## Lifecycle summary
 
@@ -48,7 +48,7 @@ The following rules remain authoritative:
 
 ## Maintenance mode
 
-With no post-M22 milestone currently promoted, ordinary work is limited to:
+Outside the explicitly promoted M23 Project Document work, ordinary work remains limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;

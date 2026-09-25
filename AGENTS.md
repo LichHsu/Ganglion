@@ -90,4 +90,4 @@ M21 is complete. For M21 maintenance, use `docs/SDD/28_EQUIPMENT_SEMANTIC_SLICE.
 
 M22 is complete. For M22 maintenance, read `docs/SDD/29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`, `docs/M22_ACCEPTANCE.md`, `docs/M22_FINAL_ACCEPTANCE_EVIDENCE.md`, ADR-027, ADR-028, and `docs/PROCESS_INDEPENDENT_OWNER_CLIENT_ARCHITECTURE.md`. Preserve the completed M22 boundaries: seed/UI are derived surfaces only; Operator/CLI use Ganglion.LocalCore; Client placement uses LocalControl internally; explicit startup Owner/Client remains the only supported placement mode; Runtime SemanticVersion remains 0.4; Safety/recovery authority remains unchanged.
 
-No post-M22 milestone is currently promoted. Any future feature expansion requires its own owning SDD and acceptance contract before implementation.
+M23 is explicitly promoted. For M23 implementation, read `docs/SDD/30_EQUIPMENT_PROJECT_DOCUMENT.md`, `docs/M23_ACCEPTANCE.md`, and ADR-029. Keep Project parsing/building above the existing execution stack; reuse Authoring v2 Equipment semantics and M19 analysis semantics; preserve Runtime SemanticVersion 0.4, Safety/recovery authority, and the hardware/deployment pause.
