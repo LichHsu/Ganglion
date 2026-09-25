@@ -191,7 +191,7 @@ Requirements:
 - parse -> serialize -> parse preserves Project meaning;
 - serialized Project must pass the existing M23 parser and build validation.
 
-Source spans are parser provenance and do not participate in canonical serialization.
+Comments, whitespace, and original source formatting are semantically insignificant Authoring trivia and are not preserved by canonical Save. Source spans are parser provenance and do not participate in canonical serialization.
 
 ## 8. Editing API
 
