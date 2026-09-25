@@ -240,4 +240,181 @@ public sealed class M23ProjectDocumentTests
         Assert.NotNull(
             syntax.Equipment);
     }
+
+    [Fact]
+    public void M23ProjectBuildProducesExistingArtifactSet()
+    {
+        var generated =
+            Ganglion.Cli.GanglionProjectGenerator.Generate(
+                new SourceText(
+                    "stocker.dev.ganglion",
+                    """
+                    ganglion project 1;
+
+                    equipment Stocker {
+                        role XAxis;
+                        observation level XAxisReady on XAxis;
+                        condition XAxisReadyCondition from XAxisReady;
+                        operation MoveX on XAxis
+                            intent "MoveAxis"
+                            resource "XAxis"
+                            payload "PilotMove"
+                            priority 0;
+                    }
+
+                    deployment {
+                        vendor "virtual";
+
+                        observation XAxisReady -> "x-axis-ready" {
+                            initial true;
+                            quality Good;
+                        }
+
+                        safety "stocker-safety-1" {
+                            require "PermitMotion";
+
+                            context "stocker-context-1" {
+                                observed_at 0;
+                                valid_until 9223372036854775807;
+                                mode "Simulation";
+                                fact "PermitMotion" true;
+                            }
+                        }
+
+                        local {
+                            connection_generation 1;
+                            initial_logical_time 0;
+                            max_steps 4096;
+                            pipe "ganglion-stocker";
+                        }
+                    }
+
+                    analysis 1 "Stocker.acceptance" {
+                        rule "no-faults" Forbid {
+                            match FaultRaised {
+                            }
+                        }
+                    }
+                    """));
+
+        Assert.Equal(
+            "Stocker",
+            generated.EquipmentName);
+
+        var byName =
+            generated.Files.ToDictionary(
+                static file => file.FileName,
+                StringComparer.Ordinal);
+
+        Assert.Equal(
+            6,
+            byName.Count);
+        Assert.Contains(
+            "Stocker.gngc",
+            byName.Keys);
+        Assert.Contains(
+            "Stocker.gngm",
+            byName.Keys);
+        Assert.Contains(
+            "local-host.json",
+            byName.Keys);
+        Assert.Contains(
+            "Stocker.gnga",
+            byName.Keys);
+        Assert.Contains(
+            "Stocker.gngp",
+            byName.Keys);
+        Assert.Contains(
+            "operator-ui.json",
+            byName.Keys);
+
+        var inspection =
+            Ganglion.Deployment
+                .DeploymentArtifactInspector
+                .Inspect(
+                    System.Text.Encoding.UTF8.GetBytes(
+                        byName["Stocker.gngc"].Content));
+
+        Assert.True(
+            inspection.IsValid);
+
+        var pattern =
+            Ganglion.Analysis
+                .AnalysisPatternArtifactSerializer
+                .Load(
+                    System.Text.Encoding.UTF8.GetBytes(
+                        byName["Stocker.gngp"].Content));
+
+        Assert.Equal(
+            "Stocker.acceptance",
+            pattern.ProfileId);
+
+        using var localHost =
+            System.Text.Json.JsonDocument.Parse(
+                byName["local-host.json"].Content);
+
+        Assert.Equal(
+            "ganglion-stocker",
+            localHost.RootElement
+                .GetProperty("controlPipeName")
+                .GetString());
+
+        Assert.Equal(
+            "x-axis-ready",
+            localHost.RootElement
+                .GetProperty("signals")[0]
+                .GetProperty("signalId")
+                .GetString());
+    }
+
+    [Fact]
+    public void M23ProjectBuildIsByteDeterministic()
+    {
+        var source =
+            new SourceText(
+                "stocker.test.ganglion",
+                """
+                ganglion project 1;
+                equipment Stocker {
+                    role XAxis;
+                    observation level XAxisReady on XAxis;
+                }
+                deployment {
+                    vendor "virtual";
+                    observation XAxisReady -> "x-axis-ready" {
+                        initial false;
+                        quality Unknown;
+                    }
+                    safety "safety-1" {
+                        context "context-1" {
+                            observed_at 0;
+                            valid_until 10;
+                            mode "Simulation";
+                        }
+                    }
+                    local {
+                        connection_generation 1;
+                        initial_logical_time 0;
+                        max_steps 4096;
+                        pipe "ganglion-local";
+                    }
+                }
+                """);
+
+        var first =
+            Ganglion.Cli.GanglionProjectGenerator.Generate(
+                source);
+
+        var second =
+            Ganglion.Cli.GanglionProjectGenerator.Generate(
+                source);
+
+        Assert.Equal(
+            first.Files.Select(static file => file.FileName),
+            second.Files.Select(static file => file.FileName));
+
+        Assert.Equal(
+            first.Files.Select(static file => file.Content),
+            second.Files.Select(static file => file.Content));
+    }
 }
