@@ -183,49 +183,250 @@ window.addEventListener("DOMContentLoaded", async () => {
         return row;
     }
 
+    function editableSummaryProperty(label, value, apply, options = {}) {
+        const row = document.createElement("div");
+        row.className = "summary-property summary-editable";
+
+        const name = document.createElement("span");
+        name.className = "inspector-label";
+        name.textContent = label;
+
+        const host = document.createElement("div");
+        host.className = "summary-edit-host";
+
+        const showValue = () => {
+            host.replaceChildren();
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "summary-edit-trigger" + (options.mono ? " mono" : "");
+            button.textContent = String(value ?? "—");
+            button.title = `Edit ${label}`;
+
+            button.addEventListener("click", () => {
+                host.replaceChildren();
+
+                const form = document.createElement("form");
+                form.className = "summary-inline-editor";
+
+                const input = document.createElement("input");
+                input.type = options.type ?? "text";
+                input.value = String(value ?? "");
+                input.className = "summary-inline-input";
+
+                const save = document.createElement("button");
+                save.type = "submit";
+                save.textContent = "Apply";
+                save.dataset.variant = "primary";
+
+                const cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.textContent = "Cancel";
+                cancel.addEventListener("click", showValue);
+
+                form.append(input, save, cancel);
+
+                form.addEventListener("submit", async event => {
+                    event.preventDefault();
+                    try {
+                        let next = input.value;
+
+                        if (options.type === "number") {
+                            next = Number.parseInt(input.value, 10);
+                            if (!Number.isFinite(next)) {
+                                throw new Error(`${label} must be an integer.`);
+                            }
+                        }
+
+                        await apply(next);
+                    } catch (error) {
+                        showError(error);
+                    }
+                });
+
+                input.addEventListener("keydown", event => {
+                    if (event.key === "Escape") showValue();
+                });
+
+                host.append(form);
+                requestAnimationFrame(() => {
+                    input.focus();
+                    input.select();
+                });
+            });
+
+            host.append(button);
+        };
+
+        showValue();
+        row.append(name, host);
+        return row;
+    }
+
+    function renderRequiredFacts(safety) {
+        const section = document.createElement("section");
+        section.className = "summary-block";
+
+        const label = document.createElement("div");
+        label.className = "inspector-label";
+        label.textContent = "Required facts";
+
+        const values = document.createElement("div");
+        values.className = "required-facts";
+
+        const factNames = Object.keys(safety.context?.facts ?? {})
+            .sort((a, b) => a.localeCompare(b));
+        const required = new Set(safety.requiredTrueFacts ?? []);
+
+        if (!factNames.length) {
+            const empty = document.createElement("span");
+            empty.className = "muted";
+            empty.textContent = "No context facts";
+            values.append(empty);
+        }
+
+        for (const factName of factNames) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "chip required-fact";
+            button.setAttribute("aria-pressed", String(required.has(factName)));
+            button.textContent = factName;
+
+            button.addEventListener("click", () =>
+                commitDeployment(draft => {
+                    const current = new Set(draft.safety.requiredTrueFacts ?? []);
+                    if (current.has(factName)) {
+                        current.delete(factName);
+                    } else {
+                        current.add(factName);
+                    }
+                    draft.safety.requiredTrueFacts = [...current]
+                        .sort((a, b) => a.localeCompare(b));
+                }).catch(showError));
+
+            values.append(button);
+        }
+
+        section.append(label, values);
+        return section;
+    }
+
+    function renderContextFacts(context) {
+        const section = document.createElement("section");
+        section.className = "summary-block";
+
+        const label = document.createElement("div");
+        label.className = "inspector-label";
+        label.textContent = "Context facts";
+
+        const facts = document.createElement("div");
+        facts.className = "context-facts";
+
+        for (const [factName, factValue] of Object.entries(context?.facts ?? {})
+            .sort(([a], [b]) => a.localeCompare(b))) {
+            const row = document.createElement("div");
+            row.className = "context-fact-row";
+
+            const name = document.createElement("strong");
+            name.textContent = factName;
+
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "matrix-state";
+            toggle.dataset.state = factValue ? "true" : "false";
+            toggle.textContent = factValue ? "True" : "False";
+            toggle.addEventListener("click", () =>
+                commitDeployment(draft => {
+                    draft.safety.context.facts[factName] = !factValue;
+                }).catch(showError));
+
+            row.append(name, toggle);
+            facts.append(row);
+        }
+
+        section.append(label, facts);
+        return section;
+    }
+
     function renderSafety() {
         safetySummary.replaceChildren();
         const safety = deployment.safety;
         const context = safety?.context;
+        if (!safety || !context) return;
 
         safetySummary.append(
-            summaryProperty("Policy", safety?.policyVersion),
-            summaryProperty(
-                "Required facts",
-                (safety?.requiredTrueFacts ?? []).join(", ") || "None"),
-            summaryProperty("Mode", context?.operatingMode),
-            summaryProperty(
+            editableSummaryProperty(
+                "Policy",
+                safety.policyVersion,
+                value => commitDeployment(draft => {
+                    draft.safety.policyVersion = value;
+                })),
+            renderRequiredFacts(safety),
+            editableSummaryProperty(
+                "Mode",
+                context.operatingMode,
+                value => commitDeployment(draft => {
+                    draft.safety.context.operatingMode = value;
+                })),
+            editableSummaryProperty(
                 "Context",
-                context?.contextVersion,
-                true),
-            summaryProperty(
-                "Validity",
-                context
-                    ? `${context.observedAtNanoseconds} → ${context.validUntilNanoseconds}`
-                    : "—",
-                true)
+                context.contextVersion,
+                value => commitDeployment(draft => {
+                    draft.safety.context.contextVersion = value;
+                }),
+                { mono: true }),
+            editableSummaryProperty(
+                "Observed at",
+                context.observedAtNanoseconds,
+                value => commitDeployment(draft => {
+                    draft.safety.context.observedAtNanoseconds = value;
+                }),
+                { mono: true, type: "number" }),
+            editableSummaryProperty(
+                "Valid until",
+                context.validUntilNanoseconds,
+                value => commitDeployment(draft => {
+                    draft.safety.context.validUntilNanoseconds = value;
+                }),
+                { mono: true, type: "number" }),
+            renderContextFacts(context)
         );
     }
 
     function renderLocal() {
         localSummary.replaceChildren();
         const local = deployment.local;
+        if (!local) return;
 
         localSummary.append(
-            summaryProperty(
+            editableSummaryProperty(
                 "Pipe",
-                local?.controlPipeName,
-                true),
-            summaryProperty(
+                local.controlPipeName,
+                value => commitDeployment(draft => {
+                    draft.local.controlPipeName = value;
+                }),
+                { mono: true }),
+            editableSummaryProperty(
                 "Connection generation",
-                String(local?.connectionGeneration ?? "—")),
-            summaryProperty(
+                local.connectionGeneration,
+                value => commitDeployment(draft => {
+                    draft.local.connectionGeneration = value;
+                }),
+                { type: "number" }),
+            editableSummaryProperty(
                 "Initial logical time",
-                String(local?.initialLogicalTimeNanoseconds ?? "—"),
-                true),
-            summaryProperty(
+                local.initialLogicalTimeNanoseconds,
+                value => commitDeployment(draft => {
+                    draft.local.initialLogicalTimeNanoseconds = value;
+                }),
+                { mono: true, type: "number" }),
+            editableSummaryProperty(
                 "Max timestamp steps",
-                String(local?.maxTimestampStepsPerRun ?? "—"))
+                local.maxTimestampStepsPerRun,
+                value => commitDeployment(draft => {
+                    draft.local.maxTimestampStepsPerRun = value;
+                }),
+                { type: "number" })
         );
     }
 
