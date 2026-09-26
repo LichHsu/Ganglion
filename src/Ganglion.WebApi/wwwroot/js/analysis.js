@@ -91,7 +91,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         flow.append(relationNode(role, match));
     }
 
-    function inlineEditor(current, apply, options = {}) {
+    function inlineEditor(current, apply, cancel, options = {}) {
         const form = document.createElement("form");
         form.className = "analysis-inline-editor";
 
@@ -106,50 +106,46 @@ window.addEventListener("DOMContentLoaded", async () => {
         save.textContent = "Apply";
         save.dataset.variant = "primary";
 
-        const cancel = document.createElement("button");
-        cancel.type = "button";
-        cancel.textContent = "Cancel";
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.textContent = "Cancel";
+        dismiss.addEventListener("click", cancel);
 
-        form.append(input, save, cancel);
+        form.append(input, save, dismiss);
 
-        return new Promise(resolve => {
-            const finish = () => resolve(null);
-            cancel.addEventListener("click", finish);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
 
-            form.addEventListener("submit", async event => {
-                event.preventDefault();
-                try {
-                    let value = input.value;
+            try {
+                let value = input.value;
 
-                    if (options.type === "number") {
-                        const trimmed = input.value.trim();
-                        value = trimmed === ""
-                            ? null
-                            : Number.parseInt(trimmed, 10);
+                if (options.type === "number") {
+                    const trimmed = input.value.trim();
+                    value = trimmed === ""
+                        ? null
+                        : Number.parseInt(trimmed, 10);
 
-                        if (value !== null && !Number.isFinite(value)) {
-                            throw new Error("Value must be an integer.");
-                        }
+                    if (value !== null && !Number.isFinite(value)) {
+                        throw new Error("Value must be an integer.");
                     }
-
-                    await apply(value);
-                    resolve(true);
-                } catch (error) {
-                    showError(error);
                 }
-            });
 
-            input.addEventListener("keydown", event => {
-                if (event.key === "Escape") finish();
-            });
+                await apply(value);
+            } catch (error) {
+                showError(error);
+            }
+        });
 
-            requestAnimationFrame(() => {
-                input.focus();
-                input.select();
-            });
+        input.addEventListener("keydown", event => {
+            if (event.key === "Escape") cancel();
+        });
 
-            form._cancel = finish;
-        }).then(() => form);
+        requestAnimationFrame(() => {
+            input.focus();
+            input.select();
+        });
+
+        return form;
     }
 
     function editableValue(label, value, apply, options = {}) {
@@ -166,13 +162,13 @@ window.addEventListener("DOMContentLoaded", async () => {
                 ? `${label}: —`
                 : `${label}: ${value}`;
 
-            button.addEventListener("click", async () => {
-                const formPromise = inlineEditor(value ?? "", apply, options);
-                const form = await formPromise;
-                if (form) {
-                    host.replaceChildren(form);
-                    form._cancel = show;
-                }
+            button.addEventListener("click", () => {
+                host.replaceChildren(
+                    inlineEditor(
+                        value ?? "",
+                        apply,
+                        show,
+                        options));
             });
 
             host.append(button);
