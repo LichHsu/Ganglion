@@ -433,3 +433,70 @@ button[data-variant="primary"],
   grid-template-columns: minmax(7rem, .8fr) minmax(0, 1.2fr) auto;
   gap: var(--space-sm);
 }
+
+
+.analysis-causal-editor .analysis-relation-node {
+  min-width: 13rem;
+}
+
+.analysis-relation-node[data-empty="true"] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.analysis-relation-add,
+.analysis-relation-remove {
+  width: 100%;
+  min-height: 1.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.analysis-relation-add:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.analysis-relation-remove:hover {
+  color: var(--state-bad);
+  background: color-mix(in srgb, var(--state-bad) 10%, transparent);
+}
+
+.analysis-relation-create {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-xs);
+}
+
+.analysis-relation-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.analysis-relation-attribute {
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.analysis-relation-attribute:hover {
+  border-color: var(--state-bad);
+  color: var(--state-bad);
+}
+
+.analysis-relation-attribute-add {
+  display: grid;
+  grid-template-columns: minmax(5rem, .9fr) minmax(5rem, 1.1fr) auto;
+  gap: var(--space-xs);
+}
+
+.analysis-relation-attribute-add input {
+  width: 100%;
+  min-width: 0;
+  padding: .35rem .45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
