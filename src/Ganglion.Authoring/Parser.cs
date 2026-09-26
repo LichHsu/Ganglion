@@ -247,6 +247,9 @@ public static class GanglionParser
                 "operation" =>
                     ParseEquipmentOperation(
                         keyword.Span.Start),
+                "procedure" =>
+                    ParseEquipmentProcedure(
+                        keyword.Span.Start),
                 _ =>
                     UnknownEquipmentDeclaration(
                         keyword),
