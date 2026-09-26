@@ -439,6 +439,110 @@ window.addEventListener("DOMContentLoaded", async () => {
         render();
     }
 
+    function validateRename(object, value) {
+        const name = value.trim();
+        if (!name) throw new Error("Name is required.");
+        if (name === object.name) return name;
+
+        if (allObjects().some(item => item.name === name)) {
+            throw new Error(`Object '${name}' already exists.`);
+        }
+
+        return name;
+    }
+
+    function renameInEquipment(draft, object, newName) {
+        const oldName = object.name;
+
+        if (object.type === "Role") {
+            draft.roles = draft.roles.map(name =>
+                name === oldName ? newName : name);
+
+            for (const observation of draft.observations ?? []) {
+                if (observation.roleName === oldName) {
+                    observation.roleName = newName;
+                }
+            }
+
+            for (const operation of draft.operations ?? []) {
+                if (operation.roleName === oldName) {
+                    operation.roleName = newName;
+                }
+            }
+        }
+
+        if (object.type === "Observation") {
+            const target = draft.observations
+                .find(item => item.name === oldName);
+            target.name = newName;
+
+            for (const condition of draft.conditions ?? []) {
+                if (condition.observationName === oldName) {
+                    condition.observationName = newName;
+                }
+            }
+        }
+
+        if (object.type === "Condition") {
+            const target = draft.conditions
+                .find(item => item.name === oldName);
+            target.name = newName;
+        }
+
+        if (object.type === "Operation") {
+            const target = draft.operations
+                .find(item => item.name === oldName);
+            target.name = newName;
+        }
+    }
+
+    async function renameObject(object, value) {
+        const newName = validateRename(object, value);
+        if (newName === object.name) return;
+
+        let deployment = null;
+        if (object.type === "Observation") {
+            deployment = await ganglionRequest("/api/project/deployment");
+        }
+
+        const draft = structuredClone(equipment);
+        renameInEquipment(draft, object, newName);
+
+        await ganglionRequest("/api/project/equipment", {
+            method: "PUT",
+            headers: revisionHeaders(),
+            body: JSON.stringify(draft),
+        });
+
+        await refreshProjectStatus();
+
+        if (deployment && Array.isArray(deployment.observations)) {
+            const deploymentDraft = structuredClone(deployment);
+            let changed = false;
+
+            for (const binding of deploymentDraft.observations) {
+                if (binding.observationName === object.name) {
+                    binding.observationName = newName;
+                    changed = true;
+                }
+            }
+
+            if (changed) {
+                await ganglionRequest("/api/project/deployment", {
+                    method: "PUT",
+                    headers: revisionHeaders(),
+                    body: JSON.stringify(deploymentDraft),
+                });
+                await refreshProjectStatus();
+            }
+        }
+
+        equipment = await ganglionRequest("/api/project/equipment");
+        selectedKey = objectKey(object.type, newName);
+        syncAdvancedEditor();
+        render();
+    }
+
     function property(label, value, mono = false) {
         const section = document.createElement("section");
         section.className = "inspector-section";
@@ -653,6 +757,16 @@ window.addEventListener("DOMContentLoaded", async () => {
         actions.append(type, remove);
         heading.append(title, actions);
         inspector.append(heading);
+
+        inspector.append(
+            editableProperty(
+                "Name",
+                object.name,
+                cancel => inlineTextEditor(
+                    object.name,
+                    value => renameObject(object, value),
+                    cancel))
+        );
 
         if (object.type === "Role") {
             const observations = (equipment.observations ?? [])
