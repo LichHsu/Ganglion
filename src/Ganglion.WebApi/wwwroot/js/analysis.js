@@ -3,8 +3,11 @@ window.addEventListener("DOMContentLoaded", async () => {
     const sourceVersion = document.querySelector("#analysis-source-version");
     const ruleCount = document.querySelector("#analysis-rule-count");
     const rulesHost = document.querySelector("#analysis-rules");
+    const addRuleButton = document.querySelector("#add-analysis-rule");
+    const createHost = document.querySelector("#analysis-rule-create");
 
-    if (!profile || !sourceVersion || !ruleCount || !rulesHost) return;
+    if (!profile || !sourceVersion || !ruleCount || !rulesHost ||
+        !addRuleButton || !createHost) return;
 
     let analysis = null;
 
@@ -15,6 +18,194 @@ window.addEventListener("DOMContentLoaded", async () => {
         "EventuallyAfter",
         "MaxOpen",
     ];
+
+    function emptyMatch(recordType) {
+        return {
+            recordType,
+            attributes: {},
+        };
+    }
+
+    function scaffoldRule(id, kind, recordTypes) {
+        const base = {
+            id,
+            kind,
+            match: null,
+            prerequisite: null,
+            target: null,
+            trigger: null,
+            begin: null,
+            end: null,
+            correlateBy: null,
+            minimum: null,
+            maximumCount: null,
+            maxLogicalNanoseconds: null,
+            maximumOpen: null,
+        };
+
+        if (kind === "Forbid") {
+            base.match = emptyMatch(recordTypes.match);
+        }
+
+        if (kind === "RequireCount") {
+            base.match = emptyMatch(recordTypes.match);
+            base.minimum = 0;
+        }
+
+        if (kind === "Before") {
+            base.prerequisite = emptyMatch(recordTypes.prerequisite);
+            base.target = emptyMatch(recordTypes.target);
+        }
+
+        if (kind === "EventuallyAfter") {
+            base.trigger = emptyMatch(recordTypes.trigger);
+            base.target = emptyMatch(recordTypes.target);
+        }
+
+        if (kind === "MaxOpen") {
+            base.begin = emptyMatch(recordTypes.begin);
+            base.end = emptyMatch(recordTypes.end);
+            base.maximumOpen = 0;
+        }
+
+        return base;
+    }
+
+    function requiredRelations(kind) {
+        if (kind === "Forbid" || kind === "RequireCount") {
+            return [["match", "Match"]];
+        }
+        if (kind === "Before") {
+            return [
+                ["prerequisite", "Prerequisite"],
+                ["target", "Target"],
+            ];
+        }
+        if (kind === "EventuallyAfter") {
+            return [
+                ["trigger", "Trigger"],
+                ["target", "Target"],
+            ];
+        }
+        if (kind === "MaxOpen") {
+            return [
+                ["begin", "Begin"],
+                ["end", "End"],
+            ];
+        }
+        return [];
+    }
+
+    function beginCreateRule() {
+        createHost.replaceChildren();
+
+        const form = document.createElement("form");
+        form.className = "analysis-rule-create-form";
+
+        const idInput = document.createElement("input");
+        idInput.placeholder = "Rule ID";
+        idInput.setAttribute("aria-label", "Rule ID");
+
+        const kindSelect = document.createElement("select");
+        kindSelect.setAttribute("aria-label", "Rule kind");
+        ruleKinds.forEach(kind => {
+            const option = document.createElement("option");
+            option.value = kind;
+            option.textContent = kind;
+            kindSelect.append(option);
+        });
+
+        const relationFields = document.createElement("div");
+        relationFields.className = "analysis-rule-required-relations";
+
+        const renderRequiredRelations = () => {
+            relationFields.replaceChildren();
+
+            for (const [property, label] of requiredRelations(kindSelect.value)) {
+                const field = document.createElement("label");
+                field.className = "analysis-rule-required-field";
+
+                const caption = document.createElement("span");
+                caption.className = "inspector-label";
+                caption.textContent = `${label} record type`;
+
+                const input = document.createElement("input");
+                input.dataset.relationProperty = property;
+                input.placeholder = "ExecutionLogRecordType";
+                input.required = true;
+
+                field.append(caption, input);
+                relationFields.append(field);
+            }
+        };
+
+        kindSelect.addEventListener("change", renderRequiredRelations);
+        renderRequiredRelations();
+
+        const actions = document.createElement("div");
+        actions.className = "analysis-rule-create-actions";
+
+        const create = document.createElement("button");
+        create.type = "submit";
+        create.textContent = "Create Rule";
+        create.dataset.variant = "primary";
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", () => createHost.replaceChildren());
+
+        actions.append(create, cancel);
+        form.append(idInput, kindSelect, relationFields, actions);
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const id = idInput.value.trim();
+            if (!id) {
+                showError(new Error("Rule ID is required."));
+                return;
+            }
+
+            if ((analysis.rules ?? []).some(rule => rule.id === id)) {
+                showError(new Error(`Rule '${id}' already exists.`));
+                return;
+            }
+
+            const recordTypes = {};
+            for (const input of relationFields.querySelectorAll(
+                "[data-relation-property]")) {
+                const value = input.value.trim();
+                if (!value) {
+                    showError(new Error("Required record types must be provided."));
+                    return;
+                }
+                recordTypes[input.dataset.relationProperty] = value;
+            }
+
+            commitAnalysis(draft => {
+                draft.rules.push(
+                    scaffoldRule(
+                        id,
+                        kindSelect.value,
+                        recordTypes));
+            }).then(() => {
+                createHost.replaceChildren();
+            }).catch(showError);
+        });
+
+        createHost.append(form);
+        requestAnimationFrame(() => idInput.focus());
+    }
+
+    async function deleteRule(rule) {
+        if (!window.confirm(`Delete rule '${rule.id}'?`)) return;
+
+        await commitAnalysis(draft => {
+            draft.rules = draft.rules
+                .filter(item => item.id !== rule.id);
+        });
+    }
 
     function syncAdvancedEditor() {
         const editor = document.querySelector("#section-editor");
@@ -395,7 +586,18 @@ window.addEventListener("DOMContentLoaded", async () => {
         title.textContent = rule.id;
         identity.append(title);
 
-        header.append(identity, kindEditor(rule));
+        const headerActions = document.createElement("div");
+        headerActions.className = "analysis-rule-actions";
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "analysis-rule-delete";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () =>
+            deleteRule(rule).catch(showError));
+
+        headerActions.append(kindEditor(rule), remove);
+        header.append(identity, headerActions);
 
         const flow = document.createElement("div");
         flow.className = "analysis-causal-flow analysis-causal-editor";
@@ -441,6 +643,8 @@ window.addEventListener("DOMContentLoaded", async () => {
             rulesHost.append(empty);
         }
     }
+
+    addRuleButton.addEventListener("click", beginCreateRule);
 
     try {
         analysis = await ganglionRequest("/api/project/analysis");
