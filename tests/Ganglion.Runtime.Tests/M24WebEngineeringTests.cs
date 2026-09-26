@@ -390,6 +390,76 @@ public sealed class M24WebEngineeringTests
                             .IgnoreCase));
         }
 
+        var cssRoot =
+            Path.Combine(
+                webRoot,
+                "css");
+
+        foreach (var name in
+                 new[]
+                 {
+                     "tokens.css",
+                     "base.css",
+                     "components.css",
+                     "workspace.css",
+                     "visualization.css",
+                 })
+        {
+            Assert.True(
+                File.Exists(
+                    Path.Combine(
+                        cssRoot,
+                        name)),
+                name);
+        }
+
+        var cssEntry =
+            File.ReadAllText(
+                Path.Combine(
+                    cssRoot,
+                    "ganglion.css"),
+                Encoding.UTF8);
+
+        foreach (var stylesheet in
+                 new[]
+                 {
+                     "tokens.css",
+                     "base.css",
+                     "components.css",
+                     "workspace.css",
+                     "visualization.css",
+                 })
+        {
+            Assert.Contains(
+                stylesheet,
+                cssEntry,
+                StringComparison.Ordinal);
+        }
+
+        var tokens =
+            File.ReadAllText(
+                Path.Combine(
+                    cssRoot,
+                    "tokens.css"),
+                Encoding.UTF8);
+
+        foreach (var semanticToken in
+                 new[]
+                 {
+                     "--state-good",
+                     "--state-bad",
+                     "--state-unknown",
+                     "--state-stale",
+                     "--state-denied",
+                     "--accent",
+                 })
+        {
+            Assert.Contains(
+                semanticToken,
+                tokens,
+                StringComparison.Ordinal);
+        }
+
         var design =
             File.ReadAllText(
                 Path.Combine(
