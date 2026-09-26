@@ -34,10 +34,21 @@ nav a:hover {
   color: var(--text-primary);
 }
 
+nav a[aria-current="page"] {
+  background: var(--surface-active);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 main {
   width: min(100% - 2 * var(--space-xl), 1200px);
   margin: 0 auto;
   padding: var(--space-xl) 0 var(--space-xxxl);
+}
+
+.product-shell {
+  width: min(100% - 2 * var(--space-xl), 1400px);
+  max-width: none;
 }
 
 .toolbar {
@@ -303,5 +314,61 @@ textarea {
   .deployment-overview,
   .deployment-secondary-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+
+.page-actions {
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.page-actions > span {
+  padding-inline: var(--space-xs);
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin-bottom: var(--space-xl);
+  border-radius: var(--radius-md);
+  background: var(--border);
+}
+
+.summary-strip > div {
+  min-height: 5rem;
+  padding: var(--space-md) var(--space-lg);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.summary-strip .eyebrow {
+  margin-bottom: var(--space-xs);
+}
+
+.semantic-section {
+  margin-top: var(--space-xxl);
+  padding: var(--space-xl) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.semantic-section + .semantic-section {
+  margin-top: var(--space-xxl);
+}
+
+@media (max-width: 760px) {
+  .product-shell {
+    width: min(100% - 2 * var(--space-lg), 1400px);
+  }
+
+  .page-actions {
+    margin-top: var(--space-md);
   }
 }

@@ -55,6 +55,17 @@ button[data-variant="primary"],
 .badge[data-state="unknown"] { color: var(--state-unknown); }
 .badge[data-state="stale"] { color: var(--state-stale); }
 .badge[data-state="denied"] { color: var(--state-denied); }
+.badge[data-state="info"] { color: var(--state-info); }
+
+.badge[data-state="good"],
+.badge[data-state="bad"],
+.badge[data-state="warning"],
+.badge[data-state="unknown"],
+.badge[data-state="stale"],
+.badge[data-state="denied"],
+.badge[data-state="info"] {
+  background: color-mix(in srgb, currentColor 9%, var(--surface-subtle));
+}
 
 .segmented {
   display: inline-flex;

@@ -390,10 +390,67 @@ public sealed class M24WebEngineeringTests
                             .IgnoreCase));
         }
 
+
+        foreach (var workspacePage in
+                 new[]
+                 {
+                     "design.html",
+                     "deployment.html",
+                     "analysis.html",
+                     "live.html",
+                 })
+        {
+            var page =
+                File.ReadAllText(
+                    Path.Combine(
+                        webRoot,
+                        workspacePage),
+                    Encoding.UTF8);
+
+            Assert.Contains(
+                "product-shell",
+                page,
+                StringComparison.Ordinal);
+
+            Assert.Contains(
+                "aria-current=\"page\"",
+                page,
+                StringComparison.Ordinal);
+
+            Assert.Contains(
+                "page-actions",
+                page,
+                StringComparison.Ordinal);
+        }
+
         var cssRoot =
             Path.Combine(
                 webRoot,
                 "css");
+
+
+        var workspaceCss =
+            File.ReadAllText(
+                Path.Combine(
+                    cssRoot,
+                    "workspace.css"),
+                Encoding.UTF8);
+
+        foreach (var convergenceContract in
+                 new[]
+                 {
+                     "product-shell",
+                     "page-actions",
+                     "summary-strip",
+                     "semantic-section",
+                     "aria-current",
+                 })
+        {
+            Assert.Contains(
+                convergenceContract,
+                workspaceCss,
+                StringComparison.Ordinal);
+        }
 
         foreach (var name in
                  new[]

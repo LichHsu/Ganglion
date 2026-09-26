@@ -14,19 +14,19 @@
 <nav>
 <a href="/">Home</a>
 <a href="/design.html">Design</a>
-<a href="/deployment.html">Deployment</a>
+<a href="/deployment.html" aria-current="page">Deployment</a>
 <a href="/analysis.html">Analysis</a>
 <a href="/live.html">Live</a>
 </nav>
 </header>
 
-<main class="deployment-shell">
+<main class="deployment-shell product-shell">
 <section class="page-heading">
 <div>
 <h1>Deployment</h1>
 <p class="muted">Map Equipment observations to deployment signals, then inspect safety and local host context.</p>
 </div>
-<div class="toolbar">
+<div class="toolbar page-actions">
 <button data-action="save">Save Project</button>
 <button data-action="build">Build</button>
 <span>Revision <strong data-project-revision></strong></span>
@@ -35,7 +35,7 @@
 </div>
 </section>
 
-<section class="deployment-overview">
+<section class="deployment-overview summary-strip">
 <div>
 <div class="eyebrow">Adapter</div>
 <strong id="vendor-adapter">—</strong>
@@ -54,7 +54,7 @@
 </div>
 </section>
 
-<section class="deployment-section">
+<section class="deployment-section semantic-section">
 <div class="workspace-heading">
 <div>
 <div class="eyebrow">Binding Matrix</div>
@@ -65,11 +65,11 @@
 </section>
 
 <section class="deployment-secondary-grid">
-<section class="deployment-section">
+<section class="deployment-section semantic-section">
 <div class="eyebrow">Safety</div>
 <div id="safety-summary" class="semantic-summary"></div>
 </section>
-<section class="deployment-section">
+<section class="deployment-section semantic-section">
 <div class="eyebrow">Local Host</div>
 <div id="local-summary" class="semantic-summary"></div>
 </section>
