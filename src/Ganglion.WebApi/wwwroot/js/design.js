@@ -301,6 +301,29 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    function syncAdvancedEditor() {
+        const editor = document.querySelector("#section-editor");
+        if (editor && equipment) {
+            editor.value = JSON.stringify(equipment, null, 2);
+        }
+    }
+
+    async function commitEquipment(change) {
+        const draft = structuredClone(equipment);
+        change(draft);
+
+        await ganglionRequest("/api/project/equipment", {
+            method: "PUT",
+            headers: revisionHeaders(),
+            body: JSON.stringify(draft),
+        });
+
+        equipment = await ganglionRequest("/api/project/equipment");
+        await refreshProjectStatus();
+        syncAdvancedEditor();
+        render();
+    }
+
     function property(label, value, mono = false) {
         const section = document.createElement("section");
         section.className = "inspector-section";
@@ -315,6 +338,166 @@ window.addEventListener("DOMContentLoaded", async () => {
 
         section.append(name, content);
         return section;
+    }
+
+    function editableProperty(label, value, editorFactory, mono = false) {
+        const section = document.createElement("section");
+        section.className = "inspector-section inspector-editable";
+
+        const name = document.createElement("div");
+        name.className = "inspector-label";
+        name.textContent = label;
+
+        const valueHost = document.createElement("div");
+        valueHost.className = "inspector-edit-host";
+
+        const showValue = () => {
+            valueHost.replaceChildren();
+
+            const trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "inspector-edit-trigger" + (mono ? " mono" : "");
+            trigger.textContent = value ?? "—";
+            trigger.title = `Edit ${label}`;
+            trigger.addEventListener("click", () => {
+                valueHost.replaceChildren(editorFactory(showValue));
+            });
+
+            valueHost.append(trigger);
+        };
+
+        showValue();
+        section.append(name, valueHost);
+        return section;
+    }
+
+    function segmentedEditor(options, current, apply, cancel) {
+        const host = document.createElement("div");
+        host.className = "segmented inspector-segmented";
+
+        for (const option of options) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = option;
+            button.setAttribute("aria-pressed", String(option === current));
+            button.addEventListener("click", async () => {
+                if (option === current) {
+                    cancel();
+                    return;
+                }
+
+                try {
+                    await apply(option);
+                } catch (error) {
+                    showError(error);
+                    cancel();
+                }
+            });
+            host.append(button);
+        }
+
+        return host;
+    }
+
+    function objectPickerEditor(values, current, apply, cancel) {
+        const host = document.createElement("div");
+        host.className = "object-picker popover";
+
+        const search = document.createElement("input");
+        search.type = "search";
+        search.placeholder = "Find Role";
+        search.className = "object-picker-search";
+
+        const list = document.createElement("div");
+        list.className = "object-picker-list";
+
+        const renderChoices = () => {
+            const term = search.value.trim().toLocaleLowerCase();
+            list.replaceChildren();
+
+            for (const value of values.filter(item =>
+                !term || item.toLocaleLowerCase().includes(term))) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "object-row object-picker-choice";
+                button.dataset.selected = String(value === current);
+                button.textContent = value;
+                button.addEventListener("click", async () => {
+                    if (value === current) {
+                        cancel();
+                        return;
+                    }
+
+                    try {
+                        await apply(value);
+                    } catch (error) {
+                        showError(error);
+                        cancel();
+                    }
+                });
+                list.append(button);
+            }
+        };
+
+        search.addEventListener("input", renderChoices);
+        search.addEventListener("keydown", event => {
+            if (event.key === "Escape") cancel();
+        });
+
+        host.append(search, list);
+        renderChoices();
+        requestAnimationFrame(() => search.focus());
+        return host;
+    }
+
+    function inlineTextEditor(current, apply, cancel, type = "text") {
+        const form = document.createElement("form");
+        form.className = "inline-editor";
+
+        const input = document.createElement("input");
+        input.type = type;
+        input.value = current ?? "";
+        input.className = "inline-editor-input";
+
+        const save = document.createElement("button");
+        save.type = "submit";
+        save.textContent = "Apply";
+        save.dataset.variant = "primary";
+
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.textContent = "Cancel";
+        dismiss.addEventListener("click", cancel);
+
+        form.append(input, save, dismiss);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            try {
+                const value = type === "number"
+                    ? Number.parseInt(input.value, 10)
+                    : input.value;
+
+                if (type === "number" && !Number.isFinite(value)) {
+                    throw new Error("Priority must be an integer.");
+                }
+
+                await apply(value);
+            } catch (error) {
+                showError(error);
+            }
+        });
+
+        input.addEventListener("keydown", event => {
+            if (event.key === "Escape") cancel();
+        });
+
+        requestAnimationFrame(() => {
+            input.focus();
+            input.select();
+        });
+
+        return form;
     }
 
     function renderInspector() {
@@ -363,8 +546,30 @@ window.addEventListener("DOMContentLoaded", async () => {
                 .map(condition => condition.name);
 
             inspector.append(
-                property("Semantics", item.semantics),
-                property("Role", item.roleName),
+                editableProperty(
+                    "Semantics",
+                    item.semantics,
+                    cancel => segmentedEditor(
+                        ["Level", "Edge"],
+                        item.semantics,
+                        value => commitEquipment(draft => {
+                            const target = draft.observations
+                                .find(candidate => candidate.name === item.name);
+                            target.semantics = value;
+                        }),
+                        cancel)),
+                editableProperty(
+                    "Role",
+                    item.roleName,
+                    cancel => objectPickerEditor(
+                        equipment.roles ?? [],
+                        item.roleName,
+                        value => commitEquipment(draft => {
+                            const target = draft.observations
+                                .find(candidate => candidate.name === item.name);
+                            target.roleName = value;
+                        }),
+                        cancel)),
                 property("Used by", conditions.join(", ") || "None")
             );
         }
@@ -377,12 +582,67 @@ window.addEventListener("DOMContentLoaded", async () => {
 
         if (object.type === "Operation") {
             const item = object.item;
+
             inspector.append(
-                property("Role", item.roleName),
-                property("Intent", item.intentType),
-                property("Resource", item.resource, true),
-                property("Payload", item.payload, true),
-                property("Priority", String(item.priority))
+                editableProperty(
+                    "Role",
+                    item.roleName,
+                    cancel => objectPickerEditor(
+                        equipment.roles ?? [],
+                        item.roleName,
+                        value => commitEquipment(draft => {
+                            const target = draft.operations
+                                .find(candidate => candidate.name === item.name);
+                            target.roleName = value;
+                        }),
+                        cancel)),
+                editableProperty(
+                    "Intent",
+                    item.intentType,
+                    cancel => inlineTextEditor(
+                        item.intentType,
+                        value => commitEquipment(draft => {
+                            const target = draft.operations
+                                .find(candidate => candidate.name === item.name);
+                            target.intentType = value;
+                        }),
+                        cancel)),
+                editableProperty(
+                    "Resource",
+                    item.resource,
+                    cancel => inlineTextEditor(
+                        item.resource,
+                        value => commitEquipment(draft => {
+                            const target = draft.operations
+                                .find(candidate => candidate.name === item.name);
+                            target.resource = value;
+                        }),
+                        cancel),
+                    true),
+                editableProperty(
+                    "Payload",
+                    item.payload,
+                    cancel => inlineTextEditor(
+                        item.payload,
+                        value => commitEquipment(draft => {
+                            const target = draft.operations
+                                .find(candidate => candidate.name === item.name);
+                            target.payload = value;
+                        }),
+                        cancel),
+                    true),
+                editableProperty(
+                    "Priority",
+                    String(item.priority),
+                    cancel => inlineTextEditor(
+                        String(item.priority),
+                        value => commitEquipment(draft => {
+                            const target = draft.operations
+                                .find(candidate => candidate.name === item.name);
+                            target.priority = value;
+                        }),
+                        cancel,
+                        "number"))
             );
         }
     }
