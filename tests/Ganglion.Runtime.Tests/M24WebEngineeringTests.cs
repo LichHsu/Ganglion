@@ -620,6 +620,21 @@ public sealed class M24WebEngineeringTests
                 StringComparison.Ordinal);
         }
 
+
+        foreach (var deploymentEditingContract in
+                 new[]
+                 {
+                     "editableSummaryProperty",
+                     "renderRequiredFacts",
+                     "renderContextFacts",
+                 })
+        {
+            Assert.Contains(
+                deploymentEditingContract,
+                deploymentScript,
+                StringComparison.Ordinal);
+        }
+
         Assert.Contains(
             "/api/project/analysis",
             analysis,
