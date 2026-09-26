@@ -224,7 +224,8 @@ textarea {
     minmax(12rem, 1.6fr)
     minmax(6rem, .7fr)
     minmax(15rem, 1.4fr)
-    minmax(9rem, .8fr);
+    minmax(9rem, .8fr)
+    minmax(5rem, auto);
   min-width: 760px;
   background: var(--surface);
 }
@@ -370,5 +371,55 @@ textarea {
 
   .page-actions {
     margin-top: var(--space-md);
+  }
+}
+
+
+.binding-create-host:empty {
+  display: none;
+}
+
+.binding-create-form {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(14rem, 1.4fr) auto;
+  gap: var(--space-md);
+  align-items: end;
+  margin-top: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+}
+
+.binding-create-form select,
+.binding-create-form input {
+  width: 100%;
+  min-width: 0;
+  padding: .45rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.binding-create-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.binding-actions {
+  justify-content: flex-end;
+}
+
+.binding-remove {
+  color: var(--state-bad);
+}
+
+.binding-remove:hover {
+  background: color-mix(in srgb, var(--state-bad) 10%, transparent);
+}
+
+@media (max-width: 760px) {
+  .binding-create-form {
+    grid-template-columns: 1fr;
   }
 }
