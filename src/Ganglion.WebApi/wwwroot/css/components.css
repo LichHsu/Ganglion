@@ -212,3 +212,67 @@ button[data-variant="primary"],
 .inline-editor button {
   min-height: 2rem;
 }
+
+
+.object-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.object-add {
+  min-height: 1.5rem;
+  width: 1.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.object-add:hover {
+  color: var(--text-primary);
+}
+
+.quick-add-host:empty {
+  display: none;
+}
+
+.quick-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 var(--space-sm);
+}
+
+.quick-add input {
+  min-width: 0;
+  padding: .4rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.inspector-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.inspector-delete {
+  min-height: 1.7rem;
+  padding: .2rem .45rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.inspector-delete:hover:not(:disabled) {
+  color: var(--state-bad);
+  background: color-mix(in srgb, var(--state-bad) 10%, transparent);
+}
+
+.inspector-delete:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}

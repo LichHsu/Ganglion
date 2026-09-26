@@ -76,6 +76,109 @@ window.addEventListener("DOMContentLoaded", async () => {
         return button;
     }
 
+    function defaultRoleName() {
+        const selected = objectByKey(selectedKey);
+        if (selected?.type === "Role") return selected.name;
+        if (selected?.type === "Observation" || selected?.type === "Operation") return selected.item.roleName;
+        return equipment.roles?.[0] ?? null;
+    }
+
+    function defaultObservationName() {
+        const selected = objectByKey(selectedKey);
+        if (selected?.type === "Observation") return selected.name;
+        if (selected?.type === "Condition") return selected.item.observationName;
+        return equipment.observations?.[0]?.name ?? null;
+    }
+
+    async function createObject(type, name) {
+        const trimmed = name.trim();
+        if (!trimmed) throw new Error("Name is required.");
+        if (allObjects().some(item => item.name === trimmed)) {
+            throw new Error(`Object '${trimmed}' already exists.`);
+        }
+
+        const roleName = defaultRoleName();
+        const observationName = defaultObservationName();
+
+        if ((type === "Observation" || type === "Operation") && !roleName) {
+            throw new Error("Create a Role first.");
+        }
+
+        if (type === "Condition" && !observationName) {
+            throw new Error("Create an Observation first.");
+        }
+
+        await commitEquipment(draft => {
+            if (type === "Role") {
+                draft.roles.push(trimmed);
+            }
+
+            if (type === "Observation") {
+                draft.observations.push({
+                    name: trimmed,
+                    roleName,
+                    semantics: "Level",
+                });
+            }
+
+            if (type === "Condition") {
+                draft.conditions.push({
+                    name: trimmed,
+                    observationName,
+                });
+            }
+
+            if (type === "Operation") {
+                draft.operations.push({
+                    name: trimmed,
+                    roleName,
+                    intentType: "Operation",
+                    resource: roleName,
+                    payload: trimmed,
+                    priority: 0,
+                });
+            }
+        });
+
+        selectedKey = objectKey(type, trimmed);
+        render();
+    }
+
+    function beginQuickAdd(type, host) {
+        host.replaceChildren();
+
+        const form = document.createElement("form");
+        form.className = "quick-add";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = `New ${type} name`;
+        input.setAttribute("aria-label", `New ${type} name`);
+
+        const add = document.createElement("button");
+        add.type = "submit";
+        add.textContent = "Add";
+        add.dataset.variant = "primary";
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", renderCollection);
+
+        form.append(input, add, cancel);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            try {
+                await createObject(type, input.value);
+            } catch (error) {
+                showError(error);
+            }
+        });
+
+        host.append(form);
+        requestAnimationFrame(() => input.focus());
+    }
+
     function renderCollection() {
         collection.replaceChildren();
         const term = search.value.trim().toLocaleLowerCase();
@@ -86,16 +189,28 @@ window.addEventListener("DOMContentLoaded", async () => {
                 item.type === group &&
                 (!term || item.name.toLocaleLowerCase().includes(term)));
 
-            if (!objects.length) continue;
-
             const section = document.createElement("section");
             section.className = "object-group";
 
             const heading = document.createElement("div");
             heading.className = "object-group-heading";
-            heading.textContent = group + (objects.length === 1 ? "" : "s");
 
-            section.append(heading);
+            const label = document.createElement("span");
+            label.textContent = group + (objects.length === 1 ? "" : "s");
+
+            const add = document.createElement("button");
+            add.type = "button";
+            add.className = "icon-button object-add";
+            add.textContent = "+";
+            add.title = `Add ${group}`;
+
+            const quickAddHost = document.createElement("div");
+            quickAddHost.className = "quick-add-host";
+
+            add.addEventListener("click", () => beginQuickAdd(group, quickAddHost));
+
+            heading.append(label, add);
+            section.append(heading, quickAddHost);
             objects.forEach(object => section.append(makeObjectButton(object)));
             collection.append(section);
         }
@@ -522,7 +637,21 @@ window.addEventListener("DOMContentLoaded", async () => {
         type.className = "badge";
         type.textContent = object.type;
 
-        heading.append(title, type);
+        const actions = document.createElement("div");
+        actions.className = "inspector-actions";
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "inspector-delete";
+        remove.textContent = "Delete";
+        const blocked = deletionBlockReason(object);
+        remove.disabled = Boolean(blocked);
+        remove.title = blocked ?? `Delete ${object.type}`;
+        remove.addEventListener("click", () =>
+            deleteSelectedObject().catch(showError));
+
+        actions.append(type, remove);
+        heading.append(title, actions);
         inspector.append(heading);
 
         if (object.type === "Role") {
@@ -575,8 +704,20 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
 
         if (object.type === "Condition") {
+            const item = object.item;
             inspector.append(
-                property("Observation", object.item.observationName)
+                editableProperty(
+                    "Observation",
+                    item.observationName,
+                    cancel => objectPickerEditor(
+                        (equipment.observations ?? []).map(candidate => candidate.name),
+                        item.observationName,
+                        value => commitEquipment(draft => {
+                            const target = draft.conditions
+                                .find(candidate => candidate.name === item.name);
+                            target.observationName = value;
+                        }),
+                        cancel))
             );
         }
 
@@ -645,6 +786,62 @@ window.addEventListener("DOMContentLoaded", async () => {
                         "number"))
             );
         }
+    }
+
+    function deletionBlockReason(object) {
+        if (object.type === "Role") {
+            const observations = (equipment.observations ?? [])
+                .filter(item => item.roleName === object.name);
+            const operations = (equipment.operations ?? [])
+                .filter(item => item.roleName === object.name);
+            if (observations.length || operations.length) {
+                return "Reassign dependent Observations and Operations first.";
+            }
+        }
+
+        if (object.type === "Observation") {
+            const conditions = (equipment.conditions ?? [])
+                .filter(item => item.observationName === object.name);
+            if (conditions.length) {
+                return "Reassign dependent Conditions first.";
+            }
+        }
+
+        return null;
+    }
+
+    async function deleteSelectedObject() {
+        const object = objectByKey(selectedKey);
+        if (!object) return;
+
+        const blocked = deletionBlockReason(object);
+        if (blocked) {
+            throw new Error(blocked);
+        }
+
+        const confirmed = window.confirm(`Delete ${object.type} '${object.name}'?`);
+        if (!confirmed) return;
+
+        await commitEquipment(draft => {
+            if (object.type === "Role") {
+                draft.roles = draft.roles.filter(name => name !== object.name);
+            }
+            if (object.type === "Observation") {
+                draft.observations = draft.observations
+                    .filter(item => item.name !== object.name);
+            }
+            if (object.type === "Condition") {
+                draft.conditions = draft.conditions
+                    .filter(item => item.name !== object.name);
+            }
+            if (object.type === "Operation") {
+                draft.operations = draft.operations
+                    .filter(item => item.name !== object.name);
+            }
+        });
+
+        selectedKey = allObjects()[0]?.key ?? null;
+        render();
     }
 
     function render() {
