@@ -502,6 +502,44 @@ public sealed class M24WebEngineeringTests
             StringComparison.Ordinal);
 
         Assert.Contains(
+            "semantic-flow",
+            design,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "design-inspector",
+            design,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/js/design.js",
+            design,
+            StringComparison.Ordinal);
+
+        var designScript =
+            File.ReadAllText(
+                Path.Combine(
+                    webRoot,
+                    "js",
+                    "design.js"),
+                Encoding.UTF8);
+
+        foreach (var semanticType in
+                 new[]
+                 {
+                     "Role",
+                     "Observation",
+                     "Condition",
+                     "Operation",
+                 })
+        {
+            Assert.Contains(
+                semanticType,
+                designScript,
+                StringComparison.Ordinal);
+        }
+
+        Assert.Contains(
             "/api/project/deployment",
             deployment,
             StringComparison.Ordinal);
