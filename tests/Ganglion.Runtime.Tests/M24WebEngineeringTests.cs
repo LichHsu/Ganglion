@@ -665,7 +665,9 @@ public sealed class M24WebEngineeringTests
                      "renderRule",
                      "analysis-causal-flow",
                      "appendRelation",
-                     "constraintChip",
+                     "kindEditor",
+                     "matchEditor",
+                     "constraintEditor",
                  })
         {
             Assert.Contains(
