@@ -1038,3 +1038,106 @@ button.slot-cell:hover {
     grid-template-columns: repeat(var(--slot-columns), minmax(5rem, 1fr));
   }
 }
+
+
+.lifecycle-trace {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: var(--space-lg);
+}
+
+.lifecycle-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.lifecycle-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: .45rem;
+  left: calc(100% - .15rem);
+  width: calc(var(--space-lg) + .3rem);
+  height: 1px;
+  background: var(--border);
+}
+
+.lifecycle-marker {
+  position: relative;
+  z-index: 1;
+  width: .8rem;
+  height: .8rem;
+  margin-top: .1rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.lifecycle-step[data-state="complete"] .lifecycle-marker {
+  background: var(--state-good);
+}
+
+.lifecycle-step[data-state="failed"] .lifecycle-marker,
+.lifecycle-step[data-state="blocked"] .lifecycle-marker {
+  background: var(--state-bad);
+}
+
+.lifecycle-step-body {
+  display: grid;
+  gap: var(--space-xs);
+  padding-right: var(--space-lg);
+}
+
+.lifecycle-step-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.lifecycle-step-body p {
+  margin: 0;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.lifecycle-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+.lifecycle-evidence-grid .runtime-tile {
+  min-height: 5.5rem;
+}
+
+@media (max-width: 900px) {
+  .lifecycle-trace {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+
+  .lifecycle-step:not(:last-child)::after {
+    top: .8rem;
+    left: .38rem;
+    width: 1px;
+    height: calc(100% + var(--space-md));
+  }
+
+  .lifecycle-step-body {
+    padding-right: 0;
+  }
+
+  .lifecycle-evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .lifecycle-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}
