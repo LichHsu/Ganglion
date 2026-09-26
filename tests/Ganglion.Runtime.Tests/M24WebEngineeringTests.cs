@@ -554,6 +554,21 @@ public sealed class M24WebEngineeringTests
             designScript,
             StringComparison.Ordinal);
 
+        foreach (var visualEditor in
+                 new[]
+                 {
+                     "commitEquipment",
+                     "segmentedEditor",
+                     "objectPickerEditor",
+                     "inlineTextEditor",
+                 })
+        {
+            Assert.Contains(
+                visualEditor,
+                designScript,
+                StringComparison.Ordinal);
+        }
+
         Assert.Contains(
             "/api/project/deployment",
             deployment,
