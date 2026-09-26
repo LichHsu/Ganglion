@@ -932,3 +932,109 @@ button.slot-cell:hover {
     grid-column: auto;
   }
 }
+
+
+.runtime-spatial-faces {
+  display: grid;
+  gap: var(--space-xl);
+  margin-top: var(--space-lg);
+}
+
+.runtime-face {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.runtime-face + .runtime-face {
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--border);
+}
+
+.runtime-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--slot-columns), minmax(6rem, 1fr));
+  gap: var(--space-sm);
+  min-width: max-content;
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+}
+
+.runtime-slot {
+  display: grid;
+  gap: var(--space-xs);
+  min-height: 6rem;
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: left;
+}
+
+.runtime-slot[data-state="good"] {
+  border-color: color-mix(in srgb, var(--state-good) 38%, var(--border));
+}
+
+.runtime-slot[data-state="bad"] {
+  border-color: color-mix(in srgb, var(--state-bad) 48%, var(--border));
+}
+
+.runtime-slot[data-state="stale"] {
+  border-color: color-mix(in srgb, var(--state-warning) 48%, var(--border));
+}
+
+.runtime-slot[data-state="unknown"] {
+  opacity: .76;
+}
+
+.runtime-slot[data-selected="true"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+}
+
+.runtime-slot:hover {
+  background: var(--surface-subtle);
+}
+
+.runtime-slot-empty {
+  opacity: .2;
+  border-style: dashed;
+  background: transparent;
+}
+
+.runtime-slot-meta,
+.runtime-slot-states {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.runtime-slot-states {
+  display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.runtime-slot-states span {
+  padding: .1rem .35rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-subtle);
+}
+
+.runtime-spatial-detail {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+}
+
+.runtime-spatial-detail h3 {
+  margin: var(--space-xs) 0 0;
+}
+
+@media (max-width: 760px) {
+  .runtime-slot-grid {
+    grid-template-columns: repeat(var(--slot-columns), minmax(5rem, 1fr));
+  }
+}
