@@ -1,4 +1,5 @@
 let lastExecutionId = null;
+let selectedSpatialRoleId = null;
 
 function cell(value) {
     if (value === null || value === undefined) return "—";
@@ -72,6 +73,176 @@ function operationCard(item) {
         </article>`;
 }
 
+function shortId(id) {
+    if (!id) return "—";
+    const index = id.lastIndexOf("::");
+    return index >= 0 ? id.slice(index + 2) : id;
+}
+
+function parseSpatialRoleId(roleId) {
+    const name = shortId(roleId);
+    const match = /^(.*)_R(\d+)_C(\d+)$/.exec(name);
+    if (!match) return null;
+
+    return {
+        roleId,
+        name,
+        face: match[1],
+        row: Number.parseInt(match[2], 10),
+        column: Number.parseInt(match[3], 10),
+    };
+}
+
+function runtimeToneForItems(items) {
+    const qualities = items
+        .map(item => item.quality)
+        .filter(value => value != null);
+    const evidence = items
+        .map(item => item.evidenceState)
+        .filter(value => value != null);
+
+    if (qualities.includes("Bad")) return "bad";
+    if (evidence.includes("Stale")) return "stale";
+    if (qualities.includes("Unknown") ||
+        evidence.includes("Unavailable")) return "unknown";
+    if (qualities.includes("Good")) return "good";
+    return "info";
+}
+
+function dominantState(items, property) {
+    const values = items
+        .map(item => item[property])
+        .filter(value => value != null);
+
+    if (!values.length) return "—";
+
+    for (const preferred of ["Bad", "Stale", "Unknown", "Unavailable", "Good", "Current", "Historical"]) {
+        if (values.includes(preferred)) return preferred;
+    }
+
+    return values[0];
+}
+
+function renderSpatialRuntime(description) {
+    const roles = (description.equipment?.roles ?? [])
+        .map(role => parseSpatialRoleId(role.id))
+        .filter(Boolean);
+
+    if (!roles.length) return "";
+
+    const observations = description.equipment?.observations ?? [];
+    const conditions = description.equipment?.conditions ?? [];
+    const groups = new Map();
+
+    for (const role of roles) {
+        const group = groups.get(role.face) ?? [];
+        group.push(role);
+        groups.set(role.face, group);
+    }
+
+    const selected = selectedSpatialRoleId
+        ? roles.find(role => role.roleId === selectedSpatialRoleId)
+        : null;
+
+    let detail = "";
+    if (selected) {
+        const relatedObservations = observations
+            .filter(item => item.roleId === selected.roleId);
+        const observationIds = new Set(
+            relatedObservations.map(item => item.id));
+        const relatedConditions = conditions
+            .filter(item => observationIds.has(item.sourceObservationId));
+
+        detail = `
+            <section class="runtime-spatial-detail">
+                <div class="workspace-heading">
+                    <div>
+                        <div class="eyebrow">Selected slot</div>
+                        <h3>${selected.name}</h3>
+                    </div>
+                    <button type="button" data-clear-spatial>Clear</button>
+                </div>
+                <div class="runtime-state-list">
+                    ${relatedObservations.map(item => observationRow(item, true)).join("")}
+                    ${relatedConditions.map(item => observationRow(item, false)).join("")}
+                </div>
+            </section>`;
+    }
+
+    const faces = [...groups.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([face, slots]) => {
+            slots.sort((a, b) => a.row - b.row || a.column - b.column);
+            const maxRow = Math.max(...slots.map(item => item.row));
+            const maxColumn = Math.max(...slots.map(item => item.column));
+            const byPosition = new Map(
+                slots.map(item => [`${item.row}:${item.column}`, item]));
+
+            let cells = "";
+            for (let row = 1; row <= maxRow; row += 1) {
+                for (let column = 1; column <= maxColumn; column += 1) {
+                    const slot = byPosition.get(`${row}:${column}`);
+
+                    if (!slot) {
+                        cells += `<span class="runtime-slot runtime-slot-empty" aria-hidden="true"></span>`;
+                        continue;
+                    }
+
+                    const relatedObservations = observations
+                        .filter(item => item.roleId === slot.roleId);
+                    const observationIds = new Set(
+                        relatedObservations.map(item => item.id));
+                    const relatedConditions = conditions
+                        .filter(item => observationIds.has(item.sourceObservationId));
+                    const related = [...relatedObservations, ...relatedConditions];
+                    const tone = runtimeToneForItems(related);
+                    const quality = dominantState(related, "quality");
+                    const evidence = dominantState(related, "evidenceState");
+
+                    cells += `
+                        <button
+                            type="button"
+                            class="runtime-slot"
+                            data-state="${tone}"
+                            data-spatial-role="${slot.roleId}"
+                            data-selected="${slot.roleId === selectedSpatialRoleId}">
+                            <span class="slot-coordinate">R${row} · C${column}</span>
+                            <strong>${slot.name}</strong>
+                            <span class="runtime-slot-meta">${relatedObservations.length} obs · ${relatedConditions.length} cond</span>
+                            <span class="runtime-slot-states">
+                                <span>${quality}</span>
+                                <span>${evidence}</span>
+                            </span>
+                        </button>`;
+                }
+            }
+
+            return `
+                <section class="runtime-face">
+                    <div class="spatial-face-heading">
+                        <h3>${face}</h3>
+                        <span class="object-meta">${slots.length} slots</span>
+                    </div>
+                    <div class="runtime-slot-grid" style="--slot-columns:${maxColumn}">
+                        ${cells}
+                    </div>
+                </section>`;
+        })
+        .join("");
+
+    return `
+        <section class="runtime-section">
+            <div class="workspace-heading">
+                <div>
+                    <div class="eyebrow">Spatial runtime</div>
+                    <h2>Role state projection</h2>
+                </div>
+            </div>
+            ${detail}
+            <div class="runtime-spatial-faces">${faces}</div>
+        </section>`;
+}
+
 function renderLive(read) {
     const root = document.querySelector("#live-state");
     if (!root) return;
@@ -119,6 +290,8 @@ function renderLive(read) {
                     .join("")}
             </div>
         </section>
+
+        ${renderSpatialRuntime(description)}
 
         <section class="runtime-section">
             <div class="workspace-heading">
@@ -188,6 +361,18 @@ function renderLive(read) {
             </div>
         </section>
     `;
+
+    root.querySelectorAll("[data-spatial-role]").forEach(button => {
+        button.addEventListener("click", () => {
+            selectedSpatialRoleId = button.dataset.spatialRole;
+            renderLive(read);
+        });
+    });
+
+    root.querySelector("[data-clear-spatial]")?.addEventListener("click", () => {
+        selectedSpatialRoleId = null;
+        renderLive(read);
+    });
 
     root.querySelectorAll("[data-observation]").forEach(button => {
         button.addEventListener("click", async () => {
