@@ -6,6 +6,7 @@
 <title>Analysis · Ganglion</title>
 <link rel="stylesheet" href="/css/ganglion.css">
 <script src="/js/app.js" defer></script>
+<script src="/js/analysis.js" defer></script>
 </head>
 <body data-api-endpoint="/api/project/analysis">
 <header>
@@ -18,18 +19,58 @@
 <a href="/live.html">Live</a>
 </nav>
 </header>
-<main>
+
+<main class="analysis-shell">
+<section class="page-heading">
+<div>
 <h1>Analysis</h1>
-<p class="muted">Existing M19-backed Analysis Source v1 rule model.</p>
+<p class="muted">Inspect rule intent, causal structure, and constraints without reading raw JSON first.</p>
+</div>
 <div class="toolbar">
-<button id="apply-section">Apply Section</button>
 <button data-action="save">Save Project</button>
 <button data-action="build">Build</button>
 <span>Revision <strong data-project-revision></strong></span>
 <span data-project-dirty></span>
 <span>Build <strong data-build-state></strong></span>
 </div>
+</section>
+
+<section class="analysis-overview">
+<div>
+<div class="eyebrow">Profile</div>
+<strong id="analysis-profile">—</strong>
+</div>
+<div>
+<div class="eyebrow">Source version</div>
+<strong id="analysis-source-version">—</strong>
+</div>
+<div>
+<div class="eyebrow">Rules</div>
+<strong id="analysis-rule-count">0</strong>
+</div>
+</section>
+
+<section class="analysis-section">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Rule Blocks</div>
+<h2>Behavioral checks</h2>
+</div>
+</div>
+<div id="analysis-rules" class="analysis-rules" aria-live="polite"></div>
+</section>
+
+<details class="advanced-editor">
+<summary>Advanced JSON editor</summary>
+<p class="muted">Direct typed Analysis section editing for compatibility with the existing M24 engineering surface.</p>
+<div class="toolbar">
+<button id="apply-section">Apply Section</button>
+</div>
 <textarea id="section-editor" spellcheck="false"></textarea>
+</details>
+
 <p class="error" data-error></p>
 <script src="/js/editor.js" defer></script>
-</main></body></html>
+</main>
+</body>
+</html>
