@@ -1141,3 +1141,57 @@ button.slot-cell:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* UI convergence */
+.page-heading {
+  align-items: flex-end;
+  margin-bottom: var(--space-xl);
+}
+
+.page-heading h1 {
+  margin-bottom: var(--space-xs);
+}
+
+.page-heading p {
+  max-width: 52rem;
+  margin-bottom: 0;
+}
+
+.workspace-heading h2 {
+  margin: var(--space-xs) 0 0;
+}
+
+.deployment-section,
+.analysis-section,
+.runtime-section {
+  box-shadow: none;
+}
+
+.deployment-overview > div,
+.analysis-overview > div {
+  min-width: 0;
+}
+
+.runtime-section {
+  padding-inline: 0;
+  border-inline: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.runtime-section:first-of-type {
+  margin-top: var(--space-xxl);
+}
+
+.advanced-editor {
+  margin-top: var(--space-xxxl);
+  padding-inline: 0;
+}
+
+@media (max-width: 760px) {
+  .page-heading {
+    align-items: stretch;
+  }
+}
