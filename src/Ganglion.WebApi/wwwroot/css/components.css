@@ -511,3 +511,40 @@ button[data-variant="primary"],
   border-radius: var(--radius-md);
   background: var(--surface);
 }
+
+
+.heading-edit-trigger,
+.summary-value-edit {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.heading-edit-trigger {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.heading-edit-trigger:hover,
+.summary-value-edit:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: .18em;
+}
+
+.summary-value-edit {
+  font-weight: 650;
+}
+
+#equipment-name .inline-editor {
+  margin-top: var(--space-xs);
+}
+
+#equipment-name .inline-editor-input {
+  min-width: min(24rem, 60vw);
+}
