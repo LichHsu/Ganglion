@@ -721,3 +721,214 @@ button.slot-cell:hover {
     max-width: none;
   }
 }
+
+
+.live-shell {
+  width: min(100% - 2 * var(--space-lg), 1400px);
+  max-width: none;
+}
+
+.runtime-overview,
+.safety-fact-grid,
+.operation-grid {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.runtime-overview {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.safety-fact-grid {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.operation-grid {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.runtime-section {
+  margin-top: var(--space-xl);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.runtime-tile {
+  display: grid;
+  gap: var(--space-xs);
+  min-height: 6.5rem;
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.runtime-tile[data-state="good"] {
+  border-color: color-mix(in srgb, var(--state-good) 38%, var(--border));
+}
+
+.runtime-tile[data-state="bad"] {
+  border-color: color-mix(in srgb, var(--state-bad) 42%, var(--border));
+}
+
+.runtime-tile[data-state="stale"] {
+  border-color: color-mix(in srgb, var(--state-warning) 42%, var(--border));
+}
+
+.runtime-tile[data-state="unknown"] {
+  opacity: .72;
+}
+
+.runtime-tile-label {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.runtime-tile strong {
+  font-size: 1.2rem;
+}
+
+.runtime-tile small {
+  color: var(--text-muted);
+}
+
+.runtime-state-list {
+  display: grid;
+  gap: 1px;
+  margin-top: var(--space-lg);
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.runtime-state-row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1.2fr) minmax(5rem, .5fr) minmax(11rem, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface);
+}
+
+.runtime-state-id,
+.operation-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.runtime-state-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.state-dot[data-state="good"] {
+  background: var(--state-good);
+}
+
+.state-dot[data-state="bad"] {
+  background: var(--state-bad);
+}
+
+.state-dot[data-state="stale"] {
+  background: var(--state-warning);
+}
+
+.state-dot[data-state="unknown"] {
+  background: var(--text-muted);
+}
+
+.operation-card {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+}
+
+.operation-card h3 {
+  margin: var(--space-xs) 0 0;
+}
+
+.runtime-timeline {
+  display: grid;
+  gap: 0;
+  margin-top: var(--space-lg);
+}
+
+.timeline-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  gap: var(--space-md);
+  min-height: 4.2rem;
+}
+
+.timeline-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: .35rem;
+  top: 1rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.timeline-dot {
+  position: relative;
+  z-index: 1;
+  width: .75rem;
+  height: .75rem;
+  margin-top: .25rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.timeline-step[data-state="complete"] .timeline-dot {
+  background: var(--state-good);
+}
+
+.timeline-step p {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-muted);
+}
+
+.runtime-empty {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 28rem;
+}
+
+@media (max-width: 900px) {
+  .runtime-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .runtime-state-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .runtime-state-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .runtime-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .runtime-state-row {
+    grid-template-columns: 1fr;
+  }
+
+  .runtime-state-actions {
+    grid-column: auto;
+  }
+}
