@@ -586,3 +586,138 @@ button.slot-cell:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+.analysis-shell {
+  width: min(100% - 2 * var(--space-lg), 1400px);
+  max-width: none;
+}
+
+.analysis-overview {
+  display: grid;
+  grid-template-columns: 1.5fr .75fr .75fr;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.analysis-overview > div,
+.analysis-section {
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.analysis-rules {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
+.analysis-rule-block {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+}
+
+.analysis-rule-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.analysis-rule-header h3 {
+  margin: var(--space-xs) 0 0;
+}
+
+.analysis-causal-flow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+}
+
+.analysis-relation-node {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 11rem;
+  max-width: 18rem;
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.analysis-relation-role {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.analysis-relation-node strong {
+  overflow-wrap: anywhere;
+}
+
+.analysis-causal-arrow {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.analysis-causal-arrow span {
+  font-size: 1.25rem;
+}
+
+.analysis-causal-arrow small {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+.analysis-constraints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.analysis-constraint {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .analysis-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-rule-header {
+    display: block;
+  }
+
+  .analysis-causal-flow {
+    align-items: stretch;
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .analysis-causal-arrow {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: center;
+  }
+
+  .analysis-causal-arrow span {
+    transform: rotate(90deg);
+  }
+
+  .analysis-relation-node {
+    max-width: none;
+  }
+}
