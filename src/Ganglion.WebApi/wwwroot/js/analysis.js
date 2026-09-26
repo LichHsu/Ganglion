@@ -357,6 +357,32 @@ window.addEventListener("DOMContentLoaded", async () => {
         return host;
     }
 
+    function renderProfileEditor() {
+        profile.replaceChildren();
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "summary-value-edit";
+        button.textContent = analysis.profileId ?? "—";
+        button.title = "Edit Analysis profile";
+
+        button.addEventListener("click", () => {
+            profile.replaceChildren(
+                inlineEditor(
+                    analysis.profileId ?? "",
+                    value => {
+                        const next = String(value).trim();
+                        if (!next) throw new Error("Profile ID is required.");
+                        return commitAnalysis(draft => {
+                            draft.profileId = next;
+                        });
+                    },
+                    renderProfileEditor));
+        });
+
+        profile.append(button);
+    }
+
     function renderRule(rule) {
         const card = document.createElement("article");
         card.className = "analysis-rule-block";
@@ -398,7 +424,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
 
     function render() {
-        profile.textContent = analysis.profileId ?? "—";
+        renderProfileEditor();
         sourceVersion.textContent = String(analysis.sourceVersion ?? "—");
         ruleCount.textContent = String(analysis.rules?.length ?? 0);
 
