@@ -6,6 +6,7 @@
 <title>Design · Ganglion</title>
 <link rel="stylesheet" href="/css/ganglion.css">
 <script src="/js/app.js" defer></script>
+<script src="/js/design.js" defer></script>
 </head>
 <body data-api-endpoint="/api/project/equipment">
 <header>
@@ -18,18 +19,64 @@
 <a href="/live.html">Live</a>
 </nav>
 </header>
-<main>
+
+<main class="design-shell">
+<section class="page-heading">
+<div>
 <h1>Design</h1>
-<p class="muted">Typed Equipment section: Roles, Observations, Conditions, Operations.</p>
+<p class="muted">Explore Equipment semantics as objects and relationships. Raw JSON remains available as an advanced editor.</p>
+</div>
 <div class="toolbar">
-<button id="apply-section">Apply Section</button>
 <button data-action="save">Save Project</button>
 <button data-action="build">Build</button>
 <span>Revision <strong data-project-revision></strong></span>
 <span data-project-dirty></span>
 <span>Build <strong data-build-state></strong></span>
 </div>
+</section>
+
+<section class="workspace design-workspace" data-density="workspace">
+<aside class="workspace-nav">
+<label class="search-field">
+<span class="search-label">Find object</span>
+<input id="design-search" type="search" placeholder="Role, Observation, Condition, Operation">
+</label>
+<div class="object-collection" id="object-collection" aria-label="Equipment objects"></div>
+</aside>
+
+<section class="workspace-main">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Semantic Flow</div>
+<h2 id="equipment-name">Equipment</h2>
+</div>
+<div class="legend" aria-label="Flow legend">
+<span><i class="legend-line structural"></i> relationship</span>
+<span><i class="legend-line directional"></i> flow</span>
+</div>
+</div>
+<div id="semantic-flow" class="semantic-flow" aria-live="polite"></div>
+</section>
+
+<aside class="workspace-inspector">
+<div class="eyebrow">Inspector</div>
+<div id="design-inspector" class="design-inspector">
+<p class="muted">Select an object to inspect its semantic properties and relationships.</p>
+</div>
+</aside>
+</section>
+
+<details class="advanced-editor">
+<summary>Advanced JSON editor</summary>
+<p class="muted">Direct typed Equipment section editing for compatibility with the existing M24 engineering surface.</p>
+<div class="toolbar">
+<button id="apply-section">Apply Section</button>
+</div>
 <textarea id="section-editor" spellcheck="false"></textarea>
+</details>
+
 <p class="error" data-error></p>
 <script src="/js/editor.js" defer></script>
-</main></body></html>
+</main>
+</body>
+</html>
