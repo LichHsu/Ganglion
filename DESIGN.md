@@ -276,6 +276,392 @@ Search results should identify:
 
 Selecting a result should navigate, focus, and select the object in its relevant workspace.
 
+## Visual Grammar
+
+Ganglion uses a small set of visual grammars. Choose the grammar from the semantic relationship of the information, not from the data structure used to store it.
+
+### Collection
+
+Use for "what exists?"
+
+Examples:
+
+- object inventory;
+- diagnostics;
+- available commands;
+- search results.
+
+Preferred forms:
+
+- searchable list;
+- compact rows;
+- bounded cards only when each item behaves as one semantic object.
+
+### Relationship
+
+Use for "how are these things connected?"
+
+Examples:
+
+- Role ↔ Observation;
+- Observation ↔ Condition;
+- Role ↔ Operation;
+- rule/object dependencies.
+
+A plain line means structural or semantic relationship without progression.
+
+Do not add arrows to every connection.
+
+### Process
+
+Use for "what happens next?"
+
+Examples:
+
+- operation admission;
+- Safety authorization;
+- dispatch progression;
+- analysis processing stages.
+
+Directional arrows mean progression or flow.
+
+### Timeline
+
+Use for "when did it happen?" or "what order did events occur in?"
+
+Examples:
+
+- Requested → Allowed → Dispatched → Completed;
+- recent outcomes;
+- evidence transitions;
+- operation execution history.
+
+Timeline spacing should represent order first. Use proportional temporal spacing only when elapsed time itself matters.
+
+### Matrix
+
+Use for "how do two dimensions map?"
+
+Examples:
+
+- Observation ↔ Signal binding;
+- object ↔ environment/configuration mapping;
+- rule ↔ semantic subject coverage.
+
+Use matrix/table forms when comparison across rows and columns matters more than spatial relationship.
+
+### Spatial
+
+Use for "where did it happen?"
+
+Examples:
+
+- Stocker face/slot layout;
+- axis/region location;
+- semantic objects mapped to equipment areas.
+
+Prefer a lightweight 2D semantic equipment twin over a heavy 3D simulation.
+
+Spatial views communicate location and orientation, not photorealism.
+
+### Quantitative
+
+Use for "how much?", "how fast?", "how often?", or "how are numeric values related?"
+
+Preferred chart forms:
+
+- line — ordered/time trend;
+- bar — categorical comparison;
+- scatter — numeric relationship/correlation;
+- histogram/box-style distribution — latency, jitter, interval distribution;
+- waterfall — cumulative contribution to a total;
+- funnel — stage counts where stage loss is the actual question.
+
+Do not use a quantitative chart when a single value, timeline, relationship graph, or matrix answers the question more directly.
+
+### Trace
+
+Use for "why did this happen?"
+
+Examples:
+
+- Observation → Condition → Safety result;
+- stimulus → evidence → threshold → result;
+- execution path;
+- neural activation path relevant to one outcome.
+
+Trace is intentionally selective.
+
+Do not default to the full neuron network. Show the path that explains the selected state, operation, or outcome.
+
+### Line semantics
+
+Line treatment is information, not decoration.
+
+Use these meanings consistently:
+
+```text
+Structural relationship     A ───── B
+Progress / runtime flow     A ─────► B
+Causal derivation           A ──cause──► B
+Temporal progression        ●──────●──────●
+```
+
+A relationship may exist without implying temporal order.
+
+An arrow always implies direction.
+
+## Visualization Selection
+
+Choose the visualization by the user's question.
+
+```text
+What exists?
+→ Collection / list
+
+How are they connected?
+→ Relationship graph
+
+What happens next?
+→ Process flow
+
+When did it happen?
+→ Timeline
+
+Why did this happen?
+→ Causal / neural trace
+
+Where did it happen?
+→ Spatial equipment view
+
+How do two dimensions map?
+→ Matrix
+
+How much / how fast / how often?
+→ Quantitative chart
+```
+
+When multiple questions exist, split them into coordinated views instead of creating one overloaded "universe graph".
+
+Example:
+
+- Design relationship view answers connection/structure.
+- Live spatial view answers location/current state.
+- Operation timeline answers progression.
+- Diagnostics trace answers cause.
+
+Shared selection may coordinate these views, but each region keeps one dominant question.
+
+## Visual Focus
+
+Every workspace must establish a clear visual reading order.
+
+Use four emphasis levels:
+
+- **Primary** — the selected object, active execution, current result, or most important state.
+- **Secondary** — evidence directly supporting the primary subject.
+- **Context** — nearby objects/relationships needed for orientation.
+- **Background** — still-visible information that is not relevant to the current question.
+
+Selection should alter emphasis, not destroy context.
+
+Example:
+
+```text
+XAxisReady ─────► ReadyToMove ─────► MoveX
+   context          primary            primary
+
+YAxisReady
+   background
+```
+
+Use contrast, opacity, weight, surface, and line emphasis before adding more labels.
+
+Do not render every node, edge, state, and annotation at equal visual weight.
+
+## Progressive Disclosure
+
+Ganglion uses progressive disclosure to keep dense systems understandable.
+
+Preferred hierarchy:
+
+```text
+Overview
+   ↓
+Explain
+   ↓
+Inspect
+```
+
+### Overview
+
+Show the semantic summary:
+
+```text
+Observation ─► Condition ─► Operation
+```
+
+### Explain
+
+Expose the evidence or intermediate semantic stages:
+
+```text
+Observation
+   ↓
+Evidence
+   ↓
+Condition
+   ↓
+Operation
+```
+
+### Inspect
+
+Expose low-level implementation/debug detail only when requested:
+
+- raw IDs;
+- neuron path;
+- threshold values;
+- timestamps;
+- payload/source;
+- raw records.
+
+Do not make implementation detail the default reading surface.
+
+## Density Modes
+
+Ganglion supports multiple information densities under one shared visual grammar.
+
+### Focus
+
+Use when one semantic object/state is the subject.
+
+Examples:
+
+- selected Observation;
+- Safety denial;
+- selected Operation;
+- one analysis finding.
+
+Characteristics:
+
+- strong hierarchy;
+- generous space around the subject;
+- minimal secondary information.
+
+### Workspace
+
+Default mode for Design, Analysis, and Trace.
+
+Characteristics:
+
+- multiple semantic objects;
+- visible relationships;
+- contextual inspector;
+- moderate density;
+- selected/context/background emphasis.
+
+### Dense
+
+Use when comparison and scanning are primary.
+
+Examples:
+
+- Deployment binding matrix;
+- large inventories;
+- logs;
+- analysis result sets.
+
+Characteristics:
+
+- compact rows;
+- strict alignment;
+- low decoration;
+- search/filter/sort where useful.
+
+Consistency means shared grammar, not identical layouts.
+
+Design, Deployment, Analysis, Live, and Diagnostics may use very different compositions.
+
+## Narrative Information Flow
+
+When presenting a result or problem, prefer:
+
+```text
+Result
+  ↓
+Explanation
+  ↓
+Raw evidence
+```
+
+Examples:
+
+### Diagnostics
+
+```text
+MoveX was Safety Denied
+        ↓
+ReadyToMove ← PermitMotion
+        ↓
+PermitMotion = false
+        ↓
+raw Safety/context evidence
+```
+
+### Analysis
+
+```text
+Rule violated
+     ↓
+causal/temporal evidence
+     ↓
+source records
+```
+
+### Live
+
+```text
+Operation failed
+     ↓
+lifecycle stage + reason
+     ↓
+execution identifiers / low-level detail
+```
+
+Do not force users to begin with raw logs and reconstruct the result mentally.
+
+## Motion Grammar
+
+Motion communicates change, propagation, or progression.
+
+Good uses:
+
+- a state changed;
+- selection moved;
+- an inspector opened/closed;
+- a new relationship appeared;
+- an execution advanced to another lifecycle stage;
+- a stimulus or causal path is being highlighted.
+
+Motion must be subtle, short, and interruptible.
+
+Do not use motion merely to decorate idle state.
+
+Avoid:
+
+- perpetual pulsing;
+- bouncing controls;
+- decorative fly-ins;
+- animated backgrounds;
+- excessive hover movement;
+- independent animations competing for attention.
+
+Use one consistent transition vocabulary throughout the product.
+
+Prefer opacity, position, and restrained emphasis transitions over theatrical effects.
+
+
 ## Elevation & Depth
 
 Ganglion is primarily flat.
