@@ -757,9 +757,105 @@ window.addEventListener("DOMContentLoaded", async () => {
             .sort((a, b) => a.face.localeCompare(b.face));
     }
 
+    function roleSemanticPath(roleName) {
+        const observations = (equipment.observations ?? [])
+            .filter(item => item.roleName === roleName);
+
+        const observationNames = new Set(
+            observations.map(item => item.name));
+
+        const conditions = (equipment.conditions ?? [])
+            .filter(item => observationNames.has(item.observationName));
+
+        const operations = (equipment.operations ?? [])
+            .filter(item => item.roleName === roleName);
+
+        return { observations, conditions, operations };
+    }
+
+    function makePathChip(type, name) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chip path-chip";
+        button.textContent = name;
+        button.title = `Open ${type} '${name}' in Flow`;
+        button.addEventListener("click", () => {
+            selectedKey = objectKey(type, name);
+            setActiveView("flow");
+            render();
+        });
+        return button;
+    }
+
+    function renderSpatialSelectionSummary() {
+        const selected = objectByKey(selectedKey);
+        if (selected?.type !== "Role" || !parseSpatialRole(selected.name)) {
+            return null;
+        }
+
+        const path = roleSemanticPath(selected.name);
+        const panel = document.createElement("section");
+        panel.className = "spatial-selection-summary";
+
+        const header = document.createElement("div");
+        header.className = "spatial-summary-header";
+
+        const identity = document.createElement("div");
+        const eyebrow = document.createElement("div");
+        eyebrow.className = "eyebrow";
+        eyebrow.textContent = "Selected slot";
+        const title = document.createElement("h3");
+        title.textContent = selected.name;
+        identity.append(eyebrow, title);
+
+        const openFlow = document.createElement("button");
+        openFlow.type = "button";
+        openFlow.textContent = "Open in Flow";
+        openFlow.dataset.variant = "primary";
+        openFlow.addEventListener("click", () => setActiveView("flow"));
+
+        header.append(identity, openFlow);
+        panel.append(header);
+
+        const rows = [
+            ["Observations", "Observation", path.observations.map(item => item.name)],
+            ["Conditions", "Condition", path.conditions.map(item => item.name)],
+            ["Operations", "Operation", path.operations.map(item => item.name)],
+        ];
+
+        for (const [label, type, names] of rows) {
+            const row = document.createElement("div");
+            row.className = "spatial-summary-row";
+
+            const rowLabel = document.createElement("span");
+            rowLabel.className = "inspector-label";
+            rowLabel.textContent = label;
+
+            const values = document.createElement("div");
+            values.className = "spatial-summary-values";
+
+            if (!names.length) {
+                const empty = document.createElement("span");
+                empty.className = "muted";
+                empty.textContent = "None";
+                values.append(empty);
+            } else {
+                names.forEach(name => values.append(makePathChip(type, name)));
+            }
+
+            row.append(rowLabel, values);
+            panel.append(row);
+        }
+
+        return panel;
+    }
+
     function renderSpatialView() {
         spatial.replaceChildren();
         const groups = spatialRoleGroups();
+
+        const summary = renderSpatialSelectionSummary();
+        if (summary) spatial.append(summary);
 
         if (!groups.length) {
             const empty = document.createElement("p");
@@ -842,7 +938,19 @@ window.addEventListener("DOMContentLoaded", async () => {
         flowViewButton.setAttribute("aria-pressed", String(isFlow));
         spatialViewButton.setAttribute("aria-pressed", String(!isFlow));
 
-        if (!isFlow) renderSpatialView();
+        if (!isFlow) {
+            renderSpatialView();
+        } else {
+            requestAnimationFrame(() => {
+                const selected = flow.querySelector(
+                    `[data-object-key="${CSS.escape(selectedKey ?? "")}"]`);
+                selected?.scrollIntoView({
+                    block: "center",
+                    inline: "center",
+                    behavior: "smooth",
+                });
+            });
+        }
     }
 
     function renderInspector() {
