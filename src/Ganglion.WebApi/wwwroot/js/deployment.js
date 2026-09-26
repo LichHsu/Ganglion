@@ -348,6 +348,65 @@ window.addEventListener("DOMContentLoaded", async () => {
         return section;
     }
 
+    function renderSummaryValueEditor(host, value, label, apply) {
+        host.replaceChildren();
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "summary-value-edit";
+        button.textContent = value ?? "—";
+        button.title = `Edit ${label}`;
+
+        button.addEventListener("click", () => {
+            host.replaceChildren();
+
+            const form = document.createElement("form");
+            form.className = "summary-inline-editor";
+
+            const input = document.createElement("input");
+            input.value = value ?? "";
+            input.className = "summary-inline-input";
+
+            const save = document.createElement("button");
+            save.type = "submit";
+            save.textContent = "Apply";
+            save.dataset.variant = "primary";
+
+            const cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.textContent = "Cancel";
+            cancel.addEventListener("click", () =>
+                renderSummaryValueEditor(host, value, label, apply));
+
+            form.append(input, save, cancel);
+
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+                try {
+                    const next = input.value.trim();
+                    if (!next) throw new Error(`${label} is required.`);
+                    await apply(next);
+                } catch (error) {
+                    showError(error);
+                }
+            });
+
+            input.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    renderSummaryValueEditor(host, value, label, apply);
+                }
+            });
+
+            host.append(form);
+            requestAnimationFrame(() => {
+                input.focus();
+                input.select();
+            });
+        });
+
+        host.append(button);
+    }
+
     function renderSafety() {
         safetySummary.replaceChildren();
         const safety = deployment.safety;
@@ -431,7 +490,13 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
 
     function render() {
-        vendorAdapter.textContent = deployment.vendorAdapterId ?? "—";
+        renderSummaryValueEditor(
+            vendorAdapter,
+            deployment.vendorAdapterId,
+            "Vendor adapter",
+            value => commitDeployment(draft => {
+                draft.vendorAdapterId = value;
+            }));
         bindingCount.textContent = String(deployment.observations?.length ?? 0);
         safetyPolicy.textContent = deployment.safety?.policyVersion ?? "—";
         localPipe.textContent = deployment.local?.controlPipeName ?? "—";
