@@ -511,6 +511,17 @@ public sealed class M24WebEngineeringTests
             design,
             StringComparison.Ordinal);
 
+
+        Assert.Contains(
+            "spatial-role-view",
+            design,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "view-spatial",
+            design,
+            StringComparison.Ordinal);
+
         Assert.Contains(
             "/js/design.js",
             design,

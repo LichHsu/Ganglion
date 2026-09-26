@@ -4,11 +4,16 @@ window.addEventListener("DOMContentLoaded", async () => {
     const inspector = document.querySelector("#design-inspector");
     const search = document.querySelector("#design-search");
     const equipmentName = document.querySelector("#equipment-name");
+    const spatial = document.querySelector("#spatial-role-view");
+    const flowViewButton = document.querySelector("#view-flow");
+    const spatialViewButton = document.querySelector("#view-spatial");
 
-    if (!collection || !flow || !inspector || !search || !equipmentName) return;
+    if (!collection || !flow || !inspector || !search || !equipmentName ||
+        !spatial || !flowViewButton || !spatialViewButton) return;
 
     let equipment = null;
     let selectedKey = null;
+    let activeView = "flow";
 
     const objectKey = (type, name) => `${type}:${name}`;
 
@@ -719,6 +724,127 @@ window.addEventListener("DOMContentLoaded", async () => {
         return form;
     }
 
+    function parseSpatialRole(name) {
+        const match = /^(.*)_R(\d+)_C(\d+)$/.exec(name);
+        if (!match) return null;
+
+        return {
+            face: match[1],
+            row: Number.parseInt(match[2], 10),
+            column: Number.parseInt(match[3], 10),
+            name,
+        };
+    }
+
+    function spatialRoleGroups() {
+        const groups = new Map();
+
+        for (const roleName of equipment.roles ?? []) {
+            const parsed = parseSpatialRole(roleName);
+            if (!parsed) continue;
+
+            const group = groups.get(parsed.face) ?? [];
+            group.push(parsed);
+            groups.set(parsed.face, group);
+        }
+
+        return [...groups.entries()]
+            .map(([face, slots]) => ({
+                face,
+                slots: slots.sort((a, b) =>
+                    a.row - b.row || a.column - b.column),
+            }))
+            .sort((a, b) => a.face.localeCompare(b.face));
+    }
+
+    function renderSpatialView() {
+        spatial.replaceChildren();
+        const groups = spatialRoleGroups();
+
+        if (!groups.length) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "No spatial Role naming pattern detected.";
+            spatial.append(empty);
+            return;
+        }
+
+        for (const group of groups) {
+            const section = document.createElement("section");
+            section.className = "spatial-face";
+
+            const heading = document.createElement("div");
+            heading.className = "spatial-face-heading";
+
+            const label = document.createElement("h3");
+            label.textContent = group.face;
+
+            const meta = document.createElement("span");
+            meta.className = "object-meta";
+            meta.textContent = `${group.slots.length} slots`;
+
+            heading.append(label, meta);
+
+            const maxRow = Math.max(...group.slots.map(item => item.row));
+            const maxColumn = Math.max(...group.slots.map(item => item.column));
+
+            const grid = document.createElement("div");
+            grid.className = "slot-grid";
+            grid.style.setProperty("--slot-columns", String(maxColumn));
+
+            const byPosition = new Map(
+                group.slots.map(item => [`${item.row}:${item.column}`, item]));
+
+            for (let row = 1; row <= maxRow; row += 1) {
+                for (let column = 1; column <= maxColumn; column += 1) {
+                    const slot = byPosition.get(`${row}:${column}`);
+                    const cell = document.createElement(slot ? "button" : "span");
+                    cell.className = "slot-cell";
+
+                    if (!slot) {
+                        cell.classList.add("slot-empty");
+                        cell.setAttribute("aria-hidden", "true");
+                        grid.append(cell);
+                        continue;
+                    }
+
+                    cell.type = "button";
+                    cell.dataset.objectKey = objectKey("Role", slot.name);
+                    cell.dataset.selected = String(
+                        selectedKey === objectKey("Role", slot.name));
+                    cell.title = slot.name;
+
+                    const coordinate = document.createElement("span");
+                    coordinate.className = "slot-coordinate";
+                    coordinate.textContent = `R${row} · C${column}`;
+
+                    const name = document.createElement("strong");
+                    name.textContent = slot.name;
+
+                    cell.append(coordinate, name);
+                    cell.addEventListener("click", () =>
+                        select(objectKey("Role", slot.name)));
+                    grid.append(cell);
+                }
+            }
+
+            section.append(heading, grid);
+            spatial.append(section);
+        }
+    }
+
+    function setActiveView(view) {
+        activeView = view;
+        const isFlow = view === "flow";
+
+        flow.hidden = !isFlow;
+        spatial.hidden = isFlow;
+        flowViewButton.setAttribute("aria-pressed", String(isFlow));
+        spatialViewButton.setAttribute("aria-pressed", String(!isFlow));
+
+        if (!isFlow) renderSpatialView();
+    }
+
     function renderInspector() {
         const object = objectByKey(selectedKey);
         inspector.replaceChildren();
@@ -961,10 +1087,14 @@ window.addEventListener("DOMContentLoaded", async () => {
     function render() {
         renderCollection();
         renderFlow();
+        renderSpatialView();
         renderInspector();
+        setActiveView(activeView);
     }
 
     search.addEventListener("input", renderCollection);
+    flowViewButton.addEventListener("click", () => setActiveView("flow"));
+    spatialViewButton.addEventListener("click", () => setActiveView("spatial"));
 
     try {
         equipment = await ganglionRequest("/api/project/equipment");

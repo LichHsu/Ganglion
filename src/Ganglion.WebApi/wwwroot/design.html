@@ -50,12 +50,19 @@
 <div class="eyebrow">Semantic Flow</div>
 <h2 id="equipment-name">Equipment</h2>
 </div>
+<div class="workspace-view-tools">
+<div class="segmented" aria-label="Design view">
+<button type="button" id="view-flow" aria-pressed="true">Flow</button>
+<button type="button" id="view-spatial" aria-pressed="false">Spatial</button>
+</div>
 <div class="legend" aria-label="Flow legend">
 <span><i class="legend-line structural"></i> relationship</span>
 <span><i class="legend-line directional"></i> flow</span>
 </div>
 </div>
+</div>
 <div id="semantic-flow" class="semantic-flow" aria-live="polite"></div>
+<div id="spatial-role-view" class="spatial-role-view" hidden aria-live="polite"></div>
 </section>
 
 <aside class="workspace-inspector">
