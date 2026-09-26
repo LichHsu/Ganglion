@@ -101,12 +101,68 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    function relatedKeys() {
+        const keys = new Set();
+        const selected = objectByKey(selectedKey);
+        if (!selected || !equipment) return keys;
+
+        keys.add(selected.key);
+
+        if (selected.type === "Role") {
+            for (const observation of equipment.observations ?? []) {
+                if (observation.roleName === selected.name) {
+                    keys.add(objectKey("Observation", observation.name));
+                    for (const condition of equipment.conditions ?? []) {
+                        if (condition.observationName === observation.name) {
+                            keys.add(objectKey("Condition", condition.name));
+                        }
+                    }
+                }
+            }
+
+            for (const operation of equipment.operations ?? []) {
+                if (operation.roleName === selected.name) {
+                    keys.add(objectKey("Operation", operation.name));
+                }
+            }
+        }
+
+        if (selected.type === "Observation") {
+            keys.add(objectKey("Role", selected.item.roleName));
+            for (const condition of equipment.conditions ?? []) {
+                if (condition.observationName === selected.name) {
+                    keys.add(objectKey("Condition", condition.name));
+                }
+            }
+        }
+
+        if (selected.type === "Condition") {
+            const observation = (equipment.observations ?? [])
+                .find(item => item.name === selected.item.observationName);
+            keys.add(objectKey("Observation", selected.item.observationName));
+            if (observation) keys.add(objectKey("Role", observation.roleName));
+        }
+
+        if (selected.type === "Operation") {
+            keys.add(objectKey("Role", selected.item.roleName));
+        }
+
+        return keys;
+    }
+
     function node(type, name, meta = "") {
         const key = objectKey(type, name);
         const button = document.createElement("button");
         button.type = "button";
         button.className = "visual-node semantic-node";
-        button.dataset.focus = key === selectedKey ? "primary" : "context";
+
+        const related = relatedKeys();
+        button.dataset.focus =
+            key === selectedKey
+                ? "primary"
+                : related.has(key)
+                    ? "context"
+                    : "background";
         button.dataset.objectKey = key;
 
         const typeLabel = document.createElement("span");
@@ -166,52 +222,81 @@ window.addEventListener("DOMContentLoaded", async () => {
             const group = document.createElement("section");
             group.className = "semantic-role-group";
 
-            const roleHeader = document.createElement("div");
-            roleHeader.className = "semantic-role-header";
-            roleHeader.append(node("Role", roleName));
+            const hub = document.createElement("div");
+            hub.className = "semantic-role-hub";
+            hub.append(node("Role", roleName));
 
-            const lanes = document.createElement("div");
-            lanes.className = "semantic-lanes";
+            const branches = document.createElement("div");
+            branches.className = "semantic-branches";
 
-            for (const observation of observationsByRole.get(roleName) ?? []) {
-                const lane = document.createElement("div");
-                lane.className = "semantic-lane";
+            const observations = observationsByRole.get(roleName) ?? [];
+            if (observations.length) {
+                const section = document.createElement("section");
+                section.className = "semantic-branch-group";
 
-                lane.append(
-                    node("Role", roleName),
-                    arrow("structural"),
-                    node("Observation", observation.name, observation.semantics)
-                );
+                const label = document.createElement("div");
+                label.className = "semantic-branch-label";
+                label.textContent = "Observations";
 
-                for (const condition of conditionsByObservation.get(observation.name) ?? []) {
+                const lanes = document.createElement("div");
+                lanes.className = "semantic-lanes";
+
+                for (const observation of observations) {
+                    const lane = document.createElement("div");
+                    lane.className = "semantic-lane";
                     lane.append(
-                        arrow("causal"),
-                        node("Condition", condition.name)
+                        arrow("structural"),
+                        node("Observation", observation.name, observation.semantics)
                     );
+
+                    for (const condition of conditionsByObservation.get(observation.name) ?? []) {
+                        lane.append(
+                            arrow("causal"),
+                            node("Condition", condition.name)
+                        );
+                    }
+
+                    lanes.append(lane);
                 }
 
-                lanes.append(lane);
+                section.append(label, lanes);
+                branches.append(section);
             }
 
-            for (const operation of operationsByRole.get(roleName) ?? []) {
-                const lane = document.createElement("div");
-                lane.className = "semantic-lane";
-                lane.append(
-                    node("Role", roleName),
-                    arrow("structural"),
-                    node("Operation", operation.name, operation.intentType)
-                );
-                lanes.append(lane);
+            const operations = operationsByRole.get(roleName) ?? [];
+            if (operations.length) {
+                const section = document.createElement("section");
+                section.className = "semantic-branch-group";
+
+                const label = document.createElement("div");
+                label.className = "semantic-branch-label";
+                label.textContent = "Operations";
+
+                const lanes = document.createElement("div");
+                lanes.className = "semantic-lanes";
+
+                for (const operation of operations) {
+                    const lane = document.createElement("div");
+                    lane.className = "semantic-lane";
+                    lane.append(
+                        arrow("structural"),
+                        node("Operation", operation.name, operation.intentType)
+                    );
+                    lanes.append(lane);
+                }
+
+                section.append(label, lanes);
+                branches.append(section);
             }
 
-            if (!lanes.childElementCount) {
+            if (!branches.childElementCount) {
                 const empty = document.createElement("p");
                 empty.className = "muted";
                 empty.textContent = "No semantic relationships for this Role.";
-                lanes.append(empty);
+                branches.append(empty);
             }
 
-            group.append(roleHeader, lanes);
+            group.append(hub, branches);
             flow.append(group);
         }
     }
