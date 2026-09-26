@@ -585,6 +585,41 @@ public sealed class M24WebEngineeringTests
             deployment,
             StringComparison.Ordinal);
 
+
+        Assert.Contains(
+            "binding-matrix",
+            deployment,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/js/deployment.js",
+            deployment,
+            StringComparison.Ordinal);
+
+        var deploymentScript =
+            File.ReadAllText(
+                Path.Combine(
+                    webRoot,
+                    "js",
+                    "deployment.js"),
+                Encoding.UTF8);
+
+        foreach (var deploymentContract in
+                 new[]
+                 {
+                     "commitDeployment",
+                     "renderMatrix",
+                     "qualityCell",
+                     "renderSafety",
+                     "renderLocal",
+                 })
+        {
+            Assert.Contains(
+                deploymentContract,
+                deploymentScript,
+                StringComparison.Ordinal);
+        }
+
         Assert.Contains(
             "/api/project/analysis",
             analysis,
