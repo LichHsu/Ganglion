@@ -77,3 +77,44 @@ public readonly record struct OperationInvocationId(string Value)
 
     public override string ToString() => Value;
 }
+
+
+public readonly record struct ProcedureDefinitionId(string Value)
+    : IComparable<ProcedureDefinitionId>
+{
+    public int CompareTo(ProcedureDefinitionId other) =>
+        string.CompareOrdinal(Value, other.Value);
+
+    public override string ToString() => Value;
+}
+
+public readonly record struct ProcedureInstanceId(string Value)
+    : IComparable<ProcedureInstanceId>
+{
+    public static ProcedureInstanceId FromActivation(
+        ProcedureDefinitionId procedureId,
+        ulong activationSequence)
+    {
+        if (string.IsNullOrWhiteSpace(procedureId.Value))
+        {
+            throw new ArgumentException(
+                "Procedure definition ID must be non-empty.",
+                nameof(procedureId));
+        }
+
+        if (activationSequence == 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(activationSequence),
+                "Activation sequence must be greater than zero.");
+        }
+
+        return new ProcedureInstanceId(
+            $"{procedureId.Value}@{activationSequence.ToString("D20", CultureInfo.InvariantCulture)}");
+    }
+
+    public int CompareTo(ProcedureInstanceId other) =>
+        string.CompareOrdinal(Value, other.Value);
+
+    public override string ToString() => Value;
+}
