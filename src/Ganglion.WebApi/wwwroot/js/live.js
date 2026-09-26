@@ -1,4 +1,5 @@
 let lastExecutionId = null;
+let lastRunEvidence = null;
 let selectedSpatialRoleId = null;
 
 function cell(value) {
@@ -243,6 +244,104 @@ function renderSpatialRuntime(description) {
         </section>`;
 }
 
+function lifecycleStep(label, state, primary, detail = null, meta = null) {
+    return `
+        <article class="lifecycle-step" data-state="${state}">
+            <span class="lifecycle-marker"></span>
+            <div class="lifecycle-step-body">
+                <div class="lifecycle-step-heading">
+                    <span class="eyebrow">${label}</span>
+                    <span class="badge" data-state="${stateTone(primary)}">${cell(primary)}</span>
+                </div>
+                ${detail ? `<strong>${detail}</strong>` : ""}
+                ${meta ? `<p class="mono">${meta}</p>` : ""}
+            </div>
+        </article>`;
+}
+
+function renderOperationLifecycle(description) {
+    const recentOperation = description.recentOperation;
+    const recentOutcome = description.recentOutcome;
+    const run = lastRunEvidence;
+
+    const safetyKnown = run?.safetyAllowed !== undefined;
+    const safetyAllowed = run?.safetyAllowed === true ||
+        run?.safetyAllowed === "true";
+    const safetyState = !safetyKnown
+        ? "pending"
+        : safetyAllowed
+            ? "complete"
+            : "failed";
+
+    const dispatchState = run?.lastExecutionId
+        ? "complete"
+        : safetyKnown && !safetyAllowed
+            ? "blocked"
+            : "pending";
+
+    const outcomeState = recentOutcome
+        ? recentOutcome.status === "Completed"
+            ? "complete"
+            : "failed"
+        : "pending";
+
+    return `
+        <section class="runtime-section">
+            <div class="workspace-heading">
+                <div>
+                    <div class="eyebrow">Operation lifecycle</div>
+                    <h2>Request → Safety → Dispatch → Outcome</h2>
+                </div>
+            </div>
+            <div class="lifecycle-trace">
+                ${lifecycleStep(
+                    "Request",
+                    recentOperation ? "complete" : "pending",
+                    recentOperation ? "Admitted" : "Pending",
+                    recentOperation?.operationId ?? "No recent operation",
+                    recentOperation?.operationInvocationId ?? null)}
+                ${lifecycleStep(
+                    "Safety",
+                    safetyState,
+                    safetyKnown
+                        ? safetyAllowed ? "Allowed" : "Denied"
+                        : "Pending",
+                    run?.safetyReasons || (safetyKnown ? "No reasons" : "No run evidence"),
+                    run?.safetyDecisionId ?? null)}
+                ${lifecycleStep(
+                    "Dispatch",
+                    dispatchState,
+                    run?.lastExecutionId
+                        ? "Dispatched"
+                        : dispatchState === "blocked" ? "Blocked" : "Pending",
+                    run?.lastIntentId ?? "No dispatch receipt",
+                    run?.lastExecutionId ?? null)}
+                ${lifecycleStep(
+                    "Outcome",
+                    outcomeState,
+                    recentOutcome?.status ?? "Pending",
+                    recentOutcome?.intentId ?? "No outcome",
+                    recentOutcome?.executionId ?? null)}
+            </div>
+            <div class="lifecycle-evidence-grid">
+                ${stateTile(
+                    "Control state",
+                    run?.controlState ?? description.host.controlState ?? "—")}
+                ${stateTile(
+                    "Run steps",
+                    run?.stepCount ?? "—")}
+                ${stateTile(
+                    "Correlation",
+                    run?.lastCorrelationSequence ?? recentOutcome?.correlationSequence ?? "—")}
+                ${stateTile(
+                    "Logical time",
+                    recentOutcome?.logicalTimestampNanoseconds ??
+                        recentOperation?.logicalTimestampNanoseconds ??
+                        description.host.logicalTimeNanoseconds)}
+            </div>
+        </section>`;
+}
+
 function renderLive(read) {
     const root = document.querySelector("#live-state");
     if (!root) return;
@@ -329,37 +428,7 @@ function renderLive(read) {
             </div>
         </section>
 
-        <section class="runtime-section">
-            <div class="workspace-heading">
-                <div>
-                    <div class="eyebrow">Recent execution</div>
-                    <h2>Lifecycle trace</h2>
-                </div>
-            </div>
-            <div class="runtime-timeline">
-                <div class="timeline-step" data-state="${recentOperation ? "complete" : "pending"}">
-                    <span class="timeline-dot"></span>
-                    <div>
-                        <strong>Requested</strong>
-                        <p>${recentOperation ? cell(recentOperation.operationId ?? recentOperation.id ?? recentOperation) : "No recent operation"}</p>
-                    </div>
-                </div>
-                <div class="timeline-step" data-state="${lastExecutionId ? "complete" : "pending"}">
-                    <span class="timeline-dot"></span>
-                    <div>
-                        <strong>Execution</strong>
-                        <p class="mono">${cell(lastExecutionId)}</p>
-                    </div>
-                </div>
-                <div class="timeline-step" data-state="${recentOutcome ? "complete" : "pending"}">
-                    <span class="timeline-dot"></span>
-                    <div>
-                        <strong>Outcome</strong>
-                        <p>${recentOutcome ? cell(recentOutcome.status ?? recentOutcome) : "Pending"}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        ${renderOperationLifecycle(description)}
     `;
 
     root.querySelectorAll("[data-spatial-role]").forEach(button => {
@@ -413,7 +482,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     document.querySelector("#run")?.addEventListener("click", async () => {
         try {
             const result = await livePost("/api/live/run");
-            lastExecutionId = result?.result?.lastExecutionId ?? lastExecutionId;
+            lastRunEvidence = result?.result ?? null;
+            lastExecutionId = lastRunEvidence?.lastExecutionId ?? lastExecutionId;
             await refreshLive();
         } catch (error) {
             showError(error);
