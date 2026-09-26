@@ -640,6 +640,40 @@ public sealed class M24WebEngineeringTests
             analysis,
             StringComparison.Ordinal);
 
+
+        Assert.Contains(
+            "analysis-rules",
+            analysis,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/js/analysis.js",
+            analysis,
+            StringComparison.Ordinal);
+
+        var analysisScript =
+            File.ReadAllText(
+                Path.Combine(
+                    webRoot,
+                    "js",
+                    "analysis.js"),
+                Encoding.UTF8);
+
+        foreach (var analysisContract in
+                 new[]
+                 {
+                     "renderRule",
+                     "analysis-causal-flow",
+                     "appendRelation",
+                     "constraintChip",
+                 })
+        {
+            Assert.Contains(
+                analysisContract,
+                analysisScript,
+                StringComparison.Ordinal);
+        }
+
         foreach (var endpoint in
                  new[]
                  {
