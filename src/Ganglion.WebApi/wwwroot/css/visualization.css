@@ -534,3 +534,55 @@ button.slot-cell:hover {
     grid-template-columns: repeat(var(--slot-columns), minmax(4.75rem, 1fr));
   }
 }
+
+
+.spatial-selection-summary {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.spatial-summary-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.spatial-summary-header h3 {
+  margin: var(--space-xs) 0 0;
+}
+
+.spatial-summary-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.spatial-summary-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.path-chip {
+  border: 0;
+  cursor: pointer;
+}
+
+.path-chip:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .spatial-summary-header,
+  .spatial-summary-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
