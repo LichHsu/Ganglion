@@ -349,3 +349,93 @@
     padding-bottom: var(--space-xs);
   }
 }
+
+/* Design flow polish */
+.semantic-role-group {
+  grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr);
+  align-items: start;
+  padding: var(--space-lg) 0;
+}
+
+.semantic-role-group + .semantic-role-group {
+  border-top: 1px solid var(--border);
+}
+
+.semantic-role-hub {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-top: 1.7rem;
+}
+
+.semantic-role-hub .semantic-node {
+  min-width: 100%;
+}
+
+.semantic-branches {
+  display: grid;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.semantic-branch-group {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.semantic-branch-label {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.semantic-lanes {
+  padding-left: 0;
+}
+
+.semantic-lane {
+  position: relative;
+  min-height: 3.25rem;
+}
+
+.semantic-node[data-focus="primary"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.semantic-node[data-focus="context"] {
+  opacity: .82;
+}
+
+.semantic-node[data-focus="background"] {
+  opacity: .24;
+  filter: saturate(.65);
+}
+
+.semantic-arrow {
+  min-width: 1.5rem;
+  text-align: center;
+  transition:
+    opacity var(--motion-standard) var(--ease-standard),
+    color var(--motion-standard) var(--ease-standard);
+}
+
+.semantic-lane:has(.semantic-node[data-focus="background"]) .semantic-arrow {
+  opacity: .28;
+}
+
+.semantic-lane:has(.semantic-node[data-focus="primary"]) .semantic-arrow,
+.semantic-lane:has(.semantic-node[data-focus="context"]) .semantic-arrow {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .semantic-role-group {
+    grid-template-columns: 1fr;
+  }
+
+  .semantic-role-hub {
+    position: static;
+    padding-top: 0;
+  }
+}
