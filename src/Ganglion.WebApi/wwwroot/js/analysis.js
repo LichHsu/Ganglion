@@ -51,18 +51,145 @@ window.addEventListener("DOMContentLoaded", async () => {
             : match.recordType;
     }
 
-    function relationNode(role, match) {
+    function relationEditorNode(rule, property, label) {
+        const match = rule[property];
         const node = document.createElement("div");
         node.className = "analysis-relation-node";
+        node.dataset.empty = String(!match);
 
         const roleLabel = document.createElement("span");
         roleLabel.className = "analysis-relation-role";
-        roleLabel.textContent = role;
+        roleLabel.textContent = label;
 
-        const value = document.createElement("strong");
-        value.textContent = matchLabel(match);
+        if (!match) {
+            const add = document.createElement("button");
+            add.type = "button";
+            add.className = "analysis-relation-add";
+            add.textContent = "Add relation";
 
-        node.append(roleLabel, value);
+            add.addEventListener("click", () => {
+                node.replaceChildren(roleLabel);
+
+                const form = document.createElement("form");
+                form.className = "analysis-relation-create";
+
+                const input = document.createElement("input");
+                input.placeholder = "Record type";
+                input.className = "analysis-inline-input";
+
+                const save = document.createElement("button");
+                save.type = "submit";
+                save.textContent = "Add";
+                save.dataset.variant = "primary";
+
+                const cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.textContent = "Cancel";
+                cancel.addEventListener("click", render);
+
+                form.append(input, save, cancel);
+                form.addEventListener("submit", event => {
+                    event.preventDefault();
+                    const recordType = input.value.trim();
+                    if (!recordType) {
+                        showError(new Error("Record type is required."));
+                        return;
+                    }
+
+                    commitAnalysis(draft => {
+                        const target = draft.rules
+                            .find(item => item.id === rule.id);
+                        target[property] = {
+                            recordType,
+                            attributes: {},
+                        };
+                    }).catch(showError);
+                });
+
+                node.append(form);
+                requestAnimationFrame(() => input.focus());
+            });
+
+            node.append(add);
+            return node;
+        }
+
+        const record = editableValue(
+            "Record",
+            match.recordType,
+            value => commitAnalysis(draft => {
+                const target = draft.rules
+                    .find(item => item.id === rule.id);
+                target[property].recordType = value;
+            }));
+
+        const attributes = document.createElement("div");
+        attributes.className = "analysis-relation-attributes";
+
+        for (const [key, value] of Object.entries(match.attributes ?? {})
+            .sort(([a], [b]) => a.localeCompare(b))) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "chip analysis-relation-attribute";
+            chip.textContent = `${key}=${value} ×`;
+            chip.title = `Remove attribute ${key}`;
+            chip.addEventListener("click", () =>
+                commitAnalysis(draft => {
+                    const target = draft.rules
+                        .find(item => item.id === rule.id);
+                    delete target[property].attributes[key];
+                }).catch(showError));
+            attributes.append(chip);
+        }
+
+        const addAttribute = document.createElement("form");
+        addAttribute.className = "analysis-relation-attribute-add";
+
+        const keyInput = document.createElement("input");
+        keyInput.placeholder = "attribute";
+
+        const valueInput = document.createElement("input");
+        valueInput.placeholder = "value";
+
+        const add = document.createElement("button");
+        add.type = "submit";
+        add.textContent = "+";
+
+        addAttribute.append(keyInput, valueInput, add);
+        addAttribute.addEventListener("submit", event => {
+            event.preventDefault();
+            const key = keyInput.value.trim();
+            if (!key) {
+                showError(new Error("Attribute name is required."));
+                return;
+            }
+
+            commitAnalysis(draft => {
+                const target = draft.rules
+                    .find(item => item.id === rule.id);
+                target[property].attributes ??= {};
+                target[property].attributes[key] = valueInput.value;
+            }).catch(showError);
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "analysis-relation-remove";
+        remove.textContent = "Remove relation";
+        remove.addEventListener("click", () =>
+            commitAnalysis(draft => {
+                const target = draft.rules
+                    .find(item => item.id === rule.id);
+                target[property] = null;
+            }).catch(showError));
+
+        node.append(
+            roleLabel,
+            record,
+            attributes,
+            addAttribute,
+            remove
+        );
         return node;
     }
 
@@ -79,16 +206,6 @@ window.addEventListener("DOMContentLoaded", async () => {
 
         node.append(line, text);
         return node;
-    }
-
-    function appendRelation(flow, role, match, linkLabel = "then") {
-        if (!match) return;
-
-        if (flow.childElementCount) {
-            flow.append(arrow(linkLabel));
-        }
-
-        flow.append(relationNode(role, match));
     }
 
     function inlineEditor(current, apply, cancel, options = {}) {
@@ -201,93 +318,6 @@ window.addEventListener("DOMContentLoaded", async () => {
         return host;
     }
 
-    function matchEditor(rule) {
-        const match = rule.match ?? { recordType: "", attributes: {} };
-        const section = document.createElement("section");
-        section.className = "analysis-match-editor";
-
-        const heading = document.createElement("div");
-        heading.className = "analysis-editor-heading";
-        heading.textContent = "Match";
-
-        const record = editableValue(
-            "Record type",
-            match.recordType,
-            value => commitAnalysis(draft => {
-                const target = draft.rules
-                    .find(item => item.id === rule.id);
-                target.match ??= { recordType: "", attributes: {} };
-                target.match.recordType = value;
-            }));
-
-        const attributes = document.createElement("div");
-        attributes.className = "analysis-attribute-list";
-
-        for (const [key, value] of Object.entries(match.attributes ?? {})
-            .sort(([a], [b]) => a.localeCompare(b))) {
-            const row = document.createElement("div");
-            row.className = "analysis-attribute-row";
-
-            const keyNode = document.createElement("span");
-            keyNode.className = "mono";
-            keyNode.textContent = key;
-
-            const valueNode = document.createElement("strong");
-            valueNode.textContent = value;
-
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "icon-button";
-            remove.textContent = "×";
-            remove.title = `Remove ${key}`;
-            remove.addEventListener("click", () =>
-                commitAnalysis(draft => {
-                    const target = draft.rules
-                        .find(item => item.id === rule.id);
-                    if (target.match?.attributes) {
-                        delete target.match.attributes[key];
-                    }
-                }).catch(showError));
-
-            row.append(keyNode, valueNode, remove);
-            attributes.append(row);
-        }
-
-        const add = document.createElement("form");
-        add.className = "analysis-attribute-add";
-
-        const keyInput = document.createElement("input");
-        keyInput.placeholder = "attribute";
-
-        const valueInput = document.createElement("input");
-        valueInput.placeholder = "value";
-
-        const addButton = document.createElement("button");
-        addButton.type = "submit";
-        addButton.textContent = "Add";
-
-        add.append(keyInput, valueInput, addButton);
-        add.addEventListener("submit", event => {
-            event.preventDefault();
-            const key = keyInput.value.trim();
-            if (!key) {
-                showError(new Error("Attribute name is required."));
-                return;
-            }
-
-            commitAnalysis(draft => {
-                const target = draft.rules
-                    .find(item => item.id === rule.id);
-                target.match ??= { recordType: "", attributes: {} };
-                target.match.attributes ??= {};
-                target.match.attributes[key] = valueInput.value;
-            }).catch(showError);
-        });
-
-        section.append(heading, record, attributes, add);
-        return section;
-    }
-
     function constraintEditor(rule) {
         const host = document.createElement("div");
         host.className = "analysis-constraints";
@@ -342,26 +372,25 @@ window.addEventListener("DOMContentLoaded", async () => {
         header.append(identity, kindEditor(rule));
 
         const flow = document.createElement("div");
-        flow.className = "analysis-causal-flow";
+        flow.className = "analysis-causal-flow analysis-causal-editor";
 
-        appendRelation(flow, "Prerequisite", rule.prerequisite, "requires");
-        appendRelation(flow, "Trigger", rule.trigger, "triggers");
-        appendRelation(flow, "Begin", rule.begin, "opens");
-        appendRelation(flow, "Match", rule.match, "matches");
-        appendRelation(flow, "Target", rule.target, "targets");
-        appendRelation(flow, "End", rule.end, "closes");
+        const relations = [
+            ["prerequisite", "Prerequisite", "requires"],
+            ["trigger", "Trigger", "triggers"],
+            ["begin", "Begin", "opens"],
+            ["match", "Match", "matches"],
+            ["target", "Target", "targets"],
+            ["end", "End", "closes"],
+        ];
 
-        if (!flow.childElementCount) {
-            const empty = document.createElement("span");
-            empty.className = "muted";
-            empty.textContent = "No causal relation fields.";
-            flow.append(empty);
-        }
+        relations.forEach(([property, label, link], index) => {
+            if (index > 0) flow.append(arrow(link));
+            flow.append(relationEditorNode(rule, property, label));
+        });
 
         card.append(
             header,
             flow,
-            matchEditor(rule),
             constraintEditor(rule)
         );
 

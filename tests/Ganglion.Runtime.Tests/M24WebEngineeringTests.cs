@@ -664,9 +664,8 @@ public sealed class M24WebEngineeringTests
                  {
                      "renderRule",
                      "analysis-causal-flow",
-                     "appendRelation",
                      "kindEditor",
-                     "matchEditor",
+                     "relationEditorNode",
                      "constraintEditor",
                  })
         {
