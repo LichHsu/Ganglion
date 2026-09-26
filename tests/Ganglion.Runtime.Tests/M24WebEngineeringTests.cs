@@ -540,6 +540,21 @@ public sealed class M24WebEngineeringTests
         }
 
         Assert.Contains(
+            "relatedKeys",
+            designScript,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "semantic-role-hub",
+            designScript,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "semantic-branches",
+            designScript,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
             "/api/project/deployment",
             deployment,
             StringComparison.Ordinal);
