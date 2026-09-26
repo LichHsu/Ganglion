@@ -1,5 +1,7 @@
 window.addEventListener("DOMContentLoaded", async () => {
     const matrix = document.querySelector("#binding-matrix");
+    const addBindingButton = document.querySelector("#add-binding");
+    const bindingCreateHost = document.querySelector("#binding-create");
     const safetySummary = document.querySelector("#safety-summary");
     const localSummary = document.querySelector("#local-summary");
     const vendorAdapter = document.querySelector("#vendor-adapter");
@@ -11,6 +13,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         !bindingCount || !safetyPolicy || !localPipe) return;
 
     let deployment = null;
+    let equipment = null;
 
     function syncAdvancedEditor() {
         const editor = document.querySelector("#section-editor");
@@ -97,12 +100,118 @@ window.addEventListener("DOMContentLoaded", async () => {
         return host;
     }
 
+    function unboundObservations() {
+        const bound = new Set(
+            (deployment.observations ?? [])
+                .map(item => item.observationName));
+
+        return (equipment?.observations ?? [])
+            .map(item => item.name)
+            .filter(name => !bound.has(name))
+            .sort((a, b) => a.localeCompare(b));
+    }
+
+    function beginCreateBinding() {
+        bindingCreateHost.replaceChildren();
+
+        const available = unboundObservations();
+        if (!available.length) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "All Equipment observations are already bound.";
+            bindingCreateHost.append(empty);
+            return;
+        }
+
+        const form = document.createElement("form");
+        form.className = "binding-create-form";
+
+        const observation = document.createElement("select");
+        observation.setAttribute("aria-label", "Observation");
+
+        for (const name of available) {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            observation.append(option);
+        }
+
+        const signal = document.createElement("input");
+        signal.placeholder = "Signal ID";
+        signal.setAttribute("aria-label", "Signal ID");
+
+        const actions = document.createElement("div");
+        actions.className = "binding-create-actions";
+
+        const create = document.createElement("button");
+        create.type = "submit";
+        create.textContent = "Create Binding";
+        create.dataset.variant = "primary";
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener(
+            "click",
+            () => bindingCreateHost.replaceChildren());
+
+        actions.append(create, cancel);
+        form.append(observation, signal, actions);
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const signalId = signal.value.trim();
+            if (!signalId) {
+                showError(new Error("Signal ID is required."));
+                return;
+            }
+
+            const observationName = observation.value;
+
+            commitDeployment(draft => {
+                draft.observations.push({
+                    observationName,
+                    signalId,
+                    initialValue: false,
+                    initialQuality: "Good",
+                    initialCorrelationSequence: null,
+                });
+
+                draft.observations.sort(
+                    (a, b) =>
+                        a.observationName.localeCompare(
+                            b.observationName));
+            }).then(() => {
+                bindingCreateHost.replaceChildren();
+            }).catch(showError);
+        });
+
+        bindingCreateHost.append(form);
+        requestAnimationFrame(() => signal.focus());
+    }
+
+    async function removeBinding(binding) {
+        if (!window.confirm(
+            `Remove binding for '${binding.observationName}'?`)) {
+            return;
+        }
+
+        await commitDeployment(draft => {
+            draft.observations = draft.observations
+                .filter(
+                    item =>
+                        item.observationName !==
+                        binding.observationName);
+        });
+    }
+
     function renderMatrix() {
         matrix.replaceChildren();
 
         const header = document.createElement("div");
         header.className = "binding-row binding-header";
-        ["Observation", "Signal", "Initial", "Quality", "Correlation"]
+        ["Observation", "Signal", "Initial", "Quality", "Correlation", ""]
             .forEach(label => {
                 const cell = document.createElement("div");
                 cell.textContent = label;
@@ -162,7 +271,25 @@ window.addEventListener("DOMContentLoaded", async () => {
                 }),
                 true));
 
-            row.append(observation, signal, initial, quality, correlation);
+            const actions = document.createElement("div");
+            actions.className = "binding-actions";
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "binding-remove";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () =>
+                removeBinding(binding).catch(showError));
+
+            actions.append(remove);
+
+            row.append(
+                observation,
+                signal,
+                initial,
+                quality,
+                correlation,
+                actions);
             matrix.append(row);
         }
     }
@@ -506,8 +633,13 @@ window.addEventListener("DOMContentLoaded", async () => {
         renderLocal();
     }
 
+    addBindingButton.addEventListener("click", beginCreateBinding);
+
     try {
-        deployment = await ganglionRequest("/api/project/deployment");
+        [deployment, equipment] = await Promise.all([
+            ganglionRequest("/api/project/deployment"),
+            ganglionRequest("/api/project/equipment"),
+        ]);
 
         if (!deployment) {
             throw new Error("This project has no Deployment section.");
