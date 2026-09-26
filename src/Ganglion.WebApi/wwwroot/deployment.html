@@ -6,6 +6,7 @@
 <title>Deployment · Ganglion</title>
 <link rel="stylesheet" href="/css/ganglion.css">
 <script src="/js/app.js" defer></script>
+<script src="/js/deployment.js" defer></script>
 </head>
 <body data-api-endpoint="/api/project/deployment">
 <header>
@@ -18,18 +19,73 @@
 <a href="/live.html">Live</a>
 </nav>
 </header>
-<main>
+
+<main class="deployment-shell">
+<section class="page-heading">
+<div>
 <h1>Deployment</h1>
-<p class="muted">Existing M23 deployment configuration only. This page does not activate or deploy Equipment.</p>
+<p class="muted">Map Equipment observations to deployment signals, then inspect safety and local host context.</p>
+</div>
 <div class="toolbar">
-<button id="apply-section">Apply Section</button>
 <button data-action="save">Save Project</button>
 <button data-action="build">Build</button>
 <span>Revision <strong data-project-revision></strong></span>
 <span data-project-dirty></span>
 <span>Build <strong data-build-state></strong></span>
 </div>
+</section>
+
+<section class="deployment-overview">
+<div>
+<div class="eyebrow">Adapter</div>
+<strong id="vendor-adapter">—</strong>
+</div>
+<div>
+<div class="eyebrow">Bindings</div>
+<strong id="binding-count">0</strong>
+</div>
+<div>
+<div class="eyebrow">Safety policy</div>
+<strong id="safety-policy">—</strong>
+</div>
+<div>
+<div class="eyebrow">Local pipe</div>
+<strong id="local-pipe">—</strong>
+</div>
+</section>
+
+<section class="deployment-section">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Binding Matrix</div>
+<h2>Observation → Signal</h2>
+</div>
+</div>
+<div id="binding-matrix" class="binding-matrix" aria-live="polite"></div>
+</section>
+
+<section class="deployment-secondary-grid">
+<section class="deployment-section">
+<div class="eyebrow">Safety</div>
+<div id="safety-summary" class="semantic-summary"></div>
+</section>
+<section class="deployment-section">
+<div class="eyebrow">Local Host</div>
+<div id="local-summary" class="semantic-summary"></div>
+</section>
+</section>
+
+<details class="advanced-editor">
+<summary>Advanced JSON editor</summary>
+<p class="muted">Direct typed Deployment section editing for compatibility with the existing M24 engineering surface.</p>
+<div class="toolbar">
+<button id="apply-section">Apply Section</button>
+</div>
 <textarea id="section-editor" spellcheck="false"></textarea>
+</details>
+
 <p class="error" data-error></p>
 <script src="/js/editor.js" defer></script>
-</main></body></html>
+</main>
+</body>
+</html>
