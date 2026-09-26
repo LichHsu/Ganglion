@@ -666,7 +666,7 @@ public sealed class M24WebEngineeringTests
                      "analysis-causal-flow",
                      "appendRelation",
                      "kindEditor",
-                     "matchEditor",
+                     "relationEditorNode",
                      "constraintEditor",
                  })
         {
