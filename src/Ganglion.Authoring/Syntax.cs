@@ -145,6 +145,41 @@ public sealed record EquipmentOperationDeclarationSyntax(
     SourceSpan Span)
     : EquipmentDeclarationSyntax(Name, Span);
 
+
+public abstract record ProcedureStepSyntax(
+    SourceSpan Span);
+
+public sealed record ProcedureInvokeStepSyntax(
+    string OperationName,
+    SourceSpan Span)
+    : ProcedureStepSyntax(Span);
+
+public sealed record ProcedureAwaitStepSyntax(
+    string ConditionName,
+    SourceSpan Span)
+    : ProcedureStepSyntax(Span);
+
+public sealed record ProcedureAwaitWithinStepSyntax(
+    string MaxLogicalNanosecondsText,
+    string ConditionName,
+    SourceSpan Span)
+    : ProcedureStepSyntax(Span);
+
+public sealed record ProcedureCompleteStepSyntax(
+    SourceSpan Span)
+    : ProcedureStepSyntax(Span);
+
+public sealed record ProcedureFailStepSyntax(
+    string Reason,
+    SourceSpan Span)
+    : ProcedureStepSyntax(Span);
+
+public sealed record EquipmentProcedureDeclarationSyntax(
+    string Name,
+    IReadOnlyList<ProcedureStepSyntax> Steps,
+    SourceSpan Span)
+    : EquipmentDeclarationSyntax(Name, Span);
+
 public sealed record EquipmentSyntax(
     string Name,
     IReadOnlyList<EquipmentDeclarationSyntax> Declarations,
