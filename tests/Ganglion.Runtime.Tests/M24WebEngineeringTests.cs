@@ -648,6 +648,12 @@ public sealed class M24WebEngineeringTests
             deployment,
             StringComparison.Ordinal);
 
+
+        Assert.Contains(
+            "add-binding",
+            deployment,
+            StringComparison.Ordinal);
+
         Assert.Contains(
             "/js/deployment.js",
             deployment,
@@ -683,6 +689,22 @@ public sealed class M24WebEngineeringTests
             "renderSummaryValueEditor",
             deploymentScript,
             StringComparison.Ordinal);
+
+
+        foreach (var deploymentCrudContract in
+                 new[]
+                 {
+                     "unboundObservations",
+                     "beginCreateBinding",
+                     "removeBinding",
+                     "/api/project/equipment",
+                 })
+        {
+            Assert.Contains(
+                deploymentCrudContract,
+                deploymentScript,
+                StringComparison.Ordinal);
+        }
 
         foreach (var deploymentEditingContract in
                  new[]
