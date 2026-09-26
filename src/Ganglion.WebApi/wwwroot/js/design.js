@@ -1192,7 +1192,35 @@ window.addEventListener("DOMContentLoaded", async () => {
         render();
     }
 
+    function renderEquipmentName() {
+        equipmentName.replaceChildren();
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "heading-edit-trigger";
+        button.textContent = equipment.name;
+        button.title = "Edit Equipment name";
+
+        button.addEventListener("click", () => {
+            equipmentName.replaceChildren(
+                inlineTextEditor(
+                    equipment.name,
+                    value => {
+                        const name = String(value).trim();
+                        if (!name) throw new Error("Equipment name is required.");
+
+                        return commitEquipment(draft => {
+                            draft.name = name;
+                        });
+                    },
+                    renderEquipmentName));
+        });
+
+        equipmentName.append(button);
+    }
+
     function render() {
+        renderEquipmentName();
         renderCollection();
         renderFlow();
         renderSpatialView();
@@ -1206,7 +1234,6 @@ window.addEventListener("DOMContentLoaded", async () => {
 
     try {
         equipment = await ganglionRequest("/api/project/equipment");
-        equipmentName.textContent = equipment.name;
 
         const objects = allObjects();
         selectedKey = objects[0]?.key ?? null;

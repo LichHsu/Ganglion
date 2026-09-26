@@ -678,6 +678,12 @@ public sealed class M24WebEngineeringTests
         }
 
 
+
+        Assert.Contains(
+            "renderSummaryValueEditor",
+            deploymentScript,
+            StringComparison.Ordinal);
+
         foreach (var deploymentEditingContract in
                  new[]
                  {
