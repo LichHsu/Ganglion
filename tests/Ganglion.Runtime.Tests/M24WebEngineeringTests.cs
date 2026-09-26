@@ -709,6 +709,12 @@ public sealed class M24WebEngineeringTests
             analysis,
             StringComparison.Ordinal);
 
+
+        Assert.Contains(
+            "add-analysis-rule",
+            analysis,
+            StringComparison.Ordinal);
+
         Assert.Contains(
             "/js/analysis.js",
             analysis,
