@@ -15,18 +15,18 @@
 <a href="/">Home</a>
 <a href="/design.html">Design</a>
 <a href="/deployment.html">Deployment</a>
-<a href="/analysis.html">Analysis</a>
+<a href="/analysis.html" aria-current="page">Analysis</a>
 <a href="/live.html">Live</a>
 </nav>
 </header>
 
-<main class="analysis-shell">
+<main class="analysis-shell product-shell">
 <section class="page-heading">
 <div>
 <h1>Analysis</h1>
 <p class="muted">Inspect rule intent, causal structure, and constraints without reading raw JSON first.</p>
 </div>
-<div class="toolbar">
+<div class="toolbar page-actions">
 <button data-action="save">Save Project</button>
 <button data-action="build">Build</button>
 <span>Revision <strong data-project-revision></strong></span>
@@ -35,7 +35,7 @@
 </div>
 </section>
 
-<section class="analysis-overview">
+<section class="analysis-overview summary-strip">
 <div>
 <div class="eyebrow">Profile</div>
 <strong id="analysis-profile">—</strong>
@@ -50,7 +50,7 @@
 </div>
 </section>
 
-<section class="analysis-section">
+<section class="analysis-section semantic-section">
 <div class="workspace-heading">
 <div>
 <div class="eyebrow">Rule Blocks</div>
