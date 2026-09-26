@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-display: 1.75rem;
+  --text-heading: 1.125rem;
+  --text-body: .875rem;
+  --text-label: .75rem;
+  --text-mono: .8125rem;
+
+  --space-xs: .25rem;
+  --space-sm: .5rem;
+  --space-md: .75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-xxl: 2rem;
+  --space-xxxl: 3rem;
+
+  --radius-sm: .25rem;
+  --radius-md: .5rem;
+  --radius-lg: .75rem;
+  --radius-full: 9999px;
+
+  --canvas: #f7f8fa;
+  --surface: #ffffff;
+  --surface-subtle: #eff2f5;
+  --surface-active: #e7ecf2;
+  --text-primary: #18202a;
+  --text-secondary: #53606d;
+  --text-muted: #7b8794;
+  --border: #dce2e8;
+  --accent: #246bfd;
+  --accent-soft: #e8f0ff;
+
+  --state-good: #2e9b66;
+  --state-warning: #c98924;
+  --state-bad: #d15353;
+  --state-unknown: #7c8795;
+  --state-stale: #8a6fb3;
+  --state-info: #357ccb;
+  --state-denied: #c95050;
+
+  --shadow-popover: 0 .5rem 1.5rem rgb(24 32 42 / .14);
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --ease-standard: cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #111419;
+    --surface: #171b21;
+    --surface-subtle: #1e242c;
+    --surface-active: #262e38;
+    --text-primary: #f0f3f6;
+    --text-secondary: #b4bec8;
+    --text-muted: #7f8a96;
+    --border: #2e3742;
+    --accent: #78a8ff;
+    --accent-soft: #1a315c;
+    --shadow-popover: 0 .75rem 2rem rgb(0 0 0 / .35);
+  }
+}
