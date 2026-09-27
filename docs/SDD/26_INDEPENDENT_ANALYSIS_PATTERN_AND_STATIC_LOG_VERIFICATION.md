@@ -116,6 +116,12 @@ Neither M19 project may depend on:
 
 No existing runtime-side project gains a dependency on Ganglion.Analysis or Ganglion.LogVerifier.
 
+### 4.1 M26 additive offline-analysis dependency note
+
+M26 broadens `Ganglion.Analysis` into the owner of offline read-only engineering analysis and may add a direct dependency on `Ganglion.Authoring` for canonical source/Project syntax models.
+
+This is an additive offline dependency only. It does not alter the M19 analysis-pattern compiler semantics, `.gngp` format, LogVerifier dependency direction, or the black-box rule above. Runtime/Hosting/Control/Safety/Hardware/Production/LocalCore/Vendor projects still MUST NOT gain a dependency on `Ganglion.Analysis`, and `Ganglion.Analysis` still MUST NOT participate in NCS execution.
+
 ## 5. Versions
 
 M19 introduces:
