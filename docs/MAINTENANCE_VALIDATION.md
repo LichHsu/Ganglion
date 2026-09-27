@@ -196,3 +196,19 @@ Validation requires:
 - Runtime SemanticVersion 0.4 and all existing Safety/recovery/checkpoint/log contracts to remain unchanged.
 
 The existing cross-run determinism and performance workloads remain unchanged. Their M24 PR runs are regression evidence that the new application/presentation layer did not alter the execution substrate.
+
+## M25 Procedure recovery closure validation
+
+M25 completion extends the existing recovery evidence without defining a second recovery mechanism.
+
+Validation requires:
+
+- Procedure runtime checkpoints to preserve activated Procedure occurrence identity, current step, logical wait deadline, last OperationInvocationId, state, and terminal result;
+- restore to validate Procedure checkpoint state against the exact active artifact before reconciliation can complete;
+- recovery ambiguity to retain the restored Procedure step unchanged, enter fail-stop lifecycle state, and reject further Procedure progression;
+- malformed or internally inconsistent Procedure checkpoint state to be rejected before reconciliation or external dispatch;
+- a crash after Procedure Operation admission and external dispatch but before a newer durable receipt to replay the same deterministic ActionIntentId through DispatchOrRecover and never create a second external execution;
+- checkpoints without Procedure state to retain frozen v1 recovery bytes and version compatibility;
+- Runtime SemanticVersion 0.4, RecoveryContractVersion 1, RecoveryCheckpointFormatVersion 1, RuntimeSessionContractVersion 1, and immutable execution-log schema to remain unchanged.
+
+Cross-run determinism and performance characterization remain observational regression gates. M25 adds no workload-dependent semantic behavior.

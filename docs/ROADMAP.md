@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M25 Procedure Semantic Slice ACTIVE; deployment/hardware remains PAUSED
+## Current planning status — M25 Procedure Semantic Slice COMPLETE; deployment/hardware remains PAUSED
 
-**Status:** M24 Local Web Engineering Surface is complete. M25 Procedure Semantic Slice is the active promoted milestone under `docs/SDD/32_PROCEDURE_SEMANTIC_SLICE.md` and `docs/M25_ACCEPTANCE.md`. Deployment/hardware work remains PAUSED.
+**Status:** M25 Procedure Semantic Slice is complete. No later feature milestone is currently promoted; the repository returns to maintenance-by-default. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -21,11 +21,11 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance, evidence-preserving validation, and the explicitly promoted pure-software M25 Procedure Semantic Slice. Other new feature work still requires a separately promoted specification/acceptance cycle.
+Work that remains active during this hold is maintenance and evidence-preserving validation. Any new feature work requires a separately promoted specification/acceptance cycle.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
-## M25 — Procedure Semantic Slice — Active
+## M25 — Procedure Semantic Slice — Complete
 
 Detailed design: `docs/SDD/32_PROCEDURE_SEMANTIC_SLICE.md`  
 Acceptance gate: `docs/M25_ACCEPTANCE.md`  
@@ -41,7 +41,7 @@ Architecture decision: `docs/ADR/ADR-031-procedure-semantic-slice.md`
 - Keep Runtime SemanticVersion at `0.4` unless a separately governed semantic change is proven necessary.
 - Do not add branching, loops, parallelism, retry, compensation, Job/ProductParameterSet, Alarm, Jog, real hardware, remote management, or owner mobility.
 
-Exit: M25-A through M25-AH pass with full M1-M24 regression green.
+Exit: M25-A through M25-AH pass with full M1-M24 regression green. Final evidence: `docs/M25_FINAL_ACCEPTANCE_EVIDENCE.md`.
 
 
 ## M0 — Specification freeze

@@ -1,6 +1,6 @@
 # Procedure Semantic Slice — M25
 
-**Status:** Proposed / implementation gate  
+**Status:** Implemented normative design — M25 Complete  
 **Date:** 2026-09-27  
 **Runtime SemanticVersion:** remains `0.4`  
 **Acceptance gate:** `docs/M25_ACCEPTANCE.md`  
