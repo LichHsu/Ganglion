@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using Ganglion.Analysis;
 using Ganglion.Core;
 using Ganglion.LogSchema;
@@ -8,11 +6,6 @@ namespace Ganglion.LogVerifier;
 
 public static partial class StaticLogVerifier
 {
-    private static readonly UTF8Encoding StrictUtf8 =
-        new(
-            encoderShouldEmitUTF8Identifier: false,
-            throwOnInvalidBytes: true);
-
     public static LogVerificationResult Verify(
         ReadOnlySpan<byte> logBytes,
         ReadOnlySpan<byte> patternBytes)
@@ -38,51 +31,27 @@ public static partial class StaticLogVerifier
                 "InvalidPatternArtifact");
         }
 
+        var log =
+            CanonicalExecutionLogPipeline.Read(
+                logBytes);
+
+        if (log.IntegrityStatus !=
+            VerificationStatus.Pass)
+        {
+            return Build(
+                pattern,
+                log.Records,
+                log.Findings,
+                log.IntegrityStatus,
+                VerificationStatus.NotEvaluated,
+                VerificationStatus.NotEvaluated);
+        }
+
         var findings =
             new List<LogVerificationFinding>();
 
-        var records =
-            ParseLog(
-                logBytes,
-                findings);
-
-        if (findings.Count != 0)
-        {
-            return Build(
-                pattern,
-                records,
-                findings,
-                VerificationStatus.Fail,
-                VerificationStatus.NotEvaluated,
-                VerificationStatus.NotEvaluated);
-        }
-
-        var chain =
-            ExecutionLogCanonical.ValidateChain(
-                records);
-
-        if (!chain.IsValid)
-        {
-            findings.Add(
-                new LogVerificationFinding(
-                    VerificationCategory.Integrity,
-                    "hash-chain",
-                    LogVerificationCodes.InvalidHashChain,
-                    chain.FailedSequence,
-                    null,
-                    "InvalidHashChain"));
-
-            return Build(
-                pattern,
-                records,
-                findings,
-                VerificationStatus.Fail,
-                VerificationStatus.NotEvaluated,
-                VerificationStatus.NotEvaluated);
-        }
-
         EvaluateGeneric(
-            records,
+            log.Records,
             pattern,
             findings);
 
@@ -98,7 +67,7 @@ public static partial class StaticLogVerifier
             VerificationStatus.Pass)
         {
             EvaluatePatterns(
-                records,
+                log.Records,
                 pattern,
                 findings);
         }
@@ -116,110 +85,11 @@ public static partial class StaticLogVerifier
 
         return Build(
             pattern,
-            records,
+            log.Records,
             findings,
             VerificationStatus.Pass,
             genericStatus,
             patternStatus);
-    }
-
-    private static ExecutionLogRecord[] ParseLog(
-        ReadOnlySpan<byte> logBytes,
-        ICollection<LogVerificationFinding> findings)
-    {
-        string text;
-
-        try
-        {
-            text =
-                StrictUtf8.GetString(
-                    logBytes);
-        }
-        catch (DecoderFallbackException)
-        {
-            findings.Add(
-                new LogVerificationFinding(
-                    VerificationCategory.Integrity,
-                    "utf8",
-                    LogVerificationCodes.InvalidUtf8,
-                    null,
-                    null,
-                    "InvalidUtf8"));
-
-            return [];
-        }
-
-        if (text.Length == 0 ||
-            !text.EndsWith(
-                "\n",
-                StringComparison.Ordinal) ||
-            text.Contains(
-                "\r",
-                StringComparison.Ordinal))
-        {
-            findings.Add(
-                new LogVerificationFinding(
-                    VerificationCategory.Integrity,
-                    "canonical-lines",
-                    LogVerificationCodes.NonCanonicalLog,
-                    null,
-                    null,
-                    "InvalidLineTermination"));
-
-            return [];
-        }
-
-        var lines =
-            text.Split(
-                '\n',
-                StringSplitOptions.RemoveEmptyEntries);
-
-        var records =
-            new List<ExecutionLogRecord>(
-                lines.Length);
-
-        for (var index = 0;
-             index < lines.Length;
-             index++)
-        {
-            try
-            {
-                var record =
-                    ExecutionLogCanonical.Deserialize(
-                        lines[index]);
-
-                var canonical =
-                    ExecutionLogCanonical.Serialize(
-                        record);
-
-                if (!string.Equals(
-                        canonical,
-                        lines[index],
-                        StringComparison.Ordinal))
-                {
-                    throw new InvalidOperationException();
-                }
-
-                records.Add(
-                    record);
-            }
-            catch
-            {
-                findings.Add(
-                    new LogVerificationFinding(
-                        VerificationCategory.Integrity,
-                        "canonical-lines",
-                        LogVerificationCodes.NonCanonicalLog,
-                        checked(
-                            (ulong)index + 1),
-                        null,
-                        "InvalidCanonicalRecord"));
-
-                return [];
-            }
-        }
-
-        return records.ToArray();
     }
 
     private static bool ValidTransition(

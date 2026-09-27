@@ -1021,6 +1021,175 @@ public sealed class StaticLogVerifierTests
             GanglionReleaseInfo.ReleaseVersion);
     }
 
+    [Fact]
+    public void M27Pipeline_ValidVerificationReportRemainsContractIdentical()
+    {
+        var target =
+            CompileTarget(
+                "M27PipelineValid");
+
+        var pattern =
+            CompilePattern(
+                target,
+                NoFaultSource());
+
+        var log =
+            BasicLog(
+                target);
+
+        var result =
+            StaticLogVerifier.Verify(
+                log,
+                AnalysisPatternArtifactSerializer
+                    .SerializeUtf8(
+                        pattern));
+
+        Assert.True(
+            result.IsValid);
+        Assert.Equal(
+            VerificationStatus.Pass,
+            result.IntegrityStatus);
+        Assert.Equal(
+            VerificationStatus.Pass,
+            result.GenericStatus);
+        Assert.Equal(
+            VerificationStatus.Pass,
+            result.PatternStatus);
+        Assert.Empty(
+            result.Findings);
+
+        var lines =
+            Encoding.UTF8.GetString(
+                    log)
+                .Split(
+                    '\n',
+                    StringSplitOptions.RemoveEmptyEntries);
+
+        var last =
+            ExecutionLogCanonical.Deserialize(
+                lines[^1]);
+
+        Assert.Equal(
+            last.RecordHash,
+            result.LogRootHash);
+        Assert.Equal(
+            pattern.PatternArtifactVersion,
+            result.PatternArtifactVersion);
+        Assert.Equal(
+            target.Digest,
+            result.TargetArtifactFileDigest);
+
+        using var json =
+            JsonDocument.Parse(
+                LogVerificationReportSerializer
+                    .Serialize(
+                        result));
+
+        Assert.Equal(
+            new[]
+            {
+                "isValid",
+                "logRootHash",
+                "patternArtifactVersion",
+                "targetArtifactFileDigest",
+                "integrityStatus",
+                "genericStatus",
+                "patternStatus",
+                "findings",
+            },
+            json.RootElement
+                .EnumerateObject()
+                .Select(
+                    static property =>
+                        property.Name)
+                .ToArray());
+    }
+
+    [Fact]
+    public void M27Pipeline_IntegrityFailurePreservesExistingFindingSemantics()
+    {
+        var target =
+            CompileTarget(
+                "M27PipelineIntegrity");
+
+        var pattern =
+            CompilePattern(
+                target,
+                NoFaultSource());
+
+        var log =
+            BasicLog(
+                target);
+
+        var nonCanonical =
+            log[..^1];
+
+        var result =
+            StaticLogVerifier.Verify(
+                nonCanonical,
+                AnalysisPatternArtifactSerializer
+                    .SerializeUtf8(
+                        pattern));
+
+        Assert.False(
+            result.IsValid);
+        Assert.Equal(
+            VerificationStatus.Fail,
+            result.IntegrityStatus);
+        Assert.Equal(
+            VerificationStatus.NotEvaluated,
+            result.GenericStatus);
+        Assert.Equal(
+            VerificationStatus.NotEvaluated,
+            result.PatternStatus);
+        Assert.Null(
+            result.LogRootHash);
+
+        var finding =
+            Assert.Single(
+                result.Findings);
+
+        Assert.Equal(
+            VerificationCategory.Integrity,
+            finding.Category);
+        Assert.Equal(
+            "canonical-lines",
+            finding.RuleId);
+        Assert.Equal(
+            LogVerificationCodes.NonCanonicalLog,
+            finding.Code);
+        Assert.Null(
+            finding.RecordSequence);
+        Assert.Null(
+            finding.RelatedRecordSequence);
+        Assert.Equal(
+            "InvalidLineTermination",
+            finding.MessageKey);
+    }
+
+    [Fact]
+    public void M27Pipeline_SharedParserRemainsInternalAndContractNeutral()
+    {
+        var pipeline =
+            typeof(StaticLogVerifier)
+                .Assembly
+                .GetType(
+                    "Ganglion.LogVerifier.CanonicalExecutionLogPipeline",
+                    throwOnError: true)!;
+
+        Assert.False(
+            pipeline.IsPublic);
+        Assert.False(
+            pipeline.IsNestedPublic);
+
+        Assert.Equal(
+            "1",
+            LogVerifierContract.Version);
+        Assert.Equal(
+            1,
+            ExecutionLogSchema.Version);
+    }
+
     private static TargetArtifact CompileTarget(
         string module)
     {
