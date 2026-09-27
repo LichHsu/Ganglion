@@ -233,8 +233,9 @@ public static class DeploymentArtifactInspector
         }
 
         var expectedAuthoringLanguageVersion =
-            artifact.SchemaVersion ==
-            CanonicalArtifactSerializer.EquipmentSchemaVersion
+            artifact.SchemaVersion is
+                (CanonicalArtifactSerializer.EquipmentSchemaVersion or
+                 CanonicalArtifactSerializer.ProcedureSchemaVersion)
                 ? GanglionCompiler.EquipmentAuthoringLanguageVersion
                 : GanglionCompiler.AuthoringLanguageVersion;
 
