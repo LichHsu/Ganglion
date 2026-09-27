@@ -56,8 +56,8 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M26 are completed post-v1 extensions; M27 is the active offline evidence-reconciliation extension.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M27 are completed post-v1 extensions; no later feature milestone is currently promoted.
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22-M26 are complete. M25 is owned by `32_PROCEDURE_SEMANTIC_SLICE.md`, `../M25_ACCEPTANCE.md`, and `../M25_FINAL_ACCEPTANCE_EVIDENCE.md`. M26 Capability Usage Profile is owned by `33_CAPABILITY_USAGE_PROFILE.md`, `../M26_ACCEPTANCE.md`, and `../M26_FINAL_ACCEPTANCE_EVIDENCE.md`. M27 is active under `34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md` and `../M27_ACCEPTANCE.md`; Runtime SemanticVersion 0.4, ExecutionLog schema 1, and existing Safety/recovery authority remain unchanged.
+M22-M27 are complete. M25 is owned by `32_PROCEDURE_SEMANTIC_SLICE.md`, `../M25_ACCEPTANCE.md`, and `../M25_FINAL_ACCEPTANCE_EVIDENCE.md`. M26 Capability Usage Profile is owned by `33_CAPABILITY_USAGE_PROFILE.md`, `../M26_ACCEPTANCE.md`, and `../M26_FINAL_ACCEPTANCE_EVIDENCE.md`. M27 Design–Execution Evidence Reconciliation is complete under `34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`, `../M27_ACCEPTANCE.md`, and `../M27_FINAL_ACCEPTANCE_EVIDENCE.md`; Runtime SemanticVersion 0.4, ExecutionLog schema 1, and existing Safety/recovery authority remain unchanged.
