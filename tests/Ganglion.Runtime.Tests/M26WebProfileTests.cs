@@ -376,6 +376,18 @@ public sealed class M26WebProfileTests : IDisposable
             script,
             StringComparison.Ordinal);
         Assert.Contains(
+            "profile-relationship-view",
+            profile,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "profile-relationship-edge",
+            script,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "document.createElement(\"details\")",
+            script,
+            StringComparison.Ordinal);
+        Assert.Contains(
             "report.metrics",
             script,
             StringComparison.Ordinal);
