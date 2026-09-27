@@ -64,6 +64,44 @@ public static partial class CapabilityUsageAnalyzer
             CreateOccurrenceMap(
                 CapabilityInputKind.EquipmentV2);
 
+        CollectEquipmentOccurrences(
+            equipment,
+            occurrences);
+
+        var artifact =
+            compiled.Artifact;
+
+        var equipmentDefinitionVersion =
+            artifact.EquipmentDefinitionVersion?.Value ??
+            throw new InvalidOperationException(
+                "Successful Equipment v2 compilation must provide EquipmentDefinitionVersion.");
+
+        var report =
+            CapabilityUsageReport.Create(
+                CapabilityCatalogV1.Current,
+                CapabilityInputKind.EquipmentV2,
+                artifact.ArtifactVersion.Value,
+                artifact.Network.Version.Value,
+                equipmentDefinitionVersion,
+                BuildAssessments(
+                    CapabilityInputKind.EquipmentV2,
+                    occurrences),
+                BuildEquipmentEntities(
+                    equipment),
+                BuildEquipmentRelationships(
+                    equipment),
+                BuildEquipmentMetrics(
+                    equipment));
+
+        return new CapabilityUsageAnalysisResult(
+            compiled.Diagnostics,
+            report);
+    }
+
+    private static void CollectEquipmentOccurrences(
+        EquipmentSyntax equipment,
+        IDictionary<string, List<string>> occurrences)
+    {
         foreach (var declaration in
                  equipment.Declarations)
         {
@@ -140,35 +178,6 @@ public static partial class CapabilityUsageAnalyzer
                         $"Unsupported Equipment v2 declaration type '{declaration.GetType().Name}'.");
             }
         }
-
-        var artifact =
-            compiled.Artifact;
-
-        var equipmentDefinitionVersion =
-            artifact.EquipmentDefinitionVersion?.Value ??
-            throw new InvalidOperationException(
-                "Successful Equipment v2 compilation must provide EquipmentDefinitionVersion.");
-
-        var report =
-            CapabilityUsageReport.Create(
-                CapabilityCatalogV1.Current,
-                CapabilityInputKind.EquipmentV2,
-                artifact.ArtifactVersion.Value,
-                artifact.Network.Version.Value,
-                equipmentDefinitionVersion,
-                BuildAssessments(
-                    CapabilityInputKind.EquipmentV2,
-                    occurrences),
-                BuildEquipmentEntities(
-                    equipment),
-                BuildEquipmentRelationships(
-                    equipment),
-                BuildEquipmentMetrics(
-                    equipment));
-
-        return new CapabilityUsageAnalysisResult(
-            compiled.Diagnostics,
-            report);
     }
 
     private static Dictionary<string, List<string>> CreateOccurrenceMap(
