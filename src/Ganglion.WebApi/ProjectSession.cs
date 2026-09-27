@@ -1,4 +1,5 @@
 using System.Text;
+using Ganglion.Analysis;
 using Ganglion.Authoring;
 using Ganglion.Cli;
 
@@ -139,6 +140,84 @@ public sealed class ProjectSession
         {
             return ProjectDtoMapper.Analysis(
                 project.Analysis);
+        }
+    }
+
+    public ProjectCapabilitiesDto Capabilities()
+    {
+        lock (gate)
+        {
+            var status =
+                StatusCore();
+
+            if (!status.Valid)
+            {
+                return new ProjectCapabilitiesDto(
+                    revision,
+                    false,
+                    status.Diagnostics,
+                    null);
+            }
+
+            var canonical =
+                CanonicalizeStructure(
+                    project,
+                    Path);
+
+            var source =
+                new SourceText(
+                    Path,
+                    canonical);
+
+            var generated =
+                GanglionProjectGenerator.Generate(
+                    source);
+
+            AnalysisPatternArtifact? pattern =
+                null;
+
+            if (project.Analysis is not null)
+            {
+                var patternFile =
+                    generated.Files.Single(
+                        static file =>
+                            file.FileName.EndsWith(
+                                ".gngp",
+                                StringComparison.Ordinal));
+
+                pattern =
+                    AnalysisPatternArtifactSerializer.Load(
+                        StrictUtf8.GetBytes(
+                            patternFile.Content));
+            }
+
+            var result =
+                CapabilityUsageAnalyzer
+                    .AnalyzeValidatedProjectV1(
+                        new ValidatedProjectCapabilityInput(
+                            project,
+                            generated.Artifact,
+                            pattern));
+
+            var diagnostics =
+                result.Diagnostics
+                    .Select(
+                        static diagnostic =>
+                            new ProjectDiagnosticDto(
+                                diagnostic.Code,
+                                diagnostic.Severity.ToString(),
+                                diagnostic.Message,
+                                diagnostic.Span.Start,
+                                diagnostic.Span.Length))
+                    .ToArray();
+
+            return new ProjectCapabilitiesDto(
+                revision,
+                result.Success,
+                diagnostics,
+                result.Success
+                    ? result.Report
+                    : null);
         }
     }
 
