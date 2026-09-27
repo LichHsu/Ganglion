@@ -10,7 +10,7 @@
 - **M27-C** — the generated Project Analysis Pattern is the exact M19 pattern over the current canonical target artifact; M27 does not invent a second target-binding mechanism.
 - **M27-D** — execution-log parsing, UTF-8/canonical-line validation, hash-chain validation, generic conformance, target-artifact validation, and pattern evaluation reuse M19 StaticLogVerifier authority.
 - **M27-E** — verifier/reconciler internals share one canonical parsed-record pipeline; M27 does not duplicate the log parser or verifier algorithms.
-- **M27-F** — an authoritative reconciliation report is emitted only when M26 ArtifactVersion/NetworkVersion, generated target artifact/pattern identity, and log ArtifactActivated identity agree.
+- **M27-F** — an authoritative reconciliation report is emitted only when immutable-log IntegrityStatus is Pass and M26 ArtifactVersion/NetworkVersion, generated target artifact/pattern identity, and log ArtifactActivated identity agree exactly.
 - **M27-G** — artifact identity mismatch never falls back to names, payloads, resources, paths, timestamps, or heuristic similarity.
 - **M27-H** — M27 introduces DesignExecutionEvidenceReportContractVersion 1 as an independent offline report contract.
 - **M27-I** — Runtime SemanticVersion remains `0.4`, ExecutionLogSchemaVersion remains `1`, LogVerifierContractVersion remains `1`, Analysis Pattern versions remain `1`, and compiled artifact schemas remain 2/3/4.
@@ -22,7 +22,7 @@
 - **M27-O** — Operation reconciliation does not reinterpret arbitration, Safety, dispatch, or outcome status; it reports existing immutable facts and record locations.
 - **M27-P** — an Operation with no matching ActionIntentProduced is NotObservedInEvidence, not unused, unreachable, untested, failed, or never executed.
 - **M27-Q** — AnalysisRule evidence uses exact M19 RuleId identity.
-- **M27-R** — when M19 PatternStatus is NotEvaluated, each Project Analysis rule is NotEvaluated.
+- **M27-R** — when M19 PatternStatus is NotEvaluated, including GenericStatus failures with intact log integrity/target identity, each Project Analysis rule is NotEvaluated while direct immutable Observation/Operation evidence may still be reported.
 - **M27-S** — otherwise a rule with exact M19 Pattern findings is Fail, and a rule with no Pattern finding is Pass; M27 runs no second rule engine.
 - **M27-T** — M27 carries through existing M19 finding record sequences without inventing synthetic violating records.
 - **M27-U** — EvidenceAvailability and ObservationState are separate dimensions; Observed requires Complete evidence plus direct records, NotObservedInEvidence requires Complete evidence plus zero direct records, and Unavailable requires Undetermined.
@@ -34,8 +34,8 @@
 - **M27-AA** — byte-identical Project/log evidence produces byte-identical canonical JSON across repeated runs and culture/timezone differences.
 - **M27-AB** — text output is deterministic and clearly distinguishes Observed, NotObservedInEvidence, Undetermined, Pass, Fail, and NotEvaluated without assigning severity to NotObservedInEvidence.
 - **M27-AC** — `ganglion evidence <project.ganglion> --log <execution.gnglog> [--format text|json]` is read-only, writes no generated/report files, performs no activation/LocalCore call, and rejects unsupported output/report options.
-- **M27-AD** — invalid Project, absent Analysis section, malformed/noncanonical log, invalid hash chain, or identity mismatch produces no authoritative DesignExecutionEvidenceReport.
-- **M27-AE** — successful CLI reconciliation is not converted into a coverage gate; Observed/NotObserved counts and M19 pattern PASS/FAIL content do not create a new M27 quality score or recommendation.
+- **M27-AD** — invalid Project, absent Analysis section, malformed/noncanonical log, invalid hash chain/IntegrityStatus failure, or exact target identity mismatch produces no authoritative DesignExecutionEvidenceReport; unrelated GenericStatus or PatternStatus failures remain report data.
+- **M27-AE** — successful CLI reconciliation is not converted into a conformance/coverage gate; once canonical integrity and exact target identity permit a report, Observed/NotObserved counts plus M19 Generic/Pattern Pass/Fail/NotEvaluated content do not change M27 success or create a quality score/recommendation.
 - **M27-AF** — no WebApi/UI surface is required in v1; browser code remains unchanged by the milestone unless a later reviewed slice explicitly promotes it.
 - **M27-AG** — M27 adds no Runtime/Hosting/Control/Safety/Hardware/Production/LocalCore/LocalHost/Vendor execution dependency or callback to evidence analysis.
 - **M27-AH** — no ExecutionLog record type/schema change is introduced.
