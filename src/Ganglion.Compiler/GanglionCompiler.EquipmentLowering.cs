@@ -40,18 +40,40 @@ public static partial class GanglionCompiler
                 executable.Network?.Version);
         }
 
+        var hasProcedures =
+            executable.Procedures is { Count: > 0 };
+
+        var schemaVersion =
+            hasProcedures
+                ? CanonicalArtifactSerializer.ProcedureSchemaVersion
+                : CanonicalArtifactSerializer.EquipmentSchemaVersion;
+
         var artifactVersion =
-            CanonicalHashing.ComputeEquipmentArtifactVersion(
-                EquipmentAuthoringLanguageVersion,
-                EquipmentCompilerVersion,
-                compilation.Options.StandardLibraryVersion,
-                compilation.Options.RuntimeSemanticVersion,
-                executable.DefinitionVersion!.Value,
-                executable.Definition!,
-                executable.Projection!,
-                executable.Network!,
-                executable.SensoryBindings,
-                executable.ActionBindings);
+            hasProcedures
+                ? CanonicalHashing
+                    .ComputeProcedureEquipmentArtifactVersion(
+                        EquipmentAuthoringLanguageVersion,
+                        EquipmentCompilerVersion,
+                        compilation.Options.StandardLibraryVersion,
+                        compilation.Options.RuntimeSemanticVersion,
+                        executable.DefinitionVersion!.Value,
+                        executable.Definition!,
+                        executable.Projection!,
+                        executable.Procedures!,
+                        executable.Network!,
+                        executable.SensoryBindings,
+                        executable.ActionBindings)
+                : CanonicalHashing.ComputeEquipmentArtifactVersion(
+                    EquipmentAuthoringLanguageVersion,
+                    EquipmentCompilerVersion,
+                    compilation.Options.StandardLibraryVersion,
+                    compilation.Options.RuntimeSemanticVersion,
+                    executable.DefinitionVersion!.Value,
+                    executable.Definition!,
+                    executable.Projection!,
+                    executable.Network!,
+                    executable.SensoryBindings,
+                    executable.ActionBindings);
 
         var artifact =
             new CompiledGanglionArtifact(
@@ -64,10 +86,13 @@ public static partial class GanglionCompiler
                 executable.SensoryBindings,
                 executable.ActionBindings,
                 [],
-                CanonicalArtifactSerializer.EquipmentSchemaVersion,
+                schemaVersion,
                 executable.Definition,
                 executable.DefinitionVersion,
-                executable.Projection);
+                executable.Projection,
+                hasProcedures
+                    ? executable.Procedures
+                    : null);
 
         return new CompilationResult(
             executable.Diagnostics,
