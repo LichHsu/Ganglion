@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M24 complete  
-**Lifecycle state:** Maintenance by default; no post-M24 milestone currently promoted  
-**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M24 are completed post-v1 extensions.
+**Status:** M0-M25 complete; M26 active  
+**Lifecycle state:** M26 Capability Usage Profile is the active promoted pure-software milestone; maintenance-by-default outside M26  
+**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M25 are completed post-v1 extensions.
 
-Ganglion's implemented lifecycle is complete through M24. M24 closed under `docs/SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md` and `docs/M24_ACCEPTANCE.md`, with final evidence in `docs/M24_FINAL_ACCEPTANCE_EVIDENCE.md`; the repository has returned to maintenance-by-default and deployment/hardware work remains paused.
+Ganglion's implemented lifecycle is complete through M25. M25 closed under `docs/SDD/32_PROCEDURE_SEMANTIC_SLICE.md` and `docs/M25_ACCEPTANCE.md`, with final evidence in `docs/M25_FINAL_ACCEPTANCE_EVIDENCE.md`. M26 Capability Usage Profile is now the explicitly promoted pure-software implementation milestone; work outside that scope remains maintenance-by-default and deployment/hardware work remains paused.
 
 ## Lifecycle summary
 
@@ -19,7 +19,7 @@ Ganglion's implemented lifecycle is complete through M24. M24 closed under `docs
 | Equipment semantic evolution | M21 | Equipment-first Authoring v2, canonical semantics, deterministic lowering/projection, schema-3 artifacts, leaf Operation admission, live correspondence, and Safety-gated vertical slice complete |
 | Equipment usability pilot | M22 | Bounded CLI/LocalCore Owner-Client placement/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot complete; M22-A through M22-BJ PASS |
 | Equipment project document | M23 | Single-file `.ganglion` Equipment Project Document, deterministic `project-build`, Virtual Vendor deployment projection, embedded Analysis Source v1 projection, and Stocker control/recovery validation complete; M23-A through M23-AH PASS |
-| Local web engineering surface | M24 | Loopback-only ASP.NET Core WebApi, canonical Project editing/session/build APIs, static multi-page browser UI, and LocalCore Client live surface complete; M24-A through M24-AD PASS |
+| Local web engineering surface | M24 | Loopback-only ASP.NET Core WebApi, canonical Project editing/session/build APIs, static multi-page browser UI, and LocalCore Client live surface complete; M24-A through M24-AD PASS |\n| Procedure semantic slice | M25 | Bounded deterministic Procedure definition/instance/invocation semantics, logical await progression, and restart-safe recovery integration complete; M25-A through M25-AH PASS |\n| Capability usage introspection | M26 | Active specification/implementation gate for deterministic read-only Capability Usage Profile over existing .ganglion semantics; no Runtime/Safety authority change |
 
 ## M19 closure gate
 
@@ -38,7 +38,7 @@ At lifecycle closure, CI on the M19 completion commit passes 298 tests with zero
 
 ## Frozen compatibility boundary
 
-The Ganglion v1.0.0 baseline remains the M1-M16 compatibility matrix. M17-M20 add post-v1 composition/control surfaces without redefining that frozen baseline. M21-M24 add Equipment semantics, usability, the single-file Project authoring/build surface, and the local web engineering surface while preserving the historical v1.0.0 matrix and Runtime SemanticVersion 0.4.
+The Ganglion v1.0.0 baseline remains the M1-M16 compatibility matrix. M17-M20 add post-v1 composition/control surfaces without redefining that frozen baseline. M21-M25 add Equipment semantics, usability, the single-file Project authoring/build surface, the local web engineering surface, and bounded Procedure semantics while preserving the historical v1.0.0 matrix and Runtime SemanticVersion 0.4. M26 is an offline/read-only analysis extension and does not alter that matrix.
 
 The following rules remain authoritative:
 
@@ -50,7 +50,7 @@ The following rules remain authoritative:
 
 ## Maintenance mode
 
-With no post-M24 milestone currently promoted, ordinary work is limited to:
+While M26 is active, work outside the owning M26 SDD/acceptance scope remains maintenance-by-default and is limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;
@@ -58,9 +58,9 @@ With no post-M24 milestone currently promoted, ordinary work is limited to:
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit milestone beyond completed M24. Any future feature expansion requires a separately promoted owning SDD and acceptance contract.
+There is no implicit milestone beyond active M26. Any additional feature expansion requires a separately promoted owning SDD and acceptance contract.
 
-Any additional feature milestone or expansion beyond completed M24 must first commit:
+Any additional feature milestone or expansion beyond M26 must first commit:
 
 1. a detailed owning SDD;
 2. an explicit acceptance contract;
@@ -84,7 +84,7 @@ The following remain deferred after M24:
 - functional-safety certification;
 - online learning, stochastic firing, adaptive parameters, and live topology mutation.
 
-These are not unfinished M19/M20/M21/M22/M23/M24 work. They require a separate future specification cycle if deliberately reopened.
+These are not unfinished M19-M26 work. They require a separate future specification cycle if deliberately reopened.
 
 ## Closure definition
 
