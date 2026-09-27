@@ -329,6 +329,64 @@ public sealed class GanglionProductionHost
             result);
     }
 
+    public ProcedureInstanceSnapshot StartProcedure(
+        ProcedureDefinitionId procedureId,
+        ulong activationSequence)
+    {
+        RequireState(
+            ProductionHostState.Ready);
+
+        var snapshot =
+            controlSession!.StartProcedure(
+                procedureId,
+                activationSequence);
+
+        if (!PersistCheckpoint())
+        {
+            throw new InvalidOperationException(
+                "Production checkpoint persistence failed.");
+        }
+
+        return snapshot;
+    }
+
+    public ProcedureInstanceSnapshot DescribeProcedure(
+        ProcedureInstanceId instanceId)
+    {
+        RequireState(
+            ProductionHostState.Ready);
+
+        return controlSession!.DescribeProcedure(
+            instanceId);
+    }
+
+    public ProcedureAdvanceResult AdvanceProcedure(
+        ProcedureInstanceId instanceId,
+        NcsTime logicalTimestamp,
+        IReadOnlyDictionary<
+            ConditionId,
+            ProcedureConditionState>? conditionStates = null,
+        ulong? correlationSequence = null)
+    {
+        RequireState(
+            ProductionHostState.Ready);
+
+        var result =
+            controlSession!.AdvanceProcedure(
+                instanceId,
+                logicalTimestamp,
+                conditionStates,
+                correlationSequence);
+
+        if (!PersistCheckpoint())
+        {
+            throw new InvalidOperationException(
+                "Production checkpoint persistence failed.");
+        }
+
+        return result;
+    }
+
     public OperationInvocationAdmission SubmitOperation(
         OperationId operationId,
         NcsTime logicalTimestamp,
