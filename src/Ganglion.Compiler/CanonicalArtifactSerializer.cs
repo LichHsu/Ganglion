@@ -12,6 +12,7 @@ public static partial class CanonicalArtifactSerializer
 {
     public const int SchemaVersion = 2;
     public const int EquipmentSchemaVersion = 3;
+    public const int ProcedureSchemaVersion = 4;
 
     public static string Serialize(CompiledGanglionArtifact artifact)
     {
@@ -37,7 +38,8 @@ public static partial class CanonicalArtifactSerializer
             writer.WriteString("artifactVersion", artifact.ArtifactVersion.Value);
             writer.WriteString("networkVersion", artifact.Network.Version.Value);
 
-            if (artifact.SchemaVersion == EquipmentSchemaVersion)
+            if (artifact.SchemaVersion is
+                (EquipmentSchemaVersion or ProcedureSchemaVersion))
             {
                 writer.WriteString(
                     "equipmentDefinitionVersion",
@@ -48,6 +50,14 @@ public static partial class CanonicalArtifactSerializer
                 CanonicalHashing.WriteEquipmentProjection(
                     writer,
                     artifact.EquipmentProjection!);
+
+                if (artifact.SchemaVersion ==
+                    ProcedureSchemaVersion)
+                {
+                    CanonicalHashing.WriteProcedureDefinitions(
+                        writer,
+                        artifact.ProcedureDefinitions!);
+                }
             }
 
             CanonicalHashing.WriteNetworkContent(
@@ -99,7 +109,8 @@ public static partial class CanonicalArtifactSerializer
         var schemaVersion =
             root.GetProperty("schemaVersion").GetInt32();
 
-        if (schemaVersion is not (SchemaVersion or EquipmentSchemaVersion))
+        if (schemaVersion is not
+            (SchemaVersion or EquipmentSchemaVersion or ProcedureSchemaVersion))
         {
             throw new InvalidOperationException(
                 "Unsupported compiled artifact schema version.");
@@ -142,8 +153,10 @@ public static partial class CanonicalArtifactSerializer
         EquipmentDefinition? equipmentDefinition = null;
         EquipmentDefinitionVersion? equipmentDefinitionVersion = null;
         EquipmentProjection? equipmentProjection = null;
+        IReadOnlyList<ProcedureDefinition>? procedureDefinitions = null;
 
-        if (schemaVersion == EquipmentSchemaVersion)
+        if (schemaVersion is
+            (EquipmentSchemaVersion or ProcedureSchemaVersion))
         {
             equipmentDefinition =
                 ReadEquipmentDefinition(
@@ -156,6 +169,15 @@ public static partial class CanonicalArtifactSerializer
             equipmentProjection =
                 ReadEquipmentProjection(
                     root.GetProperty("equipmentProjection"));
+
+            if (schemaVersion ==
+                ProcedureSchemaVersion)
+            {
+                procedureDefinitions =
+                    ReadProcedureDefinitions(
+                        root.GetProperty(
+                            "procedureDefinitions"));
+            }
 
             var computedDefinitionVersion =
                 CanonicalHashing.ComputeEquipmentDefinitionVersion(
@@ -181,26 +203,46 @@ public static partial class CanonicalArtifactSerializer
         }
 
         var computedArtifactVersion =
-            schemaVersion == EquipmentSchemaVersion
-                ? CanonicalHashing.ComputeEquipmentArtifactVersion(
-                    authoringLanguageVersion,
-                    compilerVersion,
-                    standardLibraryVersion,
-                    runtimeSemanticVersion,
-                    equipmentDefinitionVersion!.Value,
-                    equipmentDefinition!,
-                    equipmentProjection!,
-                    network,
-                    sensoryBindings,
-                    actionBindings)
-                : CanonicalHashing.ComputeArtifactVersion(
-                    authoringLanguageVersion,
-                    compilerVersion,
-                    standardLibraryVersion,
-                    runtimeSemanticVersion,
-                    network,
-                    sensoryBindings,
-                    actionBindings);
+            schemaVersion switch
+            {
+                ProcedureSchemaVersion =>
+                    CanonicalHashing
+                        .ComputeProcedureEquipmentArtifactVersion(
+                            authoringLanguageVersion,
+                            compilerVersion,
+                            standardLibraryVersion,
+                            runtimeSemanticVersion,
+                            equipmentDefinitionVersion!.Value,
+                            equipmentDefinition!,
+                            equipmentProjection!,
+                            procedureDefinitions!,
+                            network,
+                            sensoryBindings,
+                            actionBindings),
+
+                EquipmentSchemaVersion =>
+                    CanonicalHashing.ComputeEquipmentArtifactVersion(
+                        authoringLanguageVersion,
+                        compilerVersion,
+                        standardLibraryVersion,
+                        runtimeSemanticVersion,
+                        equipmentDefinitionVersion!.Value,
+                        equipmentDefinition!,
+                        equipmentProjection!,
+                        network,
+                        sensoryBindings,
+                        actionBindings),
+
+                _ =>
+                    CanonicalHashing.ComputeArtifactVersion(
+                        authoringLanguageVersion,
+                        compilerVersion,
+                        standardLibraryVersion,
+                        runtimeSemanticVersion,
+                        network,
+                        sensoryBindings,
+                        actionBindings),
+            };
 
         if (computedArtifactVersion != artifactVersion)
         {
@@ -222,7 +264,8 @@ public static partial class CanonicalArtifactSerializer
                 schemaVersion,
                 equipmentDefinition,
                 equipmentDefinitionVersion,
-                equipmentProjection);
+                equipmentProjection,
+                procedureDefinitions);
 
         ValidateSchemaContract(
             artifact);

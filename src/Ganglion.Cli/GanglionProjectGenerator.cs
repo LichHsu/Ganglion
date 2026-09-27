@@ -62,14 +62,15 @@ public static partial class GanglionProjectGenerator
             throw new InvalidDataException(
                 "Project Equipment compilation succeeded without an artifact.");
 
-        if (artifact.SchemaVersion !=
-                CanonicalArtifactSerializer.EquipmentSchemaVersion ||
+        if (artifact.SchemaVersion is not
+                (CanonicalArtifactSerializer.EquipmentSchemaVersion or
+                 CanonicalArtifactSerializer.ProcedureSchemaVersion) ||
             artifact.EquipmentDefinition is null ||
             artifact.EquipmentDefinitionVersion is null ||
             artifact.EquipmentProjection is null)
         {
             Invalid(
-                "Project Equipment did not produce a schema-3 Equipment artifact.");
+                "Project Equipment did not produce a supported Equipment artifact.");
         }
 
         var artifactContent =

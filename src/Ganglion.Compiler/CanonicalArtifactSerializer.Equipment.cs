@@ -33,6 +33,13 @@ public static partial class CanonicalArtifactSerializer
                     "Schema-3 artifacts require complete Equipment semantic metadata.");
             }
 
+            if (artifact.ProcedureDefinitions is not null ||
+                artifact.EquipmentProjection.Procedures is not null)
+            {
+                throw new InvalidOperationException(
+                    "Schema-3 artifacts cannot contain Procedure metadata.");
+            }
+
             if (!string.Equals(
                     artifact.AuthoringLanguageVersion,
                     GanglionCompiler.EquipmentAuthoringLanguageVersion,
@@ -40,6 +47,30 @@ public static partial class CanonicalArtifactSerializer
             {
                 throw new InvalidOperationException(
                     "Schema-3 Equipment artifacts require authoring language version 2.");
+            }
+
+            return;
+        }
+
+        if (artifact.SchemaVersion == ProcedureSchemaVersion)
+        {
+            if (artifact.EquipmentDefinition is null ||
+                artifact.EquipmentDefinitionVersion is null ||
+                artifact.EquipmentProjection is null ||
+                artifact.ProcedureDefinitions is null ||
+                artifact.EquipmentProjection.Procedures is null)
+            {
+                throw new InvalidOperationException(
+                    "Schema-4 artifacts require complete Equipment and Procedure semantic metadata.");
+            }
+
+            if (!string.Equals(
+                    artifact.AuthoringLanguageVersion,
+                    GanglionCompiler.EquipmentAuthoringLanguageVersion,
+                    StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Schema-4 Procedure artifacts require authoring language version 2.");
             }
 
             return;
@@ -166,6 +197,81 @@ public static partial class CanonicalArtifactSerializer
             relations);
     }
 
+    private static IReadOnlyList<ProcedureDefinition> ReadProcedureDefinitions(
+        JsonElement element)
+    {
+        return element
+            .EnumerateArray()
+            .Select(item =>
+            {
+                var steps =
+                    item.GetProperty("steps")
+                        .EnumerateArray()
+                        .Select(step =>
+                        {
+                            var kind =
+                                Enum.Parse<ProcedureStepKind>(
+                                    RequiredString(
+                                        step,
+                                        "kind"),
+                                    false);
+
+                            return kind switch
+                            {
+                                ProcedureStepKind.InvokeOperation =>
+                                    (ProcedureStep)
+                                    new InvokeOperationStep(
+                                        new OperationId(
+                                            RequiredString(
+                                                step,
+                                                "operationId"))),
+
+                                ProcedureStepKind.AwaitCondition =>
+                                    new AwaitConditionStep(
+                                        new ConditionId(
+                                            RequiredString(
+                                                step,
+                                                "conditionId"))),
+
+                                ProcedureStepKind.AwaitConditionWithin =>
+                                    new AwaitConditionWithinStep(
+                                        new ConditionId(
+                                            RequiredString(
+                                                step,
+                                                "conditionId")),
+                                        step.GetProperty(
+                                                "maxLogicalNanoseconds")
+                                            .GetInt64()),
+
+                                ProcedureStepKind.Complete =>
+                                    new CompleteProcedureStep(),
+
+                                ProcedureStepKind.Fail =>
+                                    new FailProcedureStep(
+                                        RequiredString(
+                                            step,
+                                            "reason")),
+
+                                _ =>
+                                    throw new InvalidOperationException(
+                                        "Unsupported Procedure step kind."),
+                            };
+                        })
+                        .ToArray();
+
+                return new ProcedureDefinition(
+                    new ProcedureDefinitionId(
+                        RequiredString(
+                            item,
+                            "id")),
+                    steps);
+            })
+            .OrderBy(
+                static item => item.Id.Value,
+                StringComparer.Ordinal)
+            .ToArray();
+    }
+
     private static EquipmentProjection ReadEquipmentProjection(
         JsonElement element)
     {
@@ -280,10 +386,90 @@ public static partial class CanonicalArtifactSerializer
                             .ToArray()))
                 .ToArray();
 
+        IReadOnlyList<ProcedureProjection>? procedures =
+            null;
+
+        if (element.TryGetProperty(
+                "procedures",
+                out var procedureElement))
+        {
+            procedures =
+                procedureElement
+                    .EnumerateArray()
+                    .Select(item =>
+                        new ProcedureProjection(
+                            new ProcedureDefinitionId(
+                                RequiredString(
+                                    item,
+                                    "procedureId")),
+                            item.GetProperty(
+                                    "steps")
+                                .EnumerateArray()
+                                .Select(step =>
+                                    new ProcedureStepProjection(
+                                        step.GetProperty(
+                                                "stepIndex")
+                                            .GetInt32(),
+                                        Enum.Parse<ProcedureStepKind>(
+                                            RequiredString(
+                                                step,
+                                                "kind"),
+                                            false),
+                                        step.TryGetProperty(
+                                                "operationId",
+                                                out var operationId)
+                                            ? new OperationId(
+                                                operationId.GetString()!)
+                                            : null,
+                                        step.TryGetProperty(
+                                                "operationInvocationBindingId",
+                                                out var bindingId)
+                                            ? new SemanticInputBindingId(
+                                                bindingId.GetString()!)
+                                            : null,
+                                        step.TryGetProperty(
+                                                "conditionId",
+                                                out var conditionId)
+                                            ? new ConditionId(
+                                                conditionId.GetString()!)
+                                            : null,
+                                        step.TryGetProperty(
+                                                "positiveEvidence",
+                                                out var positive)
+                                            ? new NeuronId(
+                                                positive.GetString()!)
+                                            : null,
+                                        step.TryGetProperty(
+                                                "negativeEvidence",
+                                                out var negative)
+                                            ? new NeuronId(
+                                                negative.GetString()!)
+                                            : null,
+                                        step.TryGetProperty(
+                                                "unknownEvidence",
+                                                out var unknown)
+                                            ? new NeuronId(
+                                                unknown.GetString()!)
+                                            : null,
+                                        step.TryGetProperty(
+                                                "maxLogicalNanoseconds",
+                                                out var max)
+                                            ? max.GetInt64()
+                                            : null))
+                                .OrderBy(
+                                    static step => step.StepIndex)
+                                .ToArray()))
+                    .OrderBy(
+                        static item => item.ProcedureId.Value,
+                        StringComparer.Ordinal)
+                    .ToArray();
+        }
+
         return new EquipmentProjection(
             roles,
             observations,
             conditions,
-            operations);
+            operations,
+            procedures);
     }
 }
