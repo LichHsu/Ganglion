@@ -235,7 +235,8 @@ public sealed partial class GanglionRuntimeSession
             artifact.ArtifactVersion,
             artifact.NetworkVersion,
             processedGeneratedSpikeCount,
-            runtime.CreateSnapshot());
+            runtime.CreateSnapshot(),
+            CreateProcedureCheckpoint());
     }
 
     public static GanglionRuntimeSession Restore(
@@ -290,10 +291,16 @@ public sealed partial class GanglionRuntimeSession
                 artifact.Network,
                 checkpoint.RuntimeSnapshot);
 
-        return new GanglionRuntimeSession(
-            artifact,
-            restored,
-            checkpoint.ProcessedGeneratedSpikeCount);
+        var session =
+            new GanglionRuntimeSession(
+                artifact,
+                restored,
+                checkpoint.ProcessedGeneratedSpikeCount);
+
+        session.RestoreProcedureCheckpoint(
+            checkpoint.Procedure);
+
+        return session;
     }
 
     private RuntimeSessionStep CompleteStep(
