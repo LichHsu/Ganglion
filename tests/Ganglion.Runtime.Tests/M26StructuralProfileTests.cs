@@ -215,18 +215,14 @@ public sealed class M26StructuralProfileTests
                             TargetModule:
                                 item.TargetId)));
 
-        Assert.Equal(
-            1,
-            verification.ZeroDelayCycles.Count);
-        Assert.Equal(
-            1,
-            verification.ResourceContentionGroups.Count);
-        Assert.Equal(
-            1,
-            verification.ModuleDependencies.Count);
-        Assert.Equal(
-            1,
-            verification.UnreachableNeuronIds.Count);
+        Assert.Single(
+            verification.ZeroDelayCycles);
+        Assert.Single(
+            verification.ResourceContentionGroups);
+        Assert.Single(
+            verification.ModuleDependencies);
+        Assert.Single(
+            verification.UnreachableNeuronIds);
     }
 
     [Fact]
