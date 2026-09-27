@@ -30,50 +30,39 @@ public static partial class StaticLogVerifier
                 "InvalidSessionStart");
         }
 
-        var activations =
-            records
-                .Where(
-                    static record =>
-                        record.RecordType ==
-                        ExecutionLogRecordType.ArtifactActivated)
-                .ToArray();
+        var targetIdentity =
+            TargetArtifactIdentityValidator.Inspect(
+                records,
+                pattern);
 
-        if (activations.Length != 1)
+        switch (targetIdentity.Status)
         {
-            AddGeneric(
-                findings,
-                "artifact-activation",
-                LogVerificationCodes.InvalidActivation,
-                activations.FirstOrDefault()?.Sequence,
-                null,
-                "ExpectedSingleArtifactActivation");
-        }
-        else
-        {
-            var activation =
-                activations[0];
+            case TargetArtifactIdentityStatus.InvalidActivationCount:
+                AddGeneric(
+                    findings,
+                    "artifact-activation",
+                    LogVerificationCodes.InvalidActivation,
+                    targetIdentity.ActivationSequence,
+                    null,
+                    "ExpectedSingleArtifactActivation");
+                break;
 
-            if (!AttributeEquals(
-                    activation,
-                    "artifactFileDigest",
-                    pattern.TargetArtifactFileDigest) ||
-                !AttributeEquals(
-                    activation,
-                    "artifactVersion",
-                    pattern.TargetArtifactVersion) ||
-                !AttributeEquals(
-                    activation,
-                    "networkVersion",
-                    pattern.TargetNetworkVersion))
-            {
+            case TargetArtifactIdentityStatus.Mismatch:
                 AddGeneric(
                     findings,
                     "target-artifact",
                     LogVerificationCodes.TargetArtifactMismatch,
-                    activation.Sequence,
+                    targetIdentity.ActivationSequence,
                     null,
                     "TargetArtifactMismatch");
-            }
+                break;
+
+            case TargetArtifactIdentityStatus.Match:
+                break;
+
+            default:
+                throw new InvalidOperationException(
+                    "Unsupported target artifact identity status.");
         }
 
         var embeddedBytes =
