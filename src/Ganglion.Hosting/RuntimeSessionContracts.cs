@@ -75,6 +75,7 @@ public sealed class ValidatedRuntimeArtifact
         EquipmentDefinition? equipmentDefinition,
         EquipmentDefinitionVersion? equipmentDefinitionVersion,
         EquipmentProjection? equipmentProjection,
+        IReadOnlyList<ProcedureDefinition>? procedureDefinitions,
         DeploymentManifest? manifest)
     {
         ArtifactFileDigest = artifactFileDigest;
@@ -87,6 +88,15 @@ public sealed class ValidatedRuntimeArtifact
         EquipmentDefinition = equipmentDefinition;
         EquipmentDefinitionVersion = equipmentDefinitionVersion;
         EquipmentProjection = equipmentProjection;
+        ProcedureDefinitions =
+            procedureDefinitions is null
+                ? null
+                : Array.AsReadOnly(
+                    procedureDefinitions
+                        .OrderBy(
+                            static item => item.Id.Value,
+                            StringComparer.Ordinal)
+                        .ToArray());
 
         if (equipmentDefinition is not null &&
             equipmentDefinitionVersion is not null &&
@@ -119,6 +129,7 @@ public sealed class ValidatedRuntimeArtifact
     public EquipmentDefinition? EquipmentDefinition { get; }
     public EquipmentDefinitionVersion? EquipmentDefinitionVersion { get; }
     public EquipmentProjection? EquipmentProjection { get; }
+    public IReadOnlyList<ProcedureDefinition>? ProcedureDefinitions { get; }
     public ValidatedEquipmentMetadata? EquipmentMetadata { get; }
     public DeploymentManifest? Manifest { get; }
 }
@@ -150,6 +161,20 @@ public sealed class RuntimeArtifactValidationException
                       $"{finding.Code}: {finding.Message}"));
     }
 }
+
+public sealed record ProcedureInstanceSnapshot(
+    ProcedureInstanceId InstanceId,
+    ProcedureDefinitionId ProcedureId,
+    ProcedureInstanceState State,
+    int CurrentStepIndex,
+    ConditionId? WaitingConditionId,
+    long? WaitDeadlineLogicalNanoseconds,
+    OperationInvocationId? LastOperationInvocationId,
+    ProcedureResult? Result);
+
+public sealed record ProcedureAdvanceResult(
+    ProcedureInstanceSnapshot Instance,
+    IReadOnlyList<OperationInvocationAdmission> NewOperationInvocations);
 
 public sealed record OperationInvocationAdmission(
     OperationInvocationId InvocationId,
