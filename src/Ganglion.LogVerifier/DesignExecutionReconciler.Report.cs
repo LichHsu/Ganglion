@@ -36,44 +36,40 @@ public static partial class DesignExecutionReconciler
         ReadOnlySpan<byte> logBytes,
         ReadOnlySpan<byte> patternBytes)
     {
-        var observations =
-            ReconcileObservations(
+        var preparation =
+            Prepare(
                 capabilityReport,
                 logBytes,
                 patternBytes);
 
-        if (!observations.Success)
+        if (!preparation.Identity.Success)
         {
             return DesignExecutionEvidenceReconciliationResult.Failed(
-                observations.Identity);
+                preparation.Identity);
         }
+
+        var context =
+            preparation.Context ??
+            throw new InvalidOperationException(
+                "Successful reconciliation preparation requires context.");
+
+        var identity =
+            preparation.Identity;
+
+        var observations =
+            ReconcileObservations(
+                identity,
+                context);
 
         var operations =
             ReconcileOperations(
-                capabilityReport,
-                logBytes,
-                patternBytes);
-
-        if (!operations.Success)
-        {
-            return DesignExecutionEvidenceReconciliationResult.Failed(
-                operations.Identity);
-        }
+                identity,
+                context);
 
         var rules =
             ReconcileAnalysisRules(
-                capabilityReport,
-                logBytes,
-                patternBytes);
-
-        if (!rules.Success)
-        {
-            return DesignExecutionEvidenceReconciliationResult.Failed(
-                rules.Identity);
-        }
-
-        var identity =
-            observations.Identity;
+                identity,
+                context);
 
         var report =
             DesignExecutionEvidenceReport.Create(
