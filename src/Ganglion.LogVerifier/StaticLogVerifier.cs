@@ -67,7 +67,7 @@ public static partial class StaticLogVerifier
             VerificationStatus.Pass)
         {
             EvaluatePatterns(
-                records,
+                log.Records,
                 pattern,
                 findings);
         }
