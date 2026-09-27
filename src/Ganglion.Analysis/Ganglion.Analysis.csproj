@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Core/Ganglion.Core.csproj" />
+    <ProjectReference Include="../Ganglion.Authoring/Ganglion.Authoring.csproj" />
     <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />
     <ProjectReference Include="../Ganglion.Deployment/Ganglion.Deployment.csproj" />
     <ProjectReference Include="../Ganglion.LogSchema/Ganglion.LogSchema.csproj" />

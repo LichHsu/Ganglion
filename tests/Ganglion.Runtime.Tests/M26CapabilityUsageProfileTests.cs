@@ -1,4 +1,6 @@
 using Ganglion.Analysis;
+using Ganglion.Authoring;
+using Ganglion.Compiler;
 
 namespace Ganglion.Runtime.Tests;
 
@@ -449,6 +451,485 @@ public sealed class M26CapabilityUsageProfileTests
                             CapabilityMetricUnit.Count),
                     ]));
     }
+
+
+    [Fact]
+    public void M26F_AuthoringV1ExtractsEveryDirectCapabilityKind()
+    {
+        var result =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "all.ganglion",
+                            """
+                            ganglion 1;
+                            module Cell {
+                                input pulse Start;
+                                input pulse Reset;
+
+                                input bool EdgeInput mode edge {
+                                    true -> EdgeTrue;
+                                    false -> EdgeFalse;
+                                    unknown -> EdgeUnknown;
+                                };
+
+                                input bool LevelInput mode level {
+                                    true -> LevelTrue;
+                                    false -> LevelFalse;
+                                    unknown -> LevelUnknown;
+                                };
+
+                                neuron Evidence accumulator threshold 1.0;
+                                neuron Leaky leaky threshold 1.0 leak 0.1 every 10ms;
+
+                                connect start_evidence:
+                                    Start -> Evidence
+                                    weight 1.0
+                                    delay 0ms;
+
+                                timeout TimedOut from Start duration 100ms;
+                                watchdog Lost from Start timeout 200ms;
+                                debounce Stable from Start quiet 5ms;
+                                latch HasPart set Start reset Reset;
+                                sequence Transfer from Start delay 10ms steps Clamp, Move;
+
+                                action MoveAxis
+                                    from Move
+                                    intent "MoveAxis"
+                                    resource "Axis"
+                                    payload "Target=1";
+                            }
+                            """),
+                    ]));
+
+        Assert.True(
+            result.Success);
+
+        var report =
+            Assert.IsType<CapabilityUsageReport>(
+                result.Report);
+
+        var authoring =
+            report.Capabilities
+                .Where(
+                    static item =>
+                        item.CapabilityId.StartsWith(
+                            "authoring.",
+                            StringComparison.Ordinal))
+                .ToArray();
+
+        Assert.Equal(
+            12,
+            authoring.Length);
+
+        Assert.All(
+            authoring,
+            static item =>
+                Assert.Equal(
+                    CapabilityUsageState.Used,
+                    item.Usage));
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringPulseInput,
+            CapabilityUsageState.Used,
+            2,
+            "Cell::Reset",
+            "Cell::Start");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringBooleanInputEdge,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::EdgeInput");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringBooleanInputLevel,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::LevelInput");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringNeuronAccumulator,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::Evidence");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringNeuronLeakyAccumulator,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::Leaky");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringConnection,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::start_evidence");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringCircuitTimeout,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::TimedOut");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringCircuitWatchdog,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::Lost");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringCircuitDebounce,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::Stable");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringCircuitLatch,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::HasPart");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringCircuitSequence,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::Transfer");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringAction,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::MoveAxis");
+    }
+
+    [Fact]
+    public void M26F_AuthoringV1ReportsProvableAbsenceAsNotUsed()
+    {
+        var result =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "minimal.ganglion",
+                            """
+                            ganglion 1;
+                            module Minimal {
+                                input pulse Start;
+                            }
+                            """),
+                    ]));
+
+        Assert.True(
+            result.Success);
+
+        var report =
+            Assert.IsType<CapabilityUsageReport>(
+                result.Report);
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringPulseInput,
+            CapabilityUsageState.Used,
+            1,
+            "Minimal::Start");
+
+        foreach (var definition in
+                 CapabilityCatalogV1.Current
+                     .Capabilities)
+        {
+            var assessment =
+                GetAssessment(
+                    report,
+                    definition.Id);
+
+            if (definition.Id ==
+                CapabilityIds.AuthoringPulseInput)
+            {
+                continue;
+            }
+
+            if (definition
+                .ApplicableInputKinds
+                .Contains(
+                    CapabilityInputKind.AuthoringV1))
+            {
+                Assert.Equal(
+                    CapabilityApplicability.Applicable,
+                    assessment.Applicability);
+                Assert.Equal(
+                    CapabilityEvidenceAvailability.Complete,
+                    assessment.EvidenceAvailability);
+                Assert.Equal(
+                    CapabilityUsageState.NotUsed,
+                    assessment.Usage);
+                Assert.Equal(
+                    0,
+                    assessment.OccurrenceCount);
+            }
+            else
+            {
+                Assert.Equal(
+                    CapabilityApplicability.NotApplicable,
+                    assessment.Applicability);
+                Assert.Equal(
+                    CapabilityUsageState.Undetermined,
+                    assessment.Usage);
+            }
+        }
+    }
+
+    [Fact]
+    public void M26F_CompilerGeneratedCircuitStructureDoesNotInflateAuthoredUsage()
+    {
+        var result =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "generated.ganglion",
+                            """
+                            ganglion 1;
+                            module Cell {
+                                input pulse Set;
+                                input pulse Reset;
+                                latch State set Set reset Reset;
+                            }
+                            """),
+                    ]));
+
+        Assert.True(
+            result.Success);
+
+        var report =
+            Assert.IsType<CapabilityUsageReport>(
+                result.Report);
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringCircuitLatch,
+            CapabilityUsageState.Used,
+            1,
+            "Cell::State");
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringNeuronAccumulator,
+            CapabilityUsageState.NotUsed,
+            0);
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringConnection,
+            CapabilityUsageState.NotUsed,
+            0);
+
+        AssertAssessment(
+            report,
+            CapabilityIds.AuthoringAction,
+            CapabilityUsageState.NotUsed,
+            0);
+    }
+
+    [Fact]
+    public void M26F_AuthoringV1EvidenceIsPathCommentAndInputOrderIndependent()
+    {
+        var producer =
+            new SourceText(
+                "one/producer.ganglion",
+                """
+                // producer
+                ganglion 1;
+                module Producer {
+                    input pulse Start;
+                }
+                """);
+
+        var consumer =
+            new SourceText(
+                "one/consumer.ganglion",
+                """
+                ganglion 1;
+                module Consumer {
+                    neuron Gate accumulator threshold 1.0;
+                    connect cross:
+                        Producer::Start -> Gate
+                        weight 1.0
+                        delay 0ms;
+                }
+                """);
+
+        var first =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        producer,
+                        consumer,
+                    ]));
+
+        var second =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "moved/consumer.ganglion",
+                            consumer.Text),
+                        new SourceText(
+                            "moved/producer.ganglion",
+                            producer.Text.Replace(
+                                "// producer",
+                                "/* same semantics */",
+                                StringComparison.Ordinal)),
+                    ]));
+
+        Assert.True(
+            first.Success);
+        Assert.True(
+            second.Success);
+
+        var left =
+            Assert.IsType<CapabilityUsageReport>(
+                first.Report);
+        var right =
+            Assert.IsType<CapabilityUsageReport>(
+                second.Report);
+
+        Assert.Equal(
+            left.ArtifactVersion,
+            right.ArtifactVersion);
+        Assert.Equal(
+            left.NetworkVersion,
+            right.NetworkVersion);
+        Assert.Equal(
+            left.Capabilities.Select(
+                static item =>
+                    (
+                        item.CapabilityId,
+                        item.Applicability,
+                        item.EvidenceAvailability,
+                        item.Usage,
+                        item.OccurrenceCount,
+                        Evidence:
+                            string.Join(
+                                "|",
+                                item.EvidenceSubjects))),
+            right.Capabilities.Select(
+                static item =>
+                    (
+                        item.CapabilityId,
+                        item.Applicability,
+                        item.EvidenceAvailability,
+                        item.Usage,
+                        item.OccurrenceCount,
+                        Evidence:
+                            string.Join(
+                                "|",
+                                item.EvidenceSubjects))));
+    }
+
+    [Fact]
+    public void M26L_InvalidAuthoringV1ProducesNoAuthoritativeReport()
+    {
+        var result =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "invalid.ganglion",
+                            """
+                            ganglion 1;
+                            module Broken {
+                                neuron Gate accumulator threshold 0;
+                            }
+                            """),
+                    ]));
+
+        Assert.False(
+            result.Success);
+        Assert.Null(
+            result.Report);
+        Assert.Contains(
+            result.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                CompilerDiagnosticCodes.InvalidThreshold);
+    }
+
+    [Fact]
+    public void M26L_AuthoringV1AnalyzerRejectsOtherLanguageThroughCompilerAuthority()
+    {
+        var result =
+            CapabilityUsageAnalyzer.AnalyzeAuthoringV1(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "equipment.ganglion",
+                            """
+                            ganglion 2;
+                            equipment Cell {
+                                role Axis;
+                            }
+                            """),
+                    ]));
+
+        Assert.False(
+            result.Success);
+        Assert.Null(
+            result.Report);
+        Assert.Contains(
+            result.Diagnostics,
+            static diagnostic =>
+                diagnostic.Code ==
+                AuthoringDiagnosticCodes.UnsupportedLanguageVersion);
+    }
+
+
+    private static void AssertAssessment(
+        CapabilityUsageReport report,
+        string capabilityId,
+        CapabilityUsageState usage,
+        int occurrenceCount,
+        params string[] evidenceSubjects)
+    {
+        var assessment =
+            GetAssessment(
+                report,
+                capabilityId);
+
+        Assert.Equal(
+            usage,
+            assessment.Usage);
+        Assert.Equal(
+            occurrenceCount,
+            assessment.OccurrenceCount);
+        Assert.Equal(
+            evidenceSubjects,
+            assessment.EvidenceSubjects);
+    }
+
+    private static CapabilityAssessment GetAssessment(
+        CapabilityUsageReport report,
+        string capabilityId) =>
+        Assert.Single(
+            report.Capabilities,
+            item =>
+                string.Equals(
+                    item.CapabilityId,
+                    capabilityId,
+                    StringComparison.Ordinal));
 
     private static CapabilityAssessment[] AssessAll(
         CapabilityInputKind inputKind)
