@@ -37,6 +37,13 @@ public sealed record FailProcedureStep(
     : ProcedureStep(
         ProcedureStepKind.Fail);
 
+public enum ProcedureConditionState
+{
+    Unsatisfied = 0,
+    Satisfied = 1,
+    Unknown = 2,
+}
+
 public enum ProcedureInstanceState
 {
     Created = 0,
