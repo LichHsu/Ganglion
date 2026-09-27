@@ -2,6 +2,7 @@ using System.Text;
 using Ganglion.Analysis;
 using Ganglion.Authoring;
 using Ganglion.Cli;
+using Ganglion.Compiler;
 using Ganglion.LogSchema;
 using Ganglion.LogVerifier;
 
