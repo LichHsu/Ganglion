@@ -1,7 +1,8 @@
 # M27 Overengineering Review — Design–Execution Evidence Reconciliation
 
-**Status:** Reviewed candidate — reduce scope before promotion  
+**Status:** Accepted scope review — incorporated into M27 SDD 34 / Acceptance  
 **Candidate:** `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`  
+**Normative owner:** `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`  
 **Review basis:** KISS, YAGNI, existing authority reuse, deterministic evidence boundaries, dependency direction
 
 ## Executive result

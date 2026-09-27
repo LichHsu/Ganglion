@@ -1,6 +1,6 @@
 # M27 Candidate — Design–Execution Evidence Reconciliation
 
-**Status:** Candidate — not promoted  
+**Status:** Promoted research basis — normative implementation owner is `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`  
 **Depends on:** M18 Immutable Execution Log, M19 Static Log Verification, M21/M25 Equipment + Procedure identity, M26 Capability Usage Profile  
 **Posture:** pure software, offline/read-only, specification-first
 
@@ -297,11 +297,11 @@ M27 candidate v1 does not include:
 - agent protocol;
 - real hardware or deployment work.
 
-## 11. Promotion gate
+## 11. Promotion outcome
 
-M27 is not promoted by this document.
+M27 was promoted after this candidate and its overengineering review were accepted as the research basis. Normative implementation requirements now live in `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md` and `docs/M27_ACCEPTANCE.md`.
 
-Promotion requires a normative SDD + Acceptance contract that proves:
+The promoted SDD + Acceptance contract preserve these requirements:
 
 - exact input/identity reconciliation rules;
 - deterministic canonical report semantics;

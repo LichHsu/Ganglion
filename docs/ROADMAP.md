@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M26 COMPLETE; maintenance-by-default; deployment/hardware remains PAUSED
+## Current planning status — M27 Design–Execution Evidence Reconciliation ACTIVE; deployment/hardware remains PAUSED
 
-**Status:** M26 Capability Usage Profile is complete under `docs/SDD/33_CAPABILITY_USAGE_PROFILE.md`, `docs/M26_ACCEPTANCE.md`, and `docs/M26_FINAL_ACCEPTANCE_EVIDENCE.md`. No next feature milestone is promoted. Deployment/hardware work remains PAUSED.
+**Status:** M26 Capability Usage Profile is complete. M27 Design–Execution Evidence Reconciliation is the active promoted pure-software milestone under `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md` and `docs/M27_ACCEPTANCE.md`. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -21,29 +21,31 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance and evidence-preserving validation. New feature work requires a separately promoted specification/acceptance cycle.
+Work that remains active during this hold is M27 implementation plus maintenance and evidence-preserving validation outside M27. Other new feature work requires a separately promoted specification/acceptance cycle.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
-## M27 candidate — Design–Execution Evidence Reconciliation — Not Promoted
+## M27 — Design–Execution Evidence Reconciliation — Active
 
-Candidate design: `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`  
-Overengineering review: `docs/M27_OVERENGINEERING_REVIEW.md`
+Detailed design: `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`  
+Acceptance gate: `docs/M27_ACCEPTANCE.md`  
+Architecture decision: `docs/ADR/ADR-033-design-execution-evidence-reconciliation.md`  
+Research basis: `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`, `docs/M27_OVERENGINEERING_REVIEW.md`
 
-M27 is a candidate pure-software continuation of M18/M19/M26, not an active implementation milestone.
+- Reconcile one valid Project + current M26 static profile with one frozen immutable execution log.
+- Require exact ArtifactFileDigest / ArtifactVersion / NetworkVersion agreement before authoritative joins.
+- Reuse M19 canonical log parsing, hash-chain integrity, generic conformance, target-artifact validation, and Analysis rule evaluation.
+- Map Observation evidence through canonical InputBindingId -> SemanticInputAccepted.bindingId.
+- Map Operation evidence through canonical ActionBindingId -> ActionIntentProduced.bindingId and existing intentId/executionId lifecycle records.
+- Associate Project AnalysisRule subjects with existing M19 Pass/Fail/NotEvaluated results.
+- Introduce a separate deterministic DesignExecutionEvidenceReportContractVersion 1.
+- Add a read-only CLI-first surface: `ganglion evidence <project.ganglion> --log <execution.gnglog> [--format text|json]`.
+- Keep `NotObservedInEvidence` distinct from NotUsed, unreachable, failed, untested, and never executed.
+- Do not reconstruct Procedure steps or Condition state from indirect runtime evidence.
+- Do not add ExecutionLog records/schema changes, database/history, cross-run aggregation, generic graph/query infrastructure, scoring/recommendations, live watching, or Web UI in v1.
+- Keep Runtime SemanticVersion at `0.4`, ExecutionLog schema at `1`, and M26 report/catalog contracts unchanged.
 
-Candidate purpose:
-
-- reconcile one M26 static Capability Usage Profile with one frozen M18 immutable execution log;
-- reuse M19 target-artifact validation, integrity/generic verification, and Analysis rule results;
-- map only design subjects with direct existing canonical runtime evidence in the first slice;
-- distinguish `NotObservedInEvidence` from NotUsed, unreachable, failed, and never executed;
-- keep the first implementation offline, read-only, deterministic, and CLI-first.
-
-The overengineering review reduces the first slice to Observation evidence, Operation/lifecycle evidence, and AnalysisRule verification association. Procedure-step reconstruction, Condition-state reconstruction, new Execution Log records, databases/history, cross-run aggregation, generic evidence graphs, completion scoring, recommendations, live streaming, and first-slice Web UI are deferred.
-
-Promotion requires a separate normative SDD and Acceptance contract. Until then, repository posture remains maintenance-by-default and deployment/hardware remains paused.
-
+Exit: M27-A through M27-AP pass with full M1-M26 regression, Cross-run Determinism, and Performance Characterization green.
 
 ## M26 — Capability Usage Profile — Complete
 

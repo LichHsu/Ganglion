@@ -704,7 +704,7 @@ Observed in this execution evidence
 
 Absence from one log MUST mean only “not observed in the supplied evidence”, never “never executed”.
 
-M26 does not implement this join. The first bounded continuation of this seam is captured as the unpromoted M27 candidate in `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`, with scope reduction recorded in `docs/M27_OVERENGINEERING_REVIEW.md`.
+M26 does not implement this join. M27 promotes the first bounded continuation of this seam under `34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md` and `../M27_ACCEPTANCE.md`, based on `../M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md` and the scope reduction in `../M27_OVERENGINEERING_REVIEW.md`.
 
 ### 20.2 Historical comparison
 
