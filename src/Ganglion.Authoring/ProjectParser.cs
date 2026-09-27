@@ -1371,8 +1371,59 @@ public static class GanglionProjectParser
                                 delta),
                     },
 
+                EquipmentProcedureDeclarationSyntax
+                    procedure =>
+                    procedure with
+                    {
+                        Span =
+                            Shift(
+                                procedure.Span,
+                                delta),
+                        Steps =
+                            procedure.Steps
+                                .Select(
+                                    step =>
+                                        Shift(
+                                            step,
+                                            delta))
+                                .ToArray(),
+                    },
+
                 _ =>
                     declaration,
             };
+        private static ProcedureStepSyntax Shift(
+            ProcedureStepSyntax step,
+            int delta) =>
+            step switch
+            {
+                ProcedureInvokeStepSyntax invoke =>
+                    invoke with
+                    {
+                        Span = Shift(invoke.Span, delta),
+                    },
+                ProcedureAwaitStepSyntax awaitStep =>
+                    awaitStep with
+                    {
+                        Span = Shift(awaitStep.Span, delta),
+                    },
+                ProcedureAwaitWithinStepSyntax bounded =>
+                    bounded with
+                    {
+                        Span = Shift(bounded.Span, delta),
+                    },
+                ProcedureCompleteStepSyntax complete =>
+                    complete with
+                    {
+                        Span = Shift(complete.Span, delta),
+                    },
+                ProcedureFailStepSyntax fail =>
+                    fail with
+                    {
+                        Span = Shift(fail.Span, delta),
+                    },
+                _ => step,
+            };
+
     }
 }

@@ -138,6 +138,55 @@ public static class GanglionProjectSerializer
                         .AppendLine(";");
                     break;
 
+                case EquipmentProcedureDeclarationSyntax
+                    procedure:
+                    builder.Append("    procedure ")
+                        .Append(procedure.Name)
+                        .AppendLine(" {");
+
+                    foreach (var step in procedure.Steps)
+                    {
+                        builder.Append("        ");
+
+                        switch (step)
+                        {
+                            case ProcedureInvokeStepSyntax invoke:
+                                builder.Append("invoke ")
+                                    .Append(invoke.OperationName);
+                                break;
+
+                            case ProcedureAwaitStepSyntax awaitStep:
+                                builder.Append("await ")
+                                    .Append(awaitStep.ConditionName);
+                                break;
+
+                            case ProcedureAwaitWithinStepSyntax bounded:
+                                builder.Append("await within ")
+                                    .Append(bounded.MaxLogicalNanosecondsText)
+                                    .Append(' ')
+                                    .Append(bounded.ConditionName);
+                                break;
+
+                            case ProcedureCompleteStepSyntax:
+                                builder.Append("complete");
+                                break;
+
+                            case ProcedureFailStepSyntax fail:
+                                builder.Append("fail ")
+                                    .Append(Quote(fail.Reason));
+                                break;
+
+                            default:
+                                throw new InvalidDataException(
+                                    $"Unsupported Procedure step type '{step.GetType().Name}'.");
+                        }
+
+                        builder.AppendLine(";");
+                    }
+
+                    builder.AppendLine("    }");
+                    break;
+
                 default:
                     throw new InvalidDataException(
                         $"Unsupported Equipment declaration type '{declaration.GetType().Name}'.");
@@ -475,8 +524,10 @@ public static class GanglionProjectSerializer
                 2,
             EquipmentOperationDeclarationSyntax =>
                 3,
-            _ =>
+            EquipmentProcedureDeclarationSyntax =>
                 4,
+            _ =>
+                5,
         };
 
     private static string Quote(

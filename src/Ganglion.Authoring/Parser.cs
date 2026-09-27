@@ -247,6 +247,9 @@ public static class GanglionParser
                 "operation" =>
                     ParseEquipmentOperation(
                         keyword.Span.Start),
+                "procedure" =>
+                    ParseEquipmentProcedure(
+                        keyword.Span.Start),
                 _ =>
                     UnknownEquipmentDeclaration(
                         keyword),
@@ -422,6 +425,161 @@ public static class GanglionParser
                 SourceSpan.FromBounds(
                     start,
                     end));
+        }
+
+        private EquipmentProcedureDeclarationSyntax ParseEquipmentProcedure(
+            int start)
+        {
+            var name =
+                ExpectIdentifier(
+                    "Expected procedure name.");
+
+            Expect(
+                TokenKind.OpenBrace,
+                "Expected '{' after procedure name.");
+
+            var steps =
+                new List<ProcedureStepSyntax>();
+
+            while (Current.Kind != TokenKind.EndOfFile &&
+                   Current.Kind != TokenKind.CloseBrace)
+            {
+                if (!TryReadIdentifier(
+                        out var keyword))
+                {
+                    Report(
+                        Current.Span,
+                        "Expected procedure step.");
+                    SynchronizeDeclaration();
+                    continue;
+                }
+
+                switch (keyword.Text)
+                {
+                    case "invoke":
+                    {
+                        var operation =
+                            ExpectIdentifier(
+                                "Expected Operation name after 'invoke'.");
+                        var end =
+                            Expect(
+                                TokenKind.Semicolon,
+                                "Expected ';' after procedure invoke.")
+                            .Span.End;
+
+                        steps.Add(
+                            new ProcedureInvokeStepSyntax(
+                                operation,
+                                SourceSpan.FromBounds(
+                                    keyword.Span.Start,
+                                    end)));
+                        break;
+                    }
+
+                    case "await":
+                    {
+                        if (MatchIdentifier(
+                                "within"))
+                        {
+                            var duration =
+                                Expect(
+                                    TokenKind.Number,
+                                    "Expected logical nanosecond duration after 'within'.");
+                            var condition =
+                                ExpectIdentifier(
+                                    "Expected Condition name after bounded await.");
+                            var end =
+                                Expect(
+                                    TokenKind.Semicolon,
+                                    "Expected ';' after bounded await.")
+                                .Span.End;
+
+                            steps.Add(
+                                new ProcedureAwaitWithinStepSyntax(
+                                    duration.Text,
+                                    condition,
+                                    SourceSpan.FromBounds(
+                                        keyword.Span.Start,
+                                        end)));
+                        }
+                        else
+                        {
+                            var condition =
+                                ExpectIdentifier(
+                                    "Expected Condition name after 'await'.");
+                            var end =
+                                Expect(
+                                    TokenKind.Semicolon,
+                                    "Expected ';' after procedure await.")
+                                .Span.End;
+
+                            steps.Add(
+                                new ProcedureAwaitStepSyntax(
+                                    condition,
+                                    SourceSpan.FromBounds(
+                                        keyword.Span.Start,
+                                        end)));
+                        }
+                        break;
+                    }
+
+                    case "complete":
+                    {
+                        var end =
+                            Expect(
+                                TokenKind.Semicolon,
+                                "Expected ';' after procedure complete.")
+                            .Span.End;
+
+                        steps.Add(
+                            new ProcedureCompleteStepSyntax(
+                                SourceSpan.FromBounds(
+                                    keyword.Span.Start,
+                                    end)));
+                        break;
+                    }
+
+                    case "fail":
+                    {
+                        var reason =
+                            Expect(
+                                TokenKind.String,
+                                "Expected failure reason string after 'fail'.");
+                        var end =
+                            Expect(
+                                TokenKind.Semicolon,
+                                "Expected ';' after procedure fail.")
+                            .Span.End;
+
+                        steps.Add(
+                            new ProcedureFailStepSyntax(
+                                reason.Value ?? string.Empty,
+                                SourceSpan.FromBounds(
+                                    keyword.Span.Start,
+                                    end)));
+                        break;
+                    }
+
+                    default:
+                        Report(
+                            keyword.Span,
+                            $"Unknown procedure step keyword '{keyword.Text}'.");
+                        SynchronizeDeclaration();
+                        break;
+                }
+            }
+
+            var closeBrace =
+                Expect(
+                    TokenKind.CloseBrace,
+                    "Expected '}' at end of procedure.");
+
+            return new EquipmentProcedureDeclarationSyntax(
+                name,
+                steps,
+                SourceSpan.FromBounds(
+                    start,
+                    closeBrace.Span.End));
         }
 
         private EquipmentDeclarationSyntax? UnknownEquipmentDeclaration(

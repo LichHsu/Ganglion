@@ -9,7 +9,8 @@ namespace Ganglion.Compiler;
 public sealed record EquipmentSemanticCompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,
     EquipmentDefinition? Definition,
-    EquipmentDefinitionVersion? DefinitionVersion)
+    EquipmentDefinitionVersion? DefinitionVersion,
+    IReadOnlyList<ProcedureDefinition>? Procedures = null)
 {
     public bool Success =>
         Definition is not null &&
@@ -126,6 +127,18 @@ public static partial class GanglionCompiler
                 diagnostics);
         }
 
+        var procedures =
+            BindProcedureDefinitions(
+                selectedUnit.Source,
+                syntax,
+                diagnostics);
+
+        if (HasErrors(diagnostics))
+        {
+            return EquipmentSemanticFailure(
+                diagnostics);
+        }
+
         var version =
             CanonicalHashing.ComputeEquipmentDefinitionVersion(
                 definition);
@@ -133,7 +146,8 @@ public static partial class GanglionCompiler
         return new EquipmentSemanticCompilationResult(
             SortDiagnostics(diagnostics),
             definition,
-            version);
+            version,
+            procedures);
     }
 
     private static EquipmentDefinition? BindEquipmentDefinition(
@@ -428,6 +442,190 @@ public static partial class GanglionCompiler
                 .ThenBy(static relation =>
                     relation.Target.Value,
                     StringComparer.Ordinal));
+    }
+
+    private static IReadOnlyList<ProcedureDefinition> BindProcedureDefinitions(
+        SourceText source,
+        EquipmentSyntax syntax,
+        List<AuthoringDiagnostic> diagnostics)
+    {
+        var procedures =
+            new Dictionary<string, EquipmentProcedureDeclarationSyntax>(
+                StringComparer.Ordinal);
+
+        var operationNames =
+            syntax.Declarations
+                .OfType<EquipmentOperationDeclarationSyntax>()
+                .Select(static item => item.Name)
+                .ToHashSet(StringComparer.Ordinal);
+
+        var conditionNames =
+            syntax.Declarations
+                .OfType<EquipmentConditionDeclarationSyntax>()
+                .Select(static item => item.Name)
+                .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var procedure in
+                 syntax.Declarations
+                     .OfType<EquipmentProcedureDeclarationSyntax>())
+        {
+            if (!procedures.TryAdd(
+                    procedure.Name,
+                    procedure))
+            {
+                diagnostics.Add(
+                    new AuthoringDiagnostic(
+                        CompilerDiagnosticCodes.DuplicateProcedureDefinition,
+                        DiagnosticSeverity.Error,
+                        $"Duplicate Procedure '{syntax.Name}::{procedure.Name}'.",
+                        source.NormalizedPath,
+                        procedure.Span));
+            }
+        }
+
+        var result =
+            new List<ProcedureDefinition>();
+
+        foreach (var procedure in
+                 procedures.Values
+                     .OrderBy(
+                         static item => item.Name,
+                         StringComparer.Ordinal))
+        {
+            var steps =
+                new List<ProcedureStep>();
+
+            var valid = true;
+
+            foreach (var step in procedure.Steps)
+            {
+                switch (step)
+                {
+                    case ProcedureInvokeStepSyntax invoke:
+                        if (!operationNames.Contains(
+                                invoke.OperationName))
+                        {
+                            diagnostics.Add(
+                                new AuthoringDiagnostic(
+                                    CompilerDiagnosticCodes.UnknownProcedureOperation,
+                                    DiagnosticSeverity.Error,
+                                    $"Procedure '{syntax.Name}::{procedure.Name}' references unknown Operation '{invoke.OperationName}'.",
+                                    source.NormalizedPath,
+                                    invoke.Span));
+                            valid = false;
+                            continue;
+                        }
+
+                        steps.Add(
+                            new InvokeOperationStep(
+                                OperationId(
+                                    syntax.Name,
+                                    invoke.OperationName)));
+                        break;
+
+                    case ProcedureAwaitStepSyntax awaitStep:
+                        if (!conditionNames.Contains(
+                                awaitStep.ConditionName))
+                        {
+                            diagnostics.Add(
+                                new AuthoringDiagnostic(
+                                    CompilerDiagnosticCodes.UnknownProcedureCondition,
+                                    DiagnosticSeverity.Error,
+                                    $"Procedure '{syntax.Name}::{procedure.Name}' references unknown Condition '{awaitStep.ConditionName}'.",
+                                    source.NormalizedPath,
+                                    awaitStep.Span));
+                            valid = false;
+                            continue;
+                        }
+
+                        steps.Add(
+                            new AwaitConditionStep(
+                                ConditionId(
+                                    syntax.Name,
+                                    awaitStep.ConditionName)));
+                        break;
+
+                    case ProcedureAwaitWithinStepSyntax bounded:
+                        if (!conditionNames.Contains(
+                                bounded.ConditionName))
+                        {
+                            diagnostics.Add(
+                                new AuthoringDiagnostic(
+                                    CompilerDiagnosticCodes.UnknownProcedureCondition,
+                                    DiagnosticSeverity.Error,
+                                    $"Procedure '{syntax.Name}::{procedure.Name}' references unknown Condition '{bounded.ConditionName}'.",
+                                    source.NormalizedPath,
+                                    bounded.Span));
+                            valid = false;
+                            continue;
+                        }
+
+                        if (!long.TryParse(
+                                bounded.MaxLogicalNanosecondsText,
+                                NumberStyles.None,
+                                CultureInfo.InvariantCulture,
+                                out var duration))
+                        {
+                            diagnostics.Add(
+                                new AuthoringDiagnostic(
+                                    CompilerDiagnosticCodes.InvalidProcedureDefinition,
+                                    DiagnosticSeverity.Error,
+                                    $"Procedure '{syntax.Name}::{procedure.Name}' has invalid bounded-await duration '{bounded.MaxLogicalNanosecondsText}'.",
+                                    source.NormalizedPath,
+                                    bounded.Span));
+                            valid = false;
+                            continue;
+                        }
+
+                        steps.Add(
+                            new AwaitConditionWithinStep(
+                                ConditionId(
+                                    syntax.Name,
+                                    bounded.ConditionName),
+                                duration));
+                        break;
+
+                    case ProcedureCompleteStepSyntax:
+                        steps.Add(
+                            new CompleteProcedureStep());
+                        break;
+
+                    case ProcedureFailStepSyntax fail:
+                        steps.Add(
+                            new FailProcedureStep(
+                                fail.Reason));
+                        break;
+                }
+            }
+
+            if (!valid)
+            {
+                continue;
+            }
+
+            try
+            {
+                result.Add(
+                    new ProcedureDefinition(
+                        new ProcedureDefinitionId(
+                            EquipmentQualifiedName(
+                                syntax.Name,
+                                procedure.Name)),
+                        steps));
+            }
+            catch (ArgumentException exception)
+            {
+                diagnostics.Add(
+                    new AuthoringDiagnostic(
+                        CompilerDiagnosticCodes.InvalidProcedureDefinition,
+                        DiagnosticSeverity.Error,
+                        $"Procedure '{syntax.Name}::{procedure.Name}' is invalid: {exception.Message}",
+                        source.NormalizedPath,
+                        procedure.Span));
+            }
+        }
+
+        return result;
     }
 
     private static void DeclareEquipmentSubject<TDeclaration>(

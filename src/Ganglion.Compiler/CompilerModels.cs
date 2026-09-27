@@ -28,6 +28,10 @@ public static class CompilerDiagnosticCodes
     public const string UnknownEquipmentRole = "GNG6003";
     public const string UnknownEquipmentObservation = "GNG6004";
     public const string InvalidEquipmentOperation = "GNG6005";
+    public const string DuplicateProcedureDefinition = "GNG6006";
+    public const string UnknownProcedureOperation = "GNG6007";
+    public const string UnknownProcedureCondition = "GNG6008";
+    public const string InvalidProcedureDefinition = "GNG6009";
 }
 
 public enum VerificationMode
