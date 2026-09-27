@@ -85,11 +85,27 @@ public sealed record EquipmentOperationProjection(
     NeuronId ActionSourceNeuronId,
     IReadOnlyList<ActionBindingId> ActionBindingIds);
 
+public sealed record ProcedureStepProjection(
+    int StepIndex,
+    ProcedureStepKind Kind,
+    OperationId? OperationId = null,
+    SemanticInputBindingId? OperationInvocationBindingId = null,
+    ConditionId? ConditionId = null,
+    NeuronId? PositiveEvidenceNeuronId = null,
+    NeuronId? NegativeEvidenceNeuronId = null,
+    NeuronId? UnknownEvidenceNeuronId = null,
+    long? MaxLogicalNanoseconds = null);
+
+public sealed record ProcedureProjection(
+    ProcedureDefinitionId ProcedureId,
+    IReadOnlyList<ProcedureStepProjection> Steps);
+
 public sealed record EquipmentProjection(
     IReadOnlyList<EquipmentRoleProjection> Roles,
     IReadOnlyList<EquipmentObservationProjection> Observations,
     IReadOnlyList<EquipmentConditionProjection> Conditions,
-    IReadOnlyList<EquipmentOperationProjection> Operations);
+    IReadOnlyList<EquipmentOperationProjection> Operations,
+    IReadOnlyList<ProcedureProjection>? Procedures = null);
 
 public sealed record EquipmentExecutableCompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,
@@ -98,7 +114,8 @@ public sealed record EquipmentExecutableCompilationResult(
     NetworkDefinition? Network,
     IReadOnlyList<BooleanSensoryBinding> SensoryBindings,
     IReadOnlyList<ActionBinding> ActionBindings,
-    EquipmentProjection? Projection)
+    EquipmentProjection? Projection,
+    IReadOnlyList<ProcedureDefinition>? Procedures = null)
 {
     public bool Success =>
         Definition is not null &&
@@ -159,7 +176,8 @@ public sealed record CompiledGanglionArtifact(
     int SchemaVersion = 2,
     EquipmentDefinition? EquipmentDefinition = null,
     EquipmentDefinitionVersion? EquipmentDefinitionVersion = null,
-    EquipmentProjection? EquipmentProjection = null);
+    EquipmentProjection? EquipmentProjection = null,
+    IReadOnlyList<ProcedureDefinition>? ProcedureDefinitions = null);
 
 public sealed record CompilationResult(
     IReadOnlyList<AuthoringDiagnostic> Diagnostics,
