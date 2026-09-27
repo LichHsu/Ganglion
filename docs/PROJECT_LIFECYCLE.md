@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M26 complete; M27 active  
-**Lifecycle state:** M27 Design–Execution Evidence Reconciliation is the active promoted pure-software milestone  
-**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M26 are completed post-v1 extensions.
+**Status:** M0-M27 complete; maintenance-by-default  
+**Lifecycle state:** M27 Design–Execution Evidence Reconciliation is complete; no later milestone is implicitly promoted  
+**Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M27 are completed post-v1 extensions.
 
-Ganglion's implemented lifecycle is complete through M26. M27 is active under `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`, `docs/M27_ACCEPTANCE.md`, and ADR-033. Work outside M27 remains maintenance-by-default and deployment/hardware work remains paused.
+Ganglion's implemented lifecycle is complete through M27. M27 is closed under `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`, `docs/M27_ACCEPTANCE.md`, ADR-033, and `docs/M27_FINAL_ACCEPTANCE_EVIDENCE.md`. The repository is maintenance-by-default and deployment/hardware work remains paused.
 
 ## Lifecycle summary
 
@@ -22,7 +22,7 @@ Ganglion's implemented lifecycle is complete through M26. M27 is active under `d
 | Local web engineering surface | M24 | Loopback-only ASP.NET Core WebApi, canonical Project editing/session/build APIs, static multi-page browser UI, and LocalCore Client live surface complete; M24-A through M24-AD PASS |
 | Procedure semantic slice | M25 | Bounded deterministic Procedure definition/instance/invocation semantics, logical await progression, and restart-safe recovery integration complete; M25-A through M25-AH PASS |
 | Capability usage introspection | M26 | Deterministic read-only Capability Usage Profile, canonical report/CLI/Web Profile, and static structural evidence complete; no Runtime/Safety authority change |
-| Design–execution evidence reconciliation | M27 | Active offline join of M26 design evidence with one frozen M18/M19 execution log using exact canonical identity; Observation/Operation/AnalysisRule first slice only |
+| Design–execution evidence reconciliation | M27 | Deterministic offline join of M26 design evidence with one frozen M18/M19 execution log using exact canonical identity; Observation/Operation/AnalysisRule first slice complete |
 
 ## M19 closure gate
 
@@ -41,7 +41,7 @@ At lifecycle closure, CI on the M19 completion commit passes 298 tests with zero
 
 ## Frozen compatibility boundary
 
-The Ganglion v1.0.0 baseline remains the M1-M16 compatibility matrix. M17-M20 add post-v1 composition/control surfaces without redefining that frozen baseline. M21-M26 add Equipment semantics, usability, the single-file Project authoring/build surface, the local web engineering surface, bounded Procedure semantics, and offline/read-only Capability Usage Profile. Active M27 adds offline evidence reconciliation only; the historical v1.0.0 matrix and Runtime SemanticVersion 0.4 remain unchanged.
+The Ganglion v1.0.0 baseline remains the M1-M16 compatibility matrix. M17-M20 add post-v1 composition/control surfaces without redefining that frozen baseline. M21-M27 add Equipment semantics, usability, the single-file Project authoring/build surface, the local web engineering surface, bounded Procedure semantics, offline/read-only Capability Usage Profile, and offline design–execution evidence reconciliation. The historical v1.0.0 matrix and Runtime SemanticVersion 0.4 remain unchanged.
 
 The following rules remain authoritative:
 
@@ -51,9 +51,9 @@ The following rules remain authoritative:
 - External physical dispatch remains explicit, idempotent where restart safety is claimed, and fail-closed when evidence is insufficient.
 - Deterministic execution must not depend on wall-clock time, scheduler timing, randomness, unstable iteration order, or process-local identity.
 
-## Active M27 / maintenance boundary
+## Post-M27 maintenance boundary
 
-M27 is the only promoted feature scope. Work outside M27 remains maintenance-by-default and is limited to:
+No feature milestone is currently promoted. Maintenance-by-default work is limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;
@@ -61,7 +61,7 @@ M27 is the only promoted feature scope. Work outside M27 remains maintenance-by-
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit milestone beyond active M27. Any additional feature expansion requires a separately promoted owning SDD and acceptance contract.
+There is no implicit milestone beyond completed M27. Any additional feature expansion requires a separately promoted owning SDD and acceptance contract.
 
 Any additional feature milestone or expansion beyond M27 must first commit:
 
@@ -76,7 +76,7 @@ Implementation begins only after those artifacts define the new boundary.
 
 ## Deferred capabilities
 
-The following remain deferred during M27:
+The following remain deferred after M27:
 
 - Windows Service / systemd service wrappers;
 - container orchestration and remote deployment;
