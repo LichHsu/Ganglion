@@ -1,5 +1,4 @@
 using Ganglion.Analysis;
-using Ganglion.Deployment;
 using Ganglion.LogSchema;
 
 namespace Ganglion.LogVerifier;
@@ -122,22 +121,9 @@ public static partial class DesignExecutionReconciler
             throw new InvalidOperationException(
                 "Successful reconciliation preparation requires context.");
 
-        var embeddedBytes =
-            AnalysisPatternArtifactSerializer
-                .DecodeEmbeddedArtifact(
-                    context.Pattern);
-
-        var inspection =
-            DeploymentArtifactInspector.Inspect(
-                embeddedBytes);
-
-        if (!inspection.IsValid ||
-            inspection.Artifact?.EquipmentProjection is not
-                { } projection)
-        {
-            throw new InvalidOperationException(
-                "M27 Project target must contain a valid canonical Equipment projection.");
-        }
+        var projection =
+            RequireEquipmentProjection(
+                context.Pattern);
 
         var sequencesByBinding =
             context.Log.Records
