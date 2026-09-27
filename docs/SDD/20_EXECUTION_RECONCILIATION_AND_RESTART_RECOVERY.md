@@ -456,3 +456,17 @@ Normative rules:
 - restored execution continues to derive deterministic next identities from existing Runtime state.
 
 This is an additive post-v1 control surface and does not change RecoveryContractVersion 1 or the frozen v1.0.0 matrix.
+
+## M25 additive Procedure checkpoint state
+
+M25 may extend `RuntimeSessionCheckpoint` with an optional Procedure runtime checkpoint owned by `Ganglion.Hosting`.
+
+Normative rules:
+
+- the additive state contains the activated `ProcedureInstanceId` set and the current `ProcedureInstanceSnapshot` when present;
+- the snapshot preserves current step index, wait deadline, last `OperationInvocationId`, state, and terminal result;
+- restore validates Procedure identity and state against the active artifact before the lifecycle session may leave the reconciliation barrier;
+- checkpoints that predate M25 and omit Procedure state remain valid and restore with no active Procedure occurrence;
+- `RecoveryContractVersion`, `RecoveryCheckpointFormatVersion`, `RuntimeSessionContractVersion`, and Runtime `SemanticVersion` remain unchanged because the field is optional and additive;
+- stale-checkpoint replay continues to rely on deterministic Runtime replay plus `DispatchOrRecover(ActionIntentId)`; Procedure state MUST NOT introduce a second dispatch-idempotency mechanism;
+- recovery ambiguity remains fail closed and Procedure progression MUST NOT advance while the lifecycle session is Reconciling.
