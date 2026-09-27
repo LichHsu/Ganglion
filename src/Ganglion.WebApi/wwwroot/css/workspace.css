@@ -438,23 +438,14 @@ textarea {
   background: var(--border);
 }
 
-.profile-row,
-.profile-relationship-row {
+.profile-row {
   display: grid;
   min-width: 760px;
+  grid-template-columns: minmax(9rem, .8fr) minmax(15rem, 1.5fr) minmax(7rem, .55fr) minmax(18rem, 2fr);
   background: var(--surface);
 }
 
-.profile-row {
-  grid-template-columns: minmax(9rem, .8fr) minmax(15rem, 1.5fr) minmax(7rem, .55fr) minmax(18rem, 2fr);
-}
-
-.profile-relationship-row {
-  grid-template-columns: minmax(14rem, 1fr) minmax(15rem, 1.2fr) minmax(15rem, 1.2fr) minmax(6rem, .5fr);
-}
-
-.profile-row > div,
-.profile-relationship-row > div {
+.profile-row > div {
   min-width: 0;
   padding: var(--space-sm) var(--space-md);
   overflow-wrap: anywhere;
@@ -534,10 +525,68 @@ textarea {
   background: var(--surface);
 }
 
+.profile-entity-group > summary,
+.profile-relationship-group > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
 .profile-entity-list {
   display: grid;
   gap: 2px;
   margin-top: var(--space-sm);
+}
+
+.profile-relationship-view {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.profile-relationship-group {
+  padding: var(--space-md);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.profile-relationship-edges {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.profile-relationship-edge {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(7rem, auto) minmax(10rem, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.profile-relationship-node {
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.profile-relationship-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
+.profile-relationship-line::before,
+.profile-relationship-line::after {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background: var(--border);
 }
 
 .profile-invalid {

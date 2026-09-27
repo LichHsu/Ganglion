@@ -1,8 +1,9 @@
 # M26 Acceptance — Capability Usage Profile
 
-**Status:** Proposed  
+**Status:** PASS — M26-A through M26-AQ satisfied  
 **Owner:** `docs/SDD/33_CAPABILITY_USAGE_PROFILE.md`  
-**Architecture:** `docs/ADR/ADR-032-capability-usage-profile.md`
+**Architecture:** `docs/ADR/ADR-032-capability-usage-profile.md`  
+**Final evidence:** `docs/M26_FINAL_ACCEPTANCE_EVIDENCE.md`
 
 - **M26-A** — Capability Catalog v1 exists as an explicit deterministic catalog with unique stable IDs; it is not derived from reflection, assembly discovery, route discovery, or source keyword scanning.
 - **M26-B** — Capability Usage Report Contract v1 keeps Applicability, EvidenceAvailability, and Usage as separate fields, requires exactly one assessment per catalog capability, and enforces their invariants including resolution of Applicable + Complete evidence to Used or NotUsed.
