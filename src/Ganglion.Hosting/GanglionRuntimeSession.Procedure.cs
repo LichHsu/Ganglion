@@ -289,6 +289,250 @@ public sealed partial class GanglionRuntimeSession
             invocations.ToArray());
     }
 
+    private ProcedureRuntimeCheckpoint? CreateProcedureCheckpoint()
+    {
+        if (procedureInstanceIds.Count == 0 &&
+            activeProcedure is null)
+        {
+            return null;
+        }
+
+        return new ProcedureRuntimeCheckpoint(
+            procedureInstanceIds
+                .OrderBy(
+                    static id =>
+                        id.Value,
+                    StringComparer.Ordinal)
+                .ToArray(),
+            activeProcedure is null
+                ? null
+                : Snapshot(
+                    activeProcedure));
+    }
+
+    private void RestoreProcedureCheckpoint(
+        ProcedureRuntimeCheckpoint? checkpoint)
+    {
+        if (checkpoint is null)
+        {
+            return;
+        }
+
+        if (checkpoint.ActivatedInstanceIds is null)
+        {
+            throw new InvalidOperationException(
+                "Procedure runtime checkpoint contains a null activated-instance collection.");
+        }
+
+        var previous =
+            default(string);
+
+        foreach (var instanceId in
+                 checkpoint.ActivatedInstanceIds)
+        {
+            if (string.IsNullOrWhiteSpace(
+                    instanceId.Value) ||
+                (previous is not null &&
+                 string.CompareOrdinal(
+                     previous,
+                     instanceId.Value) >= 0) ||
+                !procedureInstanceIds.Add(
+                    instanceId))
+            {
+                throw new InvalidOperationException(
+                    "Procedure runtime checkpoint contains invalid activated-instance identity state.");
+            }
+
+            previous =
+                instanceId.Value;
+        }
+
+        if (checkpoint.ActiveInstance is null)
+        {
+            return;
+        }
+
+        var snapshot =
+            checkpoint.ActiveInstance;
+
+        if (!procedureInstanceIds.Contains(
+                snapshot.InstanceId) ||
+            !Enum.IsDefined(
+                typeof(ProcedureInstanceState),
+                snapshot.State))
+        {
+            throw new InvalidOperationException(
+                "Procedure runtime checkpoint contains an invalid active Procedure instance.");
+        }
+
+        var definition =
+            ResolveProcedureDefinition(
+                snapshot.ProcedureId);
+
+        var projection =
+            ResolveProcedureProjection(
+                snapshot.ProcedureId);
+
+        ValidateProcedureSnapshot(
+            definition,
+            snapshot);
+
+        activeProcedure =
+            new ActiveProcedureInstance(
+                definition,
+                projection,
+                snapshot.InstanceId)
+            {
+                State =
+                    snapshot.State,
+                CurrentStepIndex =
+                    snapshot.CurrentStepIndex,
+                WaitDeadlineLogicalNanoseconds =
+                    snapshot.WaitDeadlineLogicalNanoseconds,
+                LastOperationInvocationId =
+                    snapshot.LastOperationInvocationId,
+                Result =
+                    snapshot.Result,
+            };
+    }
+
+    private ProcedureDefinition ResolveProcedureDefinition(
+        ProcedureDefinitionId procedureId)
+    {
+        var matches =
+            (artifact.ProcedureDefinitions ??
+             throw new InvalidOperationException(
+                 "The active artifact does not contain Procedure definitions."))
+            .Where(item =>
+                item.Id == procedureId)
+            .Take(2)
+            .ToArray();
+
+        if (matches.Length != 1)
+        {
+            throw new InvalidOperationException(
+                $"Procedure runtime checkpoint references unknown or ambiguous Procedure '{procedureId.Value}'.");
+        }
+
+        return matches[0];
+    }
+
+    private ProcedureProjection ResolveProcedureProjection(
+        ProcedureDefinitionId procedureId)
+    {
+        var matches =
+            (artifact.EquipmentProjection?.Procedures ??
+             throw new InvalidOperationException(
+                 "The active artifact does not contain Procedure projection metadata."))
+            .Where(item =>
+                item.ProcedureId == procedureId)
+            .Take(2)
+            .ToArray();
+
+        if (matches.Length != 1)
+        {
+            throw new InvalidOperationException(
+                $"Procedure runtime checkpoint references missing or ambiguous projection '{procedureId.Value}'.");
+        }
+
+        return matches[0];
+    }
+
+    private static void ValidateProcedureSnapshot(
+        ProcedureDefinition definition,
+        ProcedureInstanceSnapshot snapshot)
+    {
+        if (snapshot.CurrentStepIndex < 0 ||
+            snapshot.CurrentStepIndex >
+                definition.Steps.Count)
+        {
+            throw new InvalidOperationException(
+                "Procedure runtime checkpoint contains an invalid step index.");
+        }
+
+        if (snapshot.LastOperationInvocationId is
+                OperationInvocationId invocationId &&
+            string.IsNullOrWhiteSpace(
+                invocationId.Value))
+        {
+            throw new InvalidOperationException(
+                "Procedure runtime checkpoint contains an invalid OperationInvocation identity.");
+        }
+
+        if (snapshot.State is
+            ProcedureInstanceState.Completed or
+            ProcedureInstanceState.Failed)
+        {
+            var expectedKind =
+                snapshot.State ==
+                    ProcedureInstanceState.Completed
+                    ? ProcedureResultKind.Completed
+                    : ProcedureResultKind.Failed;
+
+            if (snapshot.CurrentStepIndex !=
+                    definition.Steps.Count ||
+                snapshot.Result is null ||
+                snapshot.Result.Kind !=
+                    expectedKind ||
+                snapshot.WaitingConditionId is not null ||
+                snapshot.WaitDeadlineLogicalNanoseconds is not null)
+            {
+                throw new InvalidOperationException(
+                    "Procedure runtime checkpoint contains inconsistent terminal state.");
+            }
+
+            return;
+        }
+
+        if (snapshot.Result is not null ||
+            snapshot.CurrentStepIndex >=
+                definition.Steps.Count)
+        {
+            throw new InvalidOperationException(
+                "Procedure runtime checkpoint contains inconsistent non-terminal state.");
+        }
+
+        var step =
+            definition.Steps[
+                snapshot.CurrentStepIndex];
+
+        if (snapshot.State ==
+            ProcedureInstanceState.Waiting)
+        {
+            var expectedCondition =
+                step switch
+                {
+                    AwaitConditionStep item =>
+                        item.ConditionId,
+                    AwaitConditionWithinStep item =>
+                        item.ConditionId,
+                    _ =>
+                        (ConditionId?)null,
+                };
+
+            if (expectedCondition is null ||
+                snapshot.WaitingConditionId !=
+                    expectedCondition ||
+                (step is AwaitConditionStep &&
+                 snapshot.WaitDeadlineLogicalNanoseconds is not null) ||
+                (step is AwaitConditionWithinStep &&
+                 snapshot.WaitDeadlineLogicalNanoseconds is null))
+            {
+                throw new InvalidOperationException(
+                    "Procedure runtime checkpoint contains inconsistent wait state.");
+            }
+
+            return;
+        }
+
+        if (snapshot.WaitingConditionId is not null ||
+            snapshot.WaitDeadlineLogicalNanoseconds is not null)
+        {
+            throw new InvalidOperationException(
+                "Procedure runtime checkpoint contains wait state for a non-waiting Procedure.");
+        }
+    }
+
     private ActiveProcedureInstance RequireProcedure(
         ProcedureInstanceId instanceId)
     {

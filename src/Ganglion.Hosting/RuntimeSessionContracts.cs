@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Ganglion.Adapters;
 using Ganglion.Core;
 using Ganglion.Compiler;
@@ -198,10 +199,17 @@ public sealed record RuntimeSessionStep(
     IReadOnlyList<ActionIntent> NewActionIntents,
     SemanticFault? Fault);
 
+public sealed record ProcedureRuntimeCheckpoint(
+    ProcedureInstanceId[] ActivatedInstanceIds,
+    ProcedureInstanceSnapshot? ActiveInstance);
+
 public sealed record RuntimeSessionCheckpoint(
     string RuntimeSessionContractVersion,
     ArtifactFileDigest ArtifactFileDigest,
     string ArtifactVersion,
     NetworkVersion NetworkVersion,
     int ProcessedGeneratedSpikeCount,
-    RuntimeSnapshot RuntimeSnapshot);
+    RuntimeSnapshot RuntimeSnapshot,
+    [property: JsonIgnore(
+        Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ProcedureRuntimeCheckpoint? Procedure = null);
