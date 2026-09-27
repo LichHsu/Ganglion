@@ -814,8 +814,30 @@ public sealed class M26CapabilityUsageProfileTests
             left.NetworkVersion,
             right.NetworkVersion);
         Assert.Equal(
-            left.Capabilities,
-            right.Capabilities);
+            left.Capabilities.Select(
+                static item =>
+                    (
+                        item.CapabilityId,
+                        item.Applicability,
+                        item.EvidenceAvailability,
+                        item.Usage,
+                        item.OccurrenceCount,
+                        Evidence:
+                            string.Join(
+                                "|",
+                                item.EvidenceSubjects))),
+            right.Capabilities.Select(
+                static item =>
+                    (
+                        item.CapabilityId,
+                        item.Applicability,
+                        item.EvidenceAvailability,
+                        item.Usage,
+                        item.OccurrenceCount,
+                        Evidence:
+                            string.Join(
+                                "|",
+                                item.EvidenceSubjects))));
     }
 
     [Fact]
