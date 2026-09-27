@@ -343,7 +343,7 @@ public sealed class M26WebProfileTests : IDisposable
             profile,
             StringComparison.Ordinal);
         Assert.Contains(
-            "aria-current="page"",
+            "aria-current=\"page\"",
             profile,
             StringComparison.Ordinal);
         Assert.Contains(
@@ -399,9 +399,9 @@ public sealed class M26WebProfileTests : IDisposable
         foreach (var mutationControl in
                  new[]
                  {
-                     "data-action="save"",
-                     "data-action="build"",
-                     "id="run"",
+                     "data-action=\"save\"",
+                     "data-action=\"build\"",
+                     "id=\"run\"",
                  })
         {
             Assert.DoesNotContain(
@@ -453,7 +453,7 @@ public sealed class M26WebProfileTests : IDisposable
                     Encoding.UTF8);
 
             Assert.Contains(
-                "href="/profile.html"",
+                "href=\"/profile.html\"",
                 pageText,
                 StringComparison.Ordinal);
         }
