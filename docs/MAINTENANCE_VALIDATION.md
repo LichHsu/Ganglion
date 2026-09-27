@@ -212,3 +212,11 @@ Validation requires:
 - Runtime SemanticVersion 0.4, RecoveryContractVersion 1, RecoveryCheckpointFormatVersion 1, RuntimeSessionContractVersion 1, and immutable execution-log schema to remain unchanged.
 
 Cross-run determinism and performance characterization remain observational regression gates. M25 adds no workload-dependent semantic behavior.
+
+## M26 closure validation
+
+M26 Capability Usage Profile closure reuses the existing independent Cross-run Determinism and Performance Characterization gates as preservation evidence for the unchanged execution stack.
+
+The M26 profile itself is offline/read-only analysis. Its canonical report determinism is covered by M26 tests across path, comments, culture, source ordering, CLI discovery, and ProjectSession revisions. The dedicated determinism harness continues to validate LocalHost + Virtual Vendor execution evidence independently, while the performance harness remains observational and does not influence capability state, Runtime semantics, Safety, recovery, dispatch, or acceptance scoring.
+
+The final M26 acceptance pull request intentionally includes this maintenance-validation update so both dedicated workflows execute against the final functional change set.
