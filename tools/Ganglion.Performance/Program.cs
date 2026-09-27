@@ -49,6 +49,8 @@ public static class Program
                     MeasureLogVerifier(
                         options.VerifierRecords,
                         options.VerifierIterations),
+                    MeasureEvidenceReconciliation(
+                        options.VerifierIterations),
                 };
 
             var report =
@@ -140,6 +142,21 @@ public static class Program
         {
             throw new InvalidOperationException(
                 "LogVerifier warm-up fixture did not pass.");
+        }
+
+        var evidence =
+            CreateEvidenceFixture();
+
+        var reconciliation =
+            DesignExecutionReconciler.ReconcileReport(
+                evidence.Profile,
+                evidence.LogBytes,
+                evidence.PatternBytes);
+
+        if (!reconciliation.Success)
+        {
+            throw new InvalidOperationException(
+                "Evidence reconciliation warm-up fixture did not pass.");
         }
 
         var checkpoint =
@@ -581,6 +598,212 @@ public static class Program
             checksum);
     }
 
+    private static PerformanceMeasurement MeasureEvidenceReconciliation(
+        int iterations)
+    {
+        var fixture =
+            CreateEvidenceFixture();
+
+        ForceCollection();
+
+        var allocatedBefore =
+            GC.GetAllocatedBytesForCurrentThread();
+
+        var stopwatch =
+            Stopwatch.StartNew();
+
+        long checksum =
+            0;
+
+        for (var index = 0;
+             index < iterations;
+             index++)
+        {
+            var result =
+                DesignExecutionReconciler.ReconcileReport(
+                    fixture.Profile,
+                    fixture.LogBytes,
+                    fixture.PatternBytes);
+
+            if (!result.Success ||
+                result.Report is null)
+            {
+                throw new InvalidOperationException(
+                    "M27 evidence reconciliation performance fixture did not produce a report.");
+            }
+
+            checksum =
+                checked(
+                    checksum +
+                    result.Report.EntityEvidence.Count +
+                    result.Report.OperationEvidence.Count +
+                    result.Report.AnalysisRuleEvidence.Count +
+                    1);
+        }
+
+        stopwatch.Stop();
+
+        return Measurement(
+            "design-execution-evidence-reconciliation",
+            iterations,
+            stopwatch.Elapsed,
+            GC.GetAllocatedBytesForCurrentThread() -
+                allocatedBefore,
+            checksum);
+    }
+
+    private static EvidenceFixture CreateEvidenceFixture()
+    {
+        var source =
+            new SourceText(
+                "performance-evidence.ganglion",
+                """
+                ganglion project 1;
+
+                equipment PerfEvidence {
+                    role Axis;
+                    observation level Ready on Axis;
+                    operation Move on Axis
+                        intent "Move"
+                        resource "Axis"
+                        payload "Target=1";
+                }
+
+                analysis 1 "PerfEvidence.acceptance" {
+                    rule "no-faults" Forbid {
+                        match FaultRaised {
+                        }
+                    }
+                }
+                """);
+
+        var generated =
+            GanglionProjectGenerator.Generate(
+                source);
+
+        var project =
+            GanglionProjectParser.Parse(
+                source);
+
+        var patternFile =
+            generated.Files.Single(
+                static file =>
+                    file.FileName.EndsWith(
+                        ".gngp",
+                        StringComparison.Ordinal));
+
+        var pattern =
+            AnalysisPatternArtifactSerializer.Deserialize(
+                patternFile.Content);
+
+        var profileResult =
+            CapabilityUsageAnalyzer.AnalyzeValidatedProjectV1(
+                new ValidatedProjectCapabilityInput(
+                    project,
+                    generated.Artifact,
+                    pattern));
+
+        if (!profileResult.Success ||
+            profileResult.Report is not
+                CapabilityUsageReport profile)
+        {
+            throw new InvalidOperationException(
+                "Could not create M27 evidence performance capability profile.");
+        }
+
+        var logBytes =
+            BuildEvidenceLog(
+                pattern);
+
+        var patternBytes =
+            AnalysisPatternArtifactSerializer.SerializeUtf8(
+                pattern);
+
+        var validation =
+            DesignExecutionReconciler.ReconcileReport(
+                profile,
+                logBytes,
+                patternBytes);
+
+        if (!validation.Success)
+        {
+            throw new InvalidOperationException(
+                "Generated M27 evidence performance fixture is invalid.");
+        }
+
+        return new EvidenceFixture(
+            profile,
+            logBytes,
+            patternBytes);
+    }
+
+    private static byte[] BuildEvidenceLog(
+        AnalysisPatternArtifact pattern)
+    {
+        var builder =
+            new StringBuilder();
+
+        var previous =
+            ExecutionLogSchema.ZeroHash;
+
+        ulong sequence =
+            1;
+
+        void Append(
+            ExecutionLogRecordType type,
+            long? logicalTimestamp,
+            params KeyValuePair<string, string>[] attributes)
+        {
+            var record =
+                ExecutionLogCanonical.Create(
+                    sequence,
+                    type,
+                    logicalTimestamp,
+                    attributes,
+                    previous);
+
+            builder.Append(
+                ExecutionLogCanonical.Serialize(
+                    record));
+            builder.Append(
+                '\n');
+
+            previous =
+                record.RecordHash;
+
+            sequence =
+                checked(
+                    sequence + 1);
+        }
+
+        Append(
+            ExecutionLogRecordType.SessionStarted,
+            null,
+            new KeyValuePair<string, string>(
+                "profile",
+                "performance-evidence"));
+
+        Append(
+            ExecutionLogRecordType.ArtifactActivated,
+            0,
+            new KeyValuePair<string, string>(
+                "artifactFileDigest",
+                pattern.TargetArtifactFileDigest),
+            new KeyValuePair<string, string>(
+                "artifactVersion",
+                pattern.TargetArtifactVersion),
+            new KeyValuePair<string, string>(
+                "networkVersion",
+                pattern.TargetNetworkVersion));
+
+        Append(
+            ExecutionLogRecordType.SessionStopped,
+            1);
+
+        return Encoding.UTF8.GetBytes(
+            builder.ToString());
+    }
+
     private static VerifierFixture CreateVerifierFixture(
         int recordCount)
     {
@@ -955,6 +1178,11 @@ public static class Program
         string Digest);
 
     private sealed record VerifierFixture(
+        byte[] LogBytes,
+        byte[] PatternBytes);
+
+    private sealed record EvidenceFixture(
+        CapabilityUsageReport Profile,
         byte[] LogBytes,
         byte[] PatternBytes);
 
