@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M26 Capability Usage Profile ACTIVE; deployment/hardware remains PAUSED
+## Current planning status — M26 COMPLETE; maintenance-by-default; deployment/hardware remains PAUSED
 
-**Status:** M25 Procedure Semantic Slice is complete. M26 Capability Usage Profile is the active promoted pure-software milestone under `docs/SDD/33_CAPABILITY_USAGE_PROFILE.md` and `docs/M26_ACCEPTANCE.md`. Deployment/hardware work remains PAUSED.
+**Status:** M26 Capability Usage Profile is complete under `docs/SDD/33_CAPABILITY_USAGE_PROFILE.md`, `docs/M26_ACCEPTANCE.md`, and `docs/M26_FINAL_ACCEPTANCE_EVIDENCE.md`. No next feature milestone is promoted. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -21,11 +21,11 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance, evidence-preserving validation, and the explicitly promoted pure-software M26 Capability Usage Profile. Other new feature work requires a separately promoted specification/acceptance cycle.
+Work that remains active during this hold is maintenance and evidence-preserving validation. New feature work requires a separately promoted specification/acceptance cycle.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
-## M26 — Capability Usage Profile — Active
+## M26 — Capability Usage Profile — Complete
 
 Detailed design: `docs/SDD/33_CAPABILITY_USAGE_PROFILE.md`  
 Acceptance gate: `docs/M26_ACCEPTANCE.md`  
@@ -42,7 +42,7 @@ Architecture decision: `docs/ADR/ADR-032-capability-usage-profile.md`
 - Do not produce completion percentages, grades, maturity/risk scores, “use more features” recommendations, warnings for NotUsed capabilities, or runtime-exercise claims from static source.
 - Keep Runtime SemanticVersion at `0.4` and preserve existing Safety/recovery/log/LocalCore authority.
 
-Exit: M26-A through M26-AQ pass with full M1-M25 regression, Cross-run Determinism, and Performance Characterization green.
+Exit: M26-A through M26-AQ PASS with full M1-M25 regression, Cross-run Determinism, and Performance Characterization green. Final evidence: `docs/M26_FINAL_ACCEPTANCE_EVIDENCE.md`.
 
 
 ## M25 — Procedure Semantic Slice — Complete
