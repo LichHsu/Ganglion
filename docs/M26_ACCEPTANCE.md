@@ -5,7 +5,7 @@
 **Architecture:** `docs/ADR/ADR-032-capability-usage-profile.md`
 
 - **M26-A** — Capability Catalog v1 exists as an explicit deterministic catalog with unique stable IDs; it is not derived from reflection, assembly discovery, route discovery, or source keyword scanning.
-- **M26-B** — Capability Usage Report Contract v1 keeps Applicability, EvidenceAvailability, and Usage as separate fields and enforces their invariants.
+- **M26-B** — Capability Usage Report Contract v1 keeps Applicability, EvidenceAvailability, and Usage as separate fields, requires exactly one assessment per catalog capability, and enforces their invariants including resolution of Applicable + Complete evidence to Used or NotUsed.
 - **M26-C** — `NotUsed` can be emitted only for an Applicable capability with Complete evidence and zero direct authored/configured occurrences.
 - **M26-D** — a capability unavailable in the active input grammar is reported as NotApplicable/Undetermined rather than NotUsed.
 - **M26-E** — the catalog contains implemented user-facing capabilities only; deferred/research Roadmap features are not represented as missing/unused rows.
