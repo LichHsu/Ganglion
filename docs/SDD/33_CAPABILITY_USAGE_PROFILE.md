@@ -184,7 +184,7 @@ CapabilityDefinition
 
 Capability IDs are stable, lowercase dotted identifiers and are serialized ordinally.
 
-Adding, removing, splitting, or changing the meaning of a catalog capability requires an explicit `CapabilityCatalogVersion` review. A report schema change requires a `CapabilityUsageReportContractVersion` review.
+Adding, removing, splitting, merging, or changing the machine meaning of a catalog capability MUST increment `CapabilityCatalogVersion`. A structural or machine-semantic report-contract change MUST increment `CapabilityUsageReportContractVersion`. Display-only wording/presentation changes that preserve machine semantics do not require a version increment.
 
 ## 7. Assessment model
 
