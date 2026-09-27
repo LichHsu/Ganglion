@@ -55,6 +55,7 @@ flowchart LR
 | M24 Local Web Engineering Surface | [SDD 31](SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md) · [M24 Acceptance](M24_ACCEPTANCE.md) · [Final Evidence](M24_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | M25 Procedure Semantic Slice | [SDD 32](SDD/32_PROCEDURE_SEMANTIC_SLICE.md) · [M25 Acceptance](M25_ACCEPTANCE.md) · [Final Evidence](M25_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | M26 Capability Usage Profile | [SDD 33](SDD/33_CAPABILITY_USAGE_PROFILE.md) · [M26 Acceptance](M26_ACCEPTANCE.md) · [Final Evidence](M26_FINAL_ACCEPTANCE_EVIDENCE.md) |
+| M27 candidate: Design–Execution Evidence Reconciliation | [Candidate](M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md) · [Overengineering Review](M27_OVERENGINEERING_REVIEW.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | 測試策略 | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
@@ -123,6 +124,7 @@ flowchart LR
 | M24 Local Web Engineering Surface | [SDD 31](SDD/31_LOCAL_WEB_ENGINEERING_SURFACE.md) · [M24 Acceptance](M24_ACCEPTANCE.md) · [Final Evidence](M24_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | M25 Procedure Semantic Slice | [SDD 32](SDD/32_PROCEDURE_SEMANTIC_SLICE.md) · [M25 Acceptance](M25_ACCEPTANCE.md) · [Final Evidence](M25_FINAL_ACCEPTANCE_EVIDENCE.md) |
 | M26 Capability Usage Profile | [SDD 33](SDD/33_CAPABILITY_USAGE_PROFILE.md) · [M26 Acceptance](M26_ACCEPTANCE.md) · [Final Evidence](M26_FINAL_ACCEPTANCE_EVIDENCE.md) |
+| M27 candidate: Design–Execution Evidence Reconciliation | [Candidate](M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md) · [Overengineering Review](M27_OVERENGINEERING_REVIEW.md) |
 | System Design Description | [SDD Index](SDD/README.md) |
 | Testing strategy | [TESTING](TESTING.md) |
 | Roadmap | [ROADMAP](ROADMAP.md) |
