@@ -112,10 +112,10 @@ function renderEntities(report) {
     }
 
     for (const [kind, entities] of groups) {
-        const section = document.createElement("section");
+        const section = document.createElement("details");
         section.className = "profile-entity-group";
 
-        const heading = document.createElement("div");
+        const heading = document.createElement("summary");
         heading.className = "object-group-heading";
 
         const title = document.createElement("strong");
@@ -158,32 +158,60 @@ function renderRelationships(report) {
     const host = document.querySelector("#profile-relationships");
     host.replaceChildren();
 
-    const header = document.createElement("div");
-    header.className = "profile-relationship-row profile-header";
-    ["Kind", "Source", "Target", "Position"]
-        .forEach(label => {
-            const cell = document.createElement("div");
-            cell.textContent = label;
-            header.append(cell);
-        });
-    host.append(header);
+    const groups = new Map();
 
     for (const relationship of report.relationships ?? []) {
-        const row = document.createElement("div");
-        row.className = "profile-relationship-row";
-
-        for (const value of [
-            relationship.kind,
-            relationship.sourceId,
-            relationship.targetId,
-            relationship.position ?? "—",
-        ]) {
-            const cell = document.createElement("div");
-            cell.textContent = String(value);
-            row.append(cell);
+        if (!groups.has(relationship.kind)) {
+            groups.set(relationship.kind, []);
         }
 
-        host.append(row);
+        groups.get(relationship.kind).push(relationship);
+    }
+
+    for (const [kind, relationships] of groups) {
+        const group = document.createElement("details");
+        group.className = "profile-relationship-group";
+
+        const summary = document.createElement("summary");
+        summary.className = "object-group-heading";
+
+        const title = document.createElement("strong");
+        title.textContent = kind;
+
+        const count = document.createElement("span");
+        count.className = "muted";
+        count.textContent = String(relationships.length);
+
+        summary.append(title, count);
+        group.append(summary);
+
+        const edges = document.createElement("div");
+        edges.className = "profile-relationship-edges";
+
+        for (const relationship of relationships) {
+            const edge = document.createElement("div");
+            edge.className = "profile-relationship-edge";
+
+            const source = document.createElement("span");
+            source.className = "profile-relationship-node";
+            source.textContent = relationship.sourceId;
+
+            const line = document.createElement("span");
+            line.className = "profile-relationship-line";
+            line.textContent = relationship.position == null
+                ? "relationship"
+                : `step ${relationship.position}`;
+
+            const target = document.createElement("span");
+            target.className = "profile-relationship-node";
+            target.textContent = relationship.targetId;
+
+            edge.append(source, line, target);
+            edges.append(edge);
+        }
+
+        group.append(edges);
+        host.append(group);
     }
 }
 
