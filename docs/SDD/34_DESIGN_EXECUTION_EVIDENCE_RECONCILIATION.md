@@ -245,6 +245,13 @@ If any identity differs:
 - M27 MUST NOT emit authoritative entity-observation evidence;
 - no heuristic fallback by name, payload, resource, source path, or record timing is allowed.
 
+M27 distinguishes verifier status from reconciliation availability:
+
+- IntegrityStatus Fail means the log cannot be treated as canonical immutable evidence and no report is authoritative;
+- exact target-artifact mismatch means the log belongs to another design and no entity join is authoritative;
+- GenericStatus Fail with intact integrity/identity may still produce direct record evidence, while Analysis rules remain NotEvaluated according to M19;
+- PatternStatus Pass or Fail is carried through as evidence and does not control report availability.
+
 ## 8. Observation evidence
 
 Observation evidence uses existing Equipment projection identity.
@@ -459,10 +466,11 @@ Rules:
 - no output/report file option in v1;
 - no source/generated/log mutation;
 - no activation or LocalCore call;
-- successful reconciliation returns success regardless of Observed/NotObserved counts or Analysis rule PASS/FAIL content;
-- malformed/invalid inputs or identity failure return non-success according to existing CLI usage/input conventions.
+- successful reconciliation means canonical integrity + exact target identity allowed a report to be produced;
+- successful reconciliation returns success regardless of Observed/NotObserved counts, GenericStatus, or Analysis rule Pass/Fail/NotEvaluated content;
+- malformed/noncanonical inputs, integrity failure, or target identity failure return non-success according to existing CLI usage/input conventions.
 
-M19 verification statuses are report data. M27 CLI exit code MUST NOT invent a second acceptance policy over pattern PASS/FAIL.
+M19 verification statuses are report data. M27 CLI exit code MUST NOT invent a second acceptance policy over generic/pattern conformance.
 
 ## 15. Explicitly unsupported evidence
 
