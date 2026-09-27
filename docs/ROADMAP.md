@@ -25,6 +25,26 @@ Work that remains active during this hold is maintenance and evidence-preserving
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
+## M27 candidate — Design–Execution Evidence Reconciliation — Not Promoted
+
+Candidate design: `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`  
+Overengineering review: `docs/M27_OVERENGINEERING_REVIEW.md`
+
+M27 is a candidate pure-software continuation of M18/M19/M26, not an active implementation milestone.
+
+Candidate purpose:
+
+- reconcile one M26 static Capability Usage Profile with one frozen M18 immutable execution log;
+- reuse M19 target-artifact validation, integrity/generic verification, and Analysis rule results;
+- map only design subjects with direct existing canonical runtime evidence in the first slice;
+- distinguish `NotObservedInEvidence` from NotUsed, unreachable, failed, and never executed;
+- keep the first implementation offline, read-only, deterministic, and CLI-first.
+
+The overengineering review reduces the first slice to Observation evidence, Operation/lifecycle evidence, and AnalysisRule verification association. Procedure-step reconstruction, Condition-state reconstruction, new Execution Log records, databases/history, cross-run aggregation, generic evidence graphs, completion scoring, recommendations, live streaming, and first-slice Web UI are deferred.
+
+Promotion requires a separate normative SDD and Acceptance contract. Until then, repository posture remains maintenance-by-default and deployment/hardware remains paused.
+
+
 ## M26 — Capability Usage Profile — Complete
 
 Detailed design: `docs/SDD/33_CAPABILITY_USAGE_PROFILE.md`  
