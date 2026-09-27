@@ -19,7 +19,9 @@ Ganglion's implemented lifecycle is complete through M26. M26 closed under `docs
 | Equipment semantic evolution | M21 | Equipment-first Authoring v2, canonical semantics, deterministic lowering/projection, schema-3 artifacts, leaf Operation admission, live correspondence, and Safety-gated vertical slice complete |
 | Equipment usability pilot | M22 | Bounded CLI/LocalCore Owner-Client placement/seed/generator/Virtual Vendor/self-analysis/operator-UI pilot complete; M22-A through M22-BJ PASS |
 | Equipment project document | M23 | Single-file `.ganglion` Equipment Project Document, deterministic `project-build`, Virtual Vendor deployment projection, embedded Analysis Source v1 projection, and Stocker control/recovery validation complete; M23-A through M23-AH PASS |
-| Local web engineering surface | M24 | Loopback-only ASP.NET Core WebApi, canonical Project editing/session/build APIs, static multi-page browser UI, and LocalCore Client live surface complete; M24-A through M24-AD PASS |\n| Procedure semantic slice | M25 | Bounded deterministic Procedure definition/instance/invocation semantics, logical await progression, and restart-safe recovery integration complete; M25-A through M25-AH PASS |\n| Capability usage introspection | M26 | Deterministic read-only Capability Usage Profile, canonical report/CLI/Web Profile, and static structural evidence complete; no Runtime/Safety authority change |
+| Local web engineering surface | M24 | Loopback-only ASP.NET Core WebApi, canonical Project editing/session/build APIs, static multi-page browser UI, and LocalCore Client live surface complete; M24-A through M24-AD PASS |
+| Procedure semantic slice | M25 | Bounded deterministic Procedure definition/instance/invocation semantics, logical await progression, and restart-safe recovery integration complete; M25-A through M25-AH PASS |
+| Capability usage introspection | M26 | Deterministic read-only Capability Usage Profile, canonical report/CLI/Web Profile, and static structural evidence complete; no Runtime/Safety authority change |
 
 ## M19 closure gate
 
@@ -73,7 +75,7 @@ Implementation begins only after those artifacts define the new boundary.
 
 ## Deferred capabilities
 
-The following remain deferred after M24:
+The following remain deferred after M26:
 
 - Windows Service / systemd service wrappers;
 - container orchestration and remote deployment;
