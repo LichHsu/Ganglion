@@ -40,6 +40,8 @@ This directory is the system-level design map. It does not duplicate the normati
 30. `29_EQUIPMENT_USABILITY_AND_OPERATOR_PILOT.md`
 31. `30_EQUIPMENT_PROJECT_DOCUMENT.md`
 32. `31_LOCAL_WEB_ENGINEERING_SURFACE.md`
+33. `32_PROCEDURE_SEMANTIC_SLICE.md`
+34. `33_CAPABILITY_USAGE_PROFILE.md`
 
 ## Canonical normative documents
 
@@ -53,8 +55,8 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M24 are completed post-v1 extensions.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M25 are completed post-v1 extensions.
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
-M22-M24 are complete. M24 is owned by `31_LOCAL_WEB_ENGINEERING_SURFACE.md`, `../M24_ACCEPTANCE.md`, and `../M24_FINAL_ACCEPTANCE_EVIDENCE.md`. No post-M24 milestone is currently promoted; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.
+M22-M25 are complete. M25 is owned by `32_PROCEDURE_SEMANTIC_SLICE.md`, `../M25_ACCEPTANCE.md`, and `../M25_FINAL_ACCEPTANCE_EVIDENCE.md`. M26 Capability Usage Profile is active under `33_CAPABILITY_USAGE_PROFILE.md` and `../M26_ACCEPTANCE.md`; Runtime SemanticVersion 0.4 and existing Safety/recovery authority remain unchanged.

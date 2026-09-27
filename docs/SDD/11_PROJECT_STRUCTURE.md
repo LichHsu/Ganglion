@@ -82,7 +82,7 @@
 | src/Ganglion.LocalCore | M22 shared process-placement facade; explicit Owner/Client startup mode, authoritative Owner composition over existing Production/Control/Safety/Recovery path, and Client proxy over LocalControl | new Runtime semantics, Safety bypass, UI presentation, remote transport, live ownership transfer |
 | src/Ganglion.Operator | local metadata-driven terminal operator presentation and user interaction over Ganglion.LocalCore | Runtime/Hosting/Control/Safety/Hardware/Production semantics, direct IPC framing, semantic authority |
 | src/Ganglion.ControlCli | thin `ganglionctl` shell over Ganglion.LocalCore in Client mode | LocalHost internals, Runtime/Control/Safety semantics, duplicated IPC protocol logic |
-| src/Ganglion.Analysis | offline `.gnga` validation/compilation, exact target `.gngc` embedding/identity binding, canonical `.gngp` serialization and PatternArtifactVersion | runtime execution, log production, verifier result evaluation, vendor/control mutation |
+| src/Ganglion.Analysis | offline read-only engineering analysis: M19 `.gnga` validation/compilation and `.gngp` artifact ownership plus M26 Capability Catalog / Capability Usage Profile analysis and canonical report serialization | runtime execution, log production, verifier result evaluation, source/project mutation, vendor/control/safety/runtime mutation |
 | src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
@@ -237,3 +237,31 @@ Ganglion.WebApi
 ```
 
 `Ganglion.WebApi` is an application/presentation host. It may hold editor session state and map typed HTTP DTOs, but it must not become a semantic compiler, Safety authority, Runtime host, direct LocalControl client, or remote deployment plane.
+
+## M26 capability-usage analysis boundary
+
+M26 extends the existing `Ganglion.Analysis` assembly instead of adding another thin analysis project.
+
+Conceptual dependency and ownership:
+
+```text
+.ganglion source / Project
+      |
+      +--> existing Authoring / Compiler / M23 Project validation
+      |        |
+      |        +--> canonical syntax / artifact / M7 report
+      |
+      +--> Ganglion.Analysis
+               CapabilityCatalog
+               CapabilityUsageAnalyzer
+               canonical CapabilityUsageReport
+                    |
+                    +--> Ganglion.Cli presentation
+                    +--> Ganglion.WebApi Profile presentation
+```
+
+`Ganglion.Analysis` may consume immutable Authoring/Compiler/Deployment/LogSchema contracts needed for offline analysis, but it MUST NOT gain Runtime, Hosting, Control, Safety, Hardware, Production, LocalCore, vendor-mutation, or source/project-mutation authority.
+
+M26 declared/configured capability usage is derived from canonical source/project models. Compiler-generated neurons/synapses/bindings are structural evidence only and MUST NOT be reclassified as user-authored capability usage.
+
+The WebApi Profile is presentation over server-side analysis. Browser code remains unable to parse or serialize `.ganglion`. The Profile describes the current ProjectSession design and is not Live execution evidence.
