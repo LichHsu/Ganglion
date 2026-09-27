@@ -397,9 +397,13 @@ public static partial class GanglionCompiler
             operationProjections
                 .OrderBy(static item => item.OperationId.Value, StringComparer.Ordinal)
                 .ToArray(),
-            procedureProjections
-                .OrderBy(static item => item.ProcedureId.Value, StringComparer.Ordinal)
-                .ToArray());
+            procedureProjections.Count == 0
+                ? null
+                : procedureProjections
+                    .OrderBy(
+                        static item => item.ProcedureId.Value,
+                        StringComparer.Ordinal)
+                    .ToArray());
 
         return new EquipmentExecutableCompilationResult(
             semantic.Diagnostics,
