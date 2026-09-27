@@ -19,5 +19,6 @@
     <ProjectReference Include="../../src/Ganglion.LocalCore/Ganglion.LocalCore.csproj" />
     <ProjectReference Include="../../src/Ganglion.Analysis/Ganglion.Analysis.csproj" />
     <ProjectReference Include="../../src/Ganglion.LogVerifier/Ganglion.LogVerifier.csproj" />
+    <ProjectReference Include="../../src/Ganglion.Cli/Ganglion.Cli.csproj" />
   </ItemGroup>
 </Project>
