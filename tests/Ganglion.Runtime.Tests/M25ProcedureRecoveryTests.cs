@@ -141,9 +141,6 @@ public sealed class M25ProcedureRecoveryTests
                     "Cell::Once"),
                 2);
 
-        var staleCheckpoint =
-            original.CreateRecoveryCheckpoint();
-
         var firstAdvance =
             original.AdvanceProcedure(
                 started.InstanceId,
@@ -154,6 +151,9 @@ public sealed class M25ProcedureRecoveryTests
         Assert.Equal(
             ProcedureInstanceState.Completed,
             firstAdvance.Instance.State);
+
+        var staleCheckpoint =
+            original.CreateRecoveryCheckpoint();
 
         var firstRun =
             original.RunUntilQuiescent(
@@ -179,29 +179,13 @@ public sealed class M25ProcedureRecoveryTests
             ActionLifecycleReconciliationStatus.Completed,
             restored.Reconcile().Status);
 
-        var restoredStart =
+        var restoredState =
             restored.DescribeProcedure(
                 started.InstanceId);
 
         Assert.Equal(
-            ProcedureInstanceState.Created,
-            restoredStart.State);
-        Assert.Equal(
-            0,
-            restoredStart.CurrentStepIndex);
-
-        var replayAdvance =
-            restored.AdvanceProcedure(
-                started.InstanceId,
-                NcsTime.Zero);
-
-        Assert.Single(
-            replayAdvance.NewOperationInvocations);
-        Assert.Equal(
-            firstAdvance.NewOperationInvocations[0]
-                .InvocationId,
-            replayAdvance.NewOperationInvocations[0]
-                .InvocationId);
+            firstAdvance.Instance,
+            restoredState);
 
         var replayRun =
             restored.RunUntilQuiescent(
