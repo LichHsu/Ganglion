@@ -198,10 +198,15 @@ public sealed record RuntimeSessionStep(
     IReadOnlyList<ActionIntent> NewActionIntents,
     SemanticFault? Fault);
 
+public sealed record ProcedureRuntimeCheckpoint(
+    ProcedureInstanceId[] ActivatedInstanceIds,
+    ProcedureInstanceSnapshot? ActiveInstance);
+
 public sealed record RuntimeSessionCheckpoint(
     string RuntimeSessionContractVersion,
     ArtifactFileDigest ArtifactFileDigest,
     string ArtifactVersion,
     NetworkVersion NetworkVersion,
     int ProcessedGeneratedSpikeCount,
-    RuntimeSnapshot RuntimeSnapshot);
+    RuntimeSnapshot RuntimeSnapshot,
+    ProcedureRuntimeCheckpoint? Procedure = null);
