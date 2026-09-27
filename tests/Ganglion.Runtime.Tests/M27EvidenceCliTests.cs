@@ -316,8 +316,11 @@ public sealed class M27EvidenceCliTests
             includeAnalysis
                 ? """
                   
-                  analysis {
-                      forbid "no-faults" event FaultRaised;
+                  analysis 1 "Stocker.acceptance" {
+                      rule "no-faults" Forbid {
+                          match FaultRaised {
+                          }
+                      }
                   }
                   """
                 : string.Empty;
