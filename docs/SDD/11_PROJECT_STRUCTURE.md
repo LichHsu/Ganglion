@@ -66,7 +66,7 @@
 | src/Ganglion.Safety | deterministic authorization | neural learning/runtime mutation |
 | src/Ganglion.Authoring | source text, tokens, standalone Authoring v1/v2 syntax, Project Document v1 syntax/sections, spans, deterministic parser diagnostics | runtime execution, hardware, safety decisions |
 | src/Ganglion.Compiler | symbol binding, validation, deterministic lowering, artifacts, source maps, canonical hashing | mutable runtime state, safety authorization, UI/hardware |
-| src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, Project Document build orchestration/cross-section validation, generated artifact/config writes | Equipment/Runtime semantic definition, runtime hosting, safety authorization, hardware/network deployment |
+| src/Ganglion.Cli | command parsing, deterministic source discovery, UTF-8 file I/O, report presentation, Project Document build orchestration/cross-section validation, generated artifact/config writes, M27 offline Project/profile/log reconciliation orchestration | Equipment/Runtime semantic definition, runtime hosting, safety authorization, hardware/network deployment |
 | src/Ganglion.WebApi | loopback-only local engineering application host, one ProjectSession, typed HTTP DTOs, explicit save/build orchestration, static multi-page UI, LocalCore Client adapter | Equipment/Runtime/Safety/recovery semantics, direct LocalControl framing, remote management/deployment, browser-side Project parsing |
 | src/Ganglion.Deployment | compiled-artifact integrity, compatibility, exact-byte digest, deployment manifest serialization/verification | runtime execution, remote transport, signatures/keys, hardware activation |
 | src/Ganglion.Hosting | validated local activation, SemanticInput admission, caller-driven runtime session, intent projection, session checkpoint/restore | safety authorization, executor/hardware, remote transport, background scheduling |
@@ -83,7 +83,7 @@
 | src/Ganglion.Operator | local metadata-driven terminal operator presentation and user interaction over Ganglion.LocalCore | Runtime/Hosting/Control/Safety/Hardware/Production semantics, direct IPC framing, semantic authority |
 | src/Ganglion.ControlCli | thin `ganglionctl` shell over Ganglion.LocalCore in Client mode | LocalHost internals, Runtime/Control/Safety semantics, duplicated IPC protocol logic |
 | src/Ganglion.Analysis | offline read-only engineering analysis: M19 `.gnga` validation/compilation and `.gngp` artifact ownership plus M26 Capability Catalog / Capability Usage Profile analysis and canonical report serialization | runtime execution, log production, verifier result evaluation, source/project mutation, vendor/control/safety/runtime mutation |
-| src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
+| src/Ganglion.LogVerifier | offline immutable-log integrity, universal Ganglion conformance, NCS-specific compiled-pattern evaluation, M27 design-execution evidence reconciliation, and deterministic reports | LocalHost/Production/Runtime/Control/Safety/Hardware/Vendor execution or callbacks |
 | tests | executable verification | production semantics not described by specs |
 | docs/SDD | system design ownership/boundaries | duplicate canonical runtime rules |
 | docs/ADR | durable design decisions | broad requirements/spec replacement |
@@ -265,3 +265,31 @@ Conceptual dependency and ownership:
 M26 declared/configured capability usage is derived from canonical source/project models. Compiler-generated neurons/synapses/bindings are structural evidence only and MUST NOT be reclassified as user-authored capability usage.
 
 The WebApi Profile is presentation over server-side analysis. Browser code remains unable to parse or serialize `.ganglion`. The Profile describes the current ProjectSession design and is not Live execution evidence.
+
+## M27 design-execution evidence reconciliation boundary
+
+M27 composes existing offline authorities without adding a new evidence assembly.
+
+```text
+Ganglion.Cli
+  |
+  +--> existing M23 Project generator
+  +--> existing M26 CapabilityUsageAnalyzer
+  +--> Ganglion.LogVerifier
+          |
+          +--> existing M19 canonical log verification
+          +--> exact embedded target artifact
+          +--> DesignExecutionReconciler
+                  |
+                  +--> Observation evidence
+                  +--> Operation lifecycle evidence
+                  +--> AnalysisRule verification evidence
+```
+
+`Ganglion.LogVerifier` remains execution-side independent. It MUST NOT reference or instantiate LocalHost, Production, Hosting, Runtime, Control, Safety, Hardware, Vendors, LocalCore, or Simulation in order to reconcile evidence.
+
+The M27 reconciler MUST share M19 canonical parsed-log/verification authority rather than implement a second parser, hash validator, target checker, or pattern evaluator.
+
+`Ganglion.Cli` may reference `Ganglion.LogVerifier` as an offline tooling dependency to orchestrate `ganglion evidence`. This does not permit runtime execution or activation from the CLI evidence path.
+
+M27 v1 supports direct evidence only for Observation, Operation lifecycle, and AnalysisRule. Procedure-step and Condition-state inference are forbidden until a later specification introduces direct authoritative evidence.
