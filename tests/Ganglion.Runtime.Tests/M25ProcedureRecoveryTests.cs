@@ -201,6 +201,160 @@ public sealed class M25ProcedureRecoveryTests
             restored.ExecutionLedger);
     }
 
+    [Fact]
+    public void M25W_AmbiguousRecoveryFailsClosedWithoutAdvancingProcedure()
+    {
+        var artifact =
+            Load();
+        var external =
+            new ReferenceRecoverableHardwareDispatcher();
+        var original =
+            CreateSession(
+                artifact,
+                external);
+
+        var started =
+            original.StartProcedure(
+                new ProcedureDefinitionId(
+                    "Cell::Waiter"),
+                3);
+
+        var waiting =
+            original.AdvanceProcedure(
+                started.InstanceId,
+                NcsTime.Zero);
+
+        original.RunUntilQuiescent(
+            AllowedContext());
+
+        var checkpoint =
+            original.CreateRecoveryCheckpoint();
+
+        var restored =
+            GanglionLifecycleControlSession
+                .RestoreForReconciliation(
+                    artifact,
+                    checkpoint,
+                    SafetyKernel(),
+                    new AmbiguousDispatcher(
+                        external),
+                    Feedback());
+
+        var before =
+            restored.DescribeProcedure(
+                started.InstanceId);
+
+        var reconciliation =
+            restored.Reconcile();
+
+        Assert.Equal(
+            ActionLifecycleReconciliationStatus.Faulted,
+            reconciliation.Status);
+        Assert.Equal(
+            LifecycleControlFaultKind.ExecutionAmbiguousDuringReconciliation,
+            reconciliation.Fault!.Kind);
+        Assert.Equal(
+            ControlSessionState.Faulted,
+            restored.State);
+        Assert.Equal(
+            before,
+            restored.DescribeProcedure(
+                started.InstanceId));
+        Assert.Equal(
+            waiting.Instance,
+            before);
+
+        Assert.Throws<InvalidOperationException>(
+            () =>
+                restored.AdvanceProcedure(
+                    started.InstanceId,
+                    NcsTime.Zero,
+                    new Dictionary<
+                        ConditionId,
+                        ProcedureConditionState>
+                    {
+                        [new ConditionId(
+                            "Cell::Ready")] =
+                            ProcedureConditionState.Satisfied,
+                    }));
+
+        Assert.Equal(
+            1,
+            external.ExternalCreateCount);
+    }
+
+    [Fact]
+    public void M25W_CorruptProcedureCheckpointIsRejectedBeforeReconciliation()
+    {
+        var artifact =
+            Load();
+        var dispatcher =
+            new ReferenceRecoverableHardwareDispatcher();
+        var original =
+            CreateSession(
+                artifact,
+                dispatcher);
+
+        var started =
+            original.StartProcedure(
+                new ProcedureDefinitionId(
+                    "Cell::Waiter"),
+                4);
+
+        var waiting =
+            original.AdvanceProcedure(
+                started.InstanceId,
+                NcsTime.Zero);
+
+        var checkpoint =
+            original.CreateRecoveryCheckpoint();
+
+        var procedure =
+            Assert.IsType<ProcedureRuntimeCheckpoint>(
+                checkpoint.RuntimeSessionCheckpoint
+                    .Procedure);
+
+        var active =
+            Assert.IsType<ProcedureInstanceSnapshot>(
+                procedure.ActiveInstance);
+
+        var corrupt =
+            checkpoint with
+            {
+                RuntimeSessionCheckpoint =
+                    checkpoint.RuntimeSessionCheckpoint with
+                    {
+                        Procedure =
+                            procedure with
+                            {
+                                ActiveInstance =
+                                    active with
+                                    {
+                                        CurrentStepIndex = 0,
+                                    },
+                            },
+                    },
+            };
+
+        Assert.Equal(
+            ProcedureInstanceState.Waiting,
+            waiting.Instance.State);
+
+        Assert.Throws<InvalidOperationException>(
+            () =>
+                GanglionLifecycleControlSession
+                    .RestoreForReconciliation(
+                        artifact,
+                        corrupt,
+                        SafetyKernel(),
+                        dispatcher,
+                        Feedback()));
+
+        Assert.Equal(
+            0,
+            dispatcher.ExternalCreateCount);
+    }
+
     private static GanglionLifecycleControlSession
         CreateSession(
             ValidatedRuntimeArtifact artifact,
@@ -258,6 +412,28 @@ public sealed class M25ProcedureRecoveryTests
                     "Permit",
                     true),
             ]);
+
+    private sealed class AmbiguousDispatcher(
+        ReferenceRecoverableHardwareDispatcher inner)
+        : IRecoverableActionDispatcher
+    {
+        public ActionDispatchReceipt Dispatch(
+            ActionIntent authorizedIntent) =>
+            inner.Dispatch(
+                authorizedIntent);
+
+        public ActionDispatchResolution DispatchOrRecover(
+            ActionIntent authorizedIntent) =>
+            inner.DispatchOrRecover(
+                authorizedIntent);
+
+        public ActionExecutionReconciliationResult Reconcile(
+            ActionExecutionReconciliationRequest request) =>
+            new(
+                request.ExecutionId,
+                ActionExecutionReconciliationDisposition.Ambiguous,
+                []);
+    }
 
     private static OutcomeFeedbackAdapter Feedback() =>
         new(
