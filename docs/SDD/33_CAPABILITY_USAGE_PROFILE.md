@@ -223,6 +223,7 @@ Required invariants:
 - `NotUsed` requires Applicable + Complete + OccurrenceCount == 0.
 - `NotApplicable` requires Usage == Undetermined.
 - `Unavailable` requires Usage == Undetermined.
+- Applicable + Complete evidence MUST resolve to Used or NotUsed; it cannot remain Undetermined in an authoritative report.
 - M26 MUST NOT silently convert Undetermined to NotUsed.
 - OccurrenceCount counts direct authored/configured occurrences in the capability's evidence domain only.
 
@@ -537,6 +538,8 @@ The report does not contain:
 - live execution state;
 - recommendation text;
 - severity/warning levels for NotUsed capabilities.
+
+A successful authoritative report MUST contain exactly one CapabilityAssessment for every CapabilityDefinition in the declared CapabilityCatalogVersion. Missing, duplicate, or unknown capability assessments make the report invalid.
 
 Application envelopes may carry presentation context such as current ProjectSession revision, but that context is not part of the canonical report contract.
 
