@@ -1,6 +1,6 @@
 # M27 Acceptance — Design–Execution Evidence Reconciliation
 
-**Status:** Proposed  
+**Status:** PASS — M27-A through M27-AP satisfied  
 **Owner:** `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`  
 **Architecture:** `docs/ADR/ADR-033-design-execution-evidence-reconciliation.md`  
 **Research basis:** `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`, `docs/M27_OVERENGINEERING_REVIEW.md`
