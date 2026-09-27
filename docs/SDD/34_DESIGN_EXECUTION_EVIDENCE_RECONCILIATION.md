@@ -1,6 +1,6 @@
 # Design–Execution Evidence Reconciliation — M27
 
-**Status:** Proposed / implementation gate  
+**Status:** Complete — M27 acceptance satisfied  
 **Date:** 2026-09-27  
 **Runtime SemanticVersion:** remains `0.4`  
 **ExecutionLogSchemaVersion:** remains `1`  
