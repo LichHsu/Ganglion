@@ -11,6 +11,7 @@ Current scenarios:
 - `execution-log-canonical-append`: canonical hash-chained execution-log record creation/serialization into a counting sink.
 - `recovery-checkpoint-serialize`: serialization of a real production-host recovery checkpoint.
 - `static-log-verifier-records`: independent offline verification throughput over a generated valid frozen log and self-contained pattern.
+- `design-execution-evidence-reconciliation`: M27 read-only reconciliation throughput over a prebuilt Project capability profile, canonical pattern, and frozen immutable log; fixture generation is outside the timed region.
 
 Each result reports operation count, elapsed milliseconds, operations/second, thread allocation bytes, allocation bytes/operation, and a scenario checksum. The JSON report also captures runtime/OS/architecture metadata and the Git SHA when run in GitHub Actions.
 
