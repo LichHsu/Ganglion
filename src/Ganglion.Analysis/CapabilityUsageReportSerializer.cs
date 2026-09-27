@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
@@ -140,9 +141,9 @@ public static class CapabilityUsageReportSerializer
             new StringBuilder();
 
         builder.AppendLine(
-            $"Capability Usage Report v{report.ReportContractVersion}");
+            $"Capability Usage Report v{report.ReportContractVersion.ToString(CultureInfo.InvariantCulture)}");
         builder.AppendLine(
-            $"Catalog: {report.CapabilityCatalogVersion}");
+            $"Catalog: {report.CapabilityCatalogVersion.ToString(CultureInfo.InvariantCulture)}");
         builder.AppendLine(
             $"Input: {report.InputKind}");
         builder.AppendLine(
@@ -185,7 +186,8 @@ public static class CapabilityUsageReportSerializer
             builder.Append(
                 " | count=");
             builder.Append(
-                capability.OccurrenceCount);
+                capability.OccurrenceCount.ToString(
+                    CultureInfo.InvariantCulture));
 
             if (capability.EvidenceSubjects.Count >
                 0)
@@ -254,7 +256,8 @@ public static class CapabilityUsageReportSerializer
                 builder.Append(
                     " | position=");
                 builder.Append(
-                    position);
+                    position.ToString(
+                        CultureInfo.InvariantCulture));
             }
 
             builder.AppendLine();
@@ -433,7 +436,8 @@ public static class CapabilityUsageReportSerializer
         builder.Append(
             '=');
         builder.Append(
-            metric.Value);
+            metric.Value.ToString(
+                CultureInfo.InvariantCulture));
         builder.Append(
             ':');
         builder.Append(
