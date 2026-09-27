@@ -15,7 +15,7 @@ public sealed record CapabilityUsageAnalysisResult(
                 DiagnosticSeverity.Error);
 }
 
-public static class CapabilityUsageAnalyzer
+public static partial class CapabilityUsageAnalyzer
 {
     public static CapabilityUsageAnalysisResult AnalyzeAuthoringV1(
         GanglionCompilation compilation)
