@@ -105,6 +105,17 @@ public static partial class DesignExecutionReconciler
             throw new InvalidOperationException(
                 "Successful reconciliation preparation requires context.");
 
+        return ReconcileAnalysisRules(
+            preparation.Identity,
+            context);
+    }
+
+    private static DesignExecutionAnalysisRuleReconciliationResult
+        ReconcileAnalysisRules(
+            DesignExecutionIdentityReconciliationResult identity,
+            DesignExecutionReconciliationContext context)
+    {
+
         var patternFindingsByRule =
             context.Verification.Findings
                 .Where(
@@ -184,7 +195,7 @@ public static partial class DesignExecutionReconciler
                 .ToArray();
 
         return DesignExecutionAnalysisRuleReconciliationResult.Succeeded(
-            preparation.Identity,
+            identity,
             evidence);
     }
 }
