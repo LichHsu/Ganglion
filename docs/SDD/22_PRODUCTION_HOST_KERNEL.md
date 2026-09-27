@@ -416,3 +416,15 @@ Normative rules:
 7. No new checkpoint field, Runtime semantic version, or ProductionHostContract v1 historical-baseline rewrite is introduced.
 
 LocalHost/UI code MUST NOT bypass this Production fence by calling Control/Hosting directly.
+
+## M25 additive Procedure durability fence
+
+M25 may expose bounded Procedure activation/progression through the existing Production Host.
+
+Normative rules:
+
+- `StartProcedure` and `AdvanceProcedure` are legal only while the host is Ready;
+- both operations persist the resulting lifecycle recovery checkpoint before caller-visible success returns;
+- `DescribeProcedure` is read-only and performs no checkpoint write;
+- Procedure invocation continues through the existing runtime -> ActionIntent -> arbitration -> Safety -> dispatch/recovery path;
+- a crash after external dispatch but before a newer checkpoint is recovered through the existing M13 `DispatchOrRecover(ActionIntentId)` stale-checkpoint path and MUST NOT create a second external action.
