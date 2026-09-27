@@ -35,6 +35,20 @@ public static partial class StaticLogVerifier
             CanonicalExecutionLogPipeline.Read(
                 logBytes);
 
+        return Verify(
+            pattern,
+            log);
+    }
+
+    internal static LogVerificationResult Verify(
+        AnalysisPatternArtifact pattern,
+        CanonicalExecutionLogEvidence log)
+    {
+        ArgumentNullException.ThrowIfNull(
+            pattern);
+        ArgumentNullException.ThrowIfNull(
+            log);
+
         if (log.IntegrityStatus !=
             VerificationStatus.Pass)
         {
