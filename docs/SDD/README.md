@@ -55,7 +55,7 @@ The following existing documents remain canonical and are referenced by the SDD 
 
 ## Baseline rule
 
-M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M24 are completed post-v1 extensions.
+M1-M16 are as-built and define the Ganglion v1.0.0 baseline. M17-M25 are completed post-v1 extensions.
 
 M21 adds the Equipment semantic layer above the existing Runtime substrate. Runtime SemanticVersion 0.4, Safety authority, and the existing Control/recovery chain remain unchanged.
 
