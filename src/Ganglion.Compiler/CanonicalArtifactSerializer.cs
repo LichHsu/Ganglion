@@ -180,8 +180,15 @@ public static partial class CanonicalArtifactSerializer
             }
 
             var computedDefinitionVersion =
-                CanonicalHashing.ComputeEquipmentDefinitionVersion(
-                    equipmentDefinition);
+                schemaVersion ==
+                    ProcedureSchemaVersion
+                    ? CanonicalHashing
+                        .ComputeProcedureEquipmentDefinitionVersion(
+                            equipmentDefinition,
+                            procedureDefinitions!)
+                    : CanonicalHashing
+                        .ComputeEquipmentDefinitionVersion(
+                            equipmentDefinition);
 
             if (computedDefinitionVersion !=
                 equipmentDefinitionVersion.Value)
