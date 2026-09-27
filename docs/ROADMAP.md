@@ -472,9 +472,9 @@ The following items are not part of M21. They remain paused and require a separa
 
 ## Project lifecycle posture
 
-M0-M22 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M22 completed the bounded pure-software Equipment usability/operator pilot without changing Runtime SemanticVersion 0.4, Safety authority, or recovery authority.
+M0-M25 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M25 completed the bounded Procedure semantic slice without changing Runtime SemanticVersion 0.4, Safety authority, or recovery authority.
 
-The repository posture is maintenance-by-default. No post-M24 feature milestone is currently promoted; deferred deployment/hardware/Product/Studio work remains inactive.
+M26 Capability Usage Profile is the only currently promoted feature milestone. Work outside M26 remains maintenance-by-default; deferred deployment/hardware/Product/Studio work remains inactive.
 
 See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.
 
