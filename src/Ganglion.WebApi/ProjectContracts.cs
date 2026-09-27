@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ganglion.Analysis;
 using Ganglion.Authoring;
 
 namespace Ganglion.WebApi;
@@ -26,6 +27,12 @@ public sealed record ProjectStatusDto(
     string EquipmentName,
     IReadOnlyList<ProjectDiagnosticDto> Diagnostics,
     ProjectBuildDto? Build);
+
+public sealed record ProjectCapabilitiesDto(
+    long Revision,
+    bool Valid,
+    IReadOnlyList<ProjectDiagnosticDto> Diagnostics,
+    CapabilityUsageReport? Report);
 
 public sealed record EquipmentObservationDto(
     string Name,

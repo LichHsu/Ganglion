@@ -36,6 +36,13 @@ public static class M24Endpoints
                 Results.Ok(
                     session.Analysis()));
 
+        app.MapGet(
+            "/api/project/capabilities",
+            static (
+                ProjectSession session) =>
+                Results.Ok(
+                    session.Capabilities()));
+
         app.MapPut(
             "/api/project/equipment",
             static (
