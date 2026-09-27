@@ -217,6 +217,39 @@ public sealed partial class GanglionLifecycleControlSession
             input);
     }
 
+    public ProcedureInstanceSnapshot StartProcedure(
+        ProcedureDefinitionId procedureId,
+        ulong activationSequence)
+    {
+        EnsureActive();
+
+        return runtimeSession.StartProcedure(
+            procedureId,
+            activationSequence);
+    }
+
+    public ProcedureInstanceSnapshot DescribeProcedure(
+        ProcedureInstanceId instanceId) =>
+        runtimeSession.DescribeProcedure(
+            instanceId);
+
+    public ProcedureAdvanceResult AdvanceProcedure(
+        ProcedureInstanceId instanceId,
+        NcsTime logicalTimestamp,
+        IReadOnlyDictionary<
+            ConditionId,
+            ProcedureConditionState>? conditionStates = null,
+        ulong? correlationSequence = null)
+    {
+        EnsureActive();
+
+        return runtimeSession.AdvanceProcedure(
+            instanceId,
+            logicalTimestamp,
+            conditionStates,
+            correlationSequence);
+    }
+
     public OperationInvocationAdmission SubmitOperation(
         OperationId operationId,
         NcsTime logicalTimestamp,
