@@ -368,10 +368,10 @@ public sealed class M26CapabilityUsageProfileTests
                 "operation.z",
             ],
             Assert.Single(
-                    report.Entities.Where(
-                        static item =>
-                            item.Kind ==
-                            CapabilityEntityKind.Operation))
+                    report.Entities,
+                    static item =>
+                        item.Kind ==
+                        CapabilityEntityKind.Operation)
                 .Metrics
                 .Select(
                     static item =>
