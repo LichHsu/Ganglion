@@ -234,3 +234,29 @@ CapabilityUsageReportContractVersion identifies the canonical report model/seria
 Display-only wording or presentation changes that preserve machine semantics do not require a version increment.
 
 These versions are offline/advisory analysis domains. They do not alter Runtime SemanticVersion, Authoring language semantics, compiled artifact schemas, Project Document Format, Safety/recovery/checkpoint contracts, ExecutionLog schema, Analysis Pattern contracts, LocalCore contracts, or the frozen Ganglion v1.0.0 compatibility matrix.
+
+## M27 design-execution evidence report contract
+
+M27 introduces the post-v1 offline informational contract:
+
+```text
+DesignExecutionEvidenceReportContractVersion = 1
+```
+
+This version identifies the canonical report structure and machine meaning of M27 Observation evidence, Operation lifecycle evidence, AnalysisRule verification association, verification summary, exact target identity, and immutable log record references.
+
+A structural or machine-semantic change to the M27 report requires an explicit contract-version increment.
+
+M27 does not change:
+
+```text
+CapabilityCatalogVersion = 1
+CapabilityUsageReportContractVersion = 1
+ExecutionLogSchemaVersion = 1
+AnalysisPatternSourceVersion = 1
+AnalysisPatternArtifactSchemaVersion = 1
+LogVerifierContractVersion = 1
+Runtime SemanticVersion = 0.4
+```
+
+The M27 report is derived offline from existing Project/artifact/pattern/log evidence. It does not become part of runtime activation, Safety authorization, recovery/checkpoint, deployment compatibility, immutable log production, or the frozen Ganglion v1.0.0 compatibility matrix.
