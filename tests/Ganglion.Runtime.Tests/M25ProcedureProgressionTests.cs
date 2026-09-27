@@ -367,6 +367,38 @@ public sealed class M25ProcedureProgressionTests
                 .Count);
     }
 
+
+    [Fact]
+    public void M25R_ProcedureSemanticChangeChangesDefinitionVersion()
+    {
+        var original =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "original.ganglion",
+                            Source),
+                    ]));
+
+        var changed =
+            GanglionCompiler.CompileEquipmentSemantics(
+                new GanglionCompilation(
+                    [
+                        new SourceText(
+                            "changed.ganglion",
+                            Source.Replace(
+                                "await within 5000000000 InPosition;",
+                                "await within 6000000000 InPosition;",
+                                StringComparison.Ordinal)),
+                    ]));
+
+        Assert.True(original.Success);
+        Assert.True(changed.Success);
+        Assert.NotEqual(
+            original.DefinitionVersion,
+            changed.DefinitionVersion);
+    }
+
     private static GanglionRuntimeSession CreateSession() =>
         new(
             RuntimeArtifactLoader.Load(
