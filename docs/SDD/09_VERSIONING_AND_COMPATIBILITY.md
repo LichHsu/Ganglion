@@ -215,3 +215,22 @@ PatternArtifactVersion = sha256:<content hash>
 A v1 `.gngp` embeds the exact canonical target `.gngc` and target deployment identity.
 
 These verifier-side versions do not alter Runtime, LocalHost, ExecutionLogSchema, Vendor Adapter, or the frozen Ganglion v1.0.0 compatibility matrix.
+
+## M26 capability-usage report contracts
+
+M26 introduces post-v1 informational analysis contracts:
+
+```text
+CapabilityCatalogVersion = 1
+CapabilityUsageReportContractVersion = 1
+```
+
+CapabilityCatalogVersion identifies the exact machine-meaning set of capability IDs plus their applicability and direct-usage rules.
+
+Adding, removing, splitting, merging, or changing the machine meaning of a catalog capability requires an explicit catalog-version increment.
+
+CapabilityUsageReportContractVersion identifies the canonical report model/serialization contract, including capability assessments, entity profiles, relationships, and metrics. A structural or machine-semantic change to that report contract requires an explicit contract-version increment.
+
+Display-only wording or presentation changes that preserve machine semantics do not require a version increment.
+
+These versions are offline/advisory analysis domains. They do not alter Runtime SemanticVersion, Authoring language semantics, compiled artifact schemas, Project Document Format, Safety/recovery/checkpoint contracts, ExecutionLog schema, Analysis Pattern contracts, LocalCore contracts, or the frozen Ganglion v1.0.0 compatibility matrix.
