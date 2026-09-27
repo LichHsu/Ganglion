@@ -87,11 +87,19 @@ public static partial class CapabilityUsageAnalyzer
                     CapabilityInputKind.EquipmentV2,
                     occurrences),
                 BuildEquipmentEntities(
-                    equipment),
+                        equipment)
+                    .Append(
+                        BuildNetworkEntity(
+                            artifact,
+                            verification: null)),
                 BuildEquipmentRelationships(
                     equipment),
                 BuildEquipmentMetrics(
-                    equipment));
+                        equipment)
+                    .Concat(
+                        BuildExecutableMetrics(
+                            artifact,
+                            verification: null)));
 
         return new CapabilityUsageAnalysisResult(
             compiled.Diagnostics,
