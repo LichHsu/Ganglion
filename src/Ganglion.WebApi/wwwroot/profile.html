@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile · Ganglion</title>
+<link rel="stylesheet" href="/css/ganglion.css">
+<script src="/js/app.js" defer></script>
+<script src="/js/profile.js" defer></script>
+</head>
+<body>
+<header>
+<strong>Ganglion · <span data-project-name>Project</span></strong>
+<nav>
+<a href="/">Home</a>
+<a href="/design.html">Design</a>
+<a href="/deployment.html">Deployment</a>
+<a href="/analysis.html">Analysis</a>
+<a href="/profile.html" aria-current="page">Profile</a>
+<a href="/live.html">Live</a>
+</nav>
+</header>
+
+<main class="profile-shell product-shell">
+<section class="page-heading">
+<div>
+<h1>Project Profile</h1>
+<p class="muted">Static design evidence for the current Project revision. Runtime state remains separate in Live.</p>
+</div>
+<div class="toolbar page-actions">
+<span>Revision <strong data-project-revision></strong></span>
+<span>Profile <strong id="profile-valid">—</strong></span>
+<a class="button" href="/live.html">Open Live</a>
+</div>
+</section>
+
+<section class="profile-overview summary-strip" aria-label="Capability profile summary">
+<div>
+<div class="eyebrow">Input</div>
+<strong id="profile-input">—</strong>
+</div>
+<div>
+<div class="eyebrow">Used</div>
+<strong id="profile-used">—</strong>
+</div>
+<div>
+<div class="eyebrow">Not used</div>
+<strong id="profile-not-used">—</strong>
+</div>
+<div>
+<div class="eyebrow">Not applicable</div>
+<strong id="profile-not-applicable">—</strong>
+</div>
+<div>
+<div class="eyebrow">Undetermined</div>
+<strong id="profile-undetermined">—</strong>
+</div>
+</section>
+
+<section id="profile-invalid" class="profile-invalid card card-bordered" hidden>
+<div class="eyebrow">Current draft</div>
+<h2>Profile unavailable</h2>
+<p class="muted">The current Project revision is not valid across its sections, so no authoritative capability report is shown.</p>
+<pre id="profile-diagnostics"></pre>
+</section>
+
+<div id="profile-report" hidden>
+<section class="semantic-section">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Capability Inventory</div>
+<h2>Declared usage evidence</h2>
+</div>
+<span class="muted">Not used is descriptive information, not a warning.</span>
+</div>
+<div id="profile-capabilities" class="profile-table" aria-live="polite"></div>
+</section>
+
+<section class="semantic-section">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Structure</div>
+<h2>Metrics</h2>
+</div>
+</div>
+<div id="profile-metrics" class="profile-metric-grid"></div>
+</section>
+
+<section class="semantic-section">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Entities</div>
+<h2>Static semantic collection</h2>
+</div>
+</div>
+<div id="profile-entities" class="profile-entity-groups"></div>
+</section>
+
+<section class="semantic-section">
+<div class="workspace-heading">
+<div>
+<div class="eyebrow">Relationships</div>
+<h2>Static semantic edges</h2>
+</div>
+</div>
+<div id="profile-relationships" class="profile-table"></div>
+</section>
+</div>
+
+<p class="error" data-error></p>
+</main>
+</body>
+</html>
