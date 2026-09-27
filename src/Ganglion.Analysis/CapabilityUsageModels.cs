@@ -246,8 +246,8 @@ public sealed class CapabilityCatalog
                         segment[0]) ||
                     segment.Any(
                         static character =>
-                            !(char.IsAsciiLower(
-                                  character) ||
+                            !((character >= 'a' &&
+                               character <= 'z') ||
                               char.IsAsciiDigit(
                                   character) ||
                               character == '-'))))
