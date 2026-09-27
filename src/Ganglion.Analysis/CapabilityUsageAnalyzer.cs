@@ -197,6 +197,18 @@ public static partial class CapabilityUsageAnalyzer
         var artifact =
             compiled.Artifact;
 
+        var verification =
+            compiled.VerificationReport ??
+            throw new InvalidOperationException(
+                "Successful Authoring v1 compilation must provide the existing M7 NetworkVerificationReport.");
+
+        var syntaxUnits =
+            parsedUnits
+                .Select(
+                    static unit =>
+                        unit.Syntax)
+                .ToArray();
+
         var report =
             CapabilityUsageReport.Create(
                 CapabilityCatalogV1.Current,
@@ -204,7 +216,17 @@ public static partial class CapabilityUsageAnalyzer
                 artifact.ArtifactVersion.Value,
                 artifact.Network.Version.Value,
                 equipmentDefinitionVersion: null,
-                assessments);
+                assessments,
+                BuildAuthoringEntities(
+                    syntaxUnits,
+                    artifact,
+                    verification),
+                BuildModuleDependencyRelationships(
+                    verification),
+                BuildAuthoringStructuralMetrics(
+                    syntaxUnits,
+                    artifact,
+                    verification));
 
         return new CapabilityUsageAnalysisResult(
             compiled.Diagnostics,
