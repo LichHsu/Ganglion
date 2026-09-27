@@ -248,7 +248,7 @@ public sealed class M25ProcedureProjectionTests
             serialized,
             StringComparison.Ordinal);
         Assert.DoesNotContain(
-            ""procedures"",
+            "\"procedures\"",
             serialized,
             StringComparison.Ordinal);
     }
