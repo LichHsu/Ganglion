@@ -87,6 +87,10 @@ public static partial class CapabilityUsageAnalyzer
                     BuildProjectEntities(
                         project,
                         input.AnalysisPattern))
+                .Append(
+                    BuildNetworkEntity(
+                        artifact,
+                        verification: null))
                 .ToArray();
 
         var relationships =
@@ -104,6 +108,10 @@ public static partial class CapabilityUsageAnalyzer
                 .Concat(
                     BuildProjectMetrics(
                         project))
+                .Concat(
+                    BuildExecutableMetrics(
+                        artifact,
+                        verification: null))
                 .ToArray();
 
         var report =
