@@ -140,8 +140,13 @@ public static partial class GanglionCompiler
         }
 
         var version =
-            CanonicalHashing.ComputeEquipmentDefinitionVersion(
-                definition);
+            procedures.Count == 0
+                ? CanonicalHashing.ComputeEquipmentDefinitionVersion(
+                    definition)
+                : CanonicalHashing
+                    .ComputeProcedureEquipmentDefinitionVersion(
+                        definition,
+                        procedures);
 
         return new EquipmentSemanticCompilationResult(
             SortDiagnostics(diagnostics),

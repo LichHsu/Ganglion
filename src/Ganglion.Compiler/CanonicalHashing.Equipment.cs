@@ -23,6 +23,31 @@ internal static partial class CanonicalHashing
             Hash(bytes));
     }
 
+    public static EquipmentDefinitionVersion ComputeProcedureEquipmentDefinitionVersion(
+        EquipmentDefinition definition,
+        IEnumerable<ProcedureDefinition> procedures)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(procedures);
+
+        var bytes =
+            WriteCanonical(
+                writer =>
+                {
+                    writer.WriteStartObject();
+                    WriteEquipmentDefinition(
+                        writer,
+                        definition);
+                    WriteProcedureDefinitions(
+                        writer,
+                        procedures);
+                    writer.WriteEndObject();
+                });
+
+        return new EquipmentDefinitionVersion(
+            Hash(bytes));
+    }
+
     public static ArtifactVersion ComputeEquipmentArtifactVersion(
         string authoringLanguageVersion,
         string compilerVersion,
