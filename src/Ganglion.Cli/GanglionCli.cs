@@ -126,6 +126,11 @@ public static partial class GanglionCli
                 stdout,
                 workingDirectory),
 
+            "evidence" => RunEvidenceCommand(
+                args[1..],
+                stdout,
+                workingDirectory),
+
             "version" => RunVersion(
                 args[1..],
                 stdout),
@@ -1176,6 +1181,7 @@ public static partial class GanglionCli
         "  ganglion generate <file.seed.json> --output-dir <directory>\n" +
         "  ganglion project-build <file.ganglion> --output-dir <directory>\n" +
         "  ganglion capabilities <input>... [--format text|json]\n" +
+        "  ganglion evidence <project.ganglion> --log <execution.gnglog> [--format text|json]\n" +
         "  ganglion version";
 
     private sealed record ArtifactCommandArguments(
