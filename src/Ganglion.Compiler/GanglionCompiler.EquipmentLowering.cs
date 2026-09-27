@@ -105,6 +105,7 @@ public static partial class GanglionCompiler
         var observationProjections = new List<EquipmentObservationProjection>();
         var conditionProjections = new List<EquipmentConditionProjection>();
         var operationProjections = new List<EquipmentOperationProjection>();
+        var procedureProjections = new List<ProcedureProjection>();
 
         foreach (var observation in definition.Observations
                      .OrderBy(static item => item.Id.Value, StringComparer.Ordinal))
@@ -200,6 +201,117 @@ public static partial class GanglionCompiler
                 [actionBindingId]));
         }
 
+        var operationProjectionById =
+            operationProjections.ToDictionary(
+                static item => item.OperationId);
+
+        var conditionProjectionById =
+            conditionProjections.ToDictionary(
+                static item => item.ConditionId);
+
+        foreach (var procedure in
+                 (semantic.Procedures ?? [])
+                     .OrderBy(
+                         static item => item.Id.Value,
+                         StringComparer.Ordinal))
+        {
+            var steps =
+                new List<ProcedureStepProjection>();
+
+            for (var index = 0;
+                 index < procedure.Steps.Count;
+                 index++)
+            {
+                var step =
+                    procedure.Steps[index];
+
+                switch (step)
+                {
+                    case InvokeOperationStep invoke:
+                    {
+                        var operationProjection =
+                            operationProjectionById[
+                                invoke.OperationId];
+
+                        steps.Add(
+                            new ProcedureStepProjection(
+                                index,
+                                step.Kind,
+                                OperationId:
+                                    invoke.OperationId,
+                                OperationInvocationBindingId:
+                                    operationProjection
+                                        .InvocationBindingId));
+                        break;
+                    }
+
+                    case AwaitConditionStep awaitCondition:
+                    {
+                        var conditionProjection =
+                            conditionProjectionById[
+                                awaitCondition.ConditionId];
+
+                        steps.Add(
+                            new ProcedureStepProjection(
+                                index,
+                                step.Kind,
+                                ConditionId:
+                                    awaitCondition.ConditionId,
+                                PositiveEvidenceNeuronId:
+                                    conditionProjection
+                                        .PositiveEvidenceNeuronId,
+                                NegativeEvidenceNeuronId:
+                                    conditionProjection
+                                        .NegativeEvidenceNeuronId,
+                                UnknownEvidenceNeuronId:
+                                    conditionProjection
+                                        .UnknownEvidenceNeuronId));
+                        break;
+                    }
+
+                    case AwaitConditionWithinStep bounded:
+                    {
+                        var conditionProjection =
+                            conditionProjectionById[
+                                bounded.ConditionId];
+
+                        steps.Add(
+                            new ProcedureStepProjection(
+                                index,
+                                step.Kind,
+                                ConditionId:
+                                    bounded.ConditionId,
+                                PositiveEvidenceNeuronId:
+                                    conditionProjection
+                                        .PositiveEvidenceNeuronId,
+                                NegativeEvidenceNeuronId:
+                                    conditionProjection
+                                        .NegativeEvidenceNeuronId,
+                                UnknownEvidenceNeuronId:
+                                    conditionProjection
+                                        .UnknownEvidenceNeuronId,
+                                MaxLogicalNanoseconds:
+                                    bounded
+                                        .MaxLogicalNanoseconds));
+                        break;
+                    }
+
+                    case CompleteProcedureStep:
+                    case FailProcedureStep:
+                        steps.Add(
+                            new ProcedureStepProjection(
+                                index,
+                                step.Kind));
+                        break;
+                }
+            }
+
+            procedureProjections.Add(
+                new ProcedureProjection(
+                    procedure.Id,
+                    steps));
+        }
+
         var networkVersion = CanonicalHashing.ComputeNetworkVersion(
             neurons,
             synapses,
@@ -259,6 +371,9 @@ public static partial class GanglionCompiler
                 .ToArray(),
             operationProjections
                 .OrderBy(static item => item.OperationId.Value, StringComparer.Ordinal)
+                .ToArray(),
+            procedureProjections
+                .OrderBy(static item => item.ProcedureId.Value, StringComparer.Ordinal)
                 .ToArray());
 
         return new EquipmentExecutableCompilationResult(
@@ -272,7 +387,8 @@ public static partial class GanglionCompiler
             actionBindings
                 .OrderBy(static binding => binding.Id.Value, StringComparer.Ordinal)
                 .ToArray(),
-            projection);
+            projection,
+            semantic.Procedures);
     }
 
     private static IReadOnlyList<EquipmentSubjectRef> OwnedSubjects(
