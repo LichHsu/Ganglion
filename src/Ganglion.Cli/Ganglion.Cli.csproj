@@ -9,5 +9,6 @@
     <ProjectReference Include="../Ganglion.Compiler/Ganglion.Compiler.csproj" />
     <ProjectReference Include="../Ganglion.Deployment/Ganglion.Deployment.csproj" />
     <ProjectReference Include="../Ganglion.Analysis/Ganglion.Analysis.csproj" />
+    <ProjectReference Include="../Ganglion.LogVerifier/Ganglion.LogVerifier.csproj" />
   </ItemGroup>
 </Project>
