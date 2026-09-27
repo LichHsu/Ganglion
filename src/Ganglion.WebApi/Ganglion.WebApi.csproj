@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Ganglion.Authoring/Ganglion.Authoring.csproj" />
+    <ProjectReference Include="../Ganglion.Analysis/Ganglion.Analysis.csproj" />
     <ProjectReference Include="../Ganglion.Cli/Ganglion.Cli.csproj" />
     <ProjectReference Include="../Ganglion.LocalCore/Ganglion.LocalCore.csproj" />
   </ItemGroup>
