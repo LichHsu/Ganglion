@@ -88,6 +88,76 @@ internal static partial class CanonicalHashing
             Hash(bytes));
     }
 
+    public static ArtifactVersion ComputeProcedureEquipmentArtifactVersion(
+        string authoringLanguageVersion,
+        string compilerVersion,
+        string standardLibraryVersion,
+        string runtimeSemanticVersion,
+        EquipmentDefinitionVersion equipmentDefinitionVersion,
+        EquipmentDefinition equipmentDefinition,
+        EquipmentProjection equipmentProjection,
+        IReadOnlyList<ProcedureDefinition> procedures,
+        NetworkDefinition network,
+        IEnumerable<BooleanSensoryBinding> sensoryBindings,
+        IEnumerable<ActionBinding> actionBindings)
+    {
+        ArgumentNullException.ThrowIfNull(equipmentDefinition);
+        ArgumentNullException.ThrowIfNull(equipmentProjection);
+        ArgumentNullException.ThrowIfNull(procedures);
+        ArgumentNullException.ThrowIfNull(network);
+        ArgumentNullException.ThrowIfNull(sensoryBindings);
+        ArgumentNullException.ThrowIfNull(actionBindings);
+
+        var bytes =
+            WriteCanonical(writer =>
+            {
+                writer.WriteStartObject();
+                writer.WriteNumber(
+                    "artifactSchemaVersion",
+                    CanonicalArtifactSerializer.ProcedureSchemaVersion);
+                writer.WriteString(
+                    "authoringLanguageVersion",
+                    authoringLanguageVersion);
+                writer.WriteString(
+                    "compilerVersion",
+                    compilerVersion);
+                writer.WriteString(
+                    "standardLibraryVersion",
+                    standardLibraryVersion);
+                writer.WriteString(
+                    "runtimeSemanticVersion",
+                    runtimeSemanticVersion);
+                writer.WriteString(
+                    "equipmentDefinitionVersion",
+                    equipmentDefinitionVersion.Value);
+
+                WriteEquipmentDefinition(
+                    writer,
+                    equipmentDefinition);
+                WriteEquipmentProjection(
+                    writer,
+                    equipmentProjection);
+                WriteProcedureDefinitions(
+                    writer,
+                    procedures);
+                WriteNetworkContent(
+                    writer,
+                    network.Neurons,
+                    network.Synapses);
+                WriteSensoryBindings(
+                    writer,
+                    sensoryBindings);
+                WriteActionBindings(
+                    writer,
+                    actionBindings);
+
+                writer.WriteEndObject();
+            });
+
+        return new ArtifactVersion(
+            Hash(bytes));
+    }
+
     internal static void WriteEquipmentDefinition(
         Utf8JsonWriter writer,
         EquipmentDefinition definition)
@@ -240,7 +310,172 @@ internal static partial class CanonicalHashing
         }
         writer.WriteEndArray();
 
+        if (projection.Procedures is not null)
+        {
+            writer.WritePropertyName(
+                "procedures");
+            writer.WriteStartArray();
+
+            foreach (var procedure in projection.Procedures
+                         .OrderBy(
+                             static item => item.ProcedureId.Value,
+                             StringComparer.Ordinal))
+            {
+                writer.WriteStartObject();
+                writer.WriteString(
+                    "procedureId",
+                    procedure.ProcedureId.Value);
+
+                writer.WritePropertyName(
+                    "steps");
+                writer.WriteStartArray();
+
+                foreach (var step in procedure.Steps
+                             .OrderBy(
+                                 static item => item.StepIndex))
+                {
+                    writer.WriteStartObject();
+                    writer.WriteNumber(
+                        "stepIndex",
+                        step.StepIndex);
+                    writer.WriteString(
+                        "kind",
+                        step.Kind.ToString());
+
+                    if (step.OperationId is { } operationId)
+                    {
+                        writer.WriteString(
+                            "operationId",
+                            operationId.Value);
+                    }
+
+                    if (step.OperationInvocationBindingId is
+                        { } invocationBindingId)
+                    {
+                        writer.WriteString(
+                            "operationInvocationBindingId",
+                            invocationBindingId.Value);
+                    }
+
+                    if (step.ConditionId is { } conditionId)
+                    {
+                        writer.WriteString(
+                            "conditionId",
+                            conditionId.Value);
+                    }
+
+                    if (step.PositiveEvidenceNeuronId is
+                        { } positive)
+                    {
+                        writer.WriteString(
+                            "positiveEvidence",
+                            positive.Value);
+                    }
+
+                    if (step.NegativeEvidenceNeuronId is
+                        { } negative)
+                    {
+                        writer.WriteString(
+                            "negativeEvidence",
+                            negative.Value);
+                    }
+
+                    if (step.UnknownEvidenceNeuronId is
+                        { } unknown)
+                    {
+                        writer.WriteString(
+                            "unknownEvidence",
+                            unknown.Value);
+                    }
+
+                    if (step.MaxLogicalNanoseconds is
+                        { } maxLogicalNanoseconds)
+                    {
+                        writer.WriteNumber(
+                            "maxLogicalNanoseconds",
+                            maxLogicalNanoseconds);
+                    }
+
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
         writer.WriteEndObject();
+    }
+
+    internal static void WriteProcedureDefinitions(
+        Utf8JsonWriter writer,
+        IEnumerable<ProcedureDefinition> procedures)
+    {
+        writer.WritePropertyName(
+            "procedureDefinitions");
+        writer.WriteStartArray();
+
+        foreach (var procedure in procedures
+                     .OrderBy(
+                         static item => item.Id.Value,
+                         StringComparer.Ordinal))
+        {
+            writer.WriteStartObject();
+            writer.WriteString(
+                "id",
+                procedure.Id.Value);
+
+            writer.WritePropertyName(
+                "steps");
+            writer.WriteStartArray();
+
+            foreach (var step in procedure.Steps)
+            {
+                writer.WriteStartObject();
+                writer.WriteString(
+                    "kind",
+                    step.Kind.ToString());
+
+                switch (step)
+                {
+                    case InvokeOperationStep invoke:
+                        writer.WriteString(
+                            "operationId",
+                            invoke.OperationId.Value);
+                        break;
+
+                    case AwaitConditionStep awaitCondition:
+                        writer.WriteString(
+                            "conditionId",
+                            awaitCondition.ConditionId.Value);
+                        break;
+
+                    case AwaitConditionWithinStep bounded:
+                        writer.WriteString(
+                            "conditionId",
+                            bounded.ConditionId.Value);
+                        writer.WriteNumber(
+                            "maxLogicalNanoseconds",
+                            bounded.MaxLogicalNanoseconds);
+                        break;
+
+                    case FailProcedureStep fail:
+                        writer.WriteString(
+                            "reason",
+                            fail.Reason);
+                        break;
+                }
+
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
     }
 
     private static void WriteEquipmentDefinitionValue(
