@@ -101,9 +101,19 @@ public sealed record DesignExecutionIdentityReconciliationResult
     }
 }
 
-public static class DesignExecutionReconciler
+public static partial class DesignExecutionReconciler
 {
     public static DesignExecutionIdentityReconciliationResult ReconcileIdentity(
+        CapabilityUsageReport capabilityReport,
+        ReadOnlySpan<byte> logBytes,
+        ReadOnlySpan<byte> patternBytes) =>
+        Prepare(
+            capabilityReport,
+            logBytes,
+            patternBytes)
+        .Identity;
+
+    private static DesignExecutionReconciliationPreparation Prepare(
         CapabilityUsageReport capabilityReport,
         ReadOnlySpan<byte> logBytes,
         ReadOnlySpan<byte> patternBytes)
@@ -121,11 +131,12 @@ public static class DesignExecutionReconciler
         }
         catch
         {
-            return DesignExecutionIdentityReconciliationResult.Failed(
-                DesignExecutionIdentityFailureKind.InvalidPatternArtifact,
-                StaticLogVerifier.Verify(
-                    logBytes,
-                    patternBytes));
+            return DesignExecutionReconciliationPreparation.Failed(
+                DesignExecutionIdentityReconciliationResult.Failed(
+                    DesignExecutionIdentityFailureKind.InvalidPatternArtifact,
+                    StaticLogVerifier.Verify(
+                        logBytes,
+                        patternBytes)));
         }
 
         var log =
@@ -140,17 +151,19 @@ public static class DesignExecutionReconciler
         if (log.IntegrityStatus !=
             VerificationStatus.Pass)
         {
-            return DesignExecutionIdentityReconciliationResult.Failed(
-                DesignExecutionIdentityFailureKind.IntegrityFailure,
-                verification);
+            return DesignExecutionReconciliationPreparation.Failed(
+                DesignExecutionIdentityReconciliationResult.Failed(
+                    DesignExecutionIdentityFailureKind.IntegrityFailure,
+                    verification));
         }
 
         if (capabilityReport.InputKind !=
             CapabilityInputKind.ProjectV1)
         {
-            return DesignExecutionIdentityReconciliationResult.Failed(
-                DesignExecutionIdentityFailureKind.CapabilityProfileNotProject,
-                verification);
+            return DesignExecutionReconciliationPreparation.Failed(
+                DesignExecutionIdentityReconciliationResult.Failed(
+                    DesignExecutionIdentityFailureKind.CapabilityProfileNotProject,
+                    verification));
         }
 
         if (!string.Equals(
@@ -162,9 +175,10 @@ public static class DesignExecutionReconciler
                 pattern.TargetNetworkVersion,
                 StringComparison.Ordinal))
         {
-            return DesignExecutionIdentityReconciliationResult.Failed(
-                DesignExecutionIdentityFailureKind.CapabilityProfileTargetMismatch,
-                verification);
+            return DesignExecutionReconciliationPreparation.Failed(
+                DesignExecutionIdentityReconciliationResult.Failed(
+                    DesignExecutionIdentityFailureKind.CapabilityProfileTargetMismatch,
+                    verification));
         }
 
         var targetIdentity =
@@ -175,14 +189,48 @@ public static class DesignExecutionReconciler
         if (targetIdentity.Status !=
             TargetArtifactIdentityStatus.Match)
         {
-            return DesignExecutionIdentityReconciliationResult.Failed(
-                DesignExecutionIdentityFailureKind.LogTargetIdentityMismatch,
-                verification);
+            return DesignExecutionReconciliationPreparation.Failed(
+                DesignExecutionIdentityReconciliationResult.Failed(
+                    DesignExecutionIdentityFailureKind.LogTargetIdentityMismatch,
+                    verification));
         }
 
-        return DesignExecutionIdentityReconciliationResult.Succeeded(
-            pattern,
-            log,
-            verification);
+        var identity =
+            DesignExecutionIdentityReconciliationResult.Succeeded(
+                pattern,
+                log,
+                verification);
+
+        return DesignExecutionReconciliationPreparation.Succeeded(
+            identity,
+            new DesignExecutionReconciliationContext(
+                capabilityReport,
+                pattern,
+                log,
+                verification));
     }
+}
+
+internal sealed record DesignExecutionReconciliationContext(
+    CapabilityUsageReport CapabilityReport,
+    AnalysisPatternArtifact Pattern,
+    CanonicalExecutionLogEvidence Log,
+    LogVerificationResult Verification);
+
+internal sealed record DesignExecutionReconciliationPreparation(
+    DesignExecutionIdentityReconciliationResult Identity,
+    DesignExecutionReconciliationContext? Context)
+{
+    internal static DesignExecutionReconciliationPreparation Succeeded(
+        DesignExecutionIdentityReconciliationResult identity,
+        DesignExecutionReconciliationContext context) =>
+        new(
+            identity,
+            context);
+
+    internal static DesignExecutionReconciliationPreparation Failed(
+        DesignExecutionIdentityReconciliationResult identity) =>
+        new(
+            identity,
+            null);
 }
