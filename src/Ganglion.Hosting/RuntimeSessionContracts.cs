@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Ganglion.Adapters;
 using Ganglion.Core;
 using Ganglion.Compiler;
@@ -209,4 +210,6 @@ public sealed record RuntimeSessionCheckpoint(
     NetworkVersion NetworkVersion,
     int ProcessedGeneratedSpikeCount,
     RuntimeSnapshot RuntimeSnapshot,
+    [property: JsonIgnore(
+        Condition = JsonIgnoreCondition.WhenWritingNull)]
     ProcedureRuntimeCheckpoint? Procedure = null);
