@@ -202,6 +202,7 @@ public sealed class M26EquipmentCapabilityUsageTests
                 CapabilityEntityKind.Operation,
                 CapabilityEntityKind.Procedure,
                 CapabilityEntityKind.Procedure,
+                CapabilityEntityKind.Network,
             ],
             report.Entities.Select(
                 static item =>
