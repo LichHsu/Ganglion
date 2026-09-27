@@ -5,7 +5,7 @@ using Ganglion.Deployment;
 
 namespace Ganglion.Cli;
 
-public static class GanglionCli
+public static partial class GanglionCli
 {
     public const string ToolVersion = "1.1.0";
 
@@ -117,6 +117,11 @@ public static class GanglionCli
                 workingDirectory),
 
             "project-build" => RunProjectBuildCommand(
+                args[1..],
+                stdout,
+                workingDirectory),
+
+            "capabilities" => RunCapabilitiesCommand(
                 args[1..],
                 stdout,
                 workingDirectory),
@@ -1170,6 +1175,7 @@ public static class GanglionCli
         "  ganglion seed --equipment <name> --output <file.seed.json>\n" +
         "  ganglion generate <file.seed.json> --output-dir <directory>\n" +
         "  ganglion project-build <file.ganglion> --output-dir <directory>\n" +
+        "  ganglion capabilities <input>... [--format text|json]\n" +
         "  ganglion version";
 
     private sealed record ArtifactCommandArguments(
