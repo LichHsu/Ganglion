@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M27 Design–Execution Evidence Reconciliation ACTIVE; deployment/hardware remains PAUSED
+## Current planning status — M27 Design–Execution Evidence Reconciliation COMPLETE; deployment/hardware remains PAUSED
 
-**Status:** M26 Capability Usage Profile is complete. M27 Design–Execution Evidence Reconciliation is the active promoted pure-software milestone under `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md` and `docs/M27_ACCEPTANCE.md`. Deployment/hardware work remains PAUSED.
+**Status:** M27 Design–Execution Evidence Reconciliation is complete. Ganglion returns to maintenance-by-default; deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -21,11 +21,11 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is M27 implementation plus maintenance and evidence-preserving validation outside M27. Other new feature work requires a separately promoted specification/acceptance cycle.
+Work that remains active during this hold is maintenance and evidence-preserving validation. Any new feature work requires a separately promoted specification/acceptance cycle.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
 
-## M27 — Design–Execution Evidence Reconciliation — Active
+## M27 — Design–Execution Evidence Reconciliation — Complete
 
 Detailed design: `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`  
 Acceptance gate: `docs/M27_ACCEPTANCE.md`  
@@ -45,7 +45,7 @@ Research basis: `docs/M27_CANDIDATE_DESIGN_EXECUTION_EVIDENCE.md`, `docs/M27_OVE
 - Do not add ExecutionLog records/schema changes, database/history, cross-run aggregation, generic graph/query infrastructure, scoring/recommendations, live watching, or Web UI in v1.
 - Keep Runtime SemanticVersion at `0.4`, ExecutionLog schema at `1`, and M26 report/catalog contracts unchanged.
 
-Exit: M27-A through M27-AP pass with full M1-M26 regression, Cross-run Determinism, and Performance Characterization green.
+Exit: M27-A through M27-AP PASS with full M1-M26 regression, Cross-run Determinism, and Performance Characterization green. Final evidence: `docs/M27_FINAL_ACCEPTANCE_EVIDENCE.md`.
 
 ## M26 — Capability Usage Profile — Complete
 
