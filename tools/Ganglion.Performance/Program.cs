@@ -6,6 +6,7 @@ using Ganglion.Adapters;
 using Ganglion.Analysis;
 using Ganglion.Authoring;
 using Ganglion.Compiler;
+using Ganglion.Cli;
 using Ganglion.Control;
 using Ganglion.Core;
 using Ganglion.Deployment;
