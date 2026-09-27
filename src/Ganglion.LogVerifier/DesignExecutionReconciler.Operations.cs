@@ -109,6 +109,17 @@ public static partial class DesignExecutionReconciler
             throw new InvalidOperationException(
                 "Successful reconciliation preparation requires context.");
 
+        return ReconcileOperations(
+            preparation.Identity,
+            context);
+    }
+
+    private static DesignExecutionOperationReconciliationResult
+        ReconcileOperations(
+            DesignExecutionIdentityReconciliationResult identity,
+            DesignExecutionReconciliationContext context)
+    {
+
         var projection =
             RequireEquipmentProjection(
                 context.Pattern);
@@ -266,7 +277,7 @@ public static partial class DesignExecutionReconciler
                 .ToArray();
 
         return DesignExecutionOperationReconciliationResult.Succeeded(
-            preparation.Identity,
+            identity,
             evidence);
     }
 
