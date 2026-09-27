@@ -59,7 +59,17 @@ public static class RuntimeArtifactLoader
                             operation.ActionSourceNeuronId,
                             Array.AsReadOnly(
                                 operation.ActionBindingIds.ToArray())))
-                    .ToArray()));
+                    .ToArray()),
+            projection.Procedures is null
+                ? null
+                : Array.AsReadOnly(
+                    projection.Procedures
+                        .Select(static procedure =>
+                            new ProcedureProjection(
+                                procedure.ProcedureId,
+                                Array.AsReadOnly(
+                                    procedure.Steps.ToArray())))
+                        .ToArray()));
     }
 
     private static ValidatedRuntimeArtifact FromInspection(
@@ -84,6 +94,7 @@ public static class RuntimeArtifactLoader
             artifact.EquipmentDefinitionVersion,
             FreezeEquipmentProjection(
                 artifact.EquipmentProjection),
+            artifact.ProcedureDefinitions,
             inspection.Manifest);
     }
 }
