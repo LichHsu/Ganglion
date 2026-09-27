@@ -33,6 +33,8 @@ M27 accepts entity evidence only after the current Project/M26 profile, generate
 
 No fuzzy fallback is allowed.
 
+Canonical log integrity and exact target identity gate reconciliation availability. Generic and Pattern conformance statuses remain evidence inside the report: a Generic failure with intact integrity/identity may still expose direct immutable record evidence, while M19 keeps Analysis rules NotEvaluated; Pattern Pass/Fail never becomes a second M27 success policy.
+
 ### Reuse M19 log authority
 
 Canonical log parsing, hash-chain integrity, generic conformance, artifact-target reconciliation, and Analysis rule evaluation remain owned by Ganglion.LogVerifier.
