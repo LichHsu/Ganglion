@@ -1,6 +1,6 @@
 # M25 Acceptance — Procedure Semantic Slice
 
-**Status:** Proposed  
+**Status:** PASS — M25-A through M25-AH satisfied  
 **Owner:** `docs/SDD/32_PROCEDURE_SEMANTIC_SLICE.md`  
 **Research basis:** RFC-003 / RN-021 through RN-026
 
