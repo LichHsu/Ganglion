@@ -58,7 +58,7 @@ Ganglion 已完成 **M0–M24** 開發生命週期。
 - **M23**：單一 `.ganglion` Equipment Project Document、deployment/analysis 內嵌設定與 deterministic project-build。
 - **M24**：loopback-only `Ganglion.WebApi`、multi-page HTML、ProjectSession、typed Project/Build API 與 LocalCore-backed Live surface。
 
-M24 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M24 milestone。deployment/hardware 工作仍維持暫停。
+M27 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M27 milestone。deployment/hardware 工作仍維持暫停。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -273,7 +273,7 @@ Ganglion has completed its **M0-M24** implementation lifecycle.
 - **M23**: single-file `.ganglion` Equipment Project Document with embedded deployment/analysis configuration and deterministic project build.
 - **M24**: loopback-only `Ganglion.WebApi`, multi-page HTML, ProjectSession, typed Project/Build APIs, and a LocalCore-backed Live surface.
 
-M24 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M24 milestone; deployment/hardware work remains paused.
+M27 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M27 milestone; deployment/hardware work remains paused.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
