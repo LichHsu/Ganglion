@@ -1,8 +1,8 @@
 # Maintenance Validation Track
 
 **Status:** Active maintenance validation  
-**Baseline:** M0-M24 complete; maintenance-by-default  
-**Product contracts:** completed through M24; future feature changes require a new owning SDD/Acceptance; deployment/hardware remains paused
+**Baseline:** M0-M27 complete; maintenance-by-default  
+**Product contracts:** completed through M27; future feature changes require a new owning SDD/Acceptance; deployment/hardware remains paused
 
 This track strengthens evidence for the completed Ganglion architecture without adding product features or silently changing Runtime, Equipment, vendor, recovery, deployment, log, or verifier contracts.
 
@@ -33,7 +33,7 @@ Larger performance runs and real vendor pilots remain separate follow-on work. P
 
 Performance evidence is collected by the independent `tools/Ganglion.Performance` harness and `.github/workflows/performance.yml`.
 
-The baseline covers ReferenceRuntime event processing, Virtual Vendor -> HardwareSensoryGateway frame ingress, canonical hash-chained execution-log append work, recovery-checkpoint serialization, and independent offline LogVerifier processing. Reports contain throughput and allocation measurements plus environment metadata.
+The baseline covers ReferenceRuntime event processing, Virtual Vendor -> HardwareSensoryGateway frame ingress, canonical hash-chained execution-log append work, recovery-checkpoint serialization, independent offline LogVerifier processing, and M27 design-execution evidence reconciliation. Reports contain throughput and allocation measurements plus environment metadata.
 
 Performance results are observational only:
 
