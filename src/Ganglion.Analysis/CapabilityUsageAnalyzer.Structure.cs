@@ -133,18 +133,45 @@ public static partial class CapabilityUsageAnalyzer
                         module.Declarations)
                 .ToArray();
 
+        var authoredNeuronIds =
+            parsedUnits
+                .Select(
+                    static unit =>
+                        unit.Module!)
+                .SelectMany(
+                    static module =>
+                        module.Declarations
+                            .Where(
+                                static declaration =>
+                                    declaration is
+                                        AccumulatorNeuronDeclarationSyntax or
+                                        LeakyAccumulatorNeuronDeclarationSyntax)
+                            .Select(
+                                declaration =>
+                                    $"{module.Name}::{declaration.Name}"))
+                .ToHashSet(
+                    StringComparer.Ordinal);
+
+        var authoredNeurons =
+            artifact.Network.Neurons
+                .Where(
+                    neuron =>
+                        authoredNeuronIds.Contains(
+                            neuron.Id.Value))
+                .ToArray();
+
+        if (authoredNeurons.Length !=
+            authoredNeuronIds.Count)
+        {
+            throw new InvalidOperationException(
+                "Authoring structural profile could not map every direct Neuron to compiled structure.");
+        }
+
         var refractoryCount =
-            declarations.Count(
-                static declaration =>
-                    declaration switch
-                    {
-                        AccumulatorNeuronDeclarationSyntax neuron =>
-                            neuron.RefractoryDurationText is not null,
-                        LeakyAccumulatorNeuronDeclarationSyntax neuron =>
-                            neuron.RefractoryDurationText is not null,
-                        _ =>
-                            false,
-                    });
+            authoredNeurons.Count(
+                static neuron =>
+                    neuron.RefractoryDuration >
+                    NcsTime.Zero);
 
         var connectionIds =
             parsedUnits
