@@ -2,9 +2,9 @@
 
 The roadmap is ordered to minimize semantic drift when code is generated with AI assistance.
 
-## Current planning status — M27 Design–Execution Evidence Reconciliation COMPLETE; deployment/hardware remains PAUSED
+## Current planning status — M28 Product Activation Context ACTIVE; deployment/hardware remains PAUSED
 
-**Status:** M27 Design–Execution Evidence Reconciliation is complete. Ganglion returns to maintenance-by-default; deployment/hardware work remains PAUSED.
+**Status:** M27 Design–Execution Evidence Reconciliation is complete. M28 Product Activation Context is the active promoted pure-software milestone under `docs/SDD/35_PRODUCT_ACTIVATION_CONTEXT.md` and `docs/M28_ACCEPTANCE.md`. Deployment/hardware work remains PAUSED.
 
 M22 uses the completed M21 Equipment semantics in a realistic pure-software stocker pilot. It adds usability/tooling/local-control/UI surfaces only and does not authorize new Runtime semantics, Procedure/Job/Alarm engines, real hardware, remote management, or target-specific performance work.
 
@@ -21,9 +21,27 @@ Paused scope includes:
 - deployment signing/key-management work tied to a future deployment design;
 - hardware- or deployment-dependent certification claims.
 
-Work that remains active during this hold is maintenance and evidence-preserving validation. Any new feature work requires a separately promoted specification/acceptance cycle.
+Work that remains active during this hold is maintenance, evidence-preserving validation, and the explicitly promoted pure-software M28 Product Activation Context. Other new feature work still requires a separately promoted specification/acceptance cycle.
 
 Deployment/hardware work resumes only after it has a concrete target/test environment and its own owning SDD, acceptance contract, versioning impact, and safety/determinism analysis.
+
+## M28 — Product Activation Context — Active
+
+Detailed design: `docs/SDD/35_PRODUCT_ACTIVATION_CONTEXT.md`  
+Acceptance gate: `docs/M28_ACCEPTANCE.md`  
+Architecture decision: `docs/ADR/ADR-034-product-activation-context.md`  
+Research basis: RFC-008, RN-049, RN-050, RN-053, RN-054, RN-055
+
+- Add immutable ProductParameterSet identity and bounded scalar bindings.
+- Add deterministic JobExecutionId and JobActivationContext.
+- Bind one JobExecution to exactly one top-level ProcedureInstance.
+- Preserve ProductParameterSet / Job / Procedure identities across restart.
+- Derive Job terminal result from the owned Procedure terminal result.
+- Keep Product state outside Runtime until explicit semantic admission.
+- Preserve Runtime SemanticVersion 0.4, Safety/recovery authority, and deployment/hardware pause.
+- Do not add parameter substitution, queue/scheduler, multi-Job concurrency, Alarm, Commissioning, Jog, database, RBAC, MES, remote management, or hardware work.
+
+Exit: M28-A through M28-AI pass with full M1-M27 regression green.
 
 ## M27 — Design–Execution Evidence Reconciliation — Complete
 
