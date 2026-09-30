@@ -10,7 +10,7 @@ description: Deterministic neuromorphic control system documentation
 > This directory is the documentation source of truth and is ready to be used as a GitHub Pages publishing source.  
 > 此目錄同時是 repository 內文件來源，也可作為 GitHub Pages 的發布來源。
 >
-> Current lifecycle: **M0-M27 complete; maintenance-by-default; deployment/hardware paused**.
+> Current lifecycle: **M0-M27 complete; M28 Product Activation Context active; maintenance-by-default outside M28; deployment/hardware paused**. See [SDD 35](SDD/35_PRODUCT_ACTIVATION_CONTEXT.md) and [M28 Acceptance](M28_ACCEPTANCE.md).
 
 ## System overview / 系統總覽
 

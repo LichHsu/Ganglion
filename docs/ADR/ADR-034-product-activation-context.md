@@ -22,6 +22,8 @@ M28 defines:
 - Job terminal state derived from the owned Procedure terminal state;
 - restart preservation of Job/parameter/Procedure occurrence identity.
 
+SDD 35 sections 4 and 6–11 own the admission decisions: I1-declared I4 schema validation and content-addressed parameter identity; a single checkpointed PrepareJob occurrence allocator; and reciprocal Job/Procedure ownership committed in the shared production activation fence. The acceptance contract verifies these rules without introducing a second execution engine.
+
 M28 does not add parameter substitution into Operation payloads, a queue, scheduler, database, Alarm engine, commissioning workflow, Jog, remote management, or hardware scope.
 
 ## Consequences

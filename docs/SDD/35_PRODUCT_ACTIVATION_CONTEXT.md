@@ -82,11 +82,36 @@ String
 Each binding has a stable ordinal parameter name, explicit scalar kind, canonical value, no ambient default lookup, and no mutable in-place update.
 
 A valid ProductParameterSet MUST:
-- have a non-empty stable identity;
+- bind the target's immutable I1-declared I4 parameter schema as specified below;
+- have the content-derived identity specified below;
 - contain unique parameter names using ordinal comparison;
 - preserve canonical deterministic ordering;
 - reject invalid scalar encodings;
 - be immutable after construction.
+
+### 4.1 Declaration binding and admission
+
+The schema is the immutable I1 parameter declaration for the target top-level Procedure, bound to the active EquipmentDefinitionVersion and ArtifactVersion. Its identity is the tuple (EquipmentDefinitionVersion, ArtifactVersion, ProcedureDefinitionId); changing a declaration requires a new semantic/artifact identity. The admitted context MUST preserve this tuple and the exact declaration used for validation.
+
+Each declaration specifies an ordinal name, one v1 scalar kind, I4 classification, and an explicit allowed domain. Boolean permits both values or an explicit subset; Int64/Decimal use inclusive lower/upper bounds within their scalar domain; String permits all valid strings or an explicit ordinal set. All declared bindings are required in v1; optional bindings and implicit defaults are not authorized.
+
+PrepareJob MUST reject unknown names, missing declared bindings, kind mismatches, values outside the declared domain, and declarations classified as I2. An empty binding set is valid only for an explicitly empty I4 schema. ActivateJob MUST verify that the frozen schema/target/artifact identity still matches the active context.
+
+Schema metadata is static definition context, not an arbitrary caller-supplied dictionary or mutable product-service lookup. If the current authoring/artifact model cannot carry these declarations, its owning specifications and versioned formats MUST be updated before implementation; existing artifacts MUST NOT be silently reinterpreted as declaring arbitrary I4 parameters.
+
+### 4.2 Canonical content identity
+
+ProductParameterSetId MUST be the lowercase hexadecimal SHA-256 digest of the following canonical bytes, prefixed with `pps1:`.
+
+Encode each token as an unsigned 64-bit little-endian UTF-8 byte length followed by its strict UTF-8 bytes. The ordered token sequence is:
+1. the domain/version token `Ganglion.ProductParameterSet.v1`;
+2. the schema identity's EquipmentDefinitionVersion, ArtifactVersion, and ProcedureDefinitionId, using their canonical representations;
+3. the binding count as invariant unsigned decimal text;
+4. for each binding in ordinal name order: name, exact kind token (`Boolean`, `Int64`, `Decimal`, or `String`), and canonical scalar text.
+
+Boolean text is `true` or `false`. Int64 uses invariant base-10 text without a plus sign or leading zeros; zero is `0`. Decimal uses exact System.Decimal-range values, invariant plain base-10 text without exponent or plus sign, removes fractional trailing zeros and an empty decimal point, and canonicalizes negative zero to `0`. String preserves its exact Unicode scalar sequence without normalization; invalid surrogate sequences are rejected. Names use the same strict string encoding. Length prefixes prevent delimiter ambiguity.
+
+Construction MUST compute the ID from validated bindings; admission and restore MUST recompute and verify any supplied/persisted ID. Equivalent canonical content has the same ID; a changed schema, name, kind, or canonical value changes the digest input. A detected same-ID/different-content conflict MUST fail closed rather than overwrite existing content. Attribution/product/order strings do not participate in parameter-set identity.
 
 M28 does not authorize parameter substitution into Operation payloads, dynamic topology, or mutable machine configuration. Parameter bindings are admitted immutable Job context/evidence in this slice.
 
@@ -115,35 +140,47 @@ JobActivationContext is complete before activation and contains at minimum:
 
 Initiator/product references are attribution only. They are not cached actuation authority.
 
-JobActivationContext becomes immutable when JobExecution becomes Active.
+JobActivationContext becomes complete and immutable when PrepareJob crosses its checkpoint fence, before activation. It includes the schema identity/declaration from section 4.1 and the semantic occurrence sequence from section 7. Activation MUST NOT allocate or replace its JobExecutionId or parameter bindings.
 
 ## 7. JobExecution identity
 
 JobExecutionId is deterministic semantic occurrence identity.
 
-It MUST NOT derive from wall clock, random GUID, process ID, transport request ID, UI object identity, or ambient mutable storage.
+It MUST NOT derive from wall clock, random GUID, process ID, transport request ID, UI object identity, or ambient mutable storage. The explicitly governed checkpoint counter below is authoritative occurrence state, not ambient product-service storage.
 
-Equivalent activation sequence plus equivalent canonical target context MUST reproduce equivalent JobExecution identity.
+The owning session's Job admission boundary is the sole allocator. PrepareJob validates the complete request and the single-job slot before allocating the next positive UInt64 JobOccurrenceSequence. The counter is scoped to the owning session's persisted checkpoint lineage, starts at 1 for a fresh session, and is distinct from M25 Procedure activationSequence and transport/request counters. IDs are scoped to that lineage; cross-session/global uniqueness is not claimed.
+
+JobExecutionId is `job1:` plus the lowercase hexadecimal SHA-256 digest of length-prefixed strict UTF-8 tokens encoded as in section 4.2: `Ganglion.JobExecution.v1`, EquipmentDefinitionVersion, ArtifactVersion, NetworkVersion, ProcedureDefinitionId, ProductParameterSetId, and JobOccurrenceSequence in invariant unsigned decimal text.
+
+PrepareJob atomically persists the immutable Prepared context and next counter value before returning success. Validation rejection consumes no sequence. Overflow rejects preparation before mutation; sequences MUST NOT wrap or be reused in the lineage. Persistence failure faults the host and returns no success; recovery uses only the last authoritative checkpoint.
+
+Only one Prepared or Active Job may occupy the v1 slot; a second PrepareJob is rejected without allocation. Activation consumes the existing Prepared context. Duplicate activation is rejected without allocating another Job or Procedure, including a second activation of a Closed occurrence. A rejected activation leaves the Prepared context unchanged unless the host faults; it introduces no automatic retry or replacement occurrence. A Closed Job releases the slot for a newly prepared occurrence with the next sequence.
+
+Restore preserves Prepared/Active/Closed context and the next counter, and MUST NOT reset or reallocate them. Equivalent admitted preparation sequences from equivalent checkpoint-lineage state and canonical context MUST reproduce equivalent identities. Independent fresh sessions may repeat scoped IDs; aggregation MUST retain session-lineage provenance rather than claim global uniqueness.
 
 ## 8. Activation
 
 ~~~text
-Prepared context
-    -> validate active artifact/context
-    -> allocate/bind JobExecutionId
-    -> bind ProductParameterSet
-    -> StartProcedure(top-level Procedure)
-    -> bind resulting ProcedureInstanceId
-    -> Active
+Immutable, checkpointed Prepared context
+    -> revalidate active artifact/schema/context and single-job slot
+    -> create one top-level Procedure occurrence through the M25 activation path
+    -> bind Job -> ProcedureInstanceId and Procedure -> owning JobExecutionId
+    -> atomically persist both sides and Active state in one checkpoint
+    -> publish activation success
+    -> permit existing Procedure progression
 ~~~
 
 Activation MUST fail before visible success if parameter set is invalid, target Procedure is unknown/ambiguous, active artifact identity does not match requested context, Procedure activation fails, or another incompatible active Job already owns the single-job M28 slot.
 
-M28 permits at most one Active JobExecution per owning session.
+M28 permits at most one Prepared or Active JobExecution per owning session. Preparation is the single bounded admission slot, not a queue.
+
+The M28 activation adapter MUST reuse M25 Procedure construction/identity semantics inside the existing production checkpoint boundary. It MUST NOT call the current publicly checkpointing StartProcedure, allow its Procedure-only checkpoint to commit, and then persist Job ownership in a second call. Stage the ownership relation before one shared commit; no Operation admission, external dispatch, or caller-visible activation success is permitted before that commit.
+
+Validation/Procedure construction failure before commit leaves no durable active ownership. Checkpoint failure faults the host, exposes no success, and forbids further progression until normal recovery. Recovery may observe only the previously committed Prepared state or the complete active Job/Procedure relation; missing, contradictory, or partial ownership fails closed. Terminal Job state derived from Procedure MUST also cross the same checkpoint as the Procedure terminal state before visible success.
 
 ## 9. Procedure ownership
 
-Job is context, not execution semantics.
+Job is context, not execution semantics. For a Job-owned Procedure, ownership is a durable one-to-one relation in both directions; neither side may be committed alone.
 
 M28 MUST reuse M25. Job does not independently implement step ordering, await semantics, logical deadlines, Operation invocation, ActionIntent projection, Safety evaluation, or dispatch/recovery.
 
@@ -160,6 +197,8 @@ The Job MUST preserve the Procedure terminal result/reason and MUST NOT upgrade 
 
 ## 11. Recovery
 
+Recovery MUST validate the schema/content digest, occurrence counter, and reciprocal Job/Procedure ownership before allowing progression. A Prepared Job restores as Prepared without creating a Procedure. A committed Active Job restores its existing Procedure; restore is not activation.
+
 Across restart, recovery MUST preserve the same JobExecutionId, ProductParameterSet identity/values, target Procedure identity, ProcedureInstanceId, and terminal/non-terminal Job state.
 
 Recovery MUST NOT read a current recipe from UI/database and rebind an active historical Job, allocate a replacement ProcedureInstance for an already-active recovered Job, duplicate an external action, or bypass M13-M25 recovery/reconciliation gates.
@@ -172,7 +211,7 @@ No existing unrelated ID may be overloaded as JobExecutionId.
 
 ## 13. Public/API boundary
 
-M28 may expose a minimal caller-facing surface conceptually equivalent to PrepareJob, ActivateJob, DescribeJob, with execution continuing through the existing Procedure path.
+M28 may expose a minimal caller-facing surface conceptually equivalent to PrepareJob, ActivateJob, DescribeJob, with execution continuing through the existing Procedure path. PrepareJob accepts target/context/parameter input without a caller-selected JobExecutionId and returns the checkpointed immutable context. ActivateJob identifies that stored Prepared occurrence and MUST reject a caller-modified context. DescribeJob is read-only; transport request identities do not provide semantic deduplication.
 
 No queue, scheduler, MES, database, remote API, multi-user service, RBAC system, or product catalog is authorized.
 
@@ -220,9 +259,9 @@ M28 does not add:
 1. commit SDD + acceptance + ADR;
 2. define canonical ProductParameterSet scalar model and identity;
 3. define JobExecutionId / JobActivationContext / lifecycle contracts;
-4. integrate one Active JobExecution with existing M25 Procedure activation;
+4. integrate atomic Job/Procedure ownership with existing M25 activation and its checkpoint fence before permitting progression;
 5. map Procedure terminal state to Job terminal state;
-6. preserve/recover admitted Job context through existing persistence fence;
+6. validate Prepared/Active/Closed recovery, occurrence counters, and reciprocal ownership through the existing persistence fence;
 7. expose deterministic read/admission surface;
 8. add identity, activation, terminal, recovery, and no-duplicate-dispatch tests;
 9. run full M1-M27 regression and close acceptance evidence.
@@ -234,3 +273,9 @@ Stop implementation and revise specification if work requires a second workflow 
 ## 20. Exit
 
 M28 exits only when every item in docs/M28_ACCEPTANCE.md passes with full M1-M27 regression green and all checkpoint/log/artifact/schema impacts are explicitly recorded.
+
+## 21. Specification impacts before implementation
+
+This PR defines admission contracts only; it does not claim that existing authoring/artifact/checkpoint formats already implement them. Before adding semantic code, record the exact authoring/artifact representation of I1 I4 declarations and the checkpoint representation of Prepared context, JobOccurrenceSequence, reciprocal ownership, and terminal state. Update the affected owning format specifications and compatibility/migration rules in the same implementation work item. A checkpoint with missing required M28 ownership/counter/schema data MUST NOT be silently treated as a valid active Job checkpoint.
+
+Runtime SemanticVersion remains 0.4. No new ExecutionLog records, parameter consumption/substitution, or changes to M19/M26/M27 report semantics are authorized by these admission rules. Any required log/schema expansion must be governed separately before implementation. Existing M27 closure and final evidence remain complete.

@@ -58,7 +58,7 @@ Ganglion 已完成 **M0–M24** 開發生命週期。
 - **M23**：單一 `.ganglion` Equipment Project Document、deployment/analysis 內嵌設定與 deterministic project-build。
 - **M24**：loopback-only `Ganglion.WebApi`、multi-page HTML、ProjectSession、typed Project/Build API 與 LocalCore-backed Live surface。
 
-M27 已完成；repository 回到 **maintenance-by-default**，目前沒有自動晉升的 post-M27 milestone。deployment/hardware 工作仍維持暫停。
+M0–M27 已完成；**M28 Product Activation Context 是目前唯一 active 的 promoted feature milestone**，範圍由 [SDD 35](docs/SDD/35_PRODUCT_ACTIVATION_CONTEXT.md) 與 [M28 Acceptance](docs/M28_ACCEPTANCE.md) 定義。M28 範圍以外維持 maintenance-by-default；deployment/hardware 工作仍暫停。
 
 詳見 [Project Lifecycle](docs/PROJECT_LIFECYCLE.md)。
 
@@ -273,7 +273,7 @@ Ganglion has completed its **M0-M24** implementation lifecycle.
 - **M23**: single-file `.ganglion` Equipment Project Document with embedded deployment/analysis configuration and deterministic project build.
 - **M24**: loopback-only `Ganglion.WebApi`, multi-page HTML, ProjectSession, typed Project/Build APIs, and a LocalCore-backed Live surface.
 
-M27 is complete. The repository is **maintenance-by-default** with no automatically promoted post-M27 milestone; deployment/hardware work remains paused.
+M0–M27 are complete. **M28 Product Activation Context is the only currently active promoted feature milestone**, governed by [SDD 35](docs/SDD/35_PRODUCT_ACTIVATION_CONTEXT.md) and [M28 Acceptance](docs/M28_ACCEPTANCE.md). Outside bounded M28 scope, the repository remains maintenance-by-default; deployment/hardware work remains paused.
 
 See [Project Lifecycle](docs/PROJECT_LIFECYCLE.md).
 
@@ -471,4 +471,3 @@ dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- stop
 Use `--pipe <name>` on `ganglionctl` when `controlPipeName` in the local-host configuration is not the default `ganglion-local`.
 
 M20 exposes `Ganglion.LocalControl` as the local named-pipe contract. M22 specifies `Ganglion.LocalCore` as the application-facing Owner/Client facade; Operator/CLI/monitor code should use LocalCore rather than construct LocalControl protocol messages directly.
-

@@ -1,10 +1,10 @@
 # Project Lifecycle Closure
 
-**Status:** M0-M27 complete; maintenance-by-default  
-**Lifecycle state:** M27 Design–Execution Evidence Reconciliation is complete; no later milestone is implicitly promoted  
+**Status:** M0-M27 complete; M28 Product Activation Context active; maintenance-by-default outside M28  
+**Lifecycle state:** M27 Design–Execution Evidence Reconciliation is complete; M28 is explicitly promoted under `docs/SDD/35_PRODUCT_ACTIVATION_CONTEXT.md` and `docs/M28_ACCEPTANCE.md`  
 **Baseline:** Ganglion v1.0.0 remains frozen at M1-M16; M17-M27 are completed post-v1 extensions.
 
-Ganglion's implemented lifecycle is complete through M27. M27 is closed under `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`, `docs/M27_ACCEPTANCE.md`, ADR-033, and `docs/M27_FINAL_ACCEPTANCE_EVIDENCE.md`. The repository is maintenance-by-default and deployment/hardware work remains paused.
+Ganglion's implemented lifecycle is complete through M27. M27 is closed under `docs/SDD/34_DESIGN_EXECUTION_EVIDENCE_RECONCILIATION.md`, `docs/M27_ACCEPTANCE.md`, ADR-033, and `docs/M27_FINAL_ACCEPTANCE_EVIDENCE.md`. M28 is the only currently active promoted feature milestone; work outside its bounded scope remains maintenance-by-default and deployment/hardware work remains paused.
 
 ## Lifecycle summary
 
@@ -23,6 +23,8 @@ Ganglion's implemented lifecycle is complete through M27. M27 is closed under `d
 | Procedure semantic slice | M25 | Bounded deterministic Procedure definition/instance/invocation semantics, logical await progression, and restart-safe recovery integration complete; M25-A through M25-AH PASS |
 | Capability usage introspection | M26 | Deterministic read-only Capability Usage Profile, canonical report/CLI/Web Profile, and static structural evidence complete; no Runtime/Safety authority change |
 | Design–execution evidence reconciliation | M27 | Deterministic offline join of M26 design evidence with one frozen M18/M19 execution log using exact canonical identity; Observation/Operation/AnalysisRule first slice complete |
+
+| Product activation context | M28 | Active specification/implementation gate for immutable ProductParameterSet and one Job-owned top-level Procedure; not completed implementation |
 
 ## M19 closure gate
 
@@ -53,7 +55,7 @@ The following rules remain authoritative:
 
 ## Post-M27 maintenance boundary
 
-No feature milestone is currently promoted. Maintenance-by-default work is limited to:
+M28 Product Activation Context is explicitly promoted and active under its owning SDD, acceptance contract, and ADR-034. This promotion does not reopen M27 or authorize broader Product Engineering scope. Maintenance-by-default work outside M28 is limited to:
 
 - defect fixes that preserve the documented contracts;
 - test, documentation, diagnostics, and tooling corrections;
@@ -61,9 +63,9 @@ No feature milestone is currently promoted. Maintenance-by-default work is limit
 - security and reliability fixes that preserve the safety and deterministic boundaries;
 - refactoring proven behavior-preserving by the regression suite.
 
-There is no implicit milestone beyond completed M27. Any additional feature expansion requires a separately promoted owning SDD and acceptance contract.
+There is no implicit feature expansion beyond the bounded, explicitly promoted M28. Any additional scope requires a separately promoted owning SDD and acceptance contract.
 
-Any additional feature milestone or expansion beyond M27 must first commit:
+Any additional feature milestone or expansion beyond the admitted M28 scope must first commit:
 
 1. a detailed owning SDD;
 2. an explicit acceptance contract;
@@ -91,8 +93,8 @@ These are not unfinished M19-M27 work. They require a separate future specificat
 
 ## Closure definition
 
-M0-M26 are completed implementation milestones. M26-A through M26-AQ pass; its owning SDD/Acceptance and final evidence are committed.
+M0-M27 are completed implementation milestones. M27-A through M27-AP pass; its owning SDD/Acceptance and `docs/M27_FINAL_ACCEPTANCE_EVIDENCE.md` record closure. M28 is active and remains subject to its implementation and acceptance gates.
 
 The default posture is preservation: maintain deterministic execution, Safety authority, recovery, deployment, and evidence contracts rather than expanding them implicitly.
 
-M27 is now the separately promoted feature scope; outside M27 the repository remains maintenance-by-default.
+M28 is the only currently active promoted feature scope; outside M28 the repository remains maintenance-by-default. M28 promotion is not an implementation-completion or hardware/deployment-resumption claim.

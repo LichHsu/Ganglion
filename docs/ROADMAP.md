@@ -41,7 +41,7 @@ Research basis: RFC-008, RN-049, RN-050, RN-053, RN-054, RN-055
 - Preserve Runtime SemanticVersion 0.4, Safety/recovery authority, and deployment/hardware pause.
 - Do not add parameter substitution, queue/scheduler, multi-Job concurrency, Alarm, Commissioning, Jog, database, RBAC, MES, remote management, or hardware work.
 
-Exit: M28-A through M28-AI pass with full M1-M27 regression green.
+Exit: M28-A through M28-AJ pass with full M1-M27 regression green.
 
 ## M27 — Design–Execution Evidence Reconciliation — Complete
 
@@ -512,9 +512,9 @@ The following items are not part of M21. They remain paused and require a separa
 
 ## Project lifecycle posture
 
-M0-M25 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M25 completed the bounded Procedure semantic slice without changing Runtime SemanticVersion 0.4, Safety authority, or recovery authority.
+M0-M27 are complete. M1-M16 remain the frozen Ganglion v1.0.0 compatibility baseline. M25 completed the bounded Procedure semantic slice without changing Runtime SemanticVersion 0.4, Safety authority, or recovery authority.
 
-M26 Capability Usage Profile is the only currently promoted feature milestone. Work outside M26 remains maintenance-by-default; deferred deployment/hardware/Product/Studio work remains inactive.
+M28 Product Activation Context is the only currently active promoted feature milestone under `docs/SDD/35_PRODUCT_ACTIVATION_CONTEXT.md` and `docs/M28_ACCEPTANCE.md`. Work outside this bounded M28 scope remains maintenance-by-default; broader Product/Studio and deployment/hardware work remains deferred.
 
 See `docs/PROJECT_LIFECYCLE.md` for the governing boundary.
 
