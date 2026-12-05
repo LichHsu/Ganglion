@@ -237,6 +237,10 @@ M1–M16 定義 Ganglion v1.0.0：
 
 v1.0.0 不宣稱一般用途作業系統上的 hard real-time guarantee、functional-safety certification，也不內建實際 PLC / robot / drive vendor driver。
 
+## 授權
+
+MIT — 詳見 [LICENSE](LICENSE)。
+
 ---
 
 <a id="english"></a>
@@ -471,4 +475,8 @@ dotnet run --project src/Ganglion.ControlCli/Ganglion.ControlCli.csproj -- stop
 Use `--pipe <name>` on `ganglionctl` when `controlPipeName` in the local-host configuration is not the default `ganglion-local`.
 
 M20 exposes `Ganglion.LocalControl` as the local named-pipe contract. M22 specifies `Ganglion.LocalCore` as the application-facing Owner/Client facade; Operator/CLI/monitor code should use LocalCore rather than construct LocalControl protocol messages directly.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
